@@ -6,6 +6,8 @@ Kode animasi (Manim CE) dan pipeline produksi kanal. Arsip aset ada di Google Dr
 
 ```
 mui/            pustaka bersama: base (palet, SceneVO), komponen, ikon, ekonomi, jalur
+docs/           aturan.md (aturan produksi), pipeline.md (VPS + Hermes + Telegram)
+pipeline/       jalan.sh (runner VPS) + hermes/ (skill & SOUL)
 tools/          jeda_vo, srt_naskah, cek_timing, produksi.sh, postingan, gabung_shorts, buat_srt, cek_latar
 episodes/<ep>/  <ep>.py, naskah.txt, cues.json, aset/          (di git)
 vo/<ep>/        mentah/ (take terpilih) + *.wav hasil jeda_vo    (Drive, di-.gitignore)
@@ -27,6 +29,8 @@ tools/produksi.sh shorts <ep> Shorts<Ep>                  # Shorts 9:16
 tools/produksi.sh bakar <ep> Shorts<Ep>                   # tanam subtitle Shorts
 tools/arsip.sh naik <ep>                                  # aset -> gdrive:MUI/<ep>/ (turun: ambil vo/)
 ```
+
+Di VPS lewat Telegram: `mui draf <ep> [Scene]`, `mui final <ep>`, `mui status <ep>` — lihat `docs/pipeline.md`.
 
 ## Episode baru
 
