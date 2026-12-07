@@ -1,7 +1,7 @@
 ---
 name: mui-pipeline
 description: WAJIB dimuat untuk setiap pesan yang diawali kata "mui" (mis. "mui status macet", "mui draf macet S3Model"). Menjalankan pipeline video "Matematika untuk Indonesia" lewat pipeline/jalan.sh. Kata setelah perintah adalah NAMA EPISODE (macet, cabai, weton, ...), bukan kata biasa.
-version: 1.1.0
+version: 1.2.0
 requires_toolsets: [terminal]
 ---
 # MUI Pipeline
@@ -34,5 +34,5 @@ Tahap sah untuk `tandai`: ide, lds, naskah, verifikasi, vo, animasi, render_draf
 2. `draf` jalan di latar (±2–3 mnt per episode, ±20 dtk per scene). Balas dengan baris "Dimulai: ..." lalu berhenti — jangan menunggu atau polling log.
 3. `final` adalah gerbang manual: jalankan hanya bila user menulis "mui final <ep>" secara eksplisit. Render final berjalan pukul 23:07 (cron); beri tahu user.
 4. Bila keluaran berisi "DITOLAK", sampaikan apa adanya dan tanyakan maksud user. Jangan mencoba variasi lain.
-5. Bila nama episode/scene tidak jelas, tanya; jangan menebak.
+5. Langsung jalankan perintah yang diminta. Jangan memeriksa `status` lebih dulu: "belum ada status" itu normal untuk episode yang belum pernah diproses. Validasi nama episode/scene dilakukan `jalan.sh` (keluaran "DITOLAK"). Tanya hanya bila pesan user sendiri tidak jelas.
 6. Gerbang yang tidak pernah dijalankan agen: verifikasi sumber, pilih take VO, unggah ke YouTube.
