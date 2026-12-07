@@ -1,11 +1,11 @@
 """Kilas Balik Matematika #2 — Weton & Pawukon (T8c).
 
 Render semua:
-    ./produksi.sh episode weton "S1Hook S2Pasaran S3Prasasti S4Roda S5Pawukon S6Fakta S7Berantai S8Andai S9PetaMateri S10Penutup S11Pustaka"
+    tools/produksi.sh episode weton "S1Hook S2Pasaran S3Prasasti S4Roda S5Pawukon S6Fakta S7Berantai S8Andai S9PetaMateri S10Penutup S11Pustaka"
 Uji satu scene tanpa suara:
-    MUI_SUARA=0 uv run manim -ql weton.py S4Roda
+    MUI_SUARA=0 uv run manim -ql episodes/weton/weton.py S4Roda
 Thumbnail:
-    uv run manim -qh -s weton.py Thumbnail
+    uv run manim -qh -s episodes/weton/weton.py Thumbnail
 
 Utilitas baru yang bisa dipakai ulang (mis. K9 Pranata Mangsa):
     roda_siklus(nama, warna, langkah)  — roda berputar mengikuti ValueTracker `langkah`
@@ -16,8 +16,7 @@ from pathlib import Path
 from manim import *
 import numpy as np
 
-from mui_base import *
-from cabai import teks, kartu_tag, label_pojok, sumber
+from mui import *
 
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 PASARAN = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"]
@@ -28,16 +27,6 @@ UNGU = "#A78BFA"
 
 class WetonVO(SceneVO):
     EPISODE = "weton"
-
-    def efek(self, nama, gain=-10):
-        p = Path("sfx", f"{nama}.mp3")
-        if PAKAI_SUARA and p.exists():
-            self.add_sound(str(p), gain=gain)
-
-    def ganti(self, keluar, *masuk, rt_keluar=0.4, rt=1.0, suara=True):
-        if suara:
-            self.efek("whoosh", gain=-16)
-        super().ganti(keluar, *masuk, rt_keluar=rt_keluar, rt=rt)
 
 
 # ---------- utilitas (dapat dipakai ulang) ----------
@@ -115,12 +104,6 @@ def isi_sel(g, i, j, s, color=KUNING, size=20):
     return VGroup(latar, Text(s, font_size=size, color=TXT).move_to(kotak))
 
 
-def chip(s, color=TXT, size=24):
-    t = Text(s, font_size=size, color=color)
-    return VGroup(RoundedRectangle(corner_radius=0.12, width=t.width + 0.4, height=t.height + 0.3,
-                                   color=color, stroke_width=2), t)
-
-
 def deret(nama, sorot, color, size=22, w=1.15):
     """Deret nama hari berkotak; indeks di `sorot` diberi warna."""
     g = VGroup()
@@ -130,12 +113,6 @@ def deret(nama, sorot, color, size=22, w=1.15):
                           fill_color=c, fill_opacity=0.25 if k in sorot else 0)
         g.add(VGroup(kotak, Text(nm, font_size=size, color=TXT if k in sorot else MUTED).move_to(kotak)))
     return g.arrange(RIGHT, buff=0)
-
-
-def tag_andai():
-    tag = VGroup(Text("ANDAI-ANDAI", font_size=24, color=KUNING, weight=BOLD))
-    tag.add(SurroundingRectangle(tag[0], color=KUNING, buff=0.12, corner_radius=0.08))
-    return tag.to_corner(UR, buff=0.3)
 
 
 # ---------- S1 ----------
@@ -820,7 +797,7 @@ class S11Pustaka(SceneDiam):
 
 
 class Thumbnail(Scene):
-    """Render gambar diam: uv run manim -qh -s weton.py Thumbnail"""
+    """Render gambar diam: uv run manim -qh -s episodes/weton/weton.py Thumbnail"""
 
     def construct(self):
         lt = ValueTracker(0)

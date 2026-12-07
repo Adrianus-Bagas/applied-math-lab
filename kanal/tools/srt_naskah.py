@@ -1,11 +1,11 @@
 """Buat .srt langsung dari naskah + timing VO (tanpa Whisper, tanpa koreksi manual).
 
 Pakai:
-    uv run python srt_naskah.py dbd "S1Hook S2Rantai … S9Pustaka" keluaran/dbd/dbd.srt
+    uv run python tools/srt_naskah.py dbd "S1Hook S2Rantai … S9Pustaka" keluaran/dbd/dbd.srt
 
 Sumber:
-    naskah/<ep>.txt      teks kalimat + jeda [+x]
-    vo/<ep>/cues.json    waktu mulai tiap kalimat dalam scene (hasil jeda_vo.py)
+    episodes/<ep>/naskah.txt   teks kalimat + jeda [+x]
+    episodes/<ep>/cues.json    waktu mulai tiap kalimat dalam scene (hasil jeda_vo.py)
     media/videos/<ep>/1080p60/<Scene>.mp4   durasi scene → offset scene di video gabungan
                          (scene yang tidak ada di naskah, mis. S9Pustaka, hanya menambah offset)
 Aturan teks layar: "er" → R, angka ≥ 10 / desimal / persen → digit (0,6 · 35% · 8.000 · 2024),
@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from jeda_vo import baca_naskah  # noqa: E402
+from mui import jalur  # noqa: E402
 
 MAKS = 84  # karakter per subtitle (2 baris × 42)
 SATUAN = {"nol": 0, "satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7,
@@ -166,12 +167,12 @@ def durasi(p):
 def main():
     ep, scenes, keluar = sys.argv[1], sys.argv[2].split(), sys.argv[3]
     res = sys.argv[4] if len(sys.argv) > 4 else "1080p60"
-    naskah = baca_naskah(f"naskah/{ep}.txt")
-    cues = json.loads(Path(f"vo/{ep}/cues.json").read_text())
+    naskah = baca_naskah(jalur.naskah(ep))
+    cues = json.loads(jalur.cues(ep).read_text())
     baris, offset, no = [], 0.0, 1
     for sc in scenes:
         kode = sc if (sc in naskah or sc in cues) else re.match(r"S\d+", sc).group()
-        mp4 = Path(f"media/videos/{ep}/{res}/{sc}.mp4")
+        mp4 = jalur.media(ep, res) / f"{sc}.mp4"
         dur = durasi(mp4) if mp4.exists() else cues.get(kode, {}).get("total", 0.0)
         if kode in cues and "susunan" in cues[kode]:  # komposit (Shorts): rakit dari blok sumber
             naskah[kode] = [k for blok, a, z in cues[kode]["susunan"] for k in naskah[blok][a - 1:z]]

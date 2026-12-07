@@ -1,13 +1,13 @@
 """T8d — Ada Matematikanya #3: Kenapa macet bisa muncul tanpa sebab? (S1–S8 + Shorts + Thumbnail)
 
-Audio & timing : vo/macet/S1.wav … S7.wav + vo/macet/cues.json (hasil jeda_vo.py macet)
+Audio & timing : vo/macet/S1.wav … S7.wav + episodes/macet/cues.json (hasil jeda_vo.py macet)
 Efek suara     : sfx/pop.mp3, sfx/whoosh.mp3 (opsional)
-Draf           : uv run manim -ql macet.py S3Model
-Episode        : ./produksi.sh episode macet "S1Hook S2Lingkaran S3Model S4Kritis S5Batas S6PetaMateri S7Penutup S8Pustaka"
-Shorts (9:16)  : uv run manim -qh -r 1080,1920 macet.py ShortsMacet   (audio dipotong otomatis dari S2)
-Thumbnail      : uv run manim -qh -s macet.py Thumbnail
+Draf           : uv run manim -ql episodes/macet/macet.py S3Model
+Episode        : tools/produksi.sh episode macet "S1Hook S2Lingkaran S3Model S4Kritis S5Batas S6PetaMateri S7Penutup S8Pustaka"
+Shorts (9:16)  : uv run manim -qh -r 1080,1920 episodes/macet/macet.py ShortsMacet   (audio dipotong otomatis dari S2)
+Thumbnail      : uv run manim -qh -s episodes/macet/macet.py Thumbnail
 
-Komentar di samping self.ke(i) = awal kalimat ke-i di naskah/macet.txt.
+Komentar di samping self.ke(i) = awal kalimat ke-i di episodes/macet/naskah.txt.
 Simulasi (semua berlabel di layar):
   - lingkaran S2/Shorts : model kecepatan optimal (Bando dkk. 1995), 22 mobil, keliling 230 m — ILUSTRASI percobaan
     Sugiyama dkk. (2008), bukan rekaman data asli.
@@ -20,26 +20,11 @@ from pathlib import Path
 from manim import *
 import numpy as np
 
-from mui_base import *
-from cabai import teks, kartu_tag, label_pojok, sumber
-from weton import chip
-
-if PORTRAIT:
-    config.frame_width = config.frame_height * config.pixel_width / config.pixel_height
+from mui import *
 
 
 class MacetVO(SceneVO):
     EPISODE = "macet"
-
-    def efek(self, nama, gain=-10):
-        p = Path("sfx", f"{nama}.mp3")
-        if PAKAI_SUARA and p.exists():
-            self.add_sound(str(p), gain=gain)
-
-    def ganti(self, keluar, *masuk, rt_keluar=0.4, rt=1.0, suara=True):
-        if suara:
-            self.efek("whoosh", gain=-16)
-        super().ganti(keluar, *masuk, rt_keluar=rt_keluar, rt=rt)
 
 
 # ---------- simulasi ----------
@@ -746,12 +731,12 @@ class S8Pustaka(SceneDiam):
 
 class ShortsMacet(MacetVO):
     """Shorts 9:16 = VO S2 kalimat 1–12, lalu kartu penutup tanpa VO.
-    Render: uv run manim -qh -r 1080,1920 macet.py ShortsMacet"""
+    Render: uv run manim -qh -r 1080,1920 episodes/macet/macet.py ShortsMacet"""
     KODE = "SHORTS"
     EKOR = 4.0
 
     def cues(self):
-        p = Path("vo", self.EPISODE, "cues.json")
+        p = jalur.cues(self.EPISODE)
         d = json.loads(p.read_text())
         s2 = d["S2"]
         a0, a1 = 0.0, s2["kalimat"][12]
@@ -765,7 +750,7 @@ class ShortsMacet(MacetVO):
         self.t = 0.0
         self.kal, self.total = self.cues()
         if PAKAI_SUARA:
-            vo = Path("vo", self.EPISODE)
+            vo = jalur.vo(self.EPISODE)
             out = vo / "SHORTS.wav"
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(vo / "S2.wav"), "-t", str(self.potong[1]),
                             str(out)], check=True)
@@ -836,7 +821,7 @@ class ShortsMacet(MacetVO):
 
 
 class Thumbnail(Scene):
-    """Render gambar diam: uv run manim -qh -s macet.py Thumbnail"""
+    """Render gambar diam: uv run manim -qh -s episodes/macet/macet.py Thumbnail"""
 
     def construct(self):
         im = gambar_ruang_waktu(0.30, tinggi=6.6)

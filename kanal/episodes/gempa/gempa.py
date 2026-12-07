@@ -1,16 +1,16 @@
 """T4 — Video uji A4 gempa: scene S1–S6, timing mengikuti VO.
 
 Audio    : vo/gempa/S1.wav … S6.wav (hasil jeda_vo.py)
-Render   : ./produksi.sh episode gempa "S1Hook S2Tangga S3Energi S4Frekuensi S5Batas S6Penutup"
-Shorts   : ./produksi.sh shorts gempa S3Energi
-Draf     : uv run manim -ql gempa.py S1Hook  (480p15, suara ikut)
+Render   : tools/produksi.sh episode gempa "S1Hook S2Tangga S3Energi S4Frekuensi S5Batas S6Penutup"
+Shorts   : tools/produksi.sh shorts gempa S3Energi
+Draf     : uv run manim -ql episodes/gempa/gempa.py S1Hook  (480p15, suara ikut)
 
-Timing, palet, dan SceneVO ada di mui_base.py.
+Timing, palet, dan SceneVO ada di mui/base.py.
 """
 from manim import *
 import numpy as np
 
-from mui_base import *
+from mui import *
 
 M6C, M7C, M8C = BIRU, KUNING, MERAH
 
@@ -26,6 +26,7 @@ CUES = {  # detik mulai kalimat; angka kedua = panjang audio
 
 class GempaVO(SceneVO):
     EPISODE = "gempa"
+    WHOOSH = False
     CUES = CUES
 
 

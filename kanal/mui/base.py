@@ -2,10 +2,10 @@
 
 Pakai di file episode:
     from manim import *
-    from mui_base import *
+    from mui import *
 
     class DbdVO(SceneVO):
-        EPISODE = "dbd"      # audio vo/dbd/S1.wav …, timing vo/dbd/cues.json (hasil jeda_vo.py)
+        EPISODE = "dbd"      # audio vo/dbd/S1.wav …, timing episodes/dbd/cues.json (hasil jeda_vo.py)
         # CUES = {...}       # opsional: isi manual seperti gempa.py
 
     class S1Hook(DbdVO):
@@ -16,13 +16,16 @@ Pakai di file episode:
             self.main(Write(...), rt=1.2)
             self.selesai()
 
-Matikan suara (mis. saat uji layout): MUI_SUARA=0 uv run manim -ql dbd.py S1Hook
+Matikan suara (mis. saat uji layout): MUI_SUARA=0 uv run manim -ql episodes/dbd/dbd.py S1Hook
+Cek layar tanpa render: uv run python tools/cek_timing.py <ep> --layar
 """
 import json
 import os
 from pathlib import Path
 
 from manim import *
+
+from . import jalur
 
 # ---------- palet ----------
 BG, TXT, MUTED = "#0F172A", "#E2E8F0", "#94A3B8"
@@ -31,6 +34,11 @@ HIJAU = "#22C55E"
 
 config.background_color = BG
 PORTRAIT = config.pixel_height > config.pixel_width
+# Render 9:16 (-r 1080,1920): Manim tidak menyesuaikan lebar frame (T7-D08) → frame 4,5 × 8 satuan.
+# Catatan: S5Shorts DBD dibuat sebelum aturan ini (frame lebar 14,2); render ulang akan berbeda.
+if PORTRAIT:
+    config.frame_width = config.frame_height * config.pixel_width / config.pixel_height
+ZONA_BAWAH_PORTRAIT = 0.20  # porsi bawah layar Shorts yang tertutup UI YouTube (T7-D04)
 PAKAI_SUARA = os.environ.get("MUI_SUARA", "1") != "0"
 
 
@@ -63,44 +71,58 @@ def zona(atas_mob, bawah_mob, jarak=0.25):
 class SceneVO(Scene):
     """Animasi mengikuti VO: self.ke(i) menunggu kalimat ke-i, tidak pernah mendahului suara.
 
-    Subclass mengisi EPISODE (nama folder di vo/) dan CUES; scene mengisi KODE ("S1", ...).
+    Subclass mengisi EPISODE (nama folder di episodes/ & vo/) dan CUES; scene mengisi KODE ("S1", ...).
+    WHOOSH: efek suara whoosh di setiap ganti() (standar sejak T6; DBD & gempa = False).
     """
     EPISODE = ""
     CUES = {}
     KODE = "S1"
+    WHOOSH = True
 
     def cues(self):
         """CUES di kelas (gaya T4), atau vo/<episode>/cues.json hasil jeda_vo.py."""
         if self.CUES:
             return self.CUES[self.KODE]
-        data = json.loads(Path("vo", self.EPISODE, "cues.json").read_text())[self.KODE]
+        data = json.loads(jalur.cues(self.EPISODE).read_text())[self.KODE]
         return data["kalimat"], data["total"]
 
     def mulai(self):
         self.t = 0.0
         self.kal, self.total = self.cues()
         if PAKAI_SUARA:
-            self.add_sound(os.path.join("vo", self.EPISODE, f"{self.KODE}.wav"))
+            self.add_sound(str(jalur.vo(self.EPISODE) / f"{self.KODE}.wav"))
 
     def main(self, *anims, rt=1.0, **kw):
         self.play(*anims, run_time=rt, **kw)
         self.t += rt
         self.cek_layar()
 
-    def ganti(self, keluar, *masuk, rt_keluar=0.4, rt=1.0):
+    def efek(self, nama, gain=-10):
+        """Efek suara pendek dari sfx/. Dilewati bila suara mati atau berkas tidak ada."""
+        p = jalur.sfx(nama)
+        if PAKAI_SUARA and p.exists():
+            self.add_sound(str(p), gain=gain)
+
+    def ganti(self, keluar, *masuk, rt_keluar=0.4, rt=1.0, suara=None):
         """Transisi tanpa tabrakan: objek lama hilang dulu, baru objek baru muncul."""
+        if self.WHOOSH if suara is None else suara:
+            self.efek("whoosh", gain=-16)
         self.main(FadeOut(keluar), rt=rt_keluar)
         self.main(*masuk, rt=rt)
 
     def cek_layar(self, margin=0.05):
-        """Cetak PERINGATAN jika ada objek yang keluar dari layar."""
+        """Cetak PERINGATAN jika ada objek keluar layar; di 9:16 juga jika masuk zona bawah (UI YouTube)."""
         w, h = config.frame_width / 2 - margin, config.frame_height / 2 - margin
+        bawah_aman = -config.frame_height / 2 + ZONA_BAWAH_PORTRAIT * config.frame_height
         for m in self.mobjects:
             if m.width == 0 and m.height == 0:
                 continue
+            nama = getattr(m, "text", None) or type(m).__name__
             if m.get_top()[1] > h or m.get_bottom()[1] < -h or m.get_right()[0] > w or m.get_left()[0] < -w:
-                nama = getattr(m, "text", None) or type(m).__name__
                 print(f"PERINGATAN {self.KODE} t={self.t:.1f}: '{nama}' keluar layar")
+            elif PORTRAIT and m.get_bottom()[1] < bawah_aman:
+                print(f"PERINGATAN {self.KODE} t={self.t:.1f}: '{nama}' masuk zona bawah Shorts "
+                      f"({ZONA_BAWAH_PORTRAIT:.0%} bawah)")
 
     def tunggu_sampai(self, target, nama):
         if self.t > target + 0.1:
@@ -126,7 +148,7 @@ class SceneDiam(SceneVO):
         return [0.0], self.DURASI
 
     def mulai(self):
-        wav = Path("vo", self.EPISODE, f"{self.KODE}.wav")
+        wav = jalur.vo(self.EPISODE) / f"{self.KODE}.wav"
         if PAKAI_SUARA and not wav.exists():
             import subprocess
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",

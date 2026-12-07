@@ -1,13 +1,13 @@
 """T6 — Kilas Balik Matematika #1: John Snow & peta kolera 1854 (S1–S11)
 
-Audio & timing : vo/snow/S1.wav … S10.wav + vo/snow/cues.json (hasil jeda_vo.py snow)
-Aset           : aset/snow/peta_snow.jpg (Wikimedia "Snow-cholera-map-1.jpg", domain publik; versi ±2000 px)
+Audio & timing : vo/snow/S1.wav … S10.wav + episodes/snow/cues.json (hasil jeda_vo.py snow)
+Aset           : episodes/snow/aset/peta_snow.jpg (Wikimedia "Snow-cholera-map-1.jpg", domain publik; versi ±2000 px)
                  sfx/pop.mp3, sfx/whoosh.mp3, sfx/kartu.mp3 (opsional; dilewati bila tidak ada)
-Draf           : uv run manim -ql snow.py S4Voronoi
-Episode        : ./produksi.sh episode snow "S1Hook S2Miasma S3Soho S4Voronoi S5Laju S6Legenda S7Berantai S8Andai S9PetaMateri S10Penutup S11Pustaka"
-Thumbnail      : uv run manim -qh -s snow.py Thumbnail
+Draf           : uv run manim -ql episodes/snow/snow.py S4Voronoi
+Episode        : tools/produksi.sh episode snow "S1Hook S2Miasma S3Soho S4Voronoi S5Laju S6Legenda S7Berantai S8Andai S9PetaMateri S10Penutup S11Pustaka"
+Thumbnail      : uv run manim -qh -s episodes/snow/snow.py Thumbnail
 
-Komentar di samping self.ke(i) = awal kalimat ke-i di naskah/snow.txt.
+Komentar di samping self.ke(i) = awal kalimat ke-i di episodes/snow/naskah.txt.
 Peta di S3–S4 = skema ILUSTRASI (posisi pompa & kematian bukan data asli; berlabel di layar).
 """
 from pathlib import Path
@@ -15,22 +15,11 @@ from pathlib import Path
 from manim import *
 import numpy as np
 
-from mui_base import *
+from mui import *
 
 
 class SnowVO(SceneVO):
     EPISODE = "snow"
-
-    def efek(self, nama, gain=-10):
-        """Efek suara pendek (uji T6). Dilewati bila suara mati atau berkas tidak ada."""
-        p = Path("sfx", f"{nama}.mp3")
-        if PAKAI_SUARA and p.exists():
-            self.add_sound(str(p), gain=gain)
-
-    def ganti(self, keluar, *masuk, rt_keluar=0.4, rt=1.0, suara=True):
-        if suara:
-            self.efek("whoosh", gain=-16)
-        super().ganti(keluar, *masuk, rt_keluar=rt_keluar, rt=rt)
 
 
 # ---------- utilitas episode ----------
@@ -53,10 +42,6 @@ def kartu_tag(tag, isi, color, w=10.0, size=28):
     tag_t.move_to(kotak.get_corner(UL) + np.array([tag_t.width / 2 + 0.2, -0.22, 0]))
     isi_t.move_to(kotak).shift(DOWN * 0.12)
     return VGroup(kotak, tag_t, isi_t)
-
-
-def label_pojok(s, color=MUTED, size=20):
-    return Text(s, font_size=size, color=color).to_corner(UR, buff=0.25)
 
 
 def pompa(color=BIRU, s=1.0, gagang=True):
@@ -96,12 +81,12 @@ def udara(s=1.0, color=MUTED):
 
 def peta_asli(tinggi=6.4):
     """Peta Snow 1854 (domain publik). Placeholder bila berkas belum ada."""
-    p = Path("aset", "snow", "peta_snow.jpg")
+    p = jalur.aset("snow", "peta_snow.jpg")
     if p.exists():
         img = ImageMobject(str(p))
         img.height = tinggi
         return img
-    print("PERINGATAN: aset/snow/peta_snow.jpg belum ada — memakai placeholder")
+    print("PERINGATAN: episodes/snow/aset/peta_snow.jpg belum ada — memakai placeholder")
     kotak = Rectangle(width=tinggi * 1.07, height=tinggi, color=MUTED, fill_opacity=0.15)
     return Group(kotak, Text("peta Snow 1854 (aset belum ada)", font_size=24, color=MUTED).move_to(kotak))
 
@@ -889,7 +874,7 @@ class S11Pustaka(SceneDiam):
 
 
 class Thumbnail(Scene):
-    """Render gambar diam: uv run manim -qh -s snow.py Thumbnail"""
+    """Render gambar diam: uv run manim -qh -s episodes/snow/snow.py Thumbnail"""
 
     def construct(self):
         # dua kolom tanpa tumpang tindih: peta/pompa di kiri, teks di kanan

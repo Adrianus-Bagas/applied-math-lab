@@ -1,13 +1,13 @@
 """T8 — Video pembukaan "Sehari Bersama Matematika" (S1–S7 + Thumbnail)
 
-Audio & timing : vo/trailer/S1.wav … S6.wav + vo/trailer/cues.json (hasil jeda_vo.py trailer)
+Audio & timing : vo/trailer/S1.wav … S6.wav + episodes/trailer/cues.json (hasil jeda_vo.py trailer)
 Efek suara     : sfx/pop.mp3, sfx/whoosh.mp3, sfx/kartu.mp3 (opsional)
 Utilitas       : teks, kartu_tag, label_pojok, sumber, ikon & grafik diimpor dari cabai.py (harus satu folder)
-Draf           : uv run manim -ql trailer.py S2Pagi
-Video          : ./produksi.sh episode trailer "S1Hook S2Pagi S3Siang S4Malam S5Kanal S6Penutup S7Akhir"
-Thumbnail      : uv run manim -qh -s trailer.py Thumbnail
+Draf           : uv run manim -ql episodes/trailer/trailer.py S2Pagi
+Video          : tools/produksi.sh episode trailer "S1Hook S2Pagi S3Siang S4Malam S5Kanal S6Penutup S7Akhir"
+Thumbnail      : uv run manim -qh -s episodes/trailer/trailer.py Thumbnail
 
-Komentar di samping self.ke(i) = awal kalimat ke-i di naskah/trailer.txt (v0.2).
+Komentar di samping self.ke(i) = awal kalimat ke-i di episodes/trailer/naskah.txt (v0.2).
 Semua fakta dari episode pilot (lihat T8_TRAILER.md §2). Peta S4 = skema ilustrasi (berlabel).
 """
 from pathlib import Path
@@ -15,23 +15,11 @@ from pathlib import Path
 from manim import *
 import numpy as np
 
-from mui_base import *
-from cabai import (teks, kartu_tag, label_pojok, sumber, cabai_ikon, bibit_ikon, hujan_ikon, bulan_ikon,
-                   grafik, penawaran, permintaan, jaring)
+from mui import *
 
 
 class TrailerVO(SceneVO):
     EPISODE = "trailer"
-
-    def efek(self, nama, gain=-10):
-        p = Path("sfx", f"{nama}.mp3")
-        if PAKAI_SUARA and p.exists():
-            self.add_sound(str(p), gain=gain)
-
-    def ganti(self, keluar, *masuk, rt_keluar=0.4, rt=1.0, suara=True):
-        if suara:
-            self.efek("whoosh", gain=-16)
-        super().ganti(keluar, *masuk, rt_keluar=rt_keluar, rt=rt)
 
 
 # ---------- ikon baru (geometri sendiri) ----------
@@ -408,7 +396,7 @@ class S7Akhir(SceneDiam):
 
 
 class Thumbnail(Scene):
-    """Render gambar diam: uv run manim -qh -s trailer.py Thumbnail"""
+    """Render gambar diam: uv run manim -qh -s episodes/trailer/trailer.py Thumbnail"""
 
     def construct(self):
         ik = VGroup(nyamuk_ikon(1.0).scale_to_fit_width(2.2), cabai_ikon(0.6).scale_to_fit_height(1.6),

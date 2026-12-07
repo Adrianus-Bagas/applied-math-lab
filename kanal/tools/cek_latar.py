@@ -1,6 +1,6 @@
 """Ukur kecerahan latar video per frame (pojok kiri atas & kanan bawah) dan laporkan lonjakannya.
 
-Pakai:  uv run python cek_latar.py keluaran/dbd/dbd.mp4
+Pakai:  uv run python tools/cek_latar.py keluaran/dbd/dbd.mp4
 Latar #0F172A seharusnya stabil (Y ≈ 35–36). Rentang waktu dengan selisih > AMBANG dicetak,
 beserta apakah perubahan terjadi bertahap (kompresi) atau mendadak (sambungan scene / kedip).
 """

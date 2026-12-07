@@ -1,20 +1,21 @@
 """T5 — Ada Matematikanya #1: Kenapa DBD melonjak saat musim hujan? (S1–S8)
 
-Audio & timing : vo/dbd/S1.wav … S8.wav + vo/dbd/cues.json (hasil jeda_vo.py dbd)
-Draf           : uv run manim -ql dbd.py S1Hook            (480p15, suara ikut)
-Episode        : ./produksi.sh episode dbd "S1Hook S2Rantai S3AmbangR S4Faktor S5Hujan S6Batas S7PetaMateri S8Penutup S9Pustaka"
-Shorts         : ./produksi.sh shorts dbd S5Hujan
+Audio & timing : vo/dbd/S1.wav … S8.wav + episodes/dbd/cues.json (hasil jeda_vo.py dbd)
+Draf           : uv run manim -ql episodes/dbd/dbd.py S1Hook            (480p15, suara ikut)
+Episode        : tools/produksi.sh episode dbd "S1Hook S2Rantai S3AmbangR S4Faktor S5Hujan S6Batas S7PetaMateri S8Penutup S9Pustaka"
+Shorts         : tools/produksi.sh shorts dbd S5Hujan
 
-Komentar di samping self.ke(i) = awal kalimat ke-i di naskah/dbd.txt.
+Komentar di samping self.ke(i) = awal kalimat ke-i di episodes/dbd/naskah.txt.
 """
 from manim import *
 import numpy as np
 
-from mui_base import *
+from mui import *
 
 
 class DbdVO(SceneVO):
     EPISODE = "dbd"
+    WHOOSH = False
 
 
 # ---------- utilitas episode ----------
@@ -435,7 +436,7 @@ class S5Hujan(DbdVO):
 
 class S5Shorts(S5Hujan):
     """Shorts 9:16: pembuka baru (2 kalimat) + S5 kalimat 6–17 + penutup pertanyaan (2 kalimat).
-    Audio & cues dari gabung_shorts.py. Render: ./produksi.sh shorts dbd S5Shorts"""
+    Audio & cues dari gabung_shorts.py. Render: tools/produksi.sh shorts dbd S5Shorts"""
     KODE = "S5Shorts"
     GESER = -3  # kalimat S5 ke-6 = kalimat ke-3 Shorts
 
@@ -713,7 +714,7 @@ class S8Penutup(DbdVO):
 
 
 class Thumbnail(Scene):
-    """Thumbnail 16:9. Render gambar diam: uv run manim -qh -s dbd.py Thumbnail
+    """Thumbnail 16:9. Render gambar diam: uv run manim -qh -s episodes/dbd/dbd.py Thumbnail
     → media/images/dbd/Thumbnail_ManimCE_*.png (1920×1080; YouTube menerima ≥1280×720)."""
 
     def construct(self):

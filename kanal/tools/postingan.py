@@ -1,13 +1,13 @@
 """Gambar postingan YouTube (1:1, 1080×1080) — Matematika untuk Indonesia.
 
 Satu kelas = satu gambar. Render (PNG di media/images/postingan/):
-    uv run manim -qh -s -r 1080,1080 postingan.py PostDBD
+    uv run manim -qh -s -r 1080,1080 tools/postingan.py PostDBD
 
 Struktur:
     PostinganBase  → kepala (serial + label), pertanyaan, area isi, kartu jawaban, kaki
     Post<Topik>    → isi atribut teks + override isi() untuk visual khusus topik
 
-Warna & font: samakan dengan mui_base.py bila berbeda (cukup ubah blok TEMA).
+Warna & font: samakan dengan mui/base.py bila berbeda (cukup ubah blok TEMA).
 """
 
 from manim import *

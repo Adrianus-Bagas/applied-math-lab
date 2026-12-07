@@ -1,13 +1,13 @@
 """T7 — Ada Matematikanya #2: Harga cabai (S1–S10 + Shorts + Thumbnail)
 
-Audio & timing : vo/cabai/S1.wav … S9.wav + vo/cabai/cues.json (hasil jeda_vo.py cabai)
+Audio & timing : vo/cabai/S1.wav … S9.wav + episodes/cabai/cues.json (hasil jeda_vo.py cabai)
 Efek suara     : sfx/pop.mp3, sfx/whoosh.mp3, sfx/kartu.mp3 (opsional; dilewati bila tidak ada)
-Draf           : uv run manim -ql cabai.py S5Cobweb
-Episode        : ./produksi.sh episode cabai "S1Hook S2Pasokan S3Kurva S4Jeda S5Cobweb S6Stabil S7Batas S8PetaMateri S9Penutup S10Pustaka"
-Shorts (9:16)  : uv run manim -qh -r 1080,1920 cabai.py ShortsCabai   (audio dipotong otomatis dari S4 + S5)
-Thumbnail      : uv run manim -qh -s cabai.py Thumbnail
+Draf           : uv run manim -ql episodes/cabai/cabai.py S5Cobweb
+Episode        : tools/produksi.sh episode cabai "S1Hook S2Pasokan S3Kurva S4Jeda S5Cobweb S6Stabil S7Batas S8PetaMateri S9Penutup S10Pustaka"
+Shorts (9:16)  : uv run manim -qh -r 1080,1920 episodes/cabai/cabai.py ShortsCabai   (audio dipotong otomatis dari S4 + S5)
+Thumbnail      : uv run manim -qh -s episodes/cabai/cabai.py Thumbnail
 
-Komentar di samping self.ke(i) = awal kalimat ke-i di naskah/cabai.txt (FINAL v0.2; S3 = 19 kalimat).
+Komentar di samping self.ke(i) = awal kalimat ke-i di episodes/cabai/naskah.txt (FINAL v0.2; S3 = 19 kalimat).
 Semua kurva & jaring laba-laba = ILUSTRASI (berlabel di layar). Angka harga = BPS (lihat T7_CABAI.md §3).
 """
 import json
@@ -17,149 +17,20 @@ from pathlib import Path
 from manim import *
 import numpy as np
 
-from mui_base import *
-
-# Render 9:16 (-r 1080,1920): Manim tidak menyesuaikan lebar frame, jadi disetel di sini (tinggi tetap 8).
-if PORTRAIT:
-    config.frame_width = config.frame_height * config.pixel_width / config.pixel_height
+from mui import *
 
 
 class CabaiVO(SceneVO):
     EPISODE = "cabai"
 
-    def efek(self, nama, gain=-10):
-        p = Path("sfx", f"{nama}.mp3")
-        if PAKAI_SUARA and p.exists():
-            self.add_sound(str(p), gain=gain)
-
-    def ganti(self, keluar, *masuk, rt_keluar=0.4, rt=1.0, suara=True):
-        if suara:
-            self.efek("whoosh", gain=-16)
-        super().ganti(keluar, *masuk, rt_keluar=rt_keluar, rt=rt)
-
 
 # ---------- utilitas episode ----------
-def teks(s, size=28, color=TXT, lebar=0.9):
-    return pas_layar(Text(s, font_size=size, color=color, line_spacing=0.8), lebar=lebar)
-
-
-def kartu_tag(tag, isi, color, w=10.0, size=28):
-    isi_t = Text(isi, font_size=size, color=TXT, line_spacing=0.8)
-    if isi_t.width > w * 0.9:
-        isi_t.scale_to_fit_width(w * 0.9)
-    kotak = RoundedRectangle(corner_radius=0.15, width=w, height=isi_t.height + 0.85,
-                             color=color, stroke_width=3)
-    tag_t = Text(tag, font_size=18, color=color, weight=BOLD)
-    tag_t.move_to(kotak.get_corner(UL) + np.array([tag_t.width / 2 + 0.2, -0.22, 0]))
-    isi_t.move_to(kotak).shift(DOWN * 0.12)
-    return VGroup(kotak, tag_t, isi_t)
-
-
-def label_pojok(s, color=MUTED, size=20):
-    return Text(s, font_size=size, color=color).to_corner(UR, buff=0.25)
-
-
-def sumber(s, size=18):
-    return Text(s, font_size=size, color=MUTED).to_corner(DR, buff=0.25)
 
 
 # ---------- ikon ----------
-def cabai_ikon(s=1.0, tegak=True):
-    """Cabai merah: badan meruncing & melengkung, kilap, kelopak & tangkai hijau.
-    tegak=True: tangkai di atas, ujung runcing ke bawah (tinggi ±2 × s); False: mendatar (lebar ±2 × s)."""
-    t = np.linspace(0, 1, 60)
-    c = np.stack([2.2 * t, -0.75 * t ** 2.3], axis=1)               # garis tengah melengkung ke bawah
-    d = np.gradient(c, axis=0)
-    d /= np.linalg.norm(d, axis=1)[:, None]
-    n = np.stack([-d[:, 1], d[:, 0]], axis=1)
-    w = 0.30 * np.clip(t / 0.06, 0, 1) ** 0.5 * (1 - t) ** 0.75 + 0.012  # bahu membulat → ujung runcing
-    tepi = np.vstack([c + n * w[:, None], (c - n * w[:, None])[::-1]])
-    titik = [np.array([x, y, 0.0]) for x, y in tepi]
-    badan = Polygon(*titik, color=MERAH, fill_opacity=1, stroke_color="#B91C1C", stroke_width=3 * s)
-    k = slice(8, 35)
-    kilap = VMobject(stroke_color=WHITE, stroke_opacity=0.4, stroke_width=5 * s)
-    kilap.set_points_smoothly([np.array([x, y, 0.0]) for x, y in c[k] + n[k] * w[k, None] * 0.45])
-    tutup = Ellipse(width=0.22, height=0.66, color=HIJAU, fill_opacity=1, stroke_width=0).move_to([-0.03, 0, 0])
-    kelopak = VGroup(*[Polygon([-0.02, a + 0.09, 0], [0.22, a * 0.6, 0], [-0.02, a - 0.09, 0],
-                               color="#16A34A", fill_opacity=1, stroke_width=0) for a in (0.22, 0.0, -0.22)])
-    tangkai = CubicBezier([-0.1, 0, 0], [-0.4, 0.05, 0], [-0.45, 0.35, 0], [-0.3, 0.55, 0],
-                          color=HIJAU, stroke_width=10 * s)
-    g = VGroup(tangkai, badan, kilap, tutup, kelopak)
-    if tegak:
-        g.rotate(-PI / 2, about_point=ORIGIN)
-    return g.scale(0.7 * s).move_to(ORIGIN)
-
-
-def bibit_ikon(s=1.0):
-    batang = Line(DOWN * 0.45 * s, UP * 0.2 * s, color=HIJAU, stroke_width=6 * s)
-    d1 = Ellipse(width=0.5 * s, height=0.22 * s, color=HIJAU, fill_opacity=1, stroke_width=0).rotate(0.5)
-    d2 = d1.copy().rotate(-1.0)
-    d1.move_to(UP * 0.25 * s + LEFT * 0.2 * s)
-    d2.move_to(UP * 0.25 * s + RIGHT * 0.2 * s)
-    return VGroup(batang, d1, d2)
-
-
-def hujan_ikon(s=1.0):
-    awan = VGroup(Circle(0.35 * s).shift(LEFT * 0.38 * s), Circle(0.45 * s).shift(UP * 0.15 * s),
-                  Circle(0.35 * s).shift(RIGHT * 0.4 * s))
-    awan.set_fill(MUTED, 1).set_stroke(width=0)
-    tetes = VGroup(*[Line(UP * 0.15 * s, DOWN * 0.15 * s, color=BIRU, stroke_width=5).move_to([x * s, -0.62 * s, 0])
-                     for x in (-0.4, 0.0, 0.4)])
-    return VGroup(awan, tetes)
-
-
-def bulan_ikon(s=1.0):
-    return Difference(Circle(radius=0.5 * s), Circle(radius=0.45 * s).shift(RIGHT * 0.28 * s + UP * 0.12 * s),
-                      color=KUNING, fill_opacity=1, stroke_width=0)
 
 
 # ---------- grafik penawaran–permintaan (ILUSTRASI) ----------
-def grafik(x_len=6.0, y_len=5.2, size=20):
-    ax = Axes(x_range=[0, 10, 1], y_range=[0, 10, 1], x_length=x_len, y_length=y_len,
-              axis_config={"color": MUTED, "include_ticks": False})
-    lx = Text("jumlah cabai", font_size=size, color=MUTED).next_to(ax.x_axis, DOWN, buff=0.15).align_to(ax.x_axis, RIGHT)
-    ly = Text("harga", font_size=size, color=MUTED).next_to(ax.y_axis, UP, buff=0.1).align_to(ax.y_axis, LEFT)
-    return ax, VGroup(lx, ly)
-
-
-def penawaran(ax, s=0.9, geser=0.0, color=BIRU):
-    """Garis penawaran P = s·Q + geser (geser > 0 = pasokan berkurang, garis ke kiri)."""
-    q_maks = min(10.0, (10.0 - geser) / s)
-    return ax.plot(lambda q: s * q + geser, x_range=[0, q_maks], color=color, stroke_width=4)
-
-
-def permintaan(ax, a=10.0, b=1.0, color=HIJAU):
-    """Garis permintaan P = a − b·Q, dipotong agar tetap di dalam sumbu."""
-    q0, q1 = max(0.0, (a - 10.0) / b), min(10.0, a / b)
-    return ax.plot(lambda q: a - b * q, x_range=[q0, q1], color=color, stroke_width=4)
-
-
-def garis_harga(ax, q, p, color):
-    return VGroup(DashedLine(ax.c2p(0, p), ax.c2p(q, p), color=color, stroke_width=2),
-                  Dot(ax.c2p(q, p), color=color, radius=0.08))
-
-
-def jaring(ax, a, b, s, p0, n, color=KUNING, sw=3):
-    """Langkah cobweb: harga P → petani menanam → panen Q = P/s (garis penawaran)
-    → harga baru P' = a − bQ (garis permintaan). Mengembalikan [(mendatar, tegak), ...]."""
-    seg, p, q_lalu = [], p0, (a - p0) / b
-    for _ in range(n):
-        q = p / s
-        p_baru = a - b * q
-        h = Line(ax.c2p(q_lalu, p), ax.c2p(q, p), color=color, stroke_width=sw)
-        v = Line(ax.c2p(q, p), ax.c2p(q, p_baru), color=color, stroke_width=sw)
-        seg.append((h, v))
-        p, q_lalu = p_baru, q
-    return seg
-
-
-def panel_jaring(a, b, s, p0, n, x_len, y_len, warna_d):
-    ax, lab = grafik(x_len, y_len, size=16)
-    S = penawaran(ax, s)
-    D = permintaan(ax, a, b, warna_d)
-    seg = jaring(ax, a, b, s, p0, n)
-    jar = VGroup(*[m for hv in seg for m in hv])
-    return VGroup(ax, lab, S, D), jar
 
 
 # ---------- scene ----------
@@ -802,21 +673,21 @@ class S10Pustaka(SceneDiam):
 
 class ShortsCabai(CabaiVO):
     """Shorts 9:16 (±50 dtk) = potongan VO S4 kalimat 3–6 + S5 kalimat 9–15, lalu kartu penutup tanpa VO.
-    Render: uv run manim -qh -r 1080,1920 cabai.py ShortsCabai"""
+    Render: uv run manim -qh -r 1080,1920 episodes/cabai/cabai.py ShortsCabai"""
     KODE = "SHORTS"
     EKOR = 4.0
     A, B, S, P0 = S5Cobweb.A, S5Cobweb.B, S5Cobweb.S, S5Cobweb.P0
 
     def cues(self):
-        d = json.loads(Path("vo", self.EPISODE, "cues.json").read_text())
+        d = json.loads(jalur.cues(self.EPISODE).read_text())
         s4, s5 = d["S4"], d["S5"]
         a0, a1 = s4["kalimat"][2], s4["total"]
         b0, b1 = s5["kalimat"][8], s5["kalimat"][15]
         self.potong = (a0, a1, b0, b1)
         kal = [k - a0 for k in s4["kalimat"][2:]] + [k - b0 + (a1 - a0) for k in s5["kalimat"][8:15]]
         total = (a1 - a0) + (b1 - b0)
-        # entri komposit untuk srt_naskah.py: uv run python srt_naskah.py cabai "ShortsCabai" <out.srt> 1920p60
-        p = Path("vo", self.EPISODE, "cues.json")
+        # entri komposit untuk srt_naskah.py: uv run python tools/srt_naskah.py cabai "ShortsCabai" <out.srt> 1920p60
+        p = jalur.cues(self.EPISODE)
         d["ShortsCabai"] = {"susunan": [["S4", 3, 6], ["S5", 9, 15]], "kalimat": [round(k, 2) for k in kal],
                             "total": round(total, 2), "jeda": s4["jeda"][2:] + s5["jeda"][8:15]}
         p.write_text(json.dumps(d, indent=1))
@@ -827,7 +698,7 @@ class ShortsCabai(CabaiVO):
         self.kal, self.total = self.cues()
         if PAKAI_SUARA:
             a0, a1, b0, b1 = self.potong
-            vo = Path("vo", self.EPISODE)
+            vo = jalur.vo(self.EPISODE)
             out = vo / "SHORTS.wav"
             f = (f"[0:a]atrim=start={a0}:end={a1},asetpts=PTS-STARTPTS[x];"
                  f"[1:a]atrim=start={b0}:end={b1},asetpts=PTS-STARTPTS[y];[x][y]concat=n=2:v=0:a=1[o]")
@@ -911,7 +782,7 @@ class ShortsCabai(CabaiVO):
 
 
 class Thumbnail(Scene):
-    """Render gambar diam: uv run manim -qh -s cabai.py Thumbnail"""
+    """Render gambar diam: uv run manim -qh -s episodes/cabai/cabai.py Thumbnail"""
 
     def construct(self):
         ax, lab = grafik(6.2, 5.6, size=22)

@@ -1,18 +1,18 @@
 """Sisipkan jeda di akhir kalimat VO (kecepatan bicara tidak diubah) dan catat waktu mulai tiap kalimat.
 
 Pakai:
-    uv run python jeda_vo.py dbd          # semua scene di naskah/dbd.txt
-    uv run python jeda_vo.py dbd S5 S6    # scene tertentu saja
-    uv run python jeda_vo.py dbd --db -30 # ambang hening lebih longgar bila kalimat tidak terdeteksi
+    uv run python tools/jeda_vo.py dbd          # semua scene di episodes/dbd/naskah.txt
+    uv run python tools/jeda_vo.py dbd S5 S6    # scene tertentu saja
+    uv run python tools/jeda_vo.py dbd --db -30 # ambang hening lebih longgar bila kalimat tidak terdeteksi
 
 Masukan:
-    naskah/<ep>.txt          blok "## S1" berisi naskah VO. Penanda [+1.0] setelah kalimat
+    episodes/<ep>/naskah.txt blok "## S1" berisi naskah VO. Penanda [+1.0] setelah kalimat
                              = jeda khusus (detik). Tanpa penanda: 0,3 dtk; kalimat tanya 0,6 dtk;
                              kalimat terakhir (ekor) 1,0 dtk.
     vo/<ep>/mentah/S1.mp3    take terpilih dari ElevenLabs (mp3/wav).
 Keluaran:
     vo/<ep>/S1.wav …         audio berjeda
-    vo/<ep>/cues.json        waktu mulai tiap kalimat; dibaca otomatis oleh mui_base.SceneVO
+    episodes/<ep>/cues.json  waktu mulai tiap kalimat; dibaca otomatis oleh mui.SceneVO (di git)
 
 Batas kalimat: faster-whisper memberi timestamp per kata (di-cache ke mentah/S1.kata.json), kata
 dicocokkan dengan naskah (difflib), lalu potongan diletakkan di tengah hening (silencedetect) yang
@@ -25,6 +25,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+from mui import jalur
 
 HEAD, BAWAAN, TANYA, EKOR = 0.3, 0.3, 0.6, 1.0
 SR = 44100
@@ -128,7 +130,7 @@ def batas_kalimat(kal, kata):
 
 
 def proses(ep, kode, kal, db, d, model, paksa=False):
-    mentah = sorted(p for p in Path(f"vo/{ep}/mentah").glob(f"{kode}.*") if not p.name.endswith(".json"))
+    mentah = sorted(p for p in jalur.mentah(ep).glob(f"{kode}.*") if not p.name.endswith(".json"))
     if not mentah:
         sys.exit(f"{kode}: berkas vo/{ep}/mentah/{kode}.mp3 tidak ada")
     src = mentah[0]
@@ -174,7 +176,7 @@ def proses(ep, kode, kal, db, d, model, paksa=False):
             t += kal[i][1]
     filt.append("".join(label) + f"concat=n={len(label)}:v=0:a=1[out]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-filter_complex", ";".join(filt),
-                    "-map", "[out]", "-ac", "1", "-ar", str(SR), f"vo/{ep}/{kode}.wav"], check=True)
+                    "-map", "[out]", "-ac", "1", "-ar", str(SR), str(jalur.vo(ep) / f"{kode}.wav")], check=True)
 
     print(f"\n{kode}: {dur:.2f} → {t:.2f} dtk · {n} kalimat")
     for i, (teks, jeda) in enumerate(kal):
@@ -194,18 +196,18 @@ def main():
     p.add_argument("--model", default="small", help="model faster-whisper untuk timestamp kata (bawaan small)")
     a = p.parse_args()
 
-    naskah = baca_naskah(f"naskah/{a.episode}.txt")
+    naskah = baca_naskah(jalur.naskah(a.episode))
     target = a.scene or list(naskah)
-    path_cues = Path(f"vo/{a.episode}/cues.json")
+    path_cues = jalur.cues(a.episode)
     cues = json.loads(path_cues.read_text()) if path_cues.exists() else {}
     for kode in target:
-        ada = [p for p in Path(f"vo/{a.episode}/mentah").glob(f"{kode}.*") if not p.name.endswith(".json")]
+        ada = [p for p in jalur.mentah(a.episode).glob(f"{kode}.*") if not p.name.endswith(".json")]
         if not a.scene and not ada:
             print(f"\n{kode}: dilewati (belum ada vo/{a.episode}/mentah/{kode}.mp3)")
             continue
         cues[kode] = proses(a.episode, kode, naskah[kode], a.db, a.d, a.model, a.paksa)
     path_cues.write_text(json.dumps(cues, indent=1))
-    print(f"\nTersimpan: vo/{a.episode}/*.wav + {path_cues}")
+    print(f"\nTersimpan: {jalur.vo(a.episode)}/*.wav + {path_cues}")
 
 
 if __name__ == "__main__":
