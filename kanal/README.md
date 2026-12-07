@@ -25,6 +25,7 @@ uv run manim -ql episodes/<ep>/<ep>.py S1Hook             # draf satu scene
 tools/produksi.sh episode <ep> "S1Hook S2… S9Pustaka"     # render final + gabung + .srt
 tools/produksi.sh shorts <ep> Shorts<Ep>                  # Shorts 9:16
 tools/produksi.sh bakar <ep> Shorts<Ep>                   # tanam subtitle Shorts
+tools/arsip.sh naik <ep>                                  # aset -> gdrive:MUI/<ep>/ (turun: ambil vo/)
 ```
 
 ## Episode baru
