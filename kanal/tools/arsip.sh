@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Arsip aset episode <-> Google Drive (T9a-D08). Butuh remote rclone "gdrive" (scope drive.file).
+# Arsip aset episode <-> Google Drive (T9a-D08). Thumbnail & postingan = PNG hasil Manim di media/images/. Butuh remote rclone "gdrive" (scope drive.file).
 #
 #   tools/arsip.sh naik  <ep>   unggah vo/, keluaran/, naskah, gambar postingan -> gdrive:MUI/<ep>/
 #   tools/arsip.sh turun <ep>   ambil vo/<ep>/ dari Drive (untuk render di VPS)
@@ -23,7 +23,8 @@ case "$AKSI" in
     done
     [[ -d media/images/postingan ]] && rclone copy media/images/postingan "$D/postingan" \
       --ignore-case --include "Post${EP}_*.png" "${OPS[@]}"
-    [[ -d "thumbnail/$EP" ]] && rclone copy "thumbnail/$EP" "$D/thumbnail" "${OPS[@]}"
+    [[ -d "media/images/$EP" ]] && rclone copy "media/images/$EP" "$D/thumbnail" \
+      --include "Thumbnail*.png" "${OPS[@]}"
     rclone size "$D"
     ;;
   turun)
