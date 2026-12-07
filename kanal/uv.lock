@@ -591,8 +591,12 @@ name = "mui-anim"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "faster-whisper" },
     { name = "manim" },
+]
+
+[package.optional-dependencies]
+whisper = [
+    { name = "faster-whisper" },
     { name = "nvidia-cublas-cu12" },
     { name = "nvidia-cudnn-cu12", version = "9.28.1.4", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'win32'" },
     { name = "nvidia-cudnn-cu12", version = "9.29.0.40", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32'" },
@@ -600,11 +604,12 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "faster-whisper", specifier = ">=1.2.1" },
+    { name = "faster-whisper", marker = "extra == 'whisper'", specifier = ">=1.2.1" },
     { name = "manim", specifier = ">=0.22.1" },
-    { name = "nvidia-cublas-cu12", specifier = ">=12.9.3.13" },
-    { name = "nvidia-cudnn-cu12", specifier = "==9.*" },
+    { name = "nvidia-cublas-cu12", marker = "extra == 'whisper'", specifier = ">=12.9.3.13" },
+    { name = "nvidia-cudnn-cu12", marker = "extra == 'whisper'", specifier = "==9.*" },
 ]
+provides-extras = ["whisper"]
 
 [[package]]
 name = "networkx"

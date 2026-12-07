@@ -16,7 +16,8 @@ media/          cache Manim                                      (lokal)
 ## Perintah (dari akar repo)
 
 ```bash
-uv sync                                                   # sekali: pasang Manim + paket mui
+uv sync                                                   # sekali: Manim + paket mui (VPS)
+uv sync --extra whisper                                   # laptop: + faster-whisper/CUDA
 uv run python tools/jeda_vo.py <ep>                       # audio berjeda + episodes/<ep>/cues.json
 uv run python tools/cek_timing.py <ep>                    # cek timing (tanpa render)
 uv run python tools/cek_timing.py <ep> --layar            # + cek batas layar (Manim --dry_run)

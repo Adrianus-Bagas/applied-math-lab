@@ -8,8 +8,14 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "faster-whisper>=1.2.1",
     "manim>=0.22.1",
+]
+
+[project.optional-dependencies]
+# Transkripsi Whisper + CUDA: hanya laptop (GPU). VPS cukup `uv sync`.
+# Laptop: `uv sync --extra whisper`
+whisper = [
+    "faster-whisper>=1.2.1",
     "nvidia-cublas-cu12>=12.9.3.13",
     "nvidia-cudnn-cu12==9.*",
 ]
