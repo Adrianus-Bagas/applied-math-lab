@@ -1,0 +1,25 @@
+[project]
+name = "mui-anim"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Adrianus-Bagas", email = "bagasadrianus80@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "faster-whisper>=1.2.1",
+    "manim>=0.22.1",
+    "nvidia-cublas-cu12>=12.9.3.13",
+    "nvidia-cudnn-cu12==9.*",
+]
+
+[project.scripts]
+mui-anim = "mui_anim:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
