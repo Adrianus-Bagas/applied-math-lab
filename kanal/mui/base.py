@@ -60,6 +60,16 @@ def pas_layar(mob, lebar=0.9, tinggi=0.6):
     return mob
 
 
+def di_atas_zona_bawah(mob, jarak=0.1):
+    """Shorts: perkecil objek (bertumpu di tepi atasnya) agar tidak masuk zona 20% bawah layar. Di 16:9 tidak berbuat apa-apa."""
+    if not PORTRAIT:
+        return mob
+    batas = -config.frame_height / 2 + ZONA_BAWAH_PORTRAIT * config.frame_height + jarak
+    if mob.get_bottom()[1] < batas < mob.get_top()[1]:
+        mob.scale((mob.get_top()[1] - batas) / mob.height, about_edge=UP)
+    return mob
+
+
 def zona(atas_mob, bawah_mob, jarak=0.25):
     """Zona aman vertikal di antara dua objek → (y_atas, y_bawah, y_tengah, tinggi)."""
     atas = atas_mob.get_bottom()[1] - jarak

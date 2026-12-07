@@ -723,6 +723,7 @@ class ShortsCabai(CabaiVO):
         nanti = Text("dijual 3 bulan lagi:\nharga ?", font_size=24, color=KUNING, line_spacing=0.8)
         VGroup(hari, nanti).arrange(DOWN, buff=0.4, aligned_edge=LEFT).next_to(l_br, DOWN, buff=0.6)
         pas_layar(VGroup(hari, nanti), lebar=0.9)
+        di_atas_zona_bawah(VGroup(hari, nanti))
         bag1 = VGroup(rel, bibit, panen, br, l_br, hari, nanti)
 
         # bagian 2: jaring laba-laba — keterangan di ATAS grafik, grafik di atas zona UI Shorts (bawah ±20%)
@@ -737,6 +738,7 @@ class ShortsCabai(CabaiVO):
                 cap("harga anjlok", MERAH), cap("tanam dikurangi", HIJAU), cap("harga melonjak lagi", KUNING)]
         ax, lab = grafik(W * 0.75, W * 0.62, size=18)
         VGroup(ax, lab).next_to(caps[0], DOWN, buff=0.45).set_x(0)
+        di_atas_zona_bawah(VGroup(ax, lab))   # T10a: --layar menemukan grafik masuk zona 20% bawah
         Sg = penawaran(ax, self.S)
         Dg = permintaan(ax, self.A, self.B, MERAH)
         seg = jaring(ax, self.A, self.B, self.S, self.P0, 5)
