@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Runner pipeline MUI (T10c). Satu-satunya pintu masuk untuk Hermes:
+#   sudo -u mui /home/mui/mui-anim/pipeline/jalan.sh <perintah> [ep] [arg]
+#
+#   status  <ep>             tampilkan ~/status/<ep>.yaml
+#   tandai  <ep> <tahap>     set tahap mesin status (gerbang manual)
+#   draf    <ep> [Scene]     git pull + VO dari Drive -> cek_timing --layar -> -ql per scene -> klip ke Telegram
+#   final   <ep>             antrekan render final (diproses cron _malam)
+#   batal   <ep>             keluarkan dari antrean
+#   antrean                  daftar antrean malam
+#   _malam                   (cron) -qh + Shorts + thumbnail -> Drive -> tautan ke Telegram -> bersihkan
+#
+# Semua argumen divalidasi (daftar putih). Job berat jalan di latar, satu per satu (flock).
+# Rahasia di /home/mui/mui-anim/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+set -euo pipefail
+umask 077
+export HOME=/home/mui TZ=Asia/Jakarta
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+REPO="$HOME/mui-anim"; STATUS="$HOME/status"; ANTRE="$HOME/antrean"; LOG="$HOME/log"
+KUNCI="$HOME/.pipeline.lock"
+TAHAP_SAH="ide lds naskah verifikasi vo animasi render_draf qa render_final paket unggah"
+mkdir -p "$STATUS" "$ANTRE" "$LOG"
+cd "$REPO"
+[[ -f .env ]] && { set -a; source .env; set +a; }
+
+# ---------- validasi ----------
+tolak() { echo "DITOLAK: $*" >&2; exit 2; }
+CMD="${1:-}"; EP="${2:-}"; ARG="${3:-}"
+cek_ep() {
+  [[ "$EP" =~ ^[a-z][a-z0-9_]{1,30}$ ]] || tolak "nama episode tidak sah"
+  [[ -f "episodes/$EP/$EP.py" ]] || tolak "episodes/$EP/$EP.py tidak ada"
+  PY="episodes/$EP/$EP.py"
+}
+daftar_scene() { grep -oP '^class \KS[0-9]+\w*(?=\()' "$PY" | grep -v Shorts | sort -t S -k2,2n || true; }
+daftar_shorts() { grep -oP '^class \K\w*Shorts\w*(?=\()' "$PY" || true; }
+
+# ---------- Telegram & status ----------
+tg() { curl -sS --max-time 300 -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:?}/$@"; }
+tg_pesan() { tg sendMessage --form-string "chat_id=${TELEGRAM_CHAT_ID:?}" --form-string "text=$1"; }
+tg_video() { tg sendVideo --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "caption=$2" \
+  --form-string supports_streaming=true -F "video=@$1"; }
+status_set() {
+  local f="$STATUS/$EP.yaml"
+  printf 'episode: %s\ntahap: %s\ndiperbarui: %s\ncatatan: "%s"\n' \
+    "$EP" "$1" "$(date -Iseconds)" "${2:-}" > "$f"
+  rclone copyto "$f" "gdrive:MUI/$EP/status.yaml" -q || true
+}
+gagal() {
+  tg_pesan "❌ $CMD $EP gagal (baris $1). Potongan log:
+$(tail -n 25 "${MUI_LOG:-/dev/null}" 2>/dev/null)" || true
+}
+latar() {  # lepas dari sesi Hermes; hasil dikirim ke Telegram
+  local log="$LOG/$(date +%Y%m%d-%H%M%S)-$1-$EP.log"
+  MUI_LOG="$log" setsid nohup "$0" "_$1" "$EP" "$ARG" > "$log" 2>&1 < /dev/null &
+  echo "Dimulai: $1 $EP ${ARG} — hasil dikirim ke Telegram (log $log)"
+}
+tarik() {
+  git pull --ff-only -q
+  uv sync -q
+  tools/arsip.sh turun "$EP"
+}
+drive_url() {
+  rclone lsjson --stat "gdrive:MUI/$EP/$1" | python3 -c 'import json,sys;print("https://drive.google.com/drive/folders/"+json.load(sys.stdin)["ID"])'
+}
+
+# ---------- tahap ----------
+case "$CMD" in
+  status) cek_ep; cat "$STATUS/$EP.yaml" 2>/dev/null || echo "belum ada status untuk $EP" ;;
+  tandai)
+    cek_ep; [[ " $TAHAP_SAH " == *" $ARG "* ]] || tolak "tahap: $TAHAP_SAH"
+    status_set "$ARG" "ditandai manual"; echo "$EP -> $ARG" ;;
+  draf)
+    cek_ep
+    if [[ -n "$ARG" ]]; then
+      [[ "$ARG" =~ ^[A-Za-z][A-Za-z0-9_]{1,40}$ ]] && grep -q "^class $ARG(" "$PY" || tolak "scene tidak ada di $PY"
+    fi
+    latar draf ;;
+  final) cek_ep; touch "$ANTRE/$EP"; status_set render_final "antre malam"; echo "$EP masuk antrean malam" ;;
+  batal) cek_ep; rm -f "$ANTRE/$EP"; echo "$EP keluar dari antrean" ;;
+  antrean) ls -1 "$ANTRE" 2>/dev/null || true ;;
+
+  _draf)
+    cek_ep; trap 'gagal $LINENO' ERR
+    exec 9>"$KUNCI"; flock -n 9 || { tg_pesan "⏳ Ada job lain berjalan; draf $EP dibatalkan."; exit 1; }
+    status_set render_draf "$ARG"
+    tarik
+    if [[ -z "$ARG" ]]; then
+      tg_pesan "🔎 cek_timing $EP --layar:
+$(uv run python tools/cek_timing.py "$EP" --layar 2>&1 | tail -n 30)"
+      SC=$(daftar_scene)
+    else SC="$ARG"; fi
+    for s in $SC; do
+      uv run manim -ql --progress_bar none "$PY" "$s"
+      f=$(ls -t media/videos/"$EP"/*/"$s".mp4 | head -1)
+      tg_video "$f" "$EP · $s (draf -ql)"
+    done
+    status_set qa
+    tg_pesan "✅ Draf $EP selesai. Revisi → kode di laptop + push, lalu 'draf $EP <Scene>'. Lolos QA → 'final $EP'." ;;
+
+  _malam)
+    exec 9>"$KUNCI"; flock 9
+    for f in "$ANTRE"/*; do
+      [[ -e "$f" ]] || continue
+      e=$(basename "$f"); rm -f "$f"
+      l="$LOG/$(date +%Y%m%d-%H%M%S)-final-$e.log"
+      MUI_LOG="$l" nice -n 19 "$0" _final "$e" > "$l" 2>&1 || true
+    done ;;
+  _final)
+    cek_ep; trap 'gagal $LINENO' ERR
+    tg_pesan "🌙 Render final $EP dimulai."
+    tarik
+    tools/produksi.sh episode "$EP" "$(daftar_scene | tr '\n' ' ')"
+    for s in $(daftar_shorts); do
+      tools/produksi.sh shorts "$EP" "$s"
+      tools/produksi.sh bakar "$EP" "$s"
+    done
+    grep -q '^class Thumbnail(' "$PY" && uv run manim -qh -s --progress_bar none "$PY" Thumbnail
+    dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "keluaran/$EP/$EP.mp4" | awk '{printf "%d:%02d", $1/60, $1%60}')
+    tools/arsip.sh naik "$EP"
+    url=$(drive_url render)
+    rm -rf "media/videos/$EP" "media/images/$EP" "keluaran/$EP" "vo/$EP"
+    status_set paket "final $dur"
+    tg_pesan "✅ Final $EP ($dur) + Shorts + thumbnail di Drive:
+$url
+Berikutnya: paket unggah + postingan." ;;
+
+  *) tolak "perintah: status|tandai|draf|final|batal|antrean" ;;
+esac
