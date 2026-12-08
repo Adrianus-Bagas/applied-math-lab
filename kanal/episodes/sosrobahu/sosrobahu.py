@@ -193,7 +193,7 @@ class S2Konteks(SosrobahuVO):
         lb_c = Text("Cawang", font_size=28, color=TXT).next_to(cawang, DOWN, buff=0.2)
         lb_p = Text("Tanjung Priok", font_size=28, color=TXT).next_to(priok, UP, buff=0.2)
         lb_r = Text("tol layang di atas Jl. A. Yani (By Pass)", font_size=26, color=KUNING)
-        lb_r.next_to(rute, RIGHT, buff=0.2).shift(DOWN * 1.0)
+        pas_layar(lb_r, lebar=0.5).move_to([2.6, -1.0, 0])
         skema = label_pojok("skema, bukan peta")
         peta = VGroup(cawang, priok, rute, lb_c, lb_p, lb_r)
 
@@ -280,8 +280,8 @@ class S3Kisah(SosrobahuVO):
         ukur = DoubleArrow(atas.get_corner(UL) + UP * 0.35, atas.get_corner(UR) + UP * 0.35, color=TXT, buff=0,
                            tip_length=0.15)
         lb_u = Text("Ø 80 cm", font_size=26, color=TXT).next_to(ukur, UP, buff=0.1)
-        lb_oli = Text("oli dipompa ke celah", font_size=24, color=OLI).next_to(pir, DOWN, buff=0.4).shift(LEFT * 1.5)
-        lb_seg = Text("cincin karet (segel)", font_size=24, color=TXT).next_to(pir, DOWN, buff=0.4).shift(RIGHT * 1.8)
+        lb_oli = Text("oli dipompa\nke celah", font_size=24, color=OLI, line_spacing=0.8).next_to(pir, LEFT, buff=0.4)
+        lb_seg = Text("cincin karet\n(segel)", font_size=24, color=TXT, line_spacing=0.8).next_to(pir, RIGHT, buff=0.4)
         nama = Text("Landasan Putar Bebas Hambatan (LPBH)", font_size=36, color=KUNING).to_edge(DOWN, buff=0.7)
 
         self.ke(1)  # Jalan keluarnya datang dari seorang insinyur kelahiran Ubud, Bali: ...
@@ -607,9 +607,10 @@ class S8Andai(SosrobahuVO):
         tag = tag_andai()
         t = judul("Mari berandai-andai")
         a1 = Text("Andai 1: piringan hanya Ø 40 cm?", font_size=32, color=TXT).next_to(t, DOWN, buff=0.4)
-        besar = Circle(radius=1.6, fill_color=BETON, fill_opacity=0.4, stroke_color=BETON)
-        kecil = Circle(radius=0.8, fill_color=MERAH, fill_opacity=0.4, stroke_color=MERAH)
-        VGroup(besar, kecil).arrange(RIGHT, buff=1.0, aligned_edge=DOWN).to_edge(LEFT, buff=1.0).shift(DOWN * 1.0)
+        besar = Circle(radius=1.3, fill_color=BETON, fill_opacity=0.4, stroke_color=BETON)
+        kecil = Circle(radius=0.65, fill_color=MERAH, fill_opacity=0.4, stroke_color=MERAH)
+        VGroup(besar, kecil).arrange(RIGHT, buff=1.0, aligned_edge=DOWN).to_edge(LEFT, buff=1.0)
+        VGroup(besar, kecil).next_to(a1, DOWN, buff=0.5).to_edge(LEFT, buff=1.0)
         lb_b = Text("Ø 80 cm", font_size=22, color=BETON).next_to(besar, DOWN, buff=0.2)
         lb_k = Text("Ø 40 cm", font_size=22, color=MERAH).next_to(kecil, DOWN, buff=0.2)
         lingkar = VGroup(besar, kecil, lb_b, lb_k)
