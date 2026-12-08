@@ -12,19 +12,19 @@ cd "$(dirname "$0")/.."
 AKSI="${1:?pakai: arsip.sh naik|turun <ep>}"
 EP="${2:?pakai: arsip.sh naik|turun <ep>}"
 D="${MUI_REMOTE:-gdrive:MUI}/$EP"
-OPS=(--exclude '*:Zone.Identifier' --stats-one-line --stats 0 -v)
+OPS=(--filter '- *:Zone.Identifier' --stats-one-line --stats 0 -v)
 
 case "$AKSI" in
   naik)
     [[ -d "vo/$EP" ]]       && rclone copy "vo/$EP" "$D/vo" "${OPS[@]}"
-    [[ -d "keluaran/$EP" ]] && rclone copy "keluaran/$EP" "$D/render" --exclude daftar.txt "${OPS[@]}"
+    [[ -d "keluaran/$EP" ]] && rclone copy "keluaran/$EP" "$D/render" --filter '- daftar.txt' "${OPS[@]}"
     for f in naskah.txt lds.md; do
       [[ -f "episodes/$EP/$f" ]] && rclone copyto "episodes/$EP/$f" "$D/naskah/$f" -v
     done
     [[ -d media/images/postingan ]] && rclone copy media/images/postingan "$D/postingan" \
-      --ignore-case --include "Post${EP}_*.png" "${OPS[@]}"
+      --ignore-case "${OPS[@]}" --filter "+ Post${EP}_*.png" --filter '- *'
     [[ -d "media/images/$EP" ]] && rclone copy "media/images/$EP" "$D/thumbnail" \
-      --include "Thumbnail*.png" "${OPS[@]}"
+      "${OPS[@]}" --filter '+ Thumbnail*.png' --filter '- *'
     rclone size "$D"
     ;;
   turun)

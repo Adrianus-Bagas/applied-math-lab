@@ -8,7 +8,8 @@
 #   final   <ep>             antrekan render final (diproses cron _malam)
 #   batal   <ep>             keluarkan dari antrean
 #   antrean                  daftar antrean malam
-#   _malam                   (cron) -qh + Shorts + thumbnail -> Drive -> tautan ke Telegram -> bersihkan
+#   bersih  <ep>             hapus cache render, keluaran & VO episode di VPS (arsip Drive tidak tersentuh)
+#   _malam                   (cron 16:07 UTC = 23:07 WIB) -qh + Shorts + thumbnail -> Drive -> tautan ke Telegram -> bersihkan
 #
 # Semua argumen divalidasi (daftar putih). Job berat jalan di latar, satu per satu (flock).
 # Rahasia di /home/mui/mui-anim/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
@@ -59,9 +60,13 @@ tarik() {
   uv sync -q
   tools/arsip.sh turun "$EP"
 }
-drive_url() {
-  rclone lsjson --stat "gdrive:MUI/$EP/$1" | python3 -c 'import json,sys;print("https://drive.google.com/drive/folders/"+json.load(sys.stdin)["ID"])'
+drive_url() {  # ID folder diambil dari daftar isi induknya (--stat tidak memuat ID folder di Drive)
+  rclone lsjson --dirs-only "gdrive:MUI/$EP" 2>/dev/null | python3 -c '
+import json,sys
+d=[x for x in json.load(sys.stdin) if x.get("Name")==sys.argv[1] and x.get("ID")]
+print("https://drive.google.com/drive/folders/"+d[0]["ID"] if d else "")' "$1" || true
 }
+bersih() { rm -rf "media/videos/$EP" "media/images/$EP" "keluaran/$EP" "vo/$EP"; }
 
 # ---------- tahap ----------
 case "$CMD" in
@@ -78,6 +83,9 @@ case "$CMD" in
   final) cek_ep; touch "$ANTRE/$EP"; status_set render_final "antre malam"; echo "$EP masuk antrean malam" ;;
   batal) cek_ep; rm -f "$ANTRE/$EP"; echo "$EP keluar dari antrean" ;;
   antrean) ls -1 "$ANTRE" 2>/dev/null || true ;;
+  bersih)
+    cek_ep; exec 9>"$KUNCI"; flock -n 9 || tolak "ada job berjalan"
+    bersih; echo "cache $EP dihapus" ;;
 
   _draf)
     cek_ep; trap 'gagal $LINENO' ERR
@@ -117,12 +125,12 @@ $(uv run python tools/cek_timing.py "$EP" --layar 2>&1 | tail -n 30)"
     grep -q '^class Thumbnail(' "$PY" && uv run manim -qh -s --progress_bar none "$PY" Thumbnail
     dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "keluaran/$EP/$EP.mp4" | awk '{printf "%d:%02d", $1/60, $1%60}')
     tools/arsip.sh naik "$EP"
-    url=$(drive_url render)
-    rm -rf "media/videos/$EP" "media/images/$EP" "keluaran/$EP" "vo/$EP"
+    url=$(drive_url render); [[ -n "$url" ]] || url="gdrive:MUI/$EP/render (tautan gagal dibuat)"
+    bersih
     status_set paket "final $dur"
     tg_pesan "✅ Final $EP ($dur) + Shorts + thumbnail di Drive:
 $url
 Berikutnya: paket unggah + postingan." ;;
 
-  *) tolak "perintah: status|tandai|draf|final|batal|antrean" ;;
+  *) tolak "perintah: status|tandai|draf|final|batal|antrean|bersih" ;;
 esac

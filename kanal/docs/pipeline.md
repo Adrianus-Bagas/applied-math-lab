@@ -17,8 +17,9 @@ Dari WSL: `ssh lab-vps` (admin) · `hermes-vps` (= `ssh -t lab-vps sudo -iu herm
 | `mui status <ep>` | isi `~mui/status/<ep>.yaml` |
 | `mui tandai <ep> <tahap>` | gerbang manual: ide · lds · naskah · verifikasi · vo · animasi · render_draf · qa · render_final · paket · unggah |
 | `mui draf <ep> [Scene]` | git pull + VO dari Drive → `cek_timing --layar` → `-ql` per scene → klip ke Telegram |
-| `mui final <ep>` | masuk antrean; cron mui 23:07 → `-qh` + Shorts + bakar + thumbnail → `arsip.sh naik` → tautan Drive → hapus cache |
+| `mui final <ep>` | masuk antrean; cron mui 23:07 WIB → `-qh` + Shorts + bakar + thumbnail → `arsip.sh naik` → tautan Drive → hapus cache |
 | `mui batal <ep>` · `mui antrean` | kelola antrean malam |
+| `mui bersih <ep>` | hapus cache/keluaran/VO episode di VPS (setelah final gagal) |
 
 ## Berkas
 
@@ -27,7 +28,7 @@ Dari WSL: `ssh lab-vps` (admin) · `hermes-vps` (= `ssh -t lab-vps sudo -iu herm
   `sudo install -o hermes -g hermes -m 644 /home/mui/mui-anim/pipeline/hermes/mui-pipeline/SKILL.md /home/hermes/.hermes/skills/mui/mui-pipeline/SKILL.md && sudo -iu hermes hermes gateway restart`
 - `pipeline/hermes/SOUL_mui.md` — aturan yang ditambahkan ke `~hermes/.hermes/SOUL.md`.
 - Status: `~mui/status/<ep>.yaml` + salinan `gdrive:MUI/<ep>/status.yaml` (di luar git, deploy key tetap baca saja).
-- Cron (`sudo -u mui crontab -l`): `7 23 * * * /home/mui/mui-anim/pipeline/jalan.sh _malam >> /home/mui/log/malam.log 2>&1`
+- Cron (`sudo -u mui crontab -l`): `7 16 * * * /home/mui/mui-anim/pipeline/jalan.sh _malam >> /home/mui/log/malam.log 2>&1` (VPS memakai UTC: 16:07 UTC = 23:07 WIB)
 
 ## Alur QA dari HP
 
