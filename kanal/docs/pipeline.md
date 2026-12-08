@@ -17,7 +17,7 @@ Dari WSL: `ssh lab-vps` (admin) · `hermes-vps` (= `ssh -t lab-vps sudo -iu herm
 | `mui status <ep>` | isi `~mui/status/<ep>.yaml` |
 | `mui tandai <ep> <tahap>` | gerbang manual: ide · lds · naskah · verifikasi · vo · animasi · render_draf · qa · render_final · paket · unggah |
 | `mui draf <ep> [Scene]` | git pull + VO dari Drive → `cek_timing --layar` → `-ql` per scene → klip ke Telegram |
-| `mui final <ep>` | masuk antrean; cron mui 23:07 WIB → `-qh` + Shorts + bakar + thumbnail → `arsip.sh naik` → tautan Drive → hapus cache |
+| `mui final <ep>` | masuk antrean; cron mui 23:07 WIB → `-qh` + Shorts + bakar + thumbnail + gambar postingan (`Post<ep>` di `tools/postingan.py`, bila ada) → `arsip.sh naik` → tautan Drive → hapus cache |
 | `mui batal <ep>` · `mui antrean` | kelola antrean malam |
 | `mui bersih <ep>` | hapus cache/keluaran/VO episode di VPS (setelah final gagal) |
 

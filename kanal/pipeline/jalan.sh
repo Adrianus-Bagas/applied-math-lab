@@ -9,7 +9,7 @@
 #   batal   <ep>             keluarkan dari antrean
 #   antrean                  daftar antrean malam
 #   bersih  <ep>             hapus cache render, keluaran & VO episode di VPS (arsip Drive tidak tersentuh)
-#   _malam                   (cron 16:07 UTC = 23:07 WIB) -qh + Shorts + thumbnail -> Drive -> tautan ke Telegram -> bersihkan
+#   _malam                   (cron 16:07 UTC = 23:07 WIB) -qh + Shorts + thumbnail + postingan -> Drive -> tautan ke Telegram -> bersihkan
 #
 # Semua argumen divalidasi (daftar putih). Job berat jalan di latar, satu per satu (flock).
 # Rahasia di /home/mui/mui-anim/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
@@ -123,12 +123,15 @@ $(uv run python tools/cek_timing.py "$EP" --layar 2>&1 | tail -n 30)"
       tools/produksi.sh bakar "$EP" "$s"
     done
     grep -q '^class Thumbnail(' "$PY" && uv run manim -qh -s --progress_bar none "$PY" Thumbnail
+    # gambar postingan jawaban (1:1) bila ada kelas Post<ep> di tools/postingan.py (nama tanpa peka huruf besar)
+    post=$(grep -oiP "^class \KPost${EP}(?=\()" tools/postingan.py | head -1 || true)
+    [[ -n "$post" ]] && uv run manim -qh -s -r 1080,1080 --progress_bar none tools/postingan.py "$post"
     dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "keluaran/$EP/$EP.mp4" | awk '{printf "%d:%02d", $1/60, $1%60}')
     tools/arsip.sh naik "$EP"
     url=$(drive_url render); [[ -n "$url" ]] || url="gdrive:MUI/$EP/render (tautan gagal dibuat)"
     bersih
     status_set paket "final $dur"
-    tg_pesan "✅ Final $EP ($dur) + Shorts + thumbnail di Drive:
+    tg_pesan "✅ Final $EP ($dur) + Shorts + thumbnail${post:+ + postingan} di Drive:
 $url
 Berikutnya: paket unggah + postingan." ;;
 
