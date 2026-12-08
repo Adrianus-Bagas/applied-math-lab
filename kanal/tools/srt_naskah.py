@@ -25,9 +25,10 @@ from mui import jalur  # noqa: E402
 MAKS = 84  # karakter per subtitle (2 baris × 42)
 SATUAN = {"nol": 0, "satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7,
           "delapan": 8, "sembilan": 9, "sepuluh": 10, "sebelas": 11, "seratus": 100, "seribu": 1000}
-GANTI = {"er": "R", "Er": "R", "Nino": "Niño", "Wagé": "Wage"}
+GANTI = {"er": "R", "Er": "R", "Nino": "Niño", "Wagé": "Wage", "Cokorda": "Tjokorda"}
 # frasa ejaan VO → bentuk tulisan subtitle (diganti sebelum token diurai)
-FRASA = {"ka pe ka": "KPK", "dua, kali tiga, kali lima, kali tujuh": "2 × 3 × 5 × 7"}
+FRASA = {"ka pe ka": "KPK", "dua, kali tiga, kali lima, kali tujuh": "2 × 3 × 5 × 7",
+         "kilogram per sentimeter persegi": "kgf/cm²"}
 # kata sebelum bilangan yang menandai tahun → ditulis tanpa titik ribuan (2026, bukan 2.026)
 PENANDA_TAHUN = {"tahun", "januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus",
                  "september", "oktober", "november", "desember"}

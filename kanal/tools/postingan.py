@@ -325,3 +325,24 @@ class PostMacet(PostinganBase):
         baris.arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         kunci = t("Lewat kepadatan kritis, jalan lebih penuh justru mengalirkan lebih sedikit", 18, REDUP)
         return VGroup(rumus, baris, kunci).arrange(DOWN, buff=0.35)
+
+
+class PostSosrobahu(PostinganBase):
+    serial = "KILAS BALIK MATEMATIKA #3 · SOSROBAHU"
+    pertanyaan = "Diameter piringan dibuat dua kali lipat (Ø 160 cm).\nBerapa tekanan oli untuk lengan beton yang sama?"
+    jawaban = "Seperempatnya: ±88 → ±22 kgf/cm²"
+    catatan = "Hitungan kasar; beban uji 440 ton"
+
+    def isi(self):
+        kecil = Circle(radius=0.6, fill_color=REDUP, fill_opacity=0.35, stroke_color=REDUP)
+        besar = Circle(radius=1.2, fill_color=HIJAU, fill_opacity=0.35, stroke_color=HIJAU)
+        lk = t("Ø 80 cm\nA ≈ 5.027 cm²", 18, REDUP)
+        lb = t("Ø 160 cm\nA ≈ 20.106 cm²", 18, HIJAU)
+        kiri = VGroup(kecil, lk).arrange(DOWN, buff=0.2)
+        kanan = VGroup(besar, lb).arrange(DOWN, buff=0.2)
+        gambar = VGroup(kiri, kanan).arrange(RIGHT, buff=0.9, aligned_edge=DOWN)
+        langkah = VGroup(
+            t("jari-jari × 2 → luas × 4 (luas = π r²)", 22, TEKS, bold=True),
+            t("P = F ÷ A → tekanan ÷ 4:  440.000 ÷ 20.106 ≈ 22 kgf/cm²", 20, AKSEN),
+        ).arrange(DOWN, buff=0.2)
+        return VGroup(gambar, langkah).arrange(DOWN, buff=0.35)

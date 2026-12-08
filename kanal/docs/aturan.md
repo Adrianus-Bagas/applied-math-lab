@@ -6,6 +6,7 @@ Keputusan strategis ada di dokumen Project; file ini menyalin aturan yang dipaka
 - Semua episode **8–10 menit** (T9a-D06); trailer & Shorts dikecualikan. 16:9 1080p60; subtitle Indonesia wajib.
 - **Ada Matematikanya:** hook → intuisi → model → apa artinya → batas model (wajib) → Peta Materi (±60 dtk) → penutup & refleksi → tagline → Daftar Pustaka (10 dtk).
 - **Kilas Balik:** hook → konteks → kisah → matematika (1–2 ide) → fakta vs legenda → efek berantai → andai & pelajaran (label ANDAI-ANDAI) → Peta Materi singkat → penutup & refleksi → tagline → Daftar Pustaka. Tanpa Shorts selama pilot.
+  - **Apresiasi tokoh (T11-D01):** episode dengan tokoh sentral memuat satu andai tentang tokoh (akibat lokal dengan "mungkin" + akui ide bisa lahir di tempat lain + satu fakta pasti), ditutup `[warmly]` "Terima kasih, …" — "Pak/Bu" untuk tokoh Indonesia modern, nama lengkap untuk tokoh asing/masa lampau. Tidak untuk tradisi kolektif.
 - Penutup semua video: VO "Ingat, matematika ada di mana-mana." (`[warmly]`) + layar tagline.
 
 ## Naskah & VO
