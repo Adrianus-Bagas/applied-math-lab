@@ -364,9 +364,9 @@ class S4Efektif(CicilanVO):
                                    stroke_width=0).move_to(gw.n2p(k), aligned_edge=DOWN).shift(UP * 0.05)
                          for k in range(1, 13)])
         lab_c = Text("cicilan A setiap bulan", font_size=22, color=BIRU).next_to(cic, UP, buff=0.25).set_x(gw.n2p(6.5)[0])
-        f1 = MathTex(r"\frac{A}{1{,}03}", font_size=34, color=HIJAU).next_to(cic[0], UP, buff=0.2)
-        f2 = MathTex(r"\frac{A}{1{,}03^{2}}", font_size=34, color=HIJAU).next_to(cic[1], UP, buff=0.2).shift(RIGHT * 0.35)
-        f12 = MathTex(r"\frac{A}{1{,}03^{12}}", font_size=34, color=HIJAU).next_to(cic[11], UP, buff=0.2)
+        f1 = MathTex(r"\frac{A}{1{,}03}", font_size=28, color=HIJAU).next_to(cic[0], UP, buff=0.2)
+        f2 = MathTex(r"\frac{A}{1{,}03^{2}}", font_size=28, color=HIJAU).next_to(cic[1], UP, buff=0.2)
+        f12 = MathTex(r"\frac{A}{1{,}03^{12}}", font_size=28, color=HIJAU).next_to(cic[11], UP, buff=0.2)
         lab_n = Text("nilainya hari ini", font_size=22, color=HIJAU).next_to(gw, UP, buff=0.05).shift(DOWN * 1.15)
         lab_n.next_to(angka, DOWN, buff=0.55)
         jum = MathTex(r"\frac{A}{1{,}03} + \frac{A}{1{,}03^{2}} + \cdots + \frac{A}{1{,}03^{12}} = 6\,\text{jt}",
