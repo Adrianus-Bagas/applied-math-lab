@@ -1,0 +1,6 @@
+# Naskah uji T14 — VO lewat API (hapus setelah lolos uji). Kata "diputar" = kasus Whisper memecah kata (T11).
+## S1
+Halo, ini uji suara otomatis untuk kanal Matematika untuk Indonesia. [+0.5] Roda diputar dua puluh dua kali, lalu berhenti. [+0.4] Apakah jedanya terdengar pas?
+
+## S2
+[warmly] Ingat, matematika ada di mana-mana.

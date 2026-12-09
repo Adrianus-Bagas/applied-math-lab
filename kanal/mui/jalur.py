@@ -6,6 +6,7 @@
     keluaran/<ep>/   render final, Shorts, .srt   (Drive, bukan git)
     media/           cache Manim   (lokal saja)
 """
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,10 @@ def naskah(ep):
 
 
 def cues(ep):
+    # VPS (tahap vo, T14): MUI_CUES=vo → vo/<ep>/cues.json (ikut Drive) agar repo VPS tidak kotor;
+    # laptop menggabungkannya ke git dengan `tools/arsip.sh vo <ep>`.
+    if os.environ.get("MUI_CUES") == "vo":
+        return vo(ep) / "cues.json"
     return episode(ep) / "cues.json"
 
 

@@ -595,21 +595,23 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
-whisper = [
-    { name = "faster-whisper" },
+cuda = [
     { name = "nvidia-cublas-cu12" },
     { name = "nvidia-cudnn-cu12", version = "9.28.1.4", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'win32'" },
     { name = "nvidia-cudnn-cu12", version = "9.29.0.40", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32'" },
+]
+whisper = [
+    { name = "faster-whisper" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "faster-whisper", marker = "extra == 'whisper'", specifier = ">=1.2.1" },
     { name = "manim", specifier = ">=0.22.1" },
-    { name = "nvidia-cublas-cu12", marker = "extra == 'whisper'", specifier = ">=12.9.3.13" },
-    { name = "nvidia-cudnn-cu12", marker = "extra == 'whisper'", specifier = "==9.*" },
+    { name = "nvidia-cublas-cu12", marker = "extra == 'cuda'", specifier = ">=12.9.3.13" },
+    { name = "nvidia-cudnn-cu12", marker = "extra == 'cuda'", specifier = "==9.*" },
 ]
-provides-extras = ["whisper"]
+provides-extras = ["whisper", "cuda"]
 
 [[package]]
 name = "networkx"

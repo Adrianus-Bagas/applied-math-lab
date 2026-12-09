@@ -4,6 +4,8 @@
 #
 #   status  <ep>             tampilkan ~/status/<ep>.yaml
 #   tandai  <ep> <tahap>     set tahap mesin status (gerbang manual)
+#   vo      <ep> [S<n>]      (T14) rekam VO via API ElevenLabs -> jeda_vo -> Drive -> audio ke Telegram
+#                            tanpa S<n>: hanya scene yang belum direkam; dengan S<n>: rekam ulang scene itu
 #   draf    <ep> [Scene]     git pull + VO dari Drive -> cek_timing --layar -> -ql per scene -> klip ke Telegram
 #   final   <ep>             antrekan render final (diproses cron _malam)
 #   batal   <ep>             keluarkan dari antrean
@@ -12,7 +14,7 @@
 #   _malam                   (cron 16:07 UTC = 23:07 WIB) -qh + Shorts + thumbnail + postingan -> Drive -> tautan ke Telegram -> bersihkan
 #
 # Semua argumen divalidasi (daftar putih). Job berat jalan di latar, satu per satu (flock).
-# Rahasia di /home/mui/mui-anim/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+# Rahasia di /home/mui/mui-anim/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, ELEVENLABS_API_KEY.
 set -euo pipefail
 umask 077
 export HOME=/home/mui TZ=Asia/Jakarta
@@ -34,12 +36,18 @@ cek_ep() {
   [[ -f "episodes/$EP/$EP.py" ]] || tolak "episodes/$EP/$EP.py tidak ada (sudah di-push?)"
   PY="episodes/$EP/$EP.py"
 }
+cek_naskah() {  # tahap vo: <ep>.py belum ada, cukup naskah.txt
+  [[ "$EP" =~ ^[a-z][a-z0-9_]{1,30}$ ]] || tolak "nama episode tidak sah"
+  [[ -f "episodes/$EP/naskah.txt" ]] || git pull --ff-only -q || true
+  [[ -f "episodes/$EP/naskah.txt" ]] || tolak "episodes/$EP/naskah.txt tidak ada (sudah di-push?)"
+}
 daftar_scene() { grep -oP '^class \KS[0-9]+\w*(?=\()' "$PY" | grep -v Shorts | sort -t S -k2,2n || true; }
 daftar_shorts() { grep -oP '^class \K\w*Shorts\w*(?=\()' "$PY" || true; }
 
 # ---------- Telegram & status ----------
 tg() { curl -sS --max-time 300 -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:?}/$@"; }
 tg_pesan() { tg sendMessage --form-string "chat_id=${TELEGRAM_CHAT_ID:?}" --form-string "text=$1"; }
+tg_audio() { tg sendAudio --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "caption=$2" -F "audio=@$1"; }
 tg_video() { tg sendVideo --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "caption=$2" \
   --form-string supports_streaming=true -F "video=@$1"; }
 status_set() {
@@ -76,6 +84,12 @@ case "$CMD" in
   tandai)
     cek_ep; [[ " $TAHAP_SAH " == *" $ARG "* ]] || tolak "tahap: $TAHAP_SAH"
     status_set "$ARG" "ditandai manual"; echo "$EP -> $ARG" ;;
+  vo)
+    cek_naskah
+    if [[ -n "$ARG" ]]; then
+      [[ "$ARG" =~ ^S[0-9]{1,2}$ ]] && grep -q "^## $ARG\b" "episodes/$EP/naskah.txt" || tolak "scene $ARG tidak ada di naskah"
+    fi
+    latar vo ;;
   draf)
     cek_ep
     if [[ -n "$ARG" ]]; then
@@ -107,6 +121,31 @@ $(uv run python tools/cek_timing.py "$EP" --layar 2>&1 | tail -n 30)"
     status_set qa
     tg_pesan "✅ Draf $EP selesai. Revisi → kode di laptop + push, lalu 'draf $EP <Scene>'. Lolos QA → 'final $EP'." ;;
 
+  _vo)
+    cek_naskah; trap 'gagal $LINENO' ERR
+    exec 9>"$KUNCI"; flock -n 9 || { tg_pesan "⏳ Ada job lain berjalan; vo $EP dibatalkan."; exit 1; }
+    export MUI_CUES=vo   # cues.json ke vo/<ep>/ (Drive), repo VPS tetap bersih
+    status_set vo "rekam ${ARG:-semua}"
+    git pull --ff-only -q; uv sync -q
+    tools/arsip.sh turun "$EP" || true   # episode baru: folder Drive belum ada
+    rek=$(uv run python tools/vo_api.py "$EP" $ARG 2>&1) || { tg_pesan "❌ vo $EP:
+$rek"; exit 1; }
+    tg_pesan "🎙️ $rek"
+    if [[ -n "$ARG" ]]; then SC="$ARG"
+    else SC=$(grep -oP '^## \KS[0-9]+' "episodes/$EP/naskah.txt"); fi
+    jv=$(uv run python tools/jeda_vo.py "$EP" $ARG 2>&1) || { tg_pesan "❌ jeda_vo $EP:
+$(echo "$jv" | tail -n 15)"; exit 1; }
+    tools/arsip.sh naik "$EP" > /dev/null
+    tg_pesan "⏱️ jeda_vo $EP:
+$(echo "$jv" | grep -E '^S[0-9]+:|mengalir' )"
+    for s in $SC; do
+      [[ -f "vo/$EP/$s.wav" ]] || continue
+      ffmpeg -y -loglevel error -i "vo/$EP/$s.wav" -b:a 96k "$LOG/$EP-$s.mp3"
+      tg_audio "$LOG/$EP-$s.mp3" "$EP · $s"; rm -f "$LOG/$EP-$s.mp3"
+    done
+    status_set vo "take siap ${ARG:-semua}"
+    tg_pesan "✅ VO $EP di Drive. Ulang satu scene: 'mui vo $EP S<n>'. Lolos → laptop: tools/arsip.sh vo $EP (cues ke git), lalu animasi." ;;
+
   _malam)
     exec 9>"$KUNCI"; flock 9
     for f in "$ANTRE"/*; do
@@ -137,5 +176,5 @@ $(uv run python tools/cek_timing.py "$EP" --layar 2>&1 | tail -n 30)"
 $url
 Berikutnya: paket unggah + postingan." ;;
 
-  *) tolak "perintah: status|tandai|draf|final|batal|antrean|bersih" ;;
+  *) tolak "perintah: status|tandai|vo|draf|final|batal|antrean|bersih" ;;
 esac

@@ -3,6 +3,7 @@
 #
 #   tools/arsip.sh naik  <ep>   unggah vo/, keluaran/, naskah, gambar postingan -> gdrive:MUI/<ep>/
 #   tools/arsip.sh turun <ep>   ambil vo/<ep>/ dari Drive (untuk render di VPS)
+#   tools/arsip.sh vo    <ep>   (laptop, setelah `mui vo`) turun + gabungkan vo/<ep>/cues.json ke episodes/<ep>/cues.json
 #
 # Memakai `rclone copy` (bukan sync): hanya menambah/memperbarui, tidak pernah menghapus di tujuan.
 # Ganti remote: MUI_REMOTE=gdrive:MUI_uji tools/arsip.sh naik dbd
@@ -30,5 +31,20 @@ case "$AKSI" in
   turun)
     rclone copy "$D/vo" "vo/$EP" "${OPS[@]}"
     ;;
-  *) echo "aksi tidak dikenal: $AKSI (naik|turun)"; exit 1 ;;
+  vo)
+    rclone copy "$D/vo" "vo/$EP" "${OPS[@]}"
+    [[ -f "vo/$EP/cues.json" ]] || { echo "vo/$EP/cues.json tidak ada di Drive"; exit 1; }
+    # per scene: nilai dari VO baru menimpa; kunci lain (mis. "susunan" Shorts) tetap
+    python3 - "vo/$EP/cues.json" "episodes/$EP/cues.json" <<'PY'
+import json, sys
+from pathlib import Path
+baru, git = Path(sys.argv[1]), Path(sys.argv[2])
+c = json.loads(git.read_text()) if git.exists() else {}
+b = json.loads(baru.read_text())
+c.update(b)
+git.write_text(json.dumps(c, indent=1))
+print(f"cues digabung: {', '.join(b)} -> {git} (commit bersama <ep>.py)")
+PY
+    ;;
+  *) echo "aksi tidak dikenal: $AKSI (naik|turun|vo)"; exit 1 ;;
 esac
