@@ -346,3 +346,28 @@ class PostSosrobahu(PostinganBase):
             t("P = F ÷ A → tekanan ÷ 4:  440.000 ÷ 20.106 ≈ 22 kgf/cm²", 20, AKSEN),
         ).arrange(DOWN, buff=0.2)
         return VGroup(gambar, langkah).arrange(DOWN, buff=0.35)
+
+
+class PostCicilan(PostinganBase):
+    serial = "ADA MATEMATIKANYA #4 · CICILAN"
+    pertanyaan = "Pinjam Rp5 juta, 12 bulan. A: flat 1,5%/bulan · B: efektif 2,5%/bulan.\nMana yang total bayarnya lebih kecil?"
+    jawaban = "B — Rp5,85 jt vs Rp5,90 jt, walau bunganya tampak lebih besar"
+    catatan = "Angka ilustrasi · bukan nasihat keuangan"
+
+    def isi(self):
+        skala = 4.4 / 5_900_000  # lebar per rupiah
+        baris = VGroup()
+        for nama, total, hit, warna in [
+            ("A", 5_900_000, "5 jt + 1,5% × 5 jt × 12 = 5.900.000", AKSEN),
+            ("B", 5_849_228, "12 × 487.436 (anuitas 2,5%) = 5.849.228", HIJAU),
+        ]:
+            label = t(nama, 30, warna, bold=True)
+            batang = Rectangle(width=total * skala, height=0.55, fill_color=warna, fill_opacity=1, stroke_width=0)
+            nilai = t(f"Rp{total / 1e6:.2f} jt".replace(".", ","), 24, warna, bold=True)
+            hitung = t(hit, 18, REDUP)
+            atas = VGroup(label, batang, nilai).arrange(RIGHT, buff=0.25)
+            hitung.next_to(batang, DOWN, 0.1).align_to(batang, LEFT)
+            baris.add(VGroup(atas, hitung))
+        baris.arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+        kunci = t("flat 1,5% ≈ efektif 2,6% — jadi efektif 2,5% sedikit lebih murah", 20, TEKS, bold=True)
+        return VGroup(baris, kunci).arrange(DOWN, buff=0.35)
