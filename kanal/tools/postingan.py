@@ -118,7 +118,8 @@ class PostinganBase(Scene):
         kiri = t("Matematika untuk Indonesia", 18, REDUP).to_edge(LEFT, buff=0.45)
         g = VGroup(kiri)
         if self.catatan:
-            g.add(t(self.catatan, 18, REDUP).to_edge(RIGHT, buff=0.45))
+            # lebar catatan dibatasi agar tidak menabrak nama kanal di kiri
+            g.add(t(self.catatan, 18, REDUP, maks=LEBAR - kiri.width - 0.5).to_edge(RIGHT, buff=0.45))
         for m in g:
             m.set_y(Y_KAKI)
         return g
@@ -352,7 +353,7 @@ class PostCicilan(PostinganBase):
     serial = "ADA MATEMATIKANYA #4 · CICILAN"
     pertanyaan = "Pinjam Rp5 juta, 12 bulan. A: flat 1,5%/bulan · B: efektif 2,5%/bulan.\nMana yang total bayarnya lebih kecil?"
     jawaban = "B — Rp5,85 jt vs Rp5,90 jt, walau bunganya tampak lebih besar"
-    catatan = "Angka ilustrasi · bukan nasihat keuangan"
+    catatan = "Ilustrasi · bukan nasihat keuangan"
 
     def isi(self):
         skala = 4.4 / 5_900_000  # lebar per rupiah
