@@ -6,6 +6,7 @@
 #   tandai  <ep> <tahap>     set tahap mesin status (gerbang manual)
 #   vo      <ep> [S<n>]      (T14) rekam VO via API ElevenLabs -> jeda_vo -> Drive -> audio ke Telegram
 #                            tanpa S<n>: hanya scene yang belum direkam; dengan S<n>: rekam ulang scene itu
+#                            (T15b) lalu gabung cues -> commit + push HANYA episodes/<ep>/cues.json
 #   draf    <ep> [Scene]     git pull + VO dari Drive -> cek_timing --layar -> -ql per scene -> klip ke Telegram
 #   final   <ep>             antrekan render final (diproses cron _malam)
 #   batal   <ep>             keluarkan dari antrean
@@ -76,6 +77,15 @@ import json,sys
 d=[x for x in json.load(sys.stdin) if x.get("Name")==sys.argv[1] and x.get("ID")]
 print("https://drive.google.com/drive/folders/"+d[0]["ID"] if d else "")' "$1" || true
 }
+kirim_cues() {  # T15b: satu-satunya push dari VPS (deploy key tulis, hanya dipakai di sini)
+  local f="episodes/$EP/cues.json"
+  tools/arsip.sh gabung "$EP" > /dev/null || return 1
+  git add -- "$f" || return 1
+  git diff --cached --quiet -- "$f" && { echo "cues $EP tidak berubah"; return 0; }
+  git -c user.name="MUI VPS" -c user.email="mui-vps@users.noreply.github.com" \
+    commit -q -m "cues $EP: VO ${ARG:-semua} (mui vo)" -- "$f" || return 1
+  git pull --rebase -q && git push -q && echo "cues $EP di-push ($(git rev-parse --short HEAD))"
+}
 bersih() { rm -rf "media/videos/$EP" "media/images/$EP" "keluaran/$EP" "vo/$EP"; }
 
 # ---------- tahap ----------
@@ -119,7 +129,7 @@ $(uv run python tools/cek_timing.py "$EP" --layar 2>&1 | tail -n 30)"
       tg_video "$f" "$EP · $s (draf -ql)"
     done
     status_set qa
-    tg_pesan "✅ Draf $EP selesai. Revisi → kode di laptop + push, lalu 'draf $EP <Scene>'. Lolos QA → 'final $EP'." ;;
+    tg_pesan "✅ Draf $EP selesai. Revisi → minta Claude, lalu 'draf $EP <Scene>'. Lolos QA → 'final $EP'." ;;
 
   _vo)
     cek_naskah; trap 'gagal $LINENO' ERR
@@ -143,8 +153,10 @@ $(echo "$jv" | grep -E '^S[0-9]+:|mengalir' )"
       ffmpeg -y -loglevel error -i "vo/$EP/$s.wav" -b:a 96k "$LOG/$EP-$s.mp3"
       tg_audio "$LOG/$EP-$s.mp3" "$EP · $s"; rm -f "$LOG/$EP-$s.mp3"
     done
+    cs=$(kirim_cues 2>&1) || cs="❌ push cues gagal: $(echo "$cs" | tail -n 5)"
     status_set vo "take siap ${ARG:-semua}"
-    tg_pesan "✅ VO $EP di Drive. Ulang satu scene: 'mui vo $EP S<n>'. Lolos → laptop: tools/arsip.sh vo $EP (cues ke git), lalu animasi." ;;
+    tg_pesan "✅ VO $EP di Drive · $cs
+Ulang satu scene: 'mui vo $EP S<n>'. Lolos → minta Claude menulis animasi $EP." ;;
 
   _malam)
     exec 9>"$KUNCI"; flock 9

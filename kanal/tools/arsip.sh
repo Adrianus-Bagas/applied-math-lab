@@ -3,7 +3,8 @@
 #
 #   tools/arsip.sh naik  <ep>   unggah vo/, keluaran/, naskah, gambar postingan -> gdrive:MUI/<ep>/
 #   tools/arsip.sh turun <ep>   ambil vo/<ep>/ dari Drive (untuk render di VPS)
-#   tools/arsip.sh vo    <ep>   (laptop, setelah `mui vo`) turun + gabungkan vo/<ep>/cues.json ke episodes/<ep>/cues.json
+#   tools/arsip.sh vo    <ep>   (laptop, opsional) turun + gabung
+#   tools/arsip.sh gabung <ep>  gabungkan vo/<ep>/cues.json ke episodes/<ep>/cues.json (dipakai `mui vo` di VPS, T15b)
 #
 # Memakai `rclone copy` (bukan sync): hanya menambah/memperbarui, tidak pernah menghapus di tujuan.
 # Ganti remote: MUI_REMOTE=gdrive:MUI_uji tools/arsip.sh naik dbd
@@ -31,8 +32,8 @@ case "$AKSI" in
   turun)
     rclone copy "$D/vo" "vo/$EP" "${OPS[@]}"
     ;;
-  vo)
-    rclone copy "$D/vo" "vo/$EP" "${OPS[@]}"
+  vo|gabung)
+    [[ "$AKSI" == vo ]] && rclone copy "$D/vo" "vo/$EP" "${OPS[@]}"
     [[ -f "vo/$EP/cues.json" ]] || { echo "vo/$EP/cues.json tidak ada di Drive"; exit 1; }
     # per scene: nilai dari VO baru menimpa; kunci lain (mis. "susunan" Shorts) tetap
     python3 - "vo/$EP/cues.json" "episodes/$EP/cues.json" <<'PY'
@@ -43,8 +44,8 @@ c = json.loads(git.read_text()) if git.exists() else {}
 b = json.loads(baru.read_text())
 c.update(b)
 git.write_text(json.dumps(c, indent=1))
-print(f"cues digabung: {', '.join(b)} -> {git} (commit bersama <ep>.py)")
+print(f"cues digabung: {', '.join(b)} -> {git}")
 PY
     ;;
-  *) echo "aksi tidak dikenal: $AKSI (naik|turun|vo)"; exit 1 ;;
+  *) echo "aksi tidak dikenal: $AKSI (naik|turun|vo|gabung)"; exit 1 ;;
 esac
