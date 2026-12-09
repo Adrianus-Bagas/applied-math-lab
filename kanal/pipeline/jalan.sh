@@ -11,6 +11,8 @@
 #   final   <ep>             antrekan render final (diproses cron _malam)
 #   batal   <ep>             keluarkan dari antrean
 #   antrean                  daftar antrean malam
+#   jadwal                   (T15c) jadwal tayang + tahap tiap episode (docs/jadwal.yaml + ~/status)
+#   _pengingat               (cron Senin 00:13 UTC = 07:13 WIB) yang perlu tindakan 14 hari ke depan -> Telegram
 #   bersih  <ep>             hapus cache render, keluaran & VO episode di VPS (arsip Drive tidak tersentuh)
 #   _malam                   (cron 16:07 UTC = 23:07 WIB) -qh + Shorts + thumbnail + postingan -> Drive -> tautan ke Telegram -> bersihkan
 #
@@ -109,6 +111,11 @@ case "$CMD" in
   final) cek_ep; touch "$ANTRE/$EP"; status_set render_final "antre malam"; echo "$EP masuk antrean malam" ;;
   batal) cek_ep; rm -f "$ANTRE/$EP"; echo "$EP keluar dari antrean" ;;
   antrean) ls -1 "$ANTRE" 2>/dev/null || true ;;
+  jadwal) git pull --ff-only -q || true; python3 tools/jadwal.py --status "$STATUS" ;;
+  _pengingat)
+    git pull --ff-only -q || true
+    p=$(python3 tools/jadwal.py --status "$STATUS" --pengingat)
+    [[ -n "$p" ]] && tg_pesan "$p" || true ;;
   bersih)
     cek_ep; exec 9>"$KUNCI"; flock -n 9 || tolak "ada job berjalan"
     bersih; echo "cache $EP dihapus" ;;
@@ -188,5 +195,5 @@ Ulang satu scene: 'mui vo $EP S<n>'. Lolos → minta Claude menulis animasi $EP.
 $url
 Berikutnya: paket unggah + postingan." ;;
 
-  *) tolak "perintah: status|tandai|vo|draf|final|batal|antrean|bersih" ;;
+  *) tolak "perintah: status|tandai|vo|draf|final|batal|antrean|bersih|jadwal" ;;
 esac

@@ -20,6 +20,7 @@ Dari WSL: `ssh lab-vps` (admin) · `hermes-vps` (= `ssh -t lab-vps sudo -iu herm
 | `mui draf <ep> [Scene]` | git pull + VO dari Drive → `cek_timing --layar` → `-ql` per scene → klip ke Telegram |
 | `mui final <ep>` | masuk antrean; cron mui 23:07 WIB → `-qh` + Shorts + bakar + thumbnail + gambar postingan (`Post<ep>` di `tools/postingan.py`, bila ada) → `arsip.sh naik` → tautan Drive → hapus cache |
 | `mui batal <ep>` · `mui antrean` | kelola antrean malam |
+| `mui jadwal` | (T15c) jadwal tayang + postingan + tahap + sisa hari tiap episode, dari `docs/jadwal.yaml` (diperbarui Claude) + `~mui/status`. ⚠ bila tayang ≤ 14 hari dan tahap belum `unggah` |
 | `mui bersih <ep>` | hapus cache/keluaran/VO episode di VPS (setelah final gagal) |
 
 ## Alur VO (T14)
@@ -38,7 +39,8 @@ Take manual (web/MCP) tetap bisa: taruh di `vo/<ep>/mentah/` lalu `jeda_vo.py` d
   `sudo install -o hermes -g hermes -m 644 /home/mui/mui-anim/pipeline/hermes/mui-pipeline/SKILL.md /home/hermes/.hermes/skills/mui/mui-pipeline/SKILL.md && sudo -iu hermes hermes gateway restart`
 - `pipeline/hermes/SOUL_mui.md` — aturan yang ditambahkan ke `~hermes/.hermes/SOUL.md`.
 - Status: `~mui/status/<ep>.yaml` + salinan `gdrive:MUI/<ep>/status.yaml` (di luar git).
-- Cron (`sudo -u mui crontab -l`): `7 16 * * * /home/mui/mui-anim/pipeline/jalan.sh _malam >> /home/mui/log/malam.log 2>&1` (VPS memakai UTC: 16:07 UTC = 23:07 WIB)
+- Cron (`sudo -u mui crontab -l`): `7 16 * * * /home/mui/mui-anim/pipeline/jalan.sh _malam >> /home/mui/log/malam.log 2>&1` (VPS memakai UTC: 16:07 UTC = 23:07 WIB) · (T15c) `13 0 * * 1 /home/mui/mui-anim/pipeline/jalan.sh _pengingat >> /home/mui/log/pengingat.log 2>&1` (Senin 07:13 WIB; tanpa pesan bila tidak ada yang perlu tindakan)
+- Jadwal: `docs/jadwal.yaml`. Setelah unggahan dijadwalkan di YouTube Studio → `mui tandai <ep> unggah` (hilang dari pengingat).
 
 ## Siapa yang push (T15b)
 
