@@ -74,7 +74,7 @@ def kartu_tawaran(nama, bunga, color, w=4.6, size_b=56):
     return VGroup(k, n, b, s)
 
 
-def panel_utang(jadwal, warna_bunga, x0=-6.4, lebar=0.46, buff=0.14, skala_s=0.40e-6, skala_b=1.35 / 180_000):
+def panel_utang(jadwal, warna_bunga, x0=-6.4, lebar=0.46, buff=0.14, skala_s=0.36e-6, skala_b=1.35 / 180_000):
     """Dua baris batang: sisa utang awal bulan (atas) & bunga bulan itu (bawah), 12 bulan."""
     atas, bawah, nomor = VGroup(), VGroup(), VGroup()
     for k, (s, b) in enumerate(jadwal):
@@ -87,7 +87,7 @@ def panel_utang(jadwal, warna_bunga, x0=-6.4, lebar=0.46, buff=0.14, skala_s=0.4
         atas.add(ra)
         bawah.add(rb_)
         nomor.add(Text(str(k + 1), font_size=16, color=MUTED).next_to(rb_, DOWN, buff=0.08).set_y(-2.95))
-    la = Text("sisa utang (awal bulan)", font_size=20, color=BIRU).move_to([x0, 2.75, 0], aligned_edge=LEFT)
+    la = Text("sisa utang (awal bulan)", font_size=20, color=BIRU).move_to([x0, 2.85, 0], aligned_edge=LEFT)
     lb = Text("bunga bulan itu", font_size=20, color=warna_bunga).move_to([x0, -0.45, 0], aligned_edge=LEFT)
     lbln = Text("bulan ke-", font_size=16, color=MUTED).next_to(nomor, DOWN, buff=0.1).align_to(nomor, LEFT)
     return atas, bawah, VGroup(la, lb, nomor, lbln)
@@ -175,7 +175,7 @@ class S2Intuisi(CicilanVO):
         sewa2 = teks("memakai uang orang lain → bayar sewa selama dipakai", 28, MUTED).next_to(sewa, DOWN, buff=0.5)
         dua = Text("dua cara menghitung sewa", font_size=34, color=TXT).to_edge(UP, buff=0.4)
 
-        ax = Axes(x_range=[0, 24, 6], y_range=[1.0, 2.2, 0.2], x_length=7.2, y_length=4.6,
+        ax = Axes(x_range=[0, 26, 6], y_range=[1.0, 2.4, 0.2], x_length=7.2, y_length=4.6,
                   axis_config={"color": MUTED, "include_ticks": True, "tick_size": 0.06})
         ax.to_edge(LEFT, buff=0.9).shift(DOWN * 0.35)
         xl = VGroup(*[Text(str(v), font_size=18, color=MUTED).next_to(ax.c2p(v, 1.0), DOWN, buff=0.15)
@@ -278,7 +278,7 @@ class S3Flat(CicilanVO):
                Text("pokok per bulan", font_size=20, color=MUTED)]
         for k_, b_ in zip(ket, kan[:3]):
             k_.next_to(b_, UP, buff=0.06).align_to(b_, LEFT)
-        turun = Arrow(atas[0].get_top() + UP * 0.15 + RIGHT * 0.2, atas[-1].get_top() + UP * 0.6, buff=0,
+        turun = Arrow(atas[1].get_top() + UP * 0.12, atas[-1].get_top() + UP * 0.45, buff=0,
                       color=BIRU, stroke_width=4)
         tetap = DashedLine(bawah[0].get_top() + UP * 0.12, bawah[-1].get_top() + UP * 0.12, color=KUNING)
         ttp = Text("tetap 120 rb", font_size=22, color=KUNING).next_to(tetap, UP, buff=0.1)
@@ -363,7 +363,7 @@ class S4Efektif(CicilanVO):
         nilai = VGroup(*[Rectangle(width=0.5, height=tinggi / 1.03 ** k, fill_color=HIJAU, fill_opacity=0.85,
                                    stroke_width=0).move_to(gw.n2p(k), aligned_edge=DOWN).shift(UP * 0.05)
                          for k in range(1, 13)])
-        lab_c = Text("cicilan A setiap bulan", font_size=22, color=BIRU).next_to(cic, UP, buff=0.25).align_to(cic, LEFT)
+        lab_c = Text("cicilan A setiap bulan", font_size=22, color=BIRU).next_to(cic, UP, buff=0.25).set_x(gw.n2p(6.5)[0])
         f1 = MathTex(r"\frac{A}{1{,}03}", font_size=34, color=HIJAU).next_to(cic[0], UP, buff=0.2)
         f2 = MathTex(r"\frac{A}{1{,}03^{2}}", font_size=34, color=HIJAU).next_to(cic[1], UP, buff=0.2).shift(RIGHT * 0.35)
         f12 = MathTex(r"\frac{A}{1{,}03^{12}}", font_size=34, color=HIJAU).next_to(cic[11], UP, buff=0.2)
@@ -414,9 +414,10 @@ class S4Efektif(CicilanVO):
         self.ke(18)  # Begitu seterusnya.
         self.main(LaggedStart(*[FadeIn(n) for n in nilai[2:]], lag_ratio=0.1), Write(f12), rt=1.5)
         self.ke(19)  # Jumlah semua, dinilai ke hari ini = 6 juta.
-        self.main(FadeOut(tanya), Write(jum), rt=1.5)
+        self.main(FadeOut(VGroup(tanya, gw, angka, hari, cic, nilai, lab_c, f1, f2, f12, lab_n)), rt=0.5)
+        self.main(Write(jum), rt=1.2)
         self.ke(20)  # Penjumlahan itu adalah deret geometri, ...
-        self.main(FadeOut(VGroup(gw, angka, hari, cic, nilai, lab_c, f1, f2, f12, lab_n)), FadeIn(deret), rt=0.8)
+        self.main(FadeIn(deret), rt=0.6)
         self.ke(21)  # Deret geometri punya rumus jumlah yang rapi.
         self.ke(22)  # Hasilnya: A = P·r / (1 − 1,03^−12).
         self.main(Write(rumus), rt=1.5)
@@ -434,7 +435,7 @@ class S5Setara(CicilanVO):
     def construct(self):
         self.mulai()
         tanya = Text("flat 2% = efektif berapa?", font_size=44, color=KUNING).to_edge(UP, buff=0.5)
-        ax = Axes(x_range=[2.5, 4.5, 0.5], y_range=[580, 660, 20], x_length=7.6, y_length=4.6,
+        ax = Axes(x_range=[2.5, 4.75, 0.5], y_range=[580, 670, 20], x_length=7.6, y_length=4.6,
                   axis_config={"color": MUTED, "include_ticks": True, "tick_size": 0.06})
         ax.to_edge(LEFT, buff=1.1).shift(DOWN * 0.5)
         xl = VGroup(*[Text(f"{v:g}%".replace(".", ","), font_size=18, color=MUTED).next_to(ax.c2p(v, 580), DOWN, buff=0.15)
@@ -539,9 +540,9 @@ class S6Artinya(CicilanVO):
         c1 = kartu_tag("CEK 1", "total yang dibayar = cicilan × jumlah bulan → bandingkan dengan pinjaman awal", HIJAU, 11.0, 26)
         c2 = kartu_tag("CEK 2", "jenis bunga: flat atau efektif → bandingkan yang sejenis", KUNING, 11.0, 26)
         c3 = kartu_tag("CEK 3", "biaya di luar bunga: administrasi, asuransi", BIRU, 11.0, 26)
-        cs = VGroup(c1, c2, c3).arrange(DOWN, buff=0.35)
+        cs = VGroup(c1, c2, c3).arrange(DOWN, buff=0.65)
         pas_layar(cs, lebar=0.9, tinggi=0.62).next_to(t, DOWN, buff=0.45)
-        mudah = Text("paling sederhana, paling sulit dikelabui", font_size=22, color=HIJAU).next_to(c1, DOWN, buff=0.08)
+        mudah = Text("paling sederhana, paling sulit dikelabui", font_size=22, color=HIJAU).next_to(c1, DOWN, buff=0.15)
         mudah.align_to(c1, RIGHT)
 
         t2 = judul("Pinjaman daring legal: batas dari OJK")
@@ -550,8 +551,8 @@ class S6Artinya(CicilanVO):
         r2 = VGroup(Text("tenor > 6 bulan", font_size=32, color=TXT), Text("0,2%", font_size=40, color=KUNING))
         tabel = VGroup(hdr, r1, r2)
         for r in tabel:
-            r[0].move_to([-2.2, 0, 0], aligned_edge=LEFT)
-            r[1].move_to([2.6, 0, 0])
+            r[0].move_to([-4.2, 0, 0], aligned_edge=LEFT)
+            r[1].move_to([3.0, 0, 0])
         tabel.arrange(DOWN, buff=0.35, aligned_edge=LEFT).next_to(t2, DOWN, buff=0.5)
         garis = Line(LEFT * 5, RIGHT * 5, color=MUTED, stroke_width=1).next_to(hdr, DOWN, buff=0.15)
         masuk = VGroup(chip("termasuk biaya administrasi ✓", HIJAU, 24),

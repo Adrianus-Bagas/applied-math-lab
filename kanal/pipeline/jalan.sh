@@ -29,7 +29,9 @@ tolak() { echo "DITOLAK: $*" >&2; exit 2; }
 CMD="${1:-}"; EP="${2:-}"; ARG="${3:-}"
 cek_ep() {
   [[ "$EP" =~ ^[a-z][a-z0-9_]{1,30}$ ]] || tolak "nama episode tidak sah"
-  [[ -f "episodes/$EP/$EP.py" ]] || tolak "episodes/$EP/$EP.py tidak ada"
+  # episode baru: berkas mungkin baru di-push, tarik repo dulu sebelum menolak
+  [[ -f "episodes/$EP/$EP.py" ]] || git pull --ff-only -q || true
+  [[ -f "episodes/$EP/$EP.py" ]] || tolak "episodes/$EP/$EP.py tidak ada (sudah di-push?)"
   PY="episodes/$EP/$EP.py"
 }
 daftar_scene() { grep -oP '^class \KS[0-9]+\w*(?=\()' "$PY" | grep -v Shorts | sort -t S -k2,2n || true; }
