@@ -372,3 +372,35 @@ class PostCicilan(PostinganBase):
         baris.arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         kunci = t("flat 1,5% ≈ efektif 2,6% — jadi efektif 2,5% sedikit lebih murah", 20, TEKS, bold=True)
         return VGroup(baris, kunci).arrange(DOWN, buff=0.35)
+
+
+class PostMangsa(PostinganBase):
+    serial = "KILAS BALIK MATEMATIKA #4 · PRANATA MANGSA"
+    pertanyaan = "Tongkat 1 m di Surakarta → bayangan ±60 cm (22 Juni).\nDi Pontianak, tanggal yang sama: berapa panjangnya?"
+    jawaban = "±43 cm, jatuh ke selatan"
+    catatan = "Tengah hari · Pontianak ≈ 0°"
+
+    def isi(self):
+        import numpy as np
+
+        def tongkat(nama, sudut, warna):
+            h = 1.3
+            bay = np.tan(np.radians(sudut))
+            puncak = UP * h
+            ujung = LEFT * h * bay
+            arah = (puncak - ujung) / np.linalg.norm(puncak - ujung)
+            mh = Circle(radius=0.14, color=AKSEN, fill_opacity=1, stroke_width=0).move_to(puncak + arah * 0.75)
+            g = VGroup(Line(LEFT * 1.1, RIGHT * 0.6, color=REDUP, stroke_width=3),
+                       Line(ORIGIN, ujung, color=warna, stroke_width=8),
+                       Line(ORIGIN, puncak, color=TEKS, stroke_width=6),
+                       DashedLine(mh.get_center(), ujung, color=AKSEN, stroke_width=2, dash_length=0.08), mh)
+            lab = t(f"{nama}\n{sudut:.1f}° dari zenit → {bay * 100:.0f} cm".replace(".", ","), 18, warna)
+            return VGroup(g, lab.next_to(g, DOWN, buff=0.15))
+
+        gambar = VGroup(tongkat("Surakarta (7,6° LS)", 31.0, REDUP),
+                        tongkat("Pontianak (≈ 0°)", 23.4, HIJAU)).arrange(RIGHT, buff=0.9, aligned_edge=DOWN)
+        langkah = VGroup(
+            t("bayangan = 1 m × tan(sudut Matahari dari zenit)", 22, TEKS, bold=True),
+            t("Pontianak: Matahari 23,4° di utara → tan 23,4° ≈ 0,43 → ±43 cm", 20, AKSEN),
+        ).arrange(DOWN, buff=0.2)
+        return VGroup(gambar, langkah).arrange(DOWN, buff=0.35)
