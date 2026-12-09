@@ -447,6 +447,9 @@ class S5Kejutan(MangsaVO):
         l_ax = Text("posisi ujung bayangan tengah hari (tongkat 1 m)", font_size=20, color=MUTED).next_to(ax, UP, buff=0.1)
         kurva = ax.plot(lambda x: float(ujung_bayangan(x)), x_range=[0, 365.25, 0.5], color=KUNING, stroke_width=4)
         t2 = judul("Matahari bergeser mengikuti kurva sinus")
+        catatan = Text("dimulai 22 Juni → bentuknya ≈ −cos: gelombang sinus yang digeser ¼ tahun "
+                       "(bayangan = tan, jadi hampir sinus)", font_size=20, color=MUTED).to_edge(DOWN, buff=0.2)
+        pas_layar(catatan, lebar=0.94)
 
         def lingkar(x, c, r=0.5):
             return Ellipse(width=r * 2.4, height=r * 1.2, color=c, stroke_width=3).move_to(ax.c2p(x, float(ujung_bayangan(x))))
@@ -505,12 +508,13 @@ class S5Kejutan(MangsaVO):
         self.ke(3)  # Sepanjang tahun, Matahari bergeser ... kurva sinus.
         self.ganti(VGroup(t, jarak, waktu), Write(t2), Create(ax), FadeIn(xl), FadeIn(yl), FadeIn(nol), FadeIn(l_ax), rt=1.2)
         self.main(Create(kurva), rt=2.5)
+        self.main(FadeIn(catatan), rt=0.6)
         self.ke(4)  # Di puncak dan lembah gelombang, kurvanya hampir datar.
         self.main(Create(datar), FadeIn(l_datar), rt=1.0)
         self.ke(5)  # Di tengah, kurvanya paling curam.
         self.main(Create(curam), FadeIn(l_curam), rt=1.0)
         self.ke(6)  # Artinya, di dekat 22 Juni dan 22 Desember, Matahari seakan berhenti ...
-        self.main(FadeIn(henti), rt=0.8)
+        self.main(FadeOut(catatan), FadeIn(henti), rt=0.8)
         self.ke(7)  # Ujung bayangan hampir tidak bergerak.
         self.main(Indicate(datar, color=HIJAU), rt=1.0)
         self.ke(8)  # Karena itu, mangsa di ujung butuh lebih dari 40 hari ...
@@ -683,17 +687,25 @@ class S8Andai(MangsaVO):
     def construct(self):
         self.mulai()
         tag = tag_andai()
-        t = judul("Andai 1: Surakarta tepat di khatulistiwa?")
+
+        def judul_andai(s):
+            m = judul(s)
+            maks = tag.get_left()[0] - 0.4 - (-config.frame_width / 2 + 0.5)
+            if m.width > maks:
+                m.scale_to_fit_width(maks)
+            return m.to_edge(LEFT, buff=0.5)
+
+        t = judul_andai("Andai 1: Surakarta tepat di khatulistiwa?")
         dek = ValueTracker(23.44)
         a_sk = adegan_bayangan(dek, LINTANG, dasar=(-3.6, -2.4, 0), h=2.0, r_mh=1.3, lebar=4.6)
         a_kh = adegan_bayangan(dek, 0.0, dasar=(3.6, -2.4, 0), h=2.0, r_mh=1.3, lebar=4.6)
         l_sk = Text("Surakarta (7,5° LS)", font_size=24, color=TXT).next_to(a_sk[0], DOWN, buff=0.55)
         l_kh = Text("khatulistiwa (0°)", font_size=24, color=TXT).next_to(a_kh[0], DOWN, buff=0.55)
         ket = Text("Juni = Desember · tanpa bayangan ±20 Maret & 23 September", font_size=24, color=KUNING)
-        ket.next_to(t, DOWN, buff=0.3)
         pas_layar(ket, lebar=0.9)
+        ket.next_to(t, DOWN, buff=0.3).set_x(0)
 
-        t2 = judul("Akibat yang lebih halus")
+        t2 = judul_andai("Akibat yang lebih halus")
         rows = [("kalender resmi", RESMI[0], RESMI[5], "<", TXT),
                 ("model Surakarta", MODEL[0], MODEL[5], "<", HIJAU),
                 ("model khatulistiwa", MODEL_KH[0], MODEL_KH[5], ">", MERAH)]
@@ -704,14 +716,14 @@ class S8Andai(MangsaVO):
             sel.append(VGroup(Text(nm, font_size=26, color=c), Text(f"{a_:.0f}", font_size=30, color=TXT),
                               Text(op, font_size=30, color=c), Text(f"{b_:.0f}", font_size=30, color=TXT)))
         tabel = VGroup(*[m for r in sel for m in r]).arrange_in_grid(rows=4, cols=4, buff=(0.6, 0.4), col_alignments="lccc")
-        tabel.next_to(t2, DOWN, buff=0.6)
+        tabel.next_to(t2, DOWN, buff=0.6).set_x(0)
         baris = [VGroup(*tabel[4 * i:4 * i + 4]) for i in range(4)]
         jejak = teks("selisih 2 hari → jejak letak Surakarta di peta?", 28, TXT).next_to(tabel, DOWN, buff=0.5)
         mungkin = chip("mungkin", KUNING, 26)
         belum = chip("belum bisa dipastikan", MUTED, 26)
         VGroup(mungkin, belum).arrange(RIGHT, buff=0.4).next_to(jejak, DOWN, buff=0.35)
 
-        t3 = judul("Andai 2: tidak pernah dibakukan?")
+        t3 = judul_andai("Andai 2: tidak pernah dibakukan?")
         desa3 = VGroup(desa("desa A"), desa("desa B"), desa("desa C")).arrange(RIGHT, buff=2.2).shift(UP * 0.3)
         awal = VGroup(*[Text(s, font_size=22, color=KUNING).next_to(d, DOWN, buff=0.2)
                         for s, d in zip(("Kasa: hari ke-x", "x + beberapa hari", "x − beberapa hari"), desa3)])
@@ -727,9 +739,9 @@ class S8Andai(MangsaVO):
         self.main(dek.animate.set_value(23.44), rt=2.5)
         self.main(FadeIn(ket), rt=0.8)
         self.ke(4)  # Ada akibat yang lebih halus.
-        self.ganti(VGroup(t, a_sk, a_kh, l_sk, l_kh, ket), Write(t2), FadeIn(baris[0]), rt=1.0)
+        self.ganti(VGroup(t, a_sk, a_kh, l_sk, l_kh, ket), Write(t2), rt=1.0)
         self.ke(5)  # Di kalender resmi, mangsa Kasa 41 hari, ... Kanem 43 hari.
-        self.main(FadeIn(baris[1]), rt=0.8)
+        self.main(FadeIn(baris[0]), FadeIn(baris[1]), rt=0.8)
         self.ke(6)  # Model bayangan di Surakarta memberi urutan yang sama.
         self.main(FadeIn(baris[2]), rt=0.8)
         self.ke(7)  # Di khatulistiwa, urutannya berbalik: Kasa menjadi lebih panjang.
