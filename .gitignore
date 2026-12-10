@@ -39,6 +39,8 @@ coverage.out
 
 # --- Data (lihat PROJECT_CONTEXT §3) ---
 datasets/**/raw/
+# Pengecualian: instans benchmark kecil di-commit, dijaga SHA256SUMS (MO-2.3b)
+!datasets/mealops/solomon/raw/
 
 # Extension module hasil maturin develop
 *.so

@@ -4,3 +4,4 @@
 *.gz   binary
 *.wasm binary
 *.parquet binary
+datasets/**/raw/** -text

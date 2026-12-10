@@ -33,7 +33,7 @@ Hubungan: Model B dengan $\rho = 1$ sama dengan Model A (J2). Model D dengan $H^
 | Uji instans (tingkat 2)        | §7.6       | $O(n \log n)$               | MO-6.3, MO-13.2 |
 | Jadwal paling lambat (decoder) | §7.7       | linear dalam ukuran rencana | MO-13.1         |
 
-## Fixture (MO-2.3a)
+## Fixture (MO-2.3a, MO-2.3b)
 
 Semua nilai harapan berasal dari hitung tangan di `model.md` dan diverifikasi dua kali (saat bagiannya ditulis dan ulang secara independen di MO-1.6). **Nilai harapan tidak pernah diambil dari keluaran kode yang diuji.** Hitungan jumlah solusi memakai kendaraan tanpa label. Jarak dalam meter (biaya 32 di `model.md` = 3200 m), holding dalam porsi·menit.
 
@@ -46,6 +46,7 @@ File ada di `datasets/mealops/fixtures/`:
 | `h5s.instance.json`      | H5-S (§4.10): titik 2 berdemand 120 dipecah menjadi node 2 (100) dan node 6 (20), keduanya `point: 2`  |
 | `h5p.instance.json`      | H5-P (§7.9): H5 + produksi, $\rho = 2$, $\lambda = 10$                                                 |
 | `expected.model-bd.json` | 15 kasus Model B/D (patch + nilai harapan); belum ada oracle                                           |
+| `n4.instance.json`       | Contoh $n = 4$ (§2.9), dengan $\delta = 20$ sebagai konvensi fixture (§2.9 hanya memberi $d_j$)        |
 
 Status: **oracle** = dibuktikan ulang oleh oracle Model A (`mealops.testing.oracle_model_a`); **cek** = diperiksa `check_input` atau model Pydantic; **data** = hanya dicatat, dibuktikan di milestone kolom terakhir.
 
@@ -69,7 +70,9 @@ Status: **oracle** = dibuktikan ulang oleh oracle Model A (`mealops.testing.orac
 | H5-P, $\rho = 1$                                        | §7.9       | tidak layak walau lolos kelima uji §7.6; $\lvert K \rvert = 3$: optimum (40, 11835)        | data, MO-6.2, MO-13         |
 | V6                                                      | §7.5       | $H^{max} = 90$: $\beta^{\ast} = 4$; tidak layak juga dengan $\lvert B \rvert = 4$          | data, MO-6.3, MO-13         |
 | H5-P, $H^{max} = 200$                                   | §7.9       | optimum (32, 18400)                                                                        | data, MO-13                 |
-| Contoh $n = 4$                                          | §2.9       | 8 solusi layak; optimum 25 (dua solusi); berikutnya 28                                     | belum ada fixture           |
+| Contoh $n = 4$                                          | §2.9       | 8 solusi layak; optimum 25 (dua solusi); berikutnya 28                                     | oracle                      |
+
+Instans Solomon dan tabel BKS ada di `datasets/mealops/solomon/` (README di sana); pembacanya `mealops.solomon`. Nilai harapannya dari soal pemanasan MO-2.3b ($S = 10$: $c_{01} = 187$, $c_{12} = 20$, $c_{02} = 207$; $a'_2 = 8250$, $d'_2 = 8700$) dan dari tabel SINTEF (C101: 10 kendaraan, 828,94).
 
 Tes yang menjaga data (`services/mealops/py/tests/test_expected_model_bd.py`): setiap patch menghasilkan input valid, dan setiap rencana memuat setiap node tepat sekali. Tes ini tidak menangkap pengelompokan yang salah salin (misalnya batch D1 tertukar); itu baru tertangkap saat oracle milestone terkait menghitung ulang nilainya.
 
@@ -79,13 +82,13 @@ Tes yang menjaga data (`services/mealops/py/tests/test_expected_model_bd.py`): s
 
 ## Pertanyaan terbuka yang diteruskan
 
-| Pertanyaan                                                                                            | Ke              |
-| ----------------------------------------------------------------------------------------------------- | --------------- |
-| ~~Bedakan input tidak valid vs instans tidak layak di skema~~ selesai (MO-ADR-009)                    | MO-2.1 ✅       |
-| Penskalaan instans Solomon ke bilangan bulat; objektif hierarkis (kendaraan, lalu jarak)              | MO-2.3b, MO-6.3 |
-| Fixture contoh $n = 4$ (§2.9)                                                                         | MO-2.3b         |
-| Oracle Model B (rantai trip) untuk nilai harapan H5-S, M2, V5                                         | MO-11           |
-| Jenis pelanggaran: pulang setelah $l_0$, terlambat karena trip sebelumnya, batch terlambat untuk trip | MO-3.2          |
-| Urutan trip terbaik per kendaraan                                                                     | MO-11.2         |
-| Urutan dan pembagian batch terbaik                                                                    | MO-12, MO-13.1  |
-| Uji kapasitas lini masak untuk lower bound yang lebih ketat                                           | MO-13.2         |
+| Pertanyaan                                                                                                                                                   | Ke             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| ~~Bedakan input tidak valid vs instans tidak layak di skema~~ selesai (MO-ADR-009)                                                                           | MO-2.1 ✅      |
+| ~~Penskalaan Solomon ke bilangan bulat; objektif hierarkis~~ selesai (MO-2.3b: $\lceil \sqrt{S^2 D} \rceil$, $(k, D)$); gap BKS per kelompok dan lower bound | MO-6.3         |
+| ~~Fixture contoh $n = 4$ (§2.9)~~ selesai (`n4.instance.json`)                                                                                               | MO-2.3b ✅     |
+| Oracle Model B (rantai trip) untuk nilai harapan H5-S, M2, V5                                                                                                | MO-11          |
+| Jenis pelanggaran: pulang setelah $l_0$, terlambat karena trip sebelumnya, batch terlambat untuk trip                                                        | MO-3.2         |
+| Urutan trip terbaik per kendaraan                                                                                                                            | MO-11.2        |
+| Urutan dan pembagian batch terbaik                                                                                                                           | MO-12, MO-13.1 |
+| Uji kapasitas lini masak untuk lower bound yang lebih ketat                                                                                                  | MO-13.2        |

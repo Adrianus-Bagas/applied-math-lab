@@ -1,0 +1,77 @@
+{
+  "schema_version": "mealops.instance.v1",
+  "name": "N4",
+  "kitchen": {
+    "open": 480,
+    "close": 720
+  },
+  "fleet": {
+    "vehicles": 2,
+    "capacity": 100,
+    "max_trips": 1,
+    "load_time": 0
+  },
+  "points": [
+    {
+      "name": "T1",
+      "ready": 510,
+      "consume": 580,
+      "buffer": 20
+    },
+    {
+      "name": "T2",
+      "ready": 520,
+      "consume": 590,
+      "buffer": 20
+    },
+    {
+      "name": "T3",
+      "ready": 540,
+      "consume": 620,
+      "buffer": 20
+    },
+    {
+      "name": "T4",
+      "ready": 480,
+      "consume": 560,
+      "buffer": 20
+    }
+  ],
+  "nodes": [
+    {
+      "point": 1,
+      "demand": 30,
+      "service": 10
+    },
+    {
+      "point": 2,
+      "demand": 50,
+      "service": 10
+    },
+    {
+      "point": 3,
+      "demand": 40,
+      "service": 10
+    },
+    {
+      "point": 4,
+      "demand": 20,
+      "service": 10
+    }
+  ],
+  "travel_time": [
+    [0, 20, 25, 30, 15],
+    [20, 0, 10, 30, 30],
+    [25, 10, 0, 20, 35],
+    [30, 30, 20, 0, 25],
+    [15, 30, 35, 25, 0]
+  ],
+  "distance": [
+    [0, 400, 500, 600, 300],
+    [400, 0, 200, 600, 600],
+    [500, 200, 0, 400, 700],
+    [600, 600, 400, 0, 500],
+    [300, 600, 700, 500, 0]
+  ],
+  "production": null
+}
