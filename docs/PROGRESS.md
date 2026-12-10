@@ -190,3 +190,12 @@ Log handoff antar-thread. Satu entri per sub-milestone, ditambahkan saat thread 
 - Pertanyaan terbuka: nomor node vs lokasi tertukar; `q_j ≤ Q` (tingkat 1) vs `⌈Σq/Q⌉` (tingkat 2); arah pembulatan; ceil bulat di Rust (MO-4.1); fixture `n = 4`.
 - Berikutnya: MO-2.3b Loader Solomon + BKS.
 - Jam: estimasi 3 / aktual ~10
+
+## ✅ [MO-2.3b] Loader Solomon + BKS — 2026-12-10
+
+- Selesai: pemanasan 5 soal + 3 konsep (`⌈·⌉` menjaga segitiga, galat `< m/S`, objektif hierarkis); kode pertama oleh Claude (mode K). Paket `mealops.solomon`: parser instans/solusi, `ceil_sqrt` (`isqrt`), matriks dan jam berskala, `load_bks`, `compare_to_bks`. Data `datasets/mealops/solomon/` (56 instans, solusi C101, `SHA256SUMS`, `bks.csv`). Solusi BKS C101 layak di `S = 10⁴`, biaya float 828,94. Fixture `n4.instance.json` (§2.9) lewat oracle. V lulus.
+- Keputusan: Solomon tipe sendiri (bukan `instance.v1`); `c = ⌈√(S²D)⌉`, jarak dan jam ×`S` (bawaan 10 000); biaya BKS float dari rute; `(k, D)` leksikografis, gap hanya bila `k = k*`; `raw/` Solomon di-commit (`-text`). `PROJECT_CONTEXT` v1.23.
+- File yang berubah: `services/mealops/py/src/mealops/solomon/*`, `services/mealops/py/tests/test_{solomon_*,fixture_n4}.py`, `datasets/mealops/{solomon/*,fixtures/n4.instance.json}`, `.gitattributes`, `docs/mathematics/mealops/README.md`, `docs/PROGRESS.md`, `PROJECT_CONTEXT.md`.
+- Pertanyaan terbuka: gap BKS per kelompok + lower bound (MO-6.3); `uv sync` tanpa `--all-packages` membuang paket anggota; satuan tercampur dan arc per rute masih rawan.
+- Berikutnya: MO-3.1 Representasi solusi dan decoder.
+- Jam: estimasi 2 / aktual ~3,5

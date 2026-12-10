@@ -1,9 +1,23 @@
 # PROJECT_CONTEXT — Applied Math Lab
 
-> **Versi dokumen:** 1.21
-> **Terakhir diperbarui:** 2026-11-28
+> **Versi dokumen:** 1.23
+> **Terakhir diperbarui:** 2026-12-10
 > **Status:** Dokumen induk lab. Semua proyek dimulai dari nol dengan arsitektur seragam.
 > **Dokumen turunan:** `PROJECT_CONTEXT` MealOps v3.1 (dokumen lama berjudul _MBG v3.1_) tetap menjadi rujukan **model matematis dan algoritma MealOps**; istilah khusus program MBG/SPPG di dalamnya dibaca sebagai istilah umum menurut glosarium §5.1. Bagian yang digantikan oleh dokumen ini dicantumkan di §5.1.
+
+### Perubahan v1.23 (10 Des 2026, MO-2.3b)
+
+- **MO-2.3b selesai; MO-2 selesai** (§7.2). Paket `mealops.solomon` (parser instans dan solusi, penskalaan bulat, BKS); data `datasets/mealops/solomon/`; fixture `n4.instance.json`. Sub-milestone pertama dengan kode oleh Claude (mode K).
+- **Keputusan MO-2.3b** (§5.1): Solomon tipe sendiri; `c = ⌈√(S²D)⌉` dengan jarak dan jam dikali `S` (bawaan 10 000); biaya BKS float dari rute; objektif BKS `(k, D)` leksikografis; `raw/` Solomon di-commit dengan `SHA256SUMS` dan `-text`.
+- §3, §5.1, §7.2, §8.3, §10 diperbarui.
+
+### Perubahan v1.22 (10 Des 2026, pembagian kerja baru)
+
+- **Pembagian kerja baru (§6):** pengguna fokus pada matematika, Claude menulis seluruh kode. Dasarnya data `PROGRESS.md`: MO-1 (matematika murni) selesai dalam ~23 jam dari estimasi 31, sedangkan sub-milestone tempat pengguna menulis kode membengkak (MO-2.2 ~1,5×, MO-2.3a ~3×).
+- **Mode baru:** **M** (Matematika: sesi konsep → contoh soal → soal untuk pengguna → umpan balik → spesifikasi + nilai harapan hitung tangan; lalu kode Claude; lalu verifikasi) dan **K** (Kode: sesi konsep singkat → kode Claude → verifikasi). **V** (verifikasi oleh pengguna) menutup setiap sub-milestone M dan K. Mode **L** (Latihan) dipensiunkan; T dan Md tetap.
+- **Label dan estimasi jam (§7)** untuk semua sub-milestone yang belum dimulai: L ⭐ dan beberapa L yang matematikanya berat → M (0,6 × jam lama); L lainnya → K (0,4 × jam lama, minimal 1); T dan Md tidak berubah. Dikalibrasi ulang setelah MO-3.
+- **Timeline (§8)** dihitung ulang: tiga MVP 671 → 444 jam inti; kalender sisa dimulai Senin 14 Des 2026.
+- §6, §7, §8, §10 diperbarui.
 
 ### Perubahan v1.21 (28 Nov 2026, MO-2.3a)
 
@@ -241,6 +255,8 @@ Pola ini diterapkan secara selektif supaya tidak menggandakan pekerjaan:
 - **MealOps:** validator, evaluator, dan Split ditulis di Python sebagai pemeriksa **independen** terhadap optimizer Rust. Metaheuristik (ALNS, GA) langsung ditulis di Rust, tetapi semua solusinya selalu diperiksa validator Python.
 - **DengueSim dan Harga Pangan:** solver ODE, MCMC, Kalman filter, filter Hamilton, dan value iteration diprototipe di Python dan divalidasi terhadap pustaka referensi sebelum diport ke Rust.
 
+Sejak v1.22 kedua sisi ditulis Claude, sehingga independensi tidak lagi datang dari perbedaan penulis. Penjaganya adalah nilai harapan hitung tangan pengguna dan oracle brute force yang ditulis terpisah (§6.3).
+
 ### 2.5 Stack pendukung
 
 | Kebutuhan           | Go                                                                        | Python                                                              | Rust                            | Next.js                                           |
@@ -274,7 +290,7 @@ applied-math-lab/
 │   │   ├── api/                # hello-api ✔: Go, enqueue + status + SSE (LAB-ADR-011); Dockerfile ✔
 │   │   └── worker/             # hello-worker: handler lab.stats.summary ✔; Dockerfile ✔
 │   ├── mealops/
-│   │   ├── py/                 # paket Python mealops ✔: kontrak instans (MO-ADR-009), generator ber-seed ✔ (just gen), oracle tes mealops.testing ✔; nanti validator, benchmark
+│   │   ├── py/                 # paket Python mealops ✔: kontrak instans (MO-ADR-009), generator ber-seed ✔ (just gen), oracle tes mealops.testing ✔, loader Solomon + BKS mealops.solomon ✔; nanti validator, benchmark
 │   │   ├── api/                # Go (paket main di modul root)
 │   │   ├── worker/             # paket Python (anggota uv workspace)
 │   │   ├── core/               # crate Rust murni (mealops-core, anggota Cargo workspace)
@@ -288,7 +304,7 @@ applied-math-lab/
 │   ├── python/                 # bersama: lab-stats ✔, lab-worker ✔ (klien antrean + loop worker)
 │   └── rust/                   # bersama: lab-numerics ✔, lab-numerics-py ✔ (binding), lab-numerics-wasm ✔ (binding WASM), lab-rng
 ├── contracts/                  # contracts.go (embed) ✔, jobs/ (JSON Schema) ✔, mealops/ (instans, generate dari Pydantic) ✔, openapi/
-├── datasets/                   # per proyek: fixtures/ (di-commit, diformat prettier), synthetic/ dan raw/ (tidak di-commit); mealops/fixtures/{h5,h5s,h5p}.instance.json, h5.variants.json, expected.model-bd.json ✔
+├── datasets/                   # per proyek: fixtures/ (di-commit, diformat prettier), synthetic/ dan raw/ (tidak di-commit, kecuali instans benchmark kecil: di-commit + SHA256SUMS + -text); mealops/fixtures/{h5,h5s,h5p,n4}.instance.json, h5.variants.json, expected.model-bd.json ✔; mealops/solomon/ (56 instans, solusi C101, bks.csv) ✔
 ├── experiments/                # konfigurasi dan hasil benchmark
 ├── infrastructure/
 │   ├── compose.dev.yaml        # Postgres dev ✔
@@ -527,6 +543,15 @@ Image di-build di CI, tidak pernah di VPS. Test integrasi Go dan Python memakai 
 - **Fixture Model B/D** (`expected.model-bd.json`) disimpan sebagai data sampai oracle-nya ada (MO-11, MO-13, MO-6.3); tes penjaga hanya memeriksa patch valid dan setiap rencana memuat setiap node tepat sekali. Model B dengan `ρ = 1` dibuktikan oracle Model A (J2).
 - **Prettier:** `datasets/` diganti `datasets/**/raw/` (data unduhan harus identik dengan sumbernya); `datasets/mealops/synthetic/` tetap diabaikan.
 
+**Keputusan MO-2.3b** (data dan sumber di `datasets/mealops/solomon/README.md`):
+
+- **Solomon tipe sendiri** (`mealops.solomon.SolomonInstance`), tidak dikonversi ke `mealops.instance.v1`: horizon C2 (3390) melewati `[0, 1440)`, jaraknya irasional, dan tidak ada `m` maupun `δ`. Format yang dibaca core Rust diputuskan di MO-4.1. `rows[k]` = pelanggan bernomor k (indeks = nomor Solomon); file dengan nomor meloncat ditolak.
+- **Penskalaan bulat:** `c_ij = ⌈S·d_ij⌉ = ⌈√(S²·D_ij)⌉` lewat `math.isqrt`, tanpa float. `⌈·⌉` monoton dan subaditif sehingga segitiga terjaga (`round` dan `floor` tidak); galat per arc di `[0, 1/S)`, jam tiba kelebihan `< m/S` setelah `m` arc. Kecepatan 1, jadi jarak dan **semua jam** dikali `S` bersama; demand tidak. `S` adalah parameter, bawaannya 10 000 (rute C2 ~35 arc: kelebihan < 0,0035; horizon ≈ 3,4·10⁷, jauh di bawah batas i32).
+- **Biaya untuk BKS dihitung float dari rute** (`solution_distance`), bukan total bulat ÷ `S`: C101 punya 110 arc, sehingga total bulat bisa kelebihan sampai 110/`S`, melebihi 0,005 (setengah presisi tabel) untuk `S` < 22 000.
+- **Objektif BKS hierarkis** `(k, D)` leksikografis (tuple Python), berbeda dari objektif Model A (jarak saja, C5). Gap jarak `(D − D*)/D*` hanya bila `k = k*`; `k > k*` dilaporkan "+(k − k*) kendaraan"; `k < k*` ditandai untuk diperiksa ulang validator.
+- **Data:** 56 instans dan solusi detail C101 di `raw/` di-commit (pengecualian aturan `raw/`), dijaga `SHA256SUMS` dan `.gitattributes` `datasets/**/raw/** -text`; `bks.csv` disalin dari tabel SINTEF pada 10 Des 2026, dengan koreksi r111, r205, rc101. Tes membuktikan solusi BKS C101 layak di `S = 10⁴` dan berbiaya float 828,94.
+- **Fixture `n4.instance.json`** (§2.9; konvensi `δ = 20` karena §2.9 hanya memberi `d_j`) dibuktikan oracle Model A: 8 solusi, optimum 2500 m (dua solusi), berikutnya 2800 m.
+
 **Rujukan utama:** `PROJECT_CONTEXT` MealOps v3.1. Bagian berikut **tetap berlaku**: §1–4 (masalah, batasan, pengguna, strategi rilis), §8 (model matematis A → D dan Monte Carlo), §9 (algoritma ALNS dan GA memetic), §10 (eksperimen), §11 (AI hanya LLM), §12–14 (model data, API, dashboard), §19 (standar), §21 (deliverable). ADR-002, 005, 006, 007, dan 008 juga tetap berlaku.
 
 **Digantikan oleh dokumen ini:**
@@ -569,42 +594,58 @@ Image di-build di CI, tidak pernah di VPS. Test integrasi Go dan Python memakai 
 
 ## 6. Alur Kolaborasi
 
-Pengguna adalah sarjana matematika dan software engineer frontend (React/Next.js) berpengalaman 3 tahun, dan baru mempelajari Go, Python untuk komputasi, serta Rust. Kerja dibagi ke dalam tiga mode; setiap sub-milestone di §7 diberi label mode.
+Pengguna adalah sarjana matematika dan software engineer frontend (React/Next.js) berpengalaman 3 tahun. **Sejak v1.22 (10 Des 2026), pengguna fokus pada matematika dan Claude menulis seluruh kode.** Dasarnya data `PROGRESS.md`: MO-1 (matematika murni) selesai dalam ~23 jam dari estimasi 31, sedangkan sub-milestone tempat pengguna menulis kode membengkak (MO-2.2 ~1,5×, MO-2.3a ~3×). Setiap sub-milestone di §7 diberi label mode.
 
-### 6.1 Mode Tuntun (T): setup environment, proyek, dan deployment
+### 6.1 Peran dan mode
 
-Berlaku untuk lingkungan dev, scaffolding proyek, monorepo, tooling, plumbing antarlapisan (PyO3, antrean job, kontrak), database dan migrasi, Docker, Caddy, CI/CD, deployment, profiling, dan integrasi pustaka.
+| Pihak    | Tanggung jawab                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pengguna | Pemilik model: asumsi, persamaan, arti parameter, nilai harapan hitung tangan, verifikasi hasil kode, dan keputusan                        |
+| Claude   | Penjelasan dan penurunan, contoh soal, soal latihan dan umpan balik, seluruh kode (Python, Rust, Go, infrastruktur), tes, dan draf dokumen |
 
-1. Claude menjelaskan **tujuan dan alasan** setiap langkah, termasuk apa yang terjadi bila langkah itu dilewati.
-2. Claude memberikan instruksi langkah demi langkah: perintah untuk WSL Ubuntu dan isi file lengkap.
-3. Pengguna menjalankan, lalu melaporkan hasil atau error.
-4. Claude membantu debug dan menjelaskan apa yang terjadi.
-5. Ditutup dengan checklist verifikasi (tes hijau, pipeline CI lulus, endpoint merespons).
+| Mode   | Untuk                                   | Alur singkat                                                                  |
+| ------ | --------------------------------------- | ----------------------------------------------------------------------------- |
+| **M**  | Sub-milestone yang matematikanya berat  | Sesi matematika penuh → kode Claude → verifikasi (V)                          |
+| **K**  | Sub-milestone yang matematikanya ringan | Sesi konsep singkat → kode Claude → verifikasi (V)                            |
+| **T**  | Setup, infrastruktur, deployment        | Claude memberi langkah dan file lengkap → pengguna menjalankan → checklist    |
+| **Md** | Frontend Next.js                        | Pengguna mengimplementasikan → Claude mereview dan membantu integrasi         |
+| ~~L~~  | Dipensiunkan sejak v1.22                | Label L di sub-milestone yang sudah selesai dibiarkan sebagai catatan sejarah |
 
-### 6.2 Mode Latihan (L): logika bisnis dan matematika
+### 6.2 Mode M (Matematika)
 
-Berlaku untuk formulasi model, penurunan teori, validator, algoritma, solver numerik, inferensi, statistik, simulasi, dan logika fitur LLM.
+1. **Konsep dari dasar.** Intuisi dan contoh angka lebih dulu, formalisme sesudahnya. Penurunan rumus dituntun lengkap langkah demi langkah, setiap notasi diberi arti, istilah yang tidak umum dijelaskan saat pertama muncul. Bagian yang perlu dicatat di buku catatan ditandai.
+2. **Contoh soal** dibahas langkah demi langkah.
+3. **Giliran pengguna:** 3–5 soal dengan tiga tingkat: _mekanik_ (hitungan langsung), _konseptual_ (kenapa, bagaimana jika), dan _pemodelan_ (menyusun persamaan dari situasi). Jawaban tidak diberikan sebelum pengguna mencoba; bila buntu, petunjuk diberikan bertahap (petunjuk 1, 2, 3). Jawaban boleh diketik atau dikirim sebagai foto catatan tulisan tangan.
+4. **Umpan balik per langkah**, bukan hanya jawaban akhir; letak kesalahan ditunjukkan.
+5. **Hasil sesi:** spesifikasi di `docs/mathematics/<proyek>/` (persamaan, asumsi, parameter) dan nilai harapan hitung tangan untuk tes.
+6. Claude menulis kode dari spesifikasi itu (§6.3), lalu pengguna memverifikasi (V).
 
-1. Jelaskan **konsep matematis** terlebih dahulu (definisi, intuisi). **Penurunan rumus dituntun lengkap langkah demi langkah** (sejak L0.9) dan ditutup satu-dua pertanyaan cek pemahaman; pengguna tidak diminta menurunkannya sendiri.
-2. Berikan satu **tugas kecil yang konkret**, disertai kerangka: signature fungsi, definisi tipe, tes yang sudah ada, sebagian potongan kode, dan langkah bernomor di dalam fungsi.
-3. Pengguna mengimplementasikan logikanya sendiri sampai tes hijau.
-4. Review: kebenaran, kompleksitas, stabilitas numerik, dan gaya idiomatik bahasanya.
-5. Lanjut hanya setelah langkah tersebut dipahami dan tervalidasi.
+### 6.3 Mode K, aturan kode Claude, dan verifikasi (V)
 
-**Ukuran langkah (sejak MO-2.2, atas permintaan pengguna):** setiap thread dibuka dengan penjelasan singkat fungsi thread; satu sesi = satu bagian kecil, paling banyak **satu konsep dan satu tugas per pesan**; bahasa sederhana dengan contoh angka lebih dulu, rumus sesudahnya; istilah yang tidak umum dijelaskan saat pertama muncul; tes diberikan lengkap dan sudah diverifikasi terhadap implementasi acuan; setiap jawaban latihan ditutup baris "cek: … ✔".
+**Mode K:** satu-dua konsep dan satu-dua soal cek, lalu Claude menulis kode, lalu V. Dipakai untuk loader, representasi data, benchmark, integrasi, dan perluasan dari matematika yang sudah dibahas.
 
-### 6.3 Mode Mandiri (Md): frontend
+**Aturan kode Claude:**
 
-Berlaku untuk Next.js, area keahlian pengguna. Pengguna mengimplementasikan; Claude mereview dan membantu bagian integrasi (OpenAPI, WASM, kontrak data).
+- Mengimplementasikan spesifikasi di `docs/mathematics/`; bila kode dan dokumen berbeda, dokumen yang benar sampai diubah lewat keputusan baru.
+- Komentar dan docstring dalam Bahasa Indonesia; setiap fungsi penting merujuk ke bagian atau nomor persamaan dokumen (misalnya `# model.md §2.7`).
+- Tes lengkap. **Nilai harapan tetap hanya dari hitung tangan pengguna**, tidak dari keluaran kode yang diuji.
+- Diserahkan dalam potongan yang bisa dibaca (per file atau per fungsi), dengan ringkasan bahasa sederhana tentang apa yang dikerjakan setiap bagian.
+- Validator Python dan optimizer Rust tetap ditulis terpisah (§2.4); oracle brute force tetap sederhana dan tidak diimpor kode produksi.
+
+**Verifikasi (V), dikerjakan pengguna:**
+
+1. Menjalankan `just check` (atau perintah yang diberikan) dan membandingkan keluaran tes dengan hitungan tangan.
+2. Menjawab 1–2 pertanyaan pemahaman tentang kode, misalnya "baris ini mengimplementasikan kendala yang mana?" atau "kenapa metode ini, bukan yang lain?". Pengguna tidak menulis kode, tetapi harus bisa membacanya dan menjelaskan pilihan metodenya.
+3. Sub-milestone dianggap selesai setelah keduanya lulus.
 
 ### 6.4 Prinsip umum
 
-- **Bahasa diajarkan just-in-time.** Rust (ownership, borrowing, trait, generics, iterator, error) dan Python numerik diperkenalkan di L0, lalu didalami saat dibutuhkan. Go hanya dipakai di lapisan API, jadi diajarkan saat milestone API.
-- **Penjelasan Go, Python, dan Rust memakai bahasa sederhana** (analogi, alasan di balik setiap flag/pola), karena ketiganya masih baru bagi pengguna.
-- Hindari memberikan implementasi lengkap untuk tugas Mode Latihan, kecuali diminta secara eksplisit.
-- Instruksi disesuaikan dengan WSL Ubuntu, Docker Engine langsung di WSL, dan editor Zed. Akses VPS dari WSL lewat alias SSH `lab-vps`.
+- **Ukuran langkah (sejak MO-2.2):** setiap thread dibuka dengan penjelasan singkat fungsi thread; satu sesi = satu bagian kecil, paling banyak **satu konsep dan satu tugas atau soal per pesan**; bahasa sederhana dengan contoh angka lebih dulu; setiap jawaban latihan ditutup baris "cek: … ✔".
+- **Titik rawan ketelitian** yang tercatat di `PROGRESS.md` (tingkat kegagalan tertukar, arah pembulatan, off-by-one, nomor node vs lokasi, salin `d'_j`) dilatih ulang lewat soal di sesi yang relevan. Pemanasan 5 soal di awal MO-2.3b.
+- **Bahasa pemrograman tidak lagi diajarkan secara terstruktur.** Penjelasan kode Go, Python, dan Rust tetap memakai bahasa sederhana (analogi, alasan di balik setiap pola) supaya pengguna bisa membacanya.
 - Teori dan komputasi diseimbangkan: setiap ⭐ adalah titik belajar teori yang wajib dipahami, bukan hanya diimplementasikan.
 - **Komentar dan docstring di kode ditulis dalam Bahasa Indonesia** (doc comment Go tetap diawali nama identifier). Pesan error runtime boleh berbahasa Inggris.
+- Instruksi disesuaikan dengan WSL Ubuntu, Docker Engine langsung di WSL, dan editor Zed. Akses VPS dari WSL lewat alias SSH `lab-vps`.
 
 ### 6.5 Alur thread (efisiensi token)
 
@@ -631,6 +672,8 @@ Berlaku untuk Next.js, area keahlian pengguna. Pengguna mengimplementasikan; Cla
 
 Konvensi: format `nomor Nama (jam, mode)`. ⭐ menandai titik utama belajar teori. Prefiks: **L** = lab, **MO** = MealOps, **D** = DengueSim, **P** = Harga Pangan. **Status:** ✅ selesai · ⏳ sedang dikerjakan · tanpa tanda = belum dimulai. Milestone bertanda ⏳ selama ada sub-milestone yang sudah dimulai, dan ✅ setelah semua sub-milestone selesai.
 
+**Mode (§6.1):** **M** matematika berat, **K** matematika ringan + kode Claude, **T** Tuntun, **Md** Mandiri; **L** hanya muncul di sub-milestone yang sudah selesai. **Estimasi v1.22** untuk sub-milestone yang belum dimulai: bekas L yang menjadi M = 0,6 × jam lama; bekas L yang menjadi K = 0,4 × jam lama (minimal 1); T dan Md tidak berubah. Pengecualian: MO-2.3b tetap 2 jam karena memuat pemanasan 5 soal. Dikalibrasi ulang setelah MO-3 (§8.3).
+
 ### 7.1 L0 — Fondasi Lab (~59 jam) ✅
 
 | Sub-milestone (jam, mode)                                                                                                         |
@@ -648,114 +691,118 @@ Konvensi: format `nomor Nama (jam, mode)`. ⭐ menandai titik utama belajar teor
 | ✅ L0.10 ⭐ Latihan Python numerik: vektorisasi NumPy, SciPy, aritmetika floating-point dan toleransi tes (6, L)                  |
 | ✅ L0.11 Template ADR, `PROGRESS.md`, demo Rust → WASM di portal (4, T)                                                           |
 
-### 7.2 MealOps — MVP (~317 jam) ⏳
+### 7.2 MealOps — MVP (~199 jam) ⏳
 
 Detail matematis setiap milestone mengikuti MealOps v3.1 §8–10.
 
-**Fase 0 — Formulasi dan fondasi data (~83 jam)**
+**Fase 0 — Formulasi dan fondasi data (~73 jam)**
 
 | Milestone                                      | Sub-milestone (jam, mode)                                                                                                                                                                                                                                                                                             | Total |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | ✅ **MO-1** Formulasi matematis                | ✅ 1.1 Skenario, satuan, semantik waktu, asumsi (4, L) · ✅ 1.2 ⭐ Model A CVRPTW (6, L) · ✅ 1.3 Contoh hitung tangan feasible + infeasible (4, L) · ✅ 1.4 ⭐ Model B multi-trip + pemecahan demand (6, L) · ✅ 1.5 ⭐ Model C/D, lower bound holding (8, L) · ✅ 1.6 Review dan `docs/mathematics/mealops/` (3, L) | 31    |
-| ⏳ **MO-2** Data sintetis dan kontrak (Python) | ✅ 2.1 Skema instans: JSON Schema + Pydantic (5, T) · ✅ 2.2 Generator ber-seed dengan `numpy.random.Generator` (6, L) · ✅ 2.3a Fixture hitung tangan → JSON + tes nilai harapan (3, L) · 2.3b Loader Solomon + BKS (2, L)                                                                                           | 16    |
-| **MO-3** Validator independen (Python)         | 3.1 Representasi solusi dan decoder (5, L) · 3.2 Feasibility checker dengan laporan pelanggaran terstruktur (8, L) · 3.3 Objektif/metrik + property test dengan Hypothesis (6, L)                                                                                                                                     | 19    |
-| **MO-4** Core dan harness benchmark            | 4.1 Crate `mealops-core`: model instans/solusi, serde, binding PyO3 (6, T) · 4.2 Runner multi-seed, anggaran, perekaman environment (5, T) · 4.3 ⭐ Wilcoxon signed-rank: implementasi sendiri, verifikasi terhadap SciPy (6, L)                                                                                      | 17    |
+| ✅ **MO-2** Data sintetis dan kontrak (Python) | ✅ 2.1 Skema instans: JSON Schema + Pydantic (5, T) · ✅ 2.2 Generator ber-seed dengan `numpy.random.Generator` (6, L) · ✅ 2.3a Fixture hitung tangan → JSON + tes nilai harapan (3, L) · ✅ 2.3b Pemanasan 5 soal; loader Solomon + BKS: pembulatan yang menjaga segitiga, objektif hierarkis (2, K)                | 16    |
+| **MO-3** Validator independen (Python)         | 3.1 Representasi solusi dan decoder (2, K) · 3.2 Feasibility checker dengan laporan pelanggaran terstruktur (5, M) · 3.3 Objektif/metrik + property test dengan Hypothesis (4, M)                                                                                                                                     | 11    |
+| **MO-4** Core dan harness benchmark            | 4.1 Crate `mealops-core`: model instans/solusi, serde, binding PyO3 (6, T) · 4.2 Runner multi-seed, anggaran, perekaman environment (5, T) · 4.3 ⭐ Wilcoxon signed-rank: implementasi sendiri, verifikasi terhadap SciPy (4, M)                                                                                      | 15    |
 
-**Fase 1 — Routing dan metaheuristik di Rust (~156 jam)**
+**Fase 1 — Routing dan metaheuristik di Rust (~89 jam)**
 
 | Milestone                                  | Sub-milestone (jam, mode)                                                                                                                                                                                                                | Total |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **MO-5** Baseline konstruktif              | 5.1 Nearest neighbor yang sadar jendela waktu (6, L) · 5.2 ⭐ Insertion Solomon I1 dan regret insertion (9, L) · 5.3 Benchmark (3, L)                                                                                                    | 18    |
-| **MO-6** Verifikasi tanpa solver eksternal | 6.1 ⭐ Split sebagai shortest path pada DAG: prototipe Python → Rust (7, L) · 6.2 ⭐ Solver exact enumerasi + branch-and-bound (8, L) · 6.3 Lower bound analitis dan Solomon BKS (5, L)                                                  | 20    |
-| **MO-7** Local search bersama              | 7.1a Operator relocate, swap, 2-opt*, or-opt (6, L) · 7.1b ⭐ Evaluasi delta dengan forward time slack (6, L) · 7.2 VND (4, L)                                                                                                           | 16    |
-| **MO-8** ALNS                              | 8.1 ⭐ Operator destroy dan repair (8, L) · 8.2 ⭐ Bobot adaptif dan penerimaan Simulated Annealing: rantai Markov, jadwal pendinginan (8, L) · 8.3 Benchmark dan ablation (6, L)                                                        | 22    |
-| **MO-9** GA memetic                        | 9.1 ⭐ Giant tour, Split, crossover OX (8, L) · 9.2 Seleksi, mutasi, local search pada offspring (8, L) · 9.3 Manajemen diversitas ala HGS; penalti vs repair (8, L) · 9.4 Paralelisme rayon yang reprodusibel, tuning, benchmark (6, L) | 30    |
+| **MO-5** Baseline konstruktif              | 5.1 Nearest neighbor yang sadar jendela waktu (2, K) · 5.2 ⭐ Insertion Solomon I1 dan regret insertion (5, M) · 5.3 Benchmark (1, K)                                                                                                    | 8     |
+| **MO-6** Verifikasi tanpa solver eksternal | 6.1 ⭐ Split sebagai shortest path pada DAG: prototipe Python → Rust (4, M) · 6.2 ⭐ Solver exact enumerasi + branch-and-bound (5, M) · 6.3 Lower bound analitis dan Solomon BKS (3, M)                                                  | 12    |
+| **MO-7** Local search bersama              | 7.1a Operator relocate, swap, 2-opt*, or-opt (2, K) · 7.1b ⭐ Evaluasi delta dengan forward time slack (4, M) · 7.2 VND (2, K)                                                                                                           | 8     |
+| **MO-8** ALNS                              | 8.1 ⭐ Operator destroy dan repair (5, M) · 8.2 ⭐ Bobot adaptif dan penerimaan Simulated Annealing: rantai Markov, jadwal pendinginan (5, M) · 8.3 Benchmark dan ablation (2, K)                                                        | 12    |
+| **MO-9** GA memetic                        | 9.1 ⭐ Giant tour, Split, crossover OX (5, M) · 9.2 Seleksi, mutasi, local search pada offspring (3, K) · 9.3 Manajemen diversitas ala HGS; penalti vs repair (3, K) · 9.4 Paralelisme rayon yang reprodusibel, tuning, benchmark (2, K) | 13    |
 | **MO-WS** Walking skeleton                 | WS.1 Go API → antrean → Python worker → `mealops-core`, deploy ke VPS (6, T) · WS.2 Peta rute di Next.js (8, Md)                                                                                                                         | 14    |
-| **MO-10** Profiling dan perbandingan       | 10.1 Profiling Rust: criterion, flamegraph, alokasi di hot loop (8, T) · 10.2 ⭐ ALNS vs GA vs baseline: Wilcoxon berpasangan (4, L)                                                                                                     | 12    |
-| **MO-11** Multi-trip                       | 11.1 Pembentukan trip (5, L) · 11.2 ⭐ Penjadwalan trip ke kendaraan (10, L) · 11.3 Perluasan validator, ALNS, GA; benchmark (9, L)                                                                                                      | 24    |
+| **MO-10** Profiling dan perbandingan       | 10.1 Profiling Rust: criterion, flamegraph, alokasi di hot loop (8, T) · 10.2 ⭐ ALNS vs GA vs baseline: Wilcoxon berpasangan (2, M)                                                                                                     | 10    |
+| **MO-11** Multi-trip                       | 11.1 Pembentukan trip (2, K) · 11.2 ⭐ Penjadwalan trip ke kendaraan (6, M) · 11.3 Perluasan validator, ALNS, GA; benchmark (4, K)                                                                                                       | 12    |
 
-**Fase 2 — Produksi, integrasi, dan robustness (~78 jam)**
+**Fase 2 — Produksi, integrasi, dan robustness (~37 jam)**
 
 | Milestone                              | Sub-milestone (jam, mode)                                                                                                                                                                                                                                                              | Total |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **MO-12** Penjadwalan produksi         | 12.1 Model batch satu lini (6, L) · 12.2 Lini paralel, baseline EDD (8, L) · 12.3 ⭐ Penjadwalan eksak instans kecil: programa dinamis/enumerasi (8, L)                                                                                                                                | 22    |
-| **MO-13** Integrasi produksi + routing | 13.1 Release date dan decoder produksi (8, L) · 13.2 Constraint holding, lower bound infeasibility (8, L) · 13.3a ⭐ Pendekatan sekuensial vs iteratif (7, L) · 13.3b ⭐ Pendekatan terintegrasi dan perbandingan (7, L) · 13.4 Integrasi ke ALNS dan GA, ablation, laporan MVP (6, L) | 36    |
-| **MO-14** Simulasi Monte Carlo         | 14.1 ⭐ Model ketidakpastian; simulator eksekusi rencana di Rust (8, L) · 14.2 ⭐ Estimator, interval Wilson, ukuran sampel, common random numbers di Python (6, L) · 14.3 Pemilihan rencana robust dari solusi elite, laporan (6, L)                                                  | 20    |
+| **MO-12** Penjadwalan produksi         | 12.1 Model batch satu lini (2, K) · 12.2 Lini paralel, baseline EDD (3, K) · 12.3 ⭐ Penjadwalan eksak instans kecil: programa dinamis/enumerasi (5, M)                                                                                                                                | 10    |
+| **MO-13** Integrasi produksi + routing | 13.1 Release date dan decoder produksi (3, K) · 13.2 Constraint holding, lower bound infeasibility (3, K) · 13.3a ⭐ Pendekatan sekuensial vs iteratif (4, M) · 13.3b ⭐ Pendekatan terintegrasi dan perbandingan (4, M) · 13.4 Integrasi ke ALNS dan GA, ablation, laporan MVP (2, K) | 16    |
+| **MO-14** Simulasi Monte Carlo         | 14.1 ⭐ Model ketidakpastian; simulator eksekusi rencana di Rust (5, M) · 14.2 ⭐ Estimator, interval Wilson, ukuran sampel, common random numbers di Python (4, M) · 14.3 Pemilihan rencana robust dari solusi elite, laporan (2, K)                                                  | 11    |
 
-### 7.3 DengueSim — MVP (~149 jam)
+### 7.3 DengueSim — MVP (~95 jam)
 
 | Milestone                 | Sub-milestone (jam, mode)                                                                                                                                                                                                                                                     | Total |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **D1** Riset dan data     | 1.1 ⭐ Literatur: model Ross–Macdonald hingga SEIR–SEI, konteks kebijakan (5, L) · 1.2 Ketersediaan data kasus dan iklim; pilih wilayah studi (5, L) · 1.3 Ingest dan pembersihan data di Python (6, L)                                                                       | 16    |
-| **D2** Formulasi model    | 2.1 ⭐ SIR → SEIR → SEIR–SEI: asumsi, satuan, kompartemen (6, L) · 2.2 ⭐ Ekuilibrium, stabilitas, R₀ via next-generation matrix (8, L) · 2.3 Forcing iklim: parameter sebagai fungsi suhu/hujan (5, L) · 2.4 `docs/mathematics/dengue/` (2, L)                               | 21    |
-| **D3** Solver ODE         | 3.1 ⭐ Euler dan RK4 di Python: galat dan orde konvergensi; validasi terhadap `solve_ivp` (7, L) · 3.2 ⭐ RK45 adaptif (Dormand–Prince) di Rust (9, L) · 3.3 Binding PyO3, test oracle, uji konservasi populasi (4, L)                                                        | 20    |
-| **D4** Kalibrasi Bayesian | 4.1 ⭐ Likelihood (Poisson/Negative Binomial, under-reporting) dan prior (6, L) · 4.2 ⭐ Metropolis–Hastings di Rust (8, L) · 4.3 ⭐ Diagnosa: trace, R-hat, ESS, posterior predictive (ArviZ) (7, L) · 4.4 Identifiabilitas dan parameter recovery pada data sintetis (5, L) | 26    |
-| **D5** Kontrol optimal    | 5.1 ⭐ Kalkulus variasi, prinsip maksimum Pontryagin, Hamiltonian, persamaan adjoint (8, L) · 5.2 ⭐ Forward–backward sweep di Rust (9, L) · 5.3 Skenario anggaran dan analisis sensitivitas (5, L)                                                                           | 22    |
+| **D1** Riset dan data     | 1.1 ⭐ Literatur: model Ross–Macdonald hingga SEIR–SEI, konteks kebijakan (3, M) · 1.2 Ketersediaan data kasus dan iklim; pilih wilayah studi (2, K) · 1.3 Ingest dan pembersihan data di Python (2, K)                                                                       | 7     |
+| **D2** Formulasi model    | 2.1 ⭐ SIR → SEIR → SEIR–SEI: asumsi, satuan, kompartemen (4, M) · 2.2 ⭐ Ekuilibrium, stabilitas, R₀ via next-generation matrix (5, M) · 2.3 Forcing iklim: parameter sebagai fungsi suhu/hujan (3, M) · 2.4 `docs/mathematics/dengue/` (1, M)                               | 13    |
+| **D3** Solver ODE         | 3.1 ⭐ Euler dan RK4 di Python: galat dan orde konvergensi; validasi terhadap `solve_ivp` (4, M) · 3.2 ⭐ RK45 adaptif (Dormand–Prince) di Rust (5, M) · 3.3 Binding PyO3, test oracle, uji konservasi populasi (2, K)                                                        | 11    |
+| **D4** Kalibrasi Bayesian | 4.1 ⭐ Likelihood (Poisson/Negative Binomial, under-reporting) dan prior (4, M) · 4.2 ⭐ Metropolis–Hastings di Rust (5, M) · 4.3 ⭐ Diagnosa: trace, R-hat, ESS, posterior predictive (ArviZ) (4, M) · 4.4 Identifiabilitas dan parameter recovery pada data sintetis (3, M) | 16    |
+| **D5** Kontrol optimal    | 5.1 ⭐ Kalkulus variasi, prinsip maksimum Pontryagin, Hamiltonian, persamaan adjoint (5, M) · 5.2 ⭐ Forward–backward sweep di Rust (5, M) · 5.3 Skenario anggaran dan analisis sensitivitas (2, K)                                                                           | 12    |
 | **D6** Simulator WASM     | 6.1 Target WASM dari crate yang sama, pola LAB-ADR-015 (5, T) · 6.2 UI simulator dengan slider parameter (8, Md)                                                                                                                                                              | 13    |
 | **D7** Aplikasi           | 7.1 Go API skenario + job kalibrasi/kontrol (6, T) · 7.2 Dashboard: kurva epidemi, peta risiko (10, Md) · 7.3 Deploy (3, T)                                                                                                                                                   | 19    |
-| **D8** LLM dan case study | 8.1 Penjelasan skenario dengan cek kesetiaan angka (6, L) · 8.2 Laporan case study (6, L)                                                                                                                                                                                     | 12    |
+| **D8** LLM dan case study | 8.1 Penjelasan skenario dengan cek kesetiaan angka (2, K) · 8.2 Laporan case study (2, K)                                                                                                                                                                                     | 4     |
 
-### 7.4 Harga Pangan — MVP (~140 jam)
+### 7.4 Harga Pangan — MVP (~86 jam)
 
 | Milestone                       | Sub-milestone (jam, mode)                                                                                                                                                                                                                                             | Total |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **P1** Riset dan data           | 1.1 ⭐ Dinamika harga pangan, kebijakan stok penyangga dan operasi pasar (4, L) · 1.2 Sumber data; pilih komoditas dan wilayah (4, L) · 1.3 Pipeline ingest terjadwal + TimescaleDB (6, T) · 1.4 Pembersihan, data hilang, analisis eksploratif (5, L)                | 19    |
-| **P2** Fondasi stokastik        | 2.1 ⭐ Random walk, stasioneritas, proses AR, log-return (6, L) · 2.2 ⭐ Musiman dan efek hari besar bergeser (Ramadan/Lebaran) (5, L)                                                                                                                                | 11    |
-| **P3** State-space dan Kalman   | 3.1 ⭐ Model state-space: local level + musiman (6, L) · 3.2 ⭐ Penurunan Kalman filter dari conditioning Gaussian; smoother RTS (7, L) · 3.3 Implementasi Rust; validasi terhadap statsmodels (8, L) · 3.4 ⭐ Estimasi MLE via prediction-error decomposition (6, L) | 27    |
-| **P4** Regime switching         | 4.1 ⭐ Rantai Markov dan model Markov-switching (5, L) · 4.2 ⭐ Filter Hamilton dan smoother Kim di Rust (8, L) · 4.3 Estimasi, validasi terhadap statsmodels, sinyal peringatan dini (6, L)                                                                          | 19    |
-| **P5** Monte Carlo dan prediksi | 5.1 Simulasi jalur harga, interval prediksi (5, L) · 5.2 Backtesting rolling-origin: MAPE, CRPS, coverage interval (6, L)                                                                                                                                             | 11    |
-| **P6** Kebijakan stok penyangga | 6.1 ⭐ MDP dan persamaan Bellman (6, L) · 6.2 ⭐ Value iteration di Rust, diskretisasi state (8, L) · 6.3 Evaluasi kebijakan via simulasi vs aturan ambang sederhana (6, L)                                                                                           | 20    |
+| **P1** Riset dan data           | 1.1 ⭐ Dinamika harga pangan, kebijakan stok penyangga dan operasi pasar (2, M) · 1.2 Sumber data; pilih komoditas dan wilayah (2, K) · 1.3 Pipeline ingest terjadwal + TimescaleDB (6, T) · 1.4 Pembersihan, data hilang, analisis eksploratif (2, K)                | 12    |
+| **P2** Fondasi stokastik        | 2.1 ⭐ Random walk, stasioneritas, proses AR, log-return (4, M) · 2.2 ⭐ Musiman dan efek hari besar bergeser (Ramadan/Lebaran) (3, M)                                                                                                                                | 7     |
+| **P3** State-space dan Kalman   | 3.1 ⭐ Model state-space: local level + musiman (4, M) · 3.2 ⭐ Penurunan Kalman filter dari conditioning Gaussian; smoother RTS (4, M) · 3.3 Implementasi Rust; validasi terhadap statsmodels (3, K) · 3.4 ⭐ Estimasi MLE via prediction-error decomposition (4, M) | 15    |
+| **P4** Regime switching         | 4.1 ⭐ Rantai Markov dan model Markov-switching (3, M) · 4.2 ⭐ Filter Hamilton dan smoother Kim di Rust (5, M) · 4.3 Estimasi, validasi terhadap statsmodels, sinyal peringatan dini (2, K)                                                                          | 10    |
+| **P5** Monte Carlo dan prediksi | 5.1 Simulasi jalur harga, interval prediksi (2, K) · 5.2 Backtesting rolling-origin: MAPE, CRPS, coverage interval (4, M)                                                                                                                                             | 6     |
+| **P6** Kebijakan stok penyangga | 6.1 ⭐ MDP dan persamaan Bellman (4, M) · 6.2 ⭐ Value iteration di Rust, diskretisasi state (5, M) · 6.3 Evaluasi kebijakan via simulasi vs aturan ambang sederhana (2, K)                                                                                           | 11    |
 | **P7** Aplikasi                 | 7.1 Go API harga, sinyal, job harian (6, T) · 7.2 Dashboard: grafik, peta disparitas, panel peringatan, simulator kebijakan (12, Md) · 7.3 Deploy + ingest terjadwal di VPS (3, T)                                                                                    | 21    |
-| **P8** LLM dan case study       | 8.1 Ringkasan kondisi harga dengan cek kesetiaan angka (6, L) · 8.2 Laporan case study (6, L)                                                                                                                                                                         | 12    |
+| **P8** LLM dan case study       | 8.1 Ringkasan kondisi harga dengan cek kesetiaan angka (2, K) · 8.2 Laporan case study (2, K)                                                                                                                                                                         | 4     |
 
-### 7.5 L-Final — Penutup lab (~6 jam)
+### 7.5 L-Final — Penutup lab (~5 jam)
 
 | Sub-milestone (jam, mode)                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------ |
-| LF.1 Halaman depan lab portal dan indeks case study (4, Md) · LF.2 Review arsitektur lintas proyek dan README lab (2, L) |
+| LF.1 Halaman depan lab portal dan indeks case study (4, Md) · LF.2 Review arsitektur lintas proyek dan README lab (1, K) |
 
-### 7.6 MealOps — Pasca-MVP (~229 jam, setelah ketiga MVP selesai)
+### 7.6 MealOps — Pasca-MVP (~153 jam, setelah ketiga MVP selesai)
 
-| Fase                           | Milestone (sub-milestone)                                                                                                                                                                                                                                                                                                                                                  | Total     |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| **F3** Perencanaan sumber daya | MO-15 Ukuran armada (15.1 armada minimum 5, L · 15.2 kurva biaya vs armada 5, L) · MO-16 Tenaga kerja (16.1 kapasitas 5, L · 16.2 ⭐ shift sebagai set covering 10, L · 16.3 durasi vs jumlah staf 6, L) · MO-17 Optimizer terintegrasi (17.1a/b dekomposisi 6+6, L · 17.2a/b ⭐ front Pareto, NSGA-II 6+6, L)                                                             | 55        |
-| **F4** Aplikasi                | MO-18 Backend Go (18.1 domain, pgx + sqlc, goose 10, T · 18.2 auth/RBAC dari paket bersama 8, T · 18.3 snapshot, OpenAPI 8, T) · MO-19 Job lanjutan: cancel, retry, SSE (6, T) · MO-20 Dashboard (20.1 master data 10, Md · 20.2 peta rute 10, Md · 20.3 Gantt 10, Md · 20.4 robustness 8, Md)                                                                             | 70        |
-| **F5** Lanjutan                | MO-21 OSRM + waktu tempuh bergantung waktu (10, T · 8, L) · MO-22 Kebijakan dan indikator (6+6, L) · MO-23 What-if dan re-optimasi inkremental (8, L · 6+6, L) · MO-24 LLM (24.1 ⭐ penjelasan 10, L · 24.2a/b ⭐ what-if tool calling 7+7, L · 24.3 ⭐ evaluasi 8, L · 24.4 RAG opsional 10, T) · MO-25 Backup off-site, observability, case study (4, T · 6, T · 6+6, L) | 104 (+10) |
+| Fase                           | Milestone (sub-milestone)                                                                                                                                                                                                                                                                                                                                                 | Total    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| **F3** Perencanaan sumber daya | MO-15 Ukuran armada (15.1 armada minimum 2, K · 15.2 kurva biaya vs armada 2, K) · MO-16 Tenaga kerja (16.1 kapasitas 2, K · 16.2 ⭐ shift sebagai set covering 6, M · 16.3 durasi vs jumlah staf 2, K) · MO-17 Optimizer terintegrasi (17.1a/b dekomposisi 2+2, K · 17.2a/b ⭐ front Pareto, NSGA-II 4+4, M)                                                             | 26       |
+| **F4** Aplikasi                | MO-18 Backend Go (18.1 domain, pgx + sqlc, goose 10, T · 18.2 auth/RBAC dari paket bersama 8, T · 18.3 snapshot, OpenAPI 8, T) · MO-19 Job lanjutan: cancel, retry, SSE (6, T) · MO-20 Dashboard (20.1 master data 10, Md · 20.2 peta rute 10, Md · 20.3 Gantt 10, Md · 20.4 robustness 8, Md)                                                                            | 70       |
+| **F5** Lanjutan                | MO-21 OSRM + waktu tempuh bergantung waktu (10, T · 3, K) · MO-22 Kebijakan dan indikator (2+2, K) · MO-23 What-if dan re-optimasi inkremental (3, K · 2+2, K) · MO-24 LLM (24.1 ⭐ penjelasan 6, M · 24.2a/b ⭐ what-if tool calling 4+4, M · 24.3 ⭐ evaluasi 5, M · 24.4 RAG opsional 10, T) · MO-25 Backup off-site, observability, case study (4, T · 6, T · 2+2, K) | 57 (+10) |
 
 ## 8. Timeline
 
 ### 8.1 Ringkasan jam
 
-Alokasi: **10–15 jam per minggu**, dengan buffer 20%.
+Alokasi: **10–15 jam per minggu**, dengan buffer 20%. Angka jam mengikuti estimasi v1.22 (§7); kolom "sebelum v1.22" untuk perbandingan.
 
-| Tahap              | Jam inti | Dengan buffer | 10 jam/minggu | 15 jam/minggu |
-| ------------------ | -------: | ------------: | ------------: | ------------: |
-| L0 Fondasi lab     |       59 |            71 |      7 minggu |      5 minggu |
-| MealOps MVP        |      317 |           380 |     38 minggu |     25 minggu |
-| DengueSim MVP      |      149 |           179 |     18 minggu |     12 minggu |
-| Harga Pangan MVP   |      140 |           168 |     17 minggu |     11 minggu |
-| L-Final            |        6 |             7 |      1 minggu |      1 minggu |
-| **Total tiga MVP** |  **671** |       **805** | **81 minggu** | **54 minggu** |
-| MealOps pasca-MVP  |      229 |           275 |    +28 minggu |    +19 minggu |
+| Tahap              | Jam inti sebelum v1.22 | Jam inti v1.22 | Dengan buffer | 10 jam/minggu | 15 jam/minggu |
+| ------------------ | ---------------------: | -------------: | ------------: | ------------: | ------------: |
+| L0 Fondasi lab ✅  |                     59 |             59 |            71 |       selesai |       selesai |
+| MealOps MVP        |                    317 |            199 |           239 |     24 minggu |     16 minggu |
+| DengueSim MVP      |                    149 |             95 |           114 |     12 minggu |      8 minggu |
+| Harga Pangan MVP   |                    140 |             86 |           103 |     11 minggu |      7 minggu |
+| L-Final            |                      6 |              5 |             6 |      1 minggu |      1 minggu |
+| **Total tiga MVP** |                **671** |        **444** |       **533** |               |               |
+| MealOps pasca-MVP  |                    229 |            153 |           184 |    +19 minggu |    +13 minggu |
 
-### 8.2 Kalender (mulai Senin, 2 November 2026)
+**Sisa MealOps MVP** per 10 Des 2026: MO-1, MO-2.1, MO-2.2, MO-2.3a sudah selesai (45 jam rencana), sehingga tersisa **154 jam inti, ≈185 jam dengan buffer** (19 minggu pada 10 jam/minggu, 13 minggu pada 15 jam/minggu).
 
-| Tahap            | Dengan 15 jam/minggu     | Dengan 10 jam/minggu      |
-| ---------------- | ------------------------ | ------------------------- |
-| L0 Fondasi lab   | 2 Nov – 6 Des 2026       | 2 Nov – 20 Des 2026       |
-| MealOps MVP      | 7 Des 2026 – 30 Mei 2027 | 21 Des 2026 – 12 Sep 2027 |
-| DengueSim MVP    | 31 Mei – 22 Agu 2027     | 13 Sep 2027 – 16 Jan 2028 |
-| Harga Pangan MVP | 23 Agu – 7 Nov 2027      | 17 Jan – 14 Mei 2028      |
-| L-Final          | 8 – 14 Nov 2027          | 15 – 21 Mei 2028          |
+### 8.2 Kalender (dihitung ulang mulai Senin, 14 Desember 2026)
+
+| Tahap              | Dengan 15 jam/minggu      | Dengan 10 jam/minggu      |
+| ------------------ | ------------------------- | ------------------------- |
+| L0 Fondasi lab     | ✅ 30 Okt – 11 Nov 2026   | ✅ 30 Okt – 11 Nov 2026   |
+| MealOps MVP (sisa) | 14 Des 2026 – 14 Mar 2027 | 14 Des 2026 – 25 Apr 2027 |
+| DengueSim MVP      | 15 Mar – 9 Mei 2027       | 26 Apr – 18 Jul 2027      |
+| Harga Pangan MVP   | 10 Mei – 27 Jun 2027      | 19 Jul – 3 Okt 2027       |
+| L-Final            | 28 Jun – 4 Jul 2027       | 4 – 10 Okt 2027           |
+
+Sebelum v1.22, ketiga MVP diperkirakan selesai 14 Nov 2027 (15 jam/minggu) atau 21 Mei 2028 (10 jam/minggu).
 
 **Urutan:** L0 → MealOps MVP → DengueSim → Harga Pangan → L-Final → MealOps pasca-MVP. MealOps MVP adalah tahap terpanjang. Bila motivasi atau visibilitas portofolio mulai menjadi masalah, DengueSim bisa disisipkan setelah MO-WS, karena saat itu pola empat lapisan sudah terbukti berjalan end-to-end.
 
 ### 8.3 Ritme mingguan
 
-- 2 sesi hari kerja × 1,5–2 jam: teori, formulasi, review (cocok untuk sub-milestone ⭐ dan Mode Latihan).
-- 1 sesi akhir pekan × 5–8 jam: implementasi, setup, debugging (cocok untuk Mode Tuntun).
+- 2 sesi hari kerja × 1,5–2 jam: sesi matematika (Mode M) dan sesi konsep singkat (Mode K).
+- 1 sesi akhir pekan: verifikasi (V), Mode Tuntun, dan frontend (Mode Md).
 - Satu sub-milestone biasanya selesai dalam 1–3 sesi.
-- Setiap 4–6 minggu, bandingkan jam aktual dengan estimasi di `PROGRESS.md` dan kalibrasi ulang timeline. (Catatan per L0.8: L0.1–L0.8 selesai dalam ~20 jam dari estimasi 39 jam. Sub-milestone Mode Tuntun konsisten di bawah estimasi; sub-milestone Mode Latihan berikutnya belum terkalibrasi. Catatan per L0.9a: sub-milestone Mode Latihan pertama memakan ~20 jam dari estimasi 9 (~2×); estimasi Mode Latihan di §7.2–7.4 kemungkinan terlalu rendah dan dikalibrasi ulang setelah L0.10. Catatan per L0.9b: ~1 jam dari estimasi 1. Catatan per L0.10: 6 jam dari estimasi 6; Mode Latihan total 27 jam dari estimasi 16 (~1,7×, terutama dari L0.9a); kalibrasi ulang §7.2 setelah MO-1. Catatan per MO-1.1: 3 jam dari estimasi 4; Mode Latihan total 30 jam dari estimasi 20 (~1,5×). Catatan per MO-1.2: ~4 jam dari estimasi 6; Mode Latihan total 34 jam dari estimasi 26 (~1,3×). Catatan per MO-1.3: ~2 jam dari estimasi 4; Mode Latihan total 36 jam dari estimasi 30 (~1,2×). Catatan per MO-1.4: ~4 jam dari estimasi 6; Mode Latihan total 40 jam dari estimasi 36 (~1,1×). Catatan per MO-1.5: ~7 jam dari estimasi 8; Mode Latihan total 47 jam dari estimasi 44 (~1,07×). Catatan per MO-1.6: ~3 jam dari estimasi 3; MO-1 selesai dalam ~23 jam dari estimasi 31; Mode Latihan total 50 jam dari estimasi 47 (~1,06×), jadi estimasi §7.2 tidak perlu dikalibrasi ulang. Catatan per MO-2.1: ~1 jam dari estimasi 5; Mode Tuntun tetap konsisten di bawah estimasi. Catatan per MO-2.2: ~9 jam dari estimasi 6 (~1,5×); Mode Latihan total 59 jam dari estimasi 53 (~1,1×). Sub-milestone Latihan yang menggabungkan banyak modul kode dipecah lebih kecil mulai MO-2.3. Catatan per MO-2.3a: ~10 jam dari estimasi 3 (~3×); Mode Latihan total ~69 jam dari estimasi 56 (~1,2×). Gaya satu bagian kecil per sesi menambah jumlah putaran review; estimasi sub-milestone Latihan berikutnya ditinjau di awal thread.)
+- Setiap 4–6 minggu, bandingkan jam aktual dengan estimasi di `PROGRESS.md` dan kalibrasi ulang timeline. (Catatan per L0.8: L0.1–L0.8 selesai dalam ~20 jam dari estimasi 39 jam. Sub-milestone Mode Tuntun konsisten di bawah estimasi; sub-milestone Mode Latihan berikutnya belum terkalibrasi. Catatan per L0.9a: sub-milestone Mode Latihan pertama memakan ~20 jam dari estimasi 9 (~2×); estimasi Mode Latihan di §7.2–7.4 kemungkinan terlalu rendah dan dikalibrasi ulang setelah L0.10. Catatan per L0.9b: ~1 jam dari estimasi 1. Catatan per L0.10: 6 jam dari estimasi 6; Mode Latihan total 27 jam dari estimasi 16 (~1,7×, terutama dari L0.9a); kalibrasi ulang §7.2 setelah MO-1. Catatan per MO-1.1: 3 jam dari estimasi 4; Mode Latihan total 30 jam dari estimasi 20 (~1,5×). Catatan per MO-1.2: ~4 jam dari estimasi 6; Mode Latihan total 34 jam dari estimasi 26 (~1,3×). Catatan per MO-1.3: ~2 jam dari estimasi 4; Mode Latihan total 36 jam dari estimasi 30 (~1,2×). Catatan per MO-1.4: ~4 jam dari estimasi 6; Mode Latihan total 40 jam dari estimasi 36 (~1,1×). Catatan per MO-1.5: ~7 jam dari estimasi 8; Mode Latihan total 47 jam dari estimasi 44 (~1,07×). Catatan per MO-1.6: ~3 jam dari estimasi 3; MO-1 selesai dalam ~23 jam dari estimasi 31; Mode Latihan total 50 jam dari estimasi 47 (~1,06×), jadi estimasi §7.2 tidak perlu dikalibrasi ulang. Catatan per MO-2.1: ~1 jam dari estimasi 5; Mode Tuntun tetap konsisten di bawah estimasi. Catatan per MO-2.2: ~9 jam dari estimasi 6 (~1,5×); Mode Latihan total 59 jam dari estimasi 53 (~1,1×). Sub-milestone Latihan yang menggabungkan banyak modul kode dipecah lebih kecil mulai MO-2.3. Catatan per MO-2.3a: ~10 jam dari estimasi 3 (~3×); Mode Latihan total ~69 jam dari estimasi 56 (~1,2×). Gaya satu bagian kecil per sesi menambah jumlah putaran review; estimasi sub-milestone Latihan berikutnya ditinjau di awal thread. Catatan per v1.22: Mode Latihan diganti Mode M dan K; semua estimasi yang belum dimulai dihitung ulang dengan aturan §7 (M 0,6×, K 0,4× jam lama). Aturan ini belum terkalibrasi; kalibrasi pertama setelah MO-3. Catatan per MO-2.3b: ~3,5 jam dari estimasi 2 (pemanasan, tiga konsep dengan soal cek, kode, V, dan fixture `n = 4`); MO-2 selesai dalam ~24 jam dari estimasi 16.)
 
 ## 9. Keputusan Terbuka
 
@@ -772,4 +819,4 @@ Alokasi: **10–15 jam per minggu**, dengan buffer 20%.
 
 ## 10. Konteks Singkat untuk Sesi Berikutnya
 
-> Kita membangun **Applied Math Lab**: tiga software portofolio berbasis matematika terapan untuk masalah Indonesia, yaitu **MealOps** (optimasi dapur massal dan distribusi makanan perishable: VRP terintegrasi penjadwalan produksi dengan batas holding time; ALNS + GA memetic; Monte Carlo), **DengueSim** (SEIR–SEI; R₀; MCMC; kontrol optimal Pontryagin), dan **Harga Pangan** (state-space + Kalman; regime switching; value iteration untuk stok penyangga). **Arsitektur seragam:** Next.js (satu lab portal) → Go API (auth, CRUD, orkestrasi job, AI gateway) → antrean job PostgreSQL (`SKIP LOCKED`) → Python worker (modelling, validasi, analisis) → Rust core via PyO3/maturin (hot loop; bisa juga WASM). Go tidak memanggil Rust secara langsung. **Jembatan (LAB-ADR-009):** core Rust murni + crate binding `-py` (PyO3 abi3, rust-numpy, `py.detach`), stub `.pyi`, `just py-ext` sebelum pytest, toleransi oracle dari analisis galat. **WASM (LAB-ADR-015):** crate binding `-wasm` + `wasm-bindgen-cli` dipin (`just wasm`, tanpa wasm-pack); glue di `apps/web/src/wasm/`, biner di `public/wasm/` di luar bundler; pembungkus bertipe di `src/lib/`; demo `/wasm-demo`. **Antrean (LAB-ADR-010):** implementasi sendiri, `lab_jobs` + paket Go `jobqueue` (`Enqueue` dalam `pgx.Tx`) + paket Python `lab_worker`; lock untuk klaim, lease + fencing `attempts` untuk menjalankan; NOTIFY petunjuk, tabel kebenaran; trigger NOTIFY `lab_job_progress` saat status/progres berubah; heartbeat/reaper at-least-once; watchdog timeout; worker crash-only; kontrak JSON Schema `contracts/jobs/<kind>.v<N>.schema.json`. **API + SSE (LAB-ADR-011):** Go `net/http` + `ServeMux`, pola `run`, healthz (liveness) / readyz (DB); SSE berbasis snapshot dengan satu koneksi LISTEN per proses (hub), heartbeat 15 s + polling cadangan; portal `apps/web` dengan rewrite `/api` hanya di dev; walking skeleton `services/hello/{api,worker}` + halaman `/hello`. **Container (LAB-ADR-012):** Dockerfile multi-stage per layanan dengan konteks root repo (Go → distroless + subperintah `healthcheck`; worker → wheel maturin via `uv sync --no-editable`, runtime hanya `.venv`; web → Next.js standalone); `infrastructure/compose.yaml` dengan service `migrate` sekali jalan dan Caddy pemegang routing `/api` (`just stack-up`, `:8000`). **CI (LAB-ADR-013):** satu workflow `ci.yml` — path filter → matrix dinamis `just ci-<bahasa>` (gabungannya = `just check`) → image ke GHCR dari `main` (tag `sha-<7>` + `main`, package publik) → gerbang `ci-ok`; action dipin ke SHA + Dependabot; `main` dilindungi ruleset (kerja di branch, PR, squash merge). **VPS + deploy (LAB-ADR-014):** Hostinger Ubuntu 24.04, `https://applied-math-lab.portfolio-bagas.tech`; SSH kunci saja tanpa root, UFW + firewall hPanel (hanya Caddy punya `ports:`), unattended-upgrades + reboot 03:00 WIB, swap 2 GB; `infrastructure/compose.vps.yaml` (image GHCR `sha-<7>`) di `/opt/applied-math-lab`; merge ke `main` → job `retag` (tag lengkap untuk image tak berubah) → job `deploy` (environment `production`) → SSH user `deploy` yang dikunci forced command `lab-deploy` (SHA wajib di riwayat `main`, konfigurasi dari commit yang sama, pull → up --wait → verifikasi ID image); rollback = deploy SHA lama; semua worker di `lab-workers.slice` (≤ 1 vCPU gabungan, dipaksakan kernel); uptime dipantau monitor eksternal. Pola algoritma: prototipe di Python → port ke Rust → Python sebagai test oracle; di MealOps, validator Python memeriksa semua solusi Rust secara independen. **Repo:** monorepo `github.com/Adrianus-Bagas/applied-math-lab` (LAB-ADR-008): satu `go.mod` di root, workspace Cargo/uv/pnpm, toolchain dipin, `just check` = pemeriksaan CI. **Infra:** VPS 2 vCPU / 8 GB / 100 GB NVMe / 8 TB bandwidth (CPU adalah batas utama; komputasi berat offline, hasil disajikan online), Docker Compose, Caddy, PostgreSQL 18 + PostGIS + TimescaleDB, CI GitHub Actions → GHCR → deploy otomatis. **Dev:** WSL Ubuntu, Docker Engine di WSL, Zed; alias SSH `lab-vps`. **Model matematis MealOps** mengikuti `PROJECT_CONTEXT` MealOps v3.1 §8–10 (di Project knowledge: `claude/PROJECT_CONTEXT_MEALOPS_v3.1.md`); semantik waktu, satuan, dan asumsi yang sudah ditetapkan ada di `docs/mathematics/mealops/model.md` (waktu menit bulat sejak 00:00, `T_j ≤ d_j`, holding = waktu konsumsi − selesai masak; Model A di §2: formulasi dua-indeks, jendela efektif `a'_j`/`d'_j`, `q_j ≥ 1`, pemeriksaan rute lewat jadwal tercepat; contoh hitung tangan H5 dan batas tegas tiga tingkat kegagalan (input tidak valid / instans tidak layak / solusi tidak layak) di §3; Model B di §4: pemecahan demand "penuh dulu", trip pertama tanpa `λ`, `T_j(S) = max(S + Δ_j, T*_j)`, ringkasan trip `(Δ, E*, S^max)`, rantai trip berangkat secepat mungkin, formulasi G0–G10, instans H5-S; Model C di §5: produksi batch P1–P8 dengan durasi bulat `θ`, pemecahan demand dengan `Q̄ = min(Q, D^max)`; Model D di §6: release I1–I2, holding I3–I4, objektif (jarak, `Σ q h`); §7: lower bound holding `ℓ_j`, jendela `𝓕_j`, lima uji instans sebelum pencarian, Helly + greedy piercing untuk batch minimum, jadwal paling lambat dengan sifat lattice sebagai dasar decoder produksi, instans H5-P) ; notasi gabungan di `notasi.md` dan fixture MO-2.3 di `README.md` direktori yang sama. **Kontrak instans (MO-ADR-009):** `mealops.instance.v1`, model Pydantic di `services/mealops/py` sebagai sumber, JSON Schema di-generate ke `contracts/mealops/` (`just schema`, dijaga `--check`, diabaikan prettier); tingkat 1 = skema (Python + Go) + `check_input` (antar-field, Python); tingkat 2 tidak masuk kontrak. **Generator (MO-2.2):** `mealops.generator`, `just gen <seed>`; aliran bernama per komponen, aritmetika bulat yang menjaga segitiga, menjamin tingkat 1 + `a'_j ≤ d'_j` + uji kapasitas, nama berisi sidik parameter + manifest, golden hash; distribusi di `docs/mathematics/mealops/generator.md`. **Fixture + oracle (MO-2.3a):** `datasets/mealops/fixtures/` (H5, varian sebagai JSON Patch, H5-S, H5-P, nilai harapan Model B/D sebagai data); oracle Model A brute force di `mealops.testing`; nilai harapan hanya dari hitung tangan. **Kolaborasi:** _Tuntun_ (setup environment, proyek, deployment: jelaskan alasan dengan bahasa sederhana, beri langkah dan file lengkap), _Latihan_ (logika bisnis dan matematika: konsep dan penurunan dituntun lengkap → tugas kecil dengan kerangka, sebagian kode, dan tes → pengguna implementasi → review; sejak MO-2.2 satu bagian kecil per sesi, satu konsep + satu tugas per pesan, bahasa sederhana), _Mandiri_ (frontend). Bahasa diajarkan just-in-time; komentar kode dalam Bahasa Indonesia; status roadmap ditandai ✅/⏳; `PROGRESS.md` diperbarui dan PR di-squash merge di akhir setiap thread. **Roadmap:** L0 → MealOps MVP → DengueSim → Harga Pangan → L-Final → MealOps pasca-MVP; satu sub-milestone (≤ 10 jam) per thread; 10–15 jam/minggu. AI hanya LLM: mengusulkan dan menjelaskan, solver dan validator yang memutuskan.
+> Kita membangun **Applied Math Lab**: tiga software portofolio berbasis matematika terapan untuk masalah Indonesia, yaitu **MealOps** (optimasi dapur massal dan distribusi makanan perishable: VRP terintegrasi penjadwalan produksi dengan batas holding time; ALNS + GA memetic; Monte Carlo), **DengueSim** (SEIR–SEI; R₀; MCMC; kontrol optimal Pontryagin), dan **Harga Pangan** (state-space + Kalman; regime switching; value iteration untuk stok penyangga). **Arsitektur seragam:** Next.js (satu lab portal) → Go API (auth, CRUD, orkestrasi job, AI gateway) → antrean job PostgreSQL (`SKIP LOCKED`) → Python worker (modelling, validasi, analisis) → Rust core via PyO3/maturin (hot loop; bisa juga WASM). Go tidak memanggil Rust secara langsung. **Jembatan (LAB-ADR-009):** core Rust murni + crate binding `-py` (PyO3 abi3, rust-numpy, `py.detach`), stub `.pyi`, `just py-ext` sebelum pytest, toleransi oracle dari analisis galat. **WASM (LAB-ADR-015):** crate binding `-wasm` + `wasm-bindgen-cli` dipin (`just wasm`, tanpa wasm-pack); glue di `apps/web/src/wasm/`, biner di `public/wasm/` di luar bundler; pembungkus bertipe di `src/lib/`; demo `/wasm-demo`. **Antrean (LAB-ADR-010):** implementasi sendiri, `lab_jobs` + paket Go `jobqueue` (`Enqueue` dalam `pgx.Tx`) + paket Python `lab_worker`; lock untuk klaim, lease + fencing `attempts` untuk menjalankan; NOTIFY petunjuk, tabel kebenaran; trigger NOTIFY `lab_job_progress` saat status/progres berubah; heartbeat/reaper at-least-once; watchdog timeout; worker crash-only; kontrak JSON Schema `contracts/jobs/<kind>.v<N>.schema.json`. **API + SSE (LAB-ADR-011):** Go `net/http` + `ServeMux`, pola `run`, healthz (liveness) / readyz (DB); SSE berbasis snapshot dengan satu koneksi LISTEN per proses (hub), heartbeat 15 s + polling cadangan; portal `apps/web` dengan rewrite `/api` hanya di dev; walking skeleton `services/hello/{api,worker}` + halaman `/hello`. **Container (LAB-ADR-012):** Dockerfile multi-stage per layanan dengan konteks root repo (Go → distroless + subperintah `healthcheck`; worker → wheel maturin via `uv sync --no-editable`, runtime hanya `.venv`; web → Next.js standalone); `infrastructure/compose.yaml` dengan service `migrate` sekali jalan dan Caddy pemegang routing `/api` (`just stack-up`, `:8000`). **CI (LAB-ADR-013):** satu workflow `ci.yml` — path filter → matrix dinamis `just ci-<bahasa>` (gabungannya = `just check`) → image ke GHCR dari `main` (tag `sha-<7>` + `main`, package publik) → gerbang `ci-ok`; action dipin ke SHA + Dependabot; `main` dilindungi ruleset (kerja di branch, PR, squash merge). **VPS + deploy (LAB-ADR-014):** Hostinger Ubuntu 24.04, `https://applied-math-lab.portfolio-bagas.tech`; SSH kunci saja tanpa root, UFW + firewall hPanel (hanya Caddy punya `ports:`), unattended-upgrades + reboot 03:00 WIB, swap 2 GB; `infrastructure/compose.vps.yaml` (image GHCR `sha-<7>`) di `/opt/applied-math-lab`; merge ke `main` → job `retag` (tag lengkap untuk image tak berubah) → job `deploy` (environment `production`) → SSH user `deploy` yang dikunci forced command `lab-deploy` (SHA wajib di riwayat `main`, konfigurasi dari commit yang sama, pull → up --wait → verifikasi ID image); rollback = deploy SHA lama; semua worker di `lab-workers.slice` (≤ 1 vCPU gabungan, dipaksakan kernel); uptime dipantau monitor eksternal. Pola algoritma: prototipe di Python → port ke Rust → Python sebagai test oracle; di MealOps, validator Python memeriksa semua solusi Rust secara independen. **Repo:** monorepo `github.com/Adrianus-Bagas/applied-math-lab` (LAB-ADR-008): satu `go.mod` di root, workspace Cargo/uv/pnpm, toolchain dipin, `just check` = pemeriksaan CI. **Infra:** VPS 2 vCPU / 8 GB / 100 GB NVMe / 8 TB bandwidth (CPU adalah batas utama; komputasi berat offline, hasil disajikan online), Docker Compose, Caddy, PostgreSQL 18 + PostGIS + TimescaleDB, CI GitHub Actions → GHCR → deploy otomatis. **Dev:** WSL Ubuntu, Docker Engine di WSL, Zed; alias SSH `lab-vps`. **Model matematis MealOps** mengikuti `PROJECT_CONTEXT` MealOps v3.1 §8–10 (di Project knowledge: `claude/PROJECT_CONTEXT_MEALOPS_v3.1.md`); semantik waktu, satuan, dan asumsi yang sudah ditetapkan ada di `docs/mathematics/mealops/model.md` (waktu menit bulat sejak 00:00, `T_j ≤ d_j`, holding = waktu konsumsi − selesai masak; Model A di §2: formulasi dua-indeks, jendela efektif `a'_j`/`d'_j`, `q_j ≥ 1`, pemeriksaan rute lewat jadwal tercepat; contoh hitung tangan H5 dan batas tegas tiga tingkat kegagalan (input tidak valid / instans tidak layak / solusi tidak layak) di §3; Model B di §4: pemecahan demand "penuh dulu", trip pertama tanpa `λ`, `T_j(S) = max(S + Δ_j, T*_j)`, ringkasan trip `(Δ, E*, S^max)`, rantai trip berangkat secepat mungkin, formulasi G0–G10, instans H5-S; Model C di §5: produksi batch P1–P8 dengan durasi bulat `θ`, pemecahan demand dengan `Q̄ = min(Q, D^max)`; Model D di §6: release I1–I2, holding I3–I4, objektif (jarak, `Σ q h`); §7: lower bound holding `ℓ_j`, jendela `𝓕_j`, lima uji instans sebelum pencarian, Helly + greedy piercing untuk batch minimum, jadwal paling lambat dengan sifat lattice sebagai dasar decoder produksi, instans H5-P) ; notasi gabungan di `notasi.md` dan fixture MO-2.3 di `README.md` direktori yang sama. **Kontrak instans (MO-ADR-009):** `mealops.instance.v1`, model Pydantic di `services/mealops/py` sebagai sumber, JSON Schema di-generate ke `contracts/mealops/` (`just schema`, dijaga `--check`, diabaikan prettier); tingkat 1 = skema (Python + Go) + `check_input` (antar-field, Python); tingkat 2 tidak masuk kontrak. **Generator (MO-2.2):** `mealops.generator`, `just gen <seed>`; aliran bernama per komponen, aritmetika bulat yang menjaga segitiga, menjamin tingkat 1 + `a'_j ≤ d'_j` + uji kapasitas, nama berisi sidik parameter + manifest, golden hash; distribusi di `docs/mathematics/mealops/generator.md`. **Fixture + oracle (MO-2.3a):** `datasets/mealops/fixtures/` (H5, varian sebagai JSON Patch, H5-S, H5-P, nilai harapan Model B/D sebagai data); oracle Model A brute force di `mealops.testing`; nilai harapan hanya dari hitung tangan. **Solomon (MO-2.3b):** `mealops.solomon`, tipe sendiri (bukan v1); `c = ⌈√(S²D)⌉` dengan jarak dan jam ×`S` (bawaan 10⁴); biaya BKS float dari rute; objektif BKS `(k, D)` leksikografis, gap hanya bila `k = k*`; data di `datasets/mealops/solomon/` (`raw/` di-commit, `SHA256SUMS`). **Kolaborasi (sejak v1.22):** pengguna fokus pada matematika, Claude menulis seluruh kode. _Mode M_ (matematika berat: konsep dan penurunan dituntun → contoh soal → 3–5 soal mekanik/konseptual/pemodelan untuk pengguna, jawaban tidak diberikan sebelum dicoba, petunjuk bertahap → umpan balik per langkah → spesifikasi + nilai harapan hitung tangan → kode Claude → verifikasi), _Mode K_ (konsep singkat → kode Claude → verifikasi), _verifikasi V_ (pengguna menjalankan tes, mencocokkan dengan hitung tangan, menjawab 1–2 pertanyaan tentang kode), _Tuntun_ (setup environment, proyek, deployment: jelaskan alasan dengan bahasa sederhana, beri langkah dan file lengkap), _Mandiri_ (frontend). Satu konsep + satu tugas per pesan, bahasa sederhana; komentar kode dalam Bahasa Indonesia; status roadmap ditandai ✅/⏳; `PROGRESS.md` diperbarui dan PR di-squash merge di akhir setiap thread. **Roadmap:** L0 → MealOps MVP → DengueSim → Harga Pangan → L-Final → MealOps pasca-MVP; satu sub-milestone (≤ 10 jam) per thread; 10–15 jam/minggu; berikutnya MO-3.1 (representasi solusi dan decoder, mode K). AI hanya LLM: mengusulkan dan menjelaskan, solver dan validator yang memutuskan.
