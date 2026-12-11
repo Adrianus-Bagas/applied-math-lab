@@ -199,3 +199,12 @@ Log handoff antar-thread. Satu entri per sub-milestone, ditambahkan saat thread 
 - Pertanyaan terbuka: gap BKS per kelompok + lower bound (MO-6.3); `uv sync` tanpa `--all-packages` membuang paket anggota; satuan tercampur dan arc per rute masih rawan.
 - Berikutnya: MO-3.1 Representasi solusi dan decoder.
 - Jam: estimasi 2 / aktual ~3,5
+
+## ✅ [MO-3.1] Representasi solusi dan decoder — 2026-12-11
+
+- Selesai: kontrak `mealops.solution.v1` (kendaraan → trip → node, dapur tidak ditulis) + skema `contracts/mealops/solution.v1.schema.json`; decoder `mealops.decode` (`decode_trip`, `decode`: `A_j`, `T_j`, `W_j`, jam pulang, muatan, jarak; rantai trip §4.4). Tes nilai harapan dari §4.3, §4.4, dan dua soal cek; rumus tertutup `T_j(S)`; identitas `E − S = Στ + Σs + ΣW`; cocok dengan oracle pada 9 solusi H5. Repo GitHub tersambung (baca saja). V lulus.
+- Keputusan: decoder menghitung, tidak menilai (`DecodeError` hanya untuk node di luar `1..n`); `a_j` mentah; pengguna yang membuat commit. `PROJECT_CONTEXT` v1.24.
+- File yang berubah: `services/mealops/py/src/mealops/{solution,decode,schema,__init__}.py`, `services/mealops/py/tests/test_{decode,solution}.py`, `contracts/mealops/solution.v1.schema.json`, `docs/mathematics/mealops/README.md`, `docs/PROGRESS.md`, `PROJECT_CONTEXT.md`.
+- Pertanyaan terbuka: tes Go skema solusi (MO-4.1); field batch (MO-13); cocokkan `instance` dengan nama instans (MO-3.2); push dari Claude butuh Claude GitHub App; tingkat kegagalan dan `S` vs `e_0` di trip kedua masih perlu dilatih (MO-3.2).
+- Berikutnya: MO-3.2 Feasibility checker.
+- Jam: estimasi 2 / aktual ~1,5

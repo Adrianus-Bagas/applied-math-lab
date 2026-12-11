@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://applied-math-lab.portfolio-bagas.tech/contracts/mealops.solution.v1.schema.json",
+  "$defs": {
+    "VehiclePlan": {
+      "additionalProperties": false,
+      "description": "Rencana satu kendaraan: trip-tripnya dalam urutan dijalankan (r = 1, 2, ...).",
+      "properties": {
+        "trips": {
+          "description": "Trip berurutan; tiap trip = nomor node yang dikunjungi, tanpa dapur",
+          "items": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "title": "Trips",
+          "type": "array"
+        }
+      },
+      "required": [
+        "trips"
+      ],
+      "title": "VehiclePlan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Satu solusi untuk satu instans.",
+  "properties": {
+    "schema_version": {
+      "const": "mealops.solution.v1",
+      "description": "Versi kontrak; naik bila bentuk JSON berubah tidak kompatibel",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "instance": {
+      "description": "Nama instans yang diselesaikan (`name`)",
+      "minLength": 1,
+      "title": "Instance",
+      "type": "string"
+    },
+    "vehicles": {
+      "description": "Rencana per kendaraan; vehicles[k-1] adalah kendaraan k",
+      "items": {
+        "$ref": "#/$defs/VehiclePlan"
+      },
+      "title": "Vehicles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "instance",
+    "vehicles"
+  ],
+  "title": "Solution",
+  "type": "object"
+}
