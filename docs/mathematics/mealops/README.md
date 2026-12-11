@@ -27,6 +27,7 @@ Hubungan: Model B dengan $\rho = 1$ sama dengan Model A (J2). Model D dengan $H^
 | Pemeriksaan                    | Bagian     | Kompleksitas                | Milestone       |
 | ------------------------------ | ---------- | --------------------------- | --------------- |
 | Validasi input (tingkat 1)     | §1.7, §3.1 | $O(n^3)$ (segitiga)         | MO-2.1          |
+| Decoder solusi → jadwal        | §1.4, §4.4 | $O(n)$                      | MO-3.1          |
 | Satu rute / satu trip          | §2.7, §4.3 | $O(m)$                      | MO-3.2, core    |
 | Rantai trip satu kendaraan     | §4.4       | $O(\rho)$                   | MO-3.2, core    |
 | Uji arc mustahil               | §2.8       | $O(n^2)$                    | MO-5, MO-6.2    |
