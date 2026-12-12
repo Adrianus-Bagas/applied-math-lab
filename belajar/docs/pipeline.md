@@ -17,6 +17,7 @@ merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Emai
 |---|---|
 | `bmt pdf <KODE>` | git pull → `tools/pdf.sh` → PDF ke Telegram (`P1-M1`, `P1-M2`, `cek-cepat-P`) |
 | `bmt video <vid> [Scene]` | git pull → Manim `-ql` per scene → klip ke Telegram (QA) |
+| `bmt cek <vid> [Scene]` | git pull → `tools/cek_layar.py` (Manim `--dry_run`) → daftar tabrakan/keluar layar ke Telegram; juga dijalankan otomatis sebelum `bmt video` |
 | `bmt final <vid>` | git pull → Manim `-qh` semua scene + gabung → video ke Telegram |
 | `bmt daftar` | daftar kode materi, Cek Cepat, dan video + scenenya |
 

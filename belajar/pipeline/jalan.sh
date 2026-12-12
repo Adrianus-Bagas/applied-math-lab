@@ -4,6 +4,7 @@
 #
 #   pdf    <KODE>            git pull -> latexmk -> PDF ke Telegram      (P1-M1, cek-cepat-P, ...)
 #   video  <vid> [Scene]     git pull -> Manim -ql per scene -> klip ke Telegram (draf, QA)
+#   cek    <vid> [Scene]     git pull -> tools/cek_layar.py (Manim --dry_run, tanpa render) -> laporan ke Telegram
 #   final  <vid>             git pull -> Manim -qh semua scene + gabung -> video ke Telegram
 #   daftar                   daftar materi (KODE) dan video yang ada di repo
 #   _pdf / _video / _final   tahap latar (dipanggil runner sendiri)
@@ -54,6 +55,7 @@ cek_vid() {
 case "$CMD" in
   pdf) cek_kode; latar pdf ;;
   video) cek_vid; latar video ;;
+  cek) cek_vid; latar cek ;;
   final) cek_vid; [[ -z "$A2" ]] || tolak "final tanpa scene"; latar final ;;
   daftar)
     git pull --ff-only -q || true
@@ -65,8 +67,14 @@ case "$CMD" in
     cek_kode; trap 'gagal $LINENO' ERR; kunci; tarik
     hasil=$(tools/pdf.sh "$A1")
     tg_dok "keluaran/$A1.pdf" "📄 $A1 · $(git log -1 --format=%h) · $hasil" ;;
+  _cek)
+    cek_vid; trap 'gagal $LINENO' ERR; kunci; tarik
+    tg_pesan "🔎 cek_layar $A1 ${A2}:
+$(uv run python tools/cek_layar.py "$A1" $A2 2>&1 | tail -n 40 || true)" ;;
   _video)
     cek_vid; trap 'gagal $LINENO' ERR; kunci; tarik
+    tg_pesan "🔎 cek_layar $A1 ${A2}:
+$(uv run python tools/cek_layar.py "$A1" $A2 2>&1 | tail -n 40 || true)"
     for f in $(tools/video.sh draf "$A1" $A2); do tg_video "$f" "🎬 $A1 · $(basename "$f" .mp4) (draf -ql)"; done
     tg_pesan "✅ Draf $A1 selesai. Revisi → minta Claude, lalu 'bmt video $A1 <Scene>'. Lolos → 'bmt final $A1'." ;;
   _final)
@@ -75,5 +83,5 @@ case "$CMD" in
     tg_video "keluaran/$A1/$A1.mp4" "🎬 $A1 final 1080p60 · $(git log -1 --format=%h)"
     tg_pesan "✅ Final $A1: $hasil"
     rm -rf "media/videos/$A1" ;;
-  *) tolak "perintah: pdf <KODE> | video <vid> [Scene] | final <vid> | daftar" ;;
+  *) tolak "perintah: pdf <KODE> | video <vid> [Scene] | cek <vid> [Scene] | final <vid> | daftar" ;;
 esac

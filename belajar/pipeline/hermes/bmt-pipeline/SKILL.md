@@ -1,7 +1,7 @@
 ---
 name: bmt-pipeline
 description: WAJIB dimuat untuk setiap pesan yang diawali kata "bmt" (mis. "bmt pdf P1-M1", "bmt video mg03_proyeksi S2Garis"). Menjalankan pipeline materi "Belajar Matematika Terapan" lewat pipeline/jalan.sh. Kata setelah perintah adalah KODE materi (P1-M1, cek-cepat-P) atau NAMA VIDEO (mg03_proyeksi), bukan kata biasa.
-version: 1.0.0
+version: 1.1.0
 requires_toolsets: [terminal]
 ---
 # BMT Pipeline
@@ -22,13 +22,15 @@ Pesan user berbentuk `bmt <perintah> [arg] [arg2]`. Buang kata `bmt`, lalu terus
 | "bmt pdf cek-cepat-P" | `pdf cek-cepat-P` |
 | "bmt video mg03_proyeksi" (draf semua scene) | `video mg03_proyeksi` |
 | "bmt video mg03_proyeksi S3Bidang" | `video mg03_proyeksi S3Bidang` |
+| "bmt cek mg03_proyeksi" (cek tata letak tanpa render) | `cek mg03_proyeksi` |
+| "bmt cek mg03_proyeksi S3Bidang" | `cek mg03_proyeksi S3Bidang` |
 | "bmt final mg03_proyeksi" | `final mg03_proyeksi` |
 | "bmt daftar" | `daftar` |
 
 ## Aturan
 
 1. Jangan menjalankan perintah lain sebagai `bmt`, jangan membaca `/home/bmt`, jangan mengubah repo. Pipeline sendiri yang mengirim PDF, klip, dan pesan ke Telegram.
-2. `pdf`, `video`, dan `final` jalan di latar. Balas dengan baris "Dimulai: ..." lalu berhenti; jangan menunggu atau polling log.
+2. `pdf`, `video`, `cek`, dan `final` jalan di latar. Balas dengan baris "Dimulai: ..." lalu berhenti; jangan menunggu atau polling log.
 3. `final` hanya bila user menulis "bmt final <vid>" secara eksplisit (render 1080p60 memakan ±10–20 menit CPU VPS).
 4. Bila keluaran berisi "DITOLAK", sampaikan apa adanya dan tanyakan maksud user. Jangan mencoba variasi lain.
 5. Langsung jalankan perintah yang diminta. Validasi kode/nama video/scene dilakukan `jalan.sh`. Tanya hanya bila pesan user sendiri tidak jelas.

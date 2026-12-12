@@ -38,4 +38,10 @@ Sumber keputusan: dokumen Project `claude/PROGRESS.md` (T00–T04) dan `claude/K
 - Hanya materi bertanda 🎬 di KURIKULUM-V2. Satu konsep per video, 3–5 menit, 16:9 1080p60.
 - Pustaka `video/bmt_anim` (palet sama dengan PDF versi gelap). Pilot tanpa VO: narasi berupa keterangan bawah (`self.ket`).
 - Berkas `video/<vid>/<vid>.py`; nama scene berprefiks `S<n>` (urutan gabung). Satu data dipakai di semua scene.
-- QA: `bmt video <vid>` (draf -ql) → revisi → `bmt final <vid>`.
+- **Tata letak (tidak ada elemen saling menimpa):**
+  - Layar dibagi tiga zona tetap: pita judul (atas 1,0), area konten, pita keterangan (bawah 0,95). Konstanta di `bmt_anim`: `KONTEN_ATAS`, `KONTEN_BAWAH`.
+  - Setiap grup besar dimasukkan lewat `self.area(...)`; grafik + rumus berdampingan lewat `self.kolom_kiri(...)` / `self.kolom_kanan(...)`. Jangan memakai `to_edge`/`to_corner`/`shift` mentah untuk konten.
+  - Objek lama hilang dulu sebelum objek baru muncul di tempat yang sama (pola `ganti()` mui).
+  - 3D: kamera digerakkan dengan `move_camera` (bukan rotasi ambient) dan batasnya dihitung dulu dengan rumus proyeksi `ThreeDCamera`, supaya objek tetap di area konten sepanjang putaran.
+  - `cek_layar()` jalan setelah setiap `play()`: keluar layar, masuk pita judul/keterangan, teks menimpa teks (termasuk angka sumbu), objek 3D hasil proyeksi.
+- QA: `bmt cek <vid>` (tanpa render, ±1 menit) → `bmt video <vid>` (laporan cek + draf -ql) → revisi → `bmt final <vid>`. Target: laporan cek "Layar OK" sebelum final.

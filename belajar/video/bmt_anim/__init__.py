@@ -1,19 +1,35 @@
 """Pustaka bersama video Belajar Matematika Terapan (Manim CE).
 
 Video belajar berbeda dari kanal MUI: tanpa VO (pilot T04), narasi berupa keterangan di bawah layar,
-tempo lambat, satu konsep per video. Di berkas video:
+tempo lambat, satu konsep per video.
+
+TATA LETAK (belajar dari mui-anim: cek_layar() tiap animasi + cek --dry_run sebelum draf;
+di sini ditambah cek TABRAKAN dan zona tetap):
+
+    ┌──────────── pita judul (atas, tinggi PITA_ATAS) ────────────┐
+    │   AREA KONTEN: y ∈ [KONTEN_BAWAH, KONTEN_ATAS]              │
+    │   semua grafik, rumus, objek 3D (hasil proyeksi) di sini    │
+    └──────────── pita keterangan (bawah, PITA_BAWAH) ────────────┘
+
+  - self.area(mob)                    : perkecil + geser mob agar muat di area konten.
+  - self.kolom_kiri(mob) / kolom_kanan: grafik di kiri, rumus di kanan, tanpa saling tumpang.
+  - Setiap play() memanggil cek_layar(): PERINGATAN bila objek (a) keluar layar, (b) masuk pita
+    judul/keterangan, (c) dua teks/rumus saling menimpa. Objek 3D dicek dari hasil proyeksi kamera.
+  - Cek tanpa render: uv run python tools/cek_layar.py <vid> [Scene] (Manim --dry_run);
+    otomatis dijalankan `bmt video` sebelum render draf.
 
     from bmt_anim import *
 
     class S1Masalah(SceneBMT):
         def construct(self):
             self.judul("Kenapa proyeksi?")
+            grafik = self.area(VGroup(ax, label))
             self.ket("Tiga titik data tidak segaris.")
             ...
             self.tutup()
-
-Draf: uv run manim -ql video/mg03_proyeksi/mg03_proyeksi.py S1Masalah  (dari akar repo, PYTHONPATH=video)
 """
+import itertools
+
 from manim import *
 
 # ---------- palet (selaras kelas LaTeX bmt.cls, versi gelap) ----------
@@ -26,6 +42,14 @@ Tex.set_default(color=TXT)
 MathTex.set_default(color=TXT)
 
 DETIK_PER_KATA = 0.38   # waktu baca keterangan (tanpa VO)
+
+# ---------- zona layar (frame 14,2 × 8) ----------
+PITA_ATAS = 1.0          # tinggi pita judul dari tepi atas
+PITA_BAWAH = 0.95        # tinggi pita keterangan dari tepi bawah
+JARAK = 0.12             # jarak aman antarobjek
+KONTEN_ATAS = config.frame_height / 2 - PITA_ATAS          # 3,0
+KONTEN_BAWAH = -config.frame_height / 2 + PITA_BAWAH       # -3,05
+TEKS_JENIS = (Text, MarkupText, Paragraph, MathTex, Tex, SingleStringMathTex, DecimalNumber, Integer)
 
 
 def teks(s, size=30, warna=TXT, **kw):
@@ -48,13 +72,47 @@ def kartu(*baris, lebar=10.5, warna=BIRU):
     return VGroup(bingkai, isi)
 
 
-class _Keterangan:
-    """Mixin: judul di atas, keterangan (pengganti VO) di bawah layar."""
+def pas_area(mob, lebar=0.92, kiri=None, kanan=None):
+    """Perkecil mob agar muat di area konten, lalu geser ke dalam batas vertikal (dan kolom bila diberi)."""
+    tinggi = KONTEN_ATAS - KONTEN_BAWAH - 2 * JARAK
+    maks_lebar = config.frame_width * lebar if kiri is None else (kanan - kiri)
+    if mob.width > maks_lebar:
+        mob.scale_to_fit_width(maks_lebar)
+    if mob.height > tinggi:
+        mob.scale_to_fit_height(tinggi)
+    if mob.get_top()[1] > KONTEN_ATAS - JARAK:
+        mob.shift(DOWN * (mob.get_top()[1] - (KONTEN_ATAS - JARAK)))
+    if mob.get_bottom()[1] < KONTEN_BAWAH + JARAK:
+        mob.shift(UP * ((KONTEN_BAWAH + JARAK) - mob.get_bottom()[1]))
+    if kiri is not None:
+        mob.shift(RIGHT * ((kiri + kanan) / 2 - mob.get_center()[0]))
+    return mob
 
+
+class _Keterangan:
+    """Mixin: judul di atas, keterangan (pengganti VO) di bawah, area konten di tengah, cek tabrakan."""
+
+    _judul = None
+    _ket = None
+
+    # ----- zona -----
+    def area(self, mob, lebar=0.92):
+        return pas_area(mob, lebar)
+
+    def kolom_kiri(self, mob, batas=0.5):
+        """Kolom kiri: dari tepi kiri sampai x = batas."""
+        return pas_area(mob, kiri=-config.frame_width / 2 + 0.4, kanan=batas - JARAK)
+
+    def kolom_kanan(self, mob, batas=0.5):
+        """Kolom kanan: dari x = batas sampai tepi kanan."""
+        return pas_area(mob, kiri=batas + JARAK, kanan=config.frame_width / 2 - 0.4)
+
+    # ----- teks tetap -----
     def judul(self, s):
-        t = teks(s, 36, BIRU).to_edge(UP, buff=0.4)
+        t = teks(s, 36, BIRU)
         if t.width > config.frame_width * 0.9:
             t.scale_to_fit_width(config.frame_width * 0.9)
+        t.move_to(UP * (config.frame_height / 2 - PITA_ATAS / 2))
         self._tetap(t)
         self.play(FadeIn(t, shift=DOWN * 0.2), run_time=0.6)
         self._judul = t
@@ -65,11 +123,10 @@ class _Keterangan:
         baru = teks(s, 26, warna)
         if baru.width > config.frame_width * 0.9:
             baru.scale_to_fit_width(config.frame_width * 0.9)
-        baru.to_edge(DOWN, buff=0.35)
+        baru.move_to(DOWN * (config.frame_height / 2 - PITA_BAWAH / 2))
         self._tetap(baru)
-        lama = getattr(self, "_ket", None)
-        if lama is not None:
-            self.play(FadeOut(lama, run_time=0.25))
+        if self._ket is not None:
+            self.play(FadeOut(self._ket, run_time=0.25))
         self.play(FadeIn(baru, run_time=0.35))
         self._ket = baru
         self.wait(tahan if tahan is not None else max(1.5, DETIK_PER_KATA * len(s.split())))
@@ -78,11 +135,85 @@ class _Keterangan:
     def tutup(self, jeda=1.0):
         self.wait(jeda)
         self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.6)
+        self._judul = self._ket = None
 
     def _tetap(self, m):  # di ThreeDScene, teks harus menempel di layar
         if isinstance(self, ThreeDScene):
             self.add_fixed_in_frame_mobjects(m)
             self.remove(m)
+
+    # ----- cek layar & tabrakan (setiap play) -----
+    def play(self, *args, **kwargs):
+        super().play(*args, **kwargs)
+        try:
+            self.cek_layar()
+        except Exception as e:  # pemeriksa tidak boleh menggagalkan render
+            print(f"PERINGATAN {type(self).__name__}: cek_layar gagal ({type(e).__name__}: {e})")
+
+    def _kotak(self, m):
+        """Kotak pembatas di layar (x0, y0, x1, y1). Objek 3D diproyeksikan lewat kamera."""
+        if isinstance(self, ThreeDScene) and m not in self.renderer.camera.fixed_in_frame_mobjects:
+            pts = m.get_all_points()
+            if len(pts) == 0:
+                return None
+            try:
+                pts = self.renderer.camera.project_points(pts)
+            except Exception:
+                pass
+            return (pts[:, 0].min(), pts[:, 1].min(), pts[:, 0].max(), pts[:, 1].max())
+        if m.width == 0 and m.height == 0:
+            return None
+        return (m.get_left()[0], m.get_bottom()[1], m.get_right()[0], m.get_top()[1])
+
+    @staticmethod
+    def _iris(a, b, jarak=0.0):
+        return a[0] < b[2] - jarak and b[0] < a[2] - jarak and a[1] < b[3] - jarak and b[1] < a[3] - jarak
+
+    @staticmethod
+    def _nama(m):
+        s = getattr(m, "text", None) or getattr(m, "tex_string", None) or type(m).__name__
+        return " ".join(str(s).split())[:40]
+
+    def _daun_teks(self, m):
+        if isinstance(m, TEKS_JENIS):
+            return [m]
+        return [d for s in m.submobjects for d in self._daun_teks(s)]
+
+    @staticmethod
+    def _terlihat(m):
+        return any(s.get_fill_opacity() > 0 or s.get_stroke_opacity() > 0 for s in m.get_family())
+
+    def cek_layar(self, margin=0.05):
+        w, h = config.frame_width / 2 - margin, config.frame_height / 2 - margin
+        t = getattr(self.renderer, "time", 0.0)
+        sc = type(self).__name__
+        tampak = [m for m in self.mobjects if self._terlihat(m)]
+        tetap = [x for x in (self._judul, self._ket) if x is not None]
+        for m in tampak:
+            k = self._kotak(m)
+            if k is None:
+                continue
+            if k[0] < -w or k[2] > w or k[1] < -h or k[3] > h:
+                print(f"PERINGATAN {sc} t={t:.1f}: '{self._nama(m)}' keluar layar")
+            if m in tetap:
+                continue
+            if self._judul is not None and k[3] > KONTEN_ATAS + 0.02:
+                print(f"PERINGATAN {sc} t={t:.1f}: '{self._nama(m)}' masuk pita JUDUL "
+                      f"(atas {k[3]:.2f} > {KONTEN_ATAS:.2f})")
+            if self._ket is not None and k[1] < KONTEN_BAWAH - 0.02:
+                print(f"PERINGATAN {sc} t={t:.1f}: '{self._nama(m)}' masuk pita KETERANGAN "
+                      f"(bawah {k[1]:.2f} < {KONTEN_BAWAH:.2f})")
+        # teks vs teks (daun Text/MathTex), termasuk angka & label sumbu di dalam Axes
+        daun = []
+        for m in tampak:
+            for d in self._daun_teks(m):
+                if self._terlihat(d):
+                    k = self._kotak(d)
+                    if k is not None:
+                        daun.append((d, k))
+        for (a, ka), (b, kb) in itertools.combinations(daun, 2):
+            if self._iris(ka, kb, jarak=0.02):
+                print(f"PERINGATAN {sc} t={t:.1f}: teks '{self._nama(a)}' menimpa '{self._nama(b)}'")
 
 
 class SceneBMT(_Keterangan, Scene):

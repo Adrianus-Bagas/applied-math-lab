@@ -22,6 +22,7 @@ B = np.array([1.0, 2.0, 2.0])
 XHAT = np.array([2 / 3, 1 / 2])
 P = XHAT[0] * A1 + XHAT[1] * A2           # (7/6, 5/3, 13/6)
 E = B - P                                 # (-1/6, 1/3, -1/6)
+BATAS_S2 = 1.3                            # S2: bidang di kiri, rumus di kanan garis x = 1,3
 
 
 def bidang_data(t_max=4.2, y_max=3.2):
@@ -38,9 +39,9 @@ class S1Masalah(SceneBMT):
     def construct(self):
         self.judul("Kenapa proyeksi?")
         ax, lab = bidang_data()
-        VGroup(ax, lab).shift(DOWN * 0.2)
+        ilus = teks("data ilustrasi", 18, MUTED).next_to(ax, RIGHT, buff=0.3).align_to(ax, UP)
+        self.area(VGroup(ax, lab, ilus))
         titik = VGroup(*[Dot(ax.c2p(t, y), color=KUNING, radius=0.08) for t, y in zip([1, 2, 3], B)])
-        ilus = teks("data ilustrasi", 18, MUTED).to_corner(UR, buff=0.5).shift(DOWN * 0.6)
         self.play(Create(ax), FadeIn(lab), FadeIn(ilus), run_time=1.2)
         self.play(LaggedStart(*[GrowFromCenter(d) for d in titik], lag_ratio=0.3), run_time=1.0)
         self.ket("Harga beras tiga bulan. Kita ingin satu garis tren y = c + m t.")
@@ -56,12 +57,13 @@ class S1Masalah(SceneBMT):
         sistem = rumus(r"\begin{aligned} c + 1m &= 1\\ c + 2m &= 2\\ c + 3m &= 2 \end{aligned}", 36)
         mat = rumus(r"\underbrace{\begin{bmatrix}1&1\\1&2\\1&3\end{bmatrix}}_{A}"
                     r"\begin{bmatrix}c\\m\end{bmatrix}=\underbrace{\begin{bmatrix}1\\2\\2\end{bmatrix}}_{\mathbf b}", 36)
-        grup = VGroup(sistem, mat).arrange(RIGHT, buff=1.0).move_to(UP * 0.2)
+        grup = VGroup(sistem, mat).arrange(RIGHT, buff=1.0)
+        tanya = teks("Ax = b mustahil.  Lalu x mana yang 'paling dekat'?", 30, KUNING).next_to(grup, DOWN, buff=0.7)
+        self.area(VGroup(grup, tanya))
         self.play(FadeOut(VGroup(ax, lab, titik, garis, ilus)), run_time=0.5)
         self.play(Write(sistem), run_time=1.2)
         self.ket("Tiga persamaan, dua bilangan tak diketahui: sistem ini tidak punya solusi.")
         self.play(Write(mat), run_time=1.2)
-        tanya = teks("Ax = b mustahil.  Lalu x mana yang 'paling dekat'?", 30, KUNING).next_to(grup, DOWN, buff=0.7)
         self.play(FadeIn(tanya, shift=UP * 0.2), run_time=0.6)
         self.ket("Jawabannya: ganti b dengan titik terdekat yang masih bisa dicapai. Itulah proyeksi.", tahan=3.2)
         self.tutup()
@@ -75,7 +77,8 @@ class S2Garis(SceneBMT):
         self.judul("Proyeksi ke satu arah")
         bid = NumberPlane(x_range=[-1, 4.5, 1], y_range=[-1, 3, 1], x_length=7.5, y_length=5.45,
                           background_line_style={"stroke_color": MUTED, "stroke_opacity": 0.25},
-                          axis_config={"stroke_color": MUTED}).shift(LEFT * 1.6 + DOWN * 0.25)
+                          axis_config={"stroke_color": MUTED})
+        self.kolom_kiri(bid, batas=BATAS_S2)
         a = np.array([3.0, 1.0]); b = np.array([1.0, 2.0]); p = 0.5 * a
         c2 = lambda v: bid.c2p(v[0], v[1])
         garis = Line(c2(-0.3 * a), c2(1.4 * a), color=MUTED, stroke_width=2)
@@ -93,7 +96,8 @@ class S2Garis(SceneBMT):
         titik = always_redraw(lambda: Dot(c2(s.get_value() * a), color=UNGU, radius=0.09))
         tali = always_redraw(lambda: DashedLine(c2(s.get_value() * a), c2(b), color=UNGU, stroke_width=3))
         # angka berubah tiap frame: pakai Text (Pango, murah), bukan MathTex (kompilasi LaTeX per frame)
-        kiri = rumus(r"\lVert \mathbf b - s\mathbf a\rVert =", 32, UNGU).to_corner(UR, buff=0.6).shift(DOWN * 0.7 + LEFT * 1.3)
+        kiri = rumus(r"\lVert \mathbf b - s\mathbf a\rVert =", 32, UNGU)
+        kiri.move_to([BATAS_S2 + 0.4 + kiri.width / 2, KONTEN_ATAS - 0.5, 0])
         koma = lambda v: f"{v:.2f}".replace(".", ",")
         jarak = VGroup(kiri, always_redraw(lambda: teks(koma(np.linalg.norm(b - s.get_value() * a)), 30, UNGU)
                                            .next_to(kiri, RIGHT, buff=0.2)))
@@ -112,7 +116,9 @@ class S2Garis(SceneBMT):
             rumus(r"\mathbf a\cdot(\mathbf b - s\mathbf a)=0", 34),
             rumus(r"\Rightarrow\ s=\frac{\mathbf a\cdot\mathbf b}{\mathbf a\cdot\mathbf a}=\frac{5}{10}", 34),
             rumus(r"\mathbf p=\tfrac12\mathbf a=(1{,}5;\ 0{,}5)", 34, HIJAU),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).to_edge(RIGHT, buff=0.5).shift(DOWN * 0.6)
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
+        self.kolom_kanan(rumus_p, batas=BATAS_S2)
+        rumus_p.align_to(kiri, LEFT).next_to(kiri, DOWN, buff=0.9, coor_mask=UP)
         self.play(FadeOut(nilai_s), Write(rumus_p[0]), run_time=1.0)
         self.ket("Syarat tegak lurus: hasil kali titik a dengan galat sama dengan nol.")
         self.play(Write(rumus_p[1]), run_time=1.0)
@@ -136,7 +142,11 @@ class S3Bidang(SceneBMT3D):
         ax = ThreeDAxes(x_range=[0, 3, 1], y_range=[0, 3, 1], z_range=[0, 3, 1],
                         x_length=3 * sk, y_length=3 * sk, z_length=3 * sk,
                         axis_config={"color": MUTED, "stroke_width": 2})
-        self.set_camera_orientation(phi=68 * DEGREES, theta=-40 * DEGREES, zoom=1.05)
+        # Kamera dihitung lewat proyeksi ThreeDCamera (phi 68°, theta -40° -> -10°, zoom 0,85):
+        # objek 3D tetap di kolom kiri x ∈ [-4,0; 0,8] dan y ∈ [-2,9; 2,5] sepanjang putaran,
+        # jadi tidak menyentuh pita judul (y > 3,0), pita keterangan (y < -3,05), atau kolom rumus (x > 1,2).
+        self.set_camera_orientation(phi=68 * DEGREES, theta=-40 * DEGREES, zoom=0.85,
+                                    frame_center=np.array([0.28, 1.86, 0.11]))
         c3 = lambda v: ax.c2p(*v)
         self.judul("Ruang kolom: semua A x yang mungkin")
 
@@ -155,20 +165,23 @@ class S3Bidang(SceneBMT3D):
         self.play(Create(vb), run_time=0.8)
         self.ket("b = (1, 2, 2) tidak terletak di bidang itu. Karena itu Ax = b mustahil.")
 
-        self.begin_ambient_camera_rotation(rate=0.12)
+        # putaran kamera terkendali (bukan ambient), supaya batas layar bisa dihitung di depan
+        self.move_camera(theta=-25 * DEGREES, run_time=2.0)
         titik_p = Dot3D(c3(P), color=HIJAU, radius=0.07)
         vp = Arrow3D(c3([0, 0, 0]), c3(P), color=HIJAU, thickness=0.018)
         ve = DashedLine(c3(P), c3(B), color=MERAH, stroke_width=4)
         self.play(Create(vp), FadeIn(titik_p), run_time=1.0)
         self.play(Create(ve), run_time=0.8)
         self.ket("Jatuhkan garis tegak dari b ke bidang. Titik kakinya p = A x̂.", tahan=3.0)
+        self.move_camera(theta=-10 * DEGREES, run_time=2.0)
         self.ket("Galat e = b − p tegak lurus SELURUH bidang, jadi tegak lurus setiap kolom.", tahan=3.4)
 
         persamaan = VGroup(
             rumus(r"\mathbf a_1\cdot\mathbf e=0,\quad \mathbf a_2\cdot\mathbf e=0", 34),
             rumus(r"\iff A^{\top}(\mathbf b-A\hat{\mathbf x})=\mathbf 0", 34),
             rumus(r"\iff A^{\top}A\,\hat{\mathbf x}=A^{\top}\mathbf b", 38, HIJAU),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).to_corner(UL, buff=0.5).shift(DOWN * 0.8)
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
+        self.kolom_kanan(persamaan, batas=1.2)
         kotak = SurroundingRectangle(persamaan, color=MUTED, buff=0.2, fill_color=BG, fill_opacity=0.85,
                                      stroke_width=1)
         self.add_fixed_in_frame_mobjects(kotak, persamaan)
@@ -178,7 +191,6 @@ class S3Bidang(SceneBMT3D):
         self.play(Write(persamaan[2]), run_time=1.0)
         self.ket("Itulah persamaan normal. Galat tegak lurus memberi rumus kuadrat terkecil.", tahan=3.4)
         self.wait(2)
-        self.stop_ambient_camera_rotation()
         self.tutup()
 
 
@@ -191,9 +203,12 @@ class S4Data(SceneBMT):
         hitung = VGroup(
             rumus(r"A^{\top}A=\begin{bmatrix}3&6\\6&14\end{bmatrix},\quad A^{\top}\mathbf b=\begin{bmatrix}5\\11\end{bmatrix}", 32),
             rumus(r"\hat{\mathbf x}=\begin{bmatrix}\hat c\\ \hat m\end{bmatrix}=\begin{bmatrix}2/3\\1/2\end{bmatrix}", 32, HIJAU),
-        ).arrange(DOWN, buff=0.35).to_edge(RIGHT, buff=0.4).shift(UP * 0.6)
+        ).arrange(DOWN, buff=0.35)
+        jk = rumus(r"\lVert\mathbf e\rVert^2=\tfrac1{36}+\tfrac4{36}+\tfrac1{36}=\tfrac16", 32, MERAH)
+        jk.next_to(hitung, DOWN, buff=0.5)
+        self.kolom_kanan(VGroup(hitung, jk), batas=0.9)
         ax, lab = bidang_data()
-        VGroup(ax, lab).scale(0.85).to_edge(LEFT, buff=0.5).shift(DOWN * 0.3)
+        self.kolom_kiri(VGroup(ax, lab), batas=0.9)
         titik = VGroup(*[Dot(ax.c2p(t, y), color=KUNING, radius=0.08) for t, y in zip([1, 2, 3], B)])
         self.play(Create(ax), FadeIn(lab), FadeIn(titik), run_time=1.0)
         self.play(Write(hitung[0]), run_time=1.2)
@@ -207,8 +222,6 @@ class S4Data(SceneBMT):
                        for t, y in zip([1, 2, 3], B)])
         self.play(LaggedStart(*[Create(r) for r in res], lag_ratio=0.3), run_time=1.0)
         self.ket("Garis merah = komponen vektor galat e = (−1/6, 1/3, −1/6).", tahan=3.0)
-        jk = rumus(r"\lVert\mathbf e\rVert^2=\tfrac1{36}+\tfrac4{36}+\tfrac1{36}=\tfrac16", 32, MERAH)
-        jk.next_to(hitung, DOWN, buff=0.5)
         self.play(Write(jk), run_time=1.0)
         self.ket("Jumlah kuadrat galat ini adalah yang terkecil di antara SEMUA garis.", tahan=3.0)
         self.ket("Kuadrat terkecil = proyeksi b ke ruang kolom A. Satu gambar, dua bahasa.", tahan=3.2, warna=KUNING)
@@ -225,7 +238,8 @@ class S5Ringkas(SceneBMT):
             teks("3.  Persamaan normal:  AᵀA x̂ = Aᵀb.", 28, HIJAU),
             teks("4.  Minimum karena Pythagoras: ‖b − y‖² = ‖e‖² + ‖p − y‖².", 28),
             teks("Dipakai lagi: regresi (Mg 11), Kalman (Mg 23), GP (Mg 28).", 24, MUTED),
-        ).move_to(DOWN * 0.2)
+        )
+        self.area(k)
         self.play(FadeIn(k[0]), run_time=0.5)
         for baris in k[1]:
             self.play(FadeIn(baris, shift=RIGHT * 0.2), run_time=0.6)
