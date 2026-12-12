@@ -181,7 +181,16 @@ class _Keterangan:
 
     @staticmethod
     def _terlihat(m):
-        return any(s.get_fill_opacity() > 0 or s.get_stroke_opacity() > 0 for s in m.get_family())
+        """Terlihat bila ada VMobject dalam keluarganya yang punya isi/garis tak transparan.
+        Mobject biasa (ValueTracker, Group kosong) tidak punya opasitas: dianggap tak terlihat;
+        gambar (ImageMobject) dianggap terlihat."""
+        for s in m.get_family():
+            if isinstance(s, VMobject):
+                if s.get_fill_opacity() > 0 or s.get_stroke_opacity() > 0:
+                    return True
+            elif isinstance(s, ImageMobject):
+                return True
+        return False
 
     def cek_layar(self, margin=0.05):
         w, h = config.frame_width / 2 - margin, config.frame_height / 2 - margin
