@@ -34,9 +34,13 @@ sudo adduser --disabled-password --gecos "" bmt
 sudo -iu bmt bash -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
 
 # 3. Deploy key BACA (repo privat)
-sudo -iu bmt ssh-keygen -t ed25519 -N "" -f /home/bmt/.ssh/id_ed25519 -C bmt-vps
+#    Catatan: jangan pakai `sudo -i` untuk perintah dengan argumen kosong (-N ''): sudo -i
+#    menggabungkan argumen jadi satu string sehingga '' hilang ("Too many arguments").
+sudo -u bmt -H mkdir -p -m 700 /home/bmt/.ssh
+sudo -u bmt -H ssh-keygen -t ed25519 -N '' -f /home/bmt/.ssh/id_ed25519 -C bmt-vps
 sudo cat /home/bmt/.ssh/id_ed25519.pub
 #    -> GitHub: repo belajar-matematika-terapan → Settings → Deploy keys → Add (JANGAN centang write)
+sudo -u bmt -H ssh -o StrictHostKeyChecking=accept-new -T git@github.com   # terima host key + uji
 sudo -iu bmt git clone git@github.com:Adrianus-Bagas/belajar-matematika-terapan.git
 sudo -iu bmt bash -c 'cd ~/belajar-matematika-terapan && uv sync'
 
