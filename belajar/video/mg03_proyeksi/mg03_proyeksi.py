@@ -8,6 +8,7 @@ Satu data dipakai di semua scene supaya 2D dan 3D bertemu:
 Scene 1D (S2) memakai a = (3, 1), b = (1, 2): p = ½ a = (1,5; 0,5), e = (-0,5; 1,5).
 
 Draf satu scene : PYTHONPATH=video uv run manim -ql video/mg03_proyeksi/mg03_proyeksi.py S2Garis
+Mode VO (T05b)  : S1 sudah (naskah.txt + cues.json); S2–S5 masih mode lama sampai VO-nya direkam (setelah 4 Jan 2027).
 Lewat Telegram  : bmt video mg03_proyeksi [S2Garis]   ·   final: bmt final mg03_proyeksi
 Urutan scene    : S1Masalah S2Garis S3Bidang S4Data S5Ringkas (prefiks S<n> menentukan urutan gabung)
 """
@@ -37,37 +38,65 @@ def bidang_data(t_max=4.2, y_max=3.2):
 
 # =====================================================================
 class S1Masalah(SceneBMT):
+    """Mode VO (T05b): 12 kalimat naskah ## S1. Nomor di komentar = kalimat di naskah.txt."""
+
     def construct(self):
-        self.judul("Kenapa proyeksi?")
+        self.mulai()
+        self.judul("Kenapa proyeksi?")                       # 1 mencatat harga beras tiga bulan
         ax, lab = bidang_data()
         ilus = teks("data ilustrasi", 18, MUTED).next_to(ax, RIGHT, buff=0.3).align_to(ax, UP)
         self.area(VGroup(ax, lab, ilus))
         titik = VGroup(*[Dot(ax.c2p(t, y), color=KUNING, radius=0.08) for t, y in zip([1, 2, 3], B)])
         self.play(Create(ax), FadeIn(lab), FadeIn(ilus), run_time=1.2)
-        self.play(LaggedStart(*[GrowFromCenter(d) for d in titik], lag_ratio=0.3), run_time=1.0)
-        self.ket("Harga beras tiga bulan. Kita ingin satu garis tren y = c + m t.")
 
-        # coba beberapa garis: tidak ada yang melewati ketiga titik
+        self.ke(2)                                            # naik satu, dua, dua
+        self.play(LaggedStart(*[GrowFromCenter(d) for d in titik], lag_ratio=0.5), run_time=1.5)
+        self.ket("Data: 1, 2, 2")
+
+        self.ke(3)                                            # garis tren y = c + m t
+        self.ket("Tren: y = c + mt")
+
         # garis dipotong agar tidak melewati batas atas sumbu (y ≤ 3): y = t berhenti di t = 3
+        self.ke(4)                                            # lewat titik 1 dan 2, meleset di titik 3
         garis = ax.plot(lambda t: 0 + 1 * t, x_range=[0, 3], color=MERAH, stroke_width=3)
-        self.play(Create(garis), run_time=0.8)
-        self.ket("Garis lewat titik 1 dan 2 meleset di titik 3.", tahan=2.2)
+        self.play(Create(garis), run_time=1.0)
+        self.ket("Meleset di titik 3")
+
+        self.ke(5)                                            # garis lain meleset di titik lain
         g2 = ax.plot(lambda t: 1 + 0.5 * t, x_range=[0, 4], color=MERAH, stroke_width=3)
         self.play(Transform(garis, g2), run_time=0.8)
-        self.ket("Garis lain meleset di titik lain. Tidak ada garis yang lewat ketiganya.", tahan=2.8)
+        self.ket("Meleset di titik lain")
+
+        self.ke(6)                                            # tidak ada garis yang lewat ketiganya
+        self.ket("Tidak ada garis yang pas", warna=MERAH)
 
         sistem = rumus(r"\begin{aligned} c + 1m &= 1\\ c + 2m &= 2\\ c + 3m &= 2 \end{aligned}", 36)
         mat = rumus(r"\underbrace{\begin{bmatrix}1&1\\1&2\\1&3\end{bmatrix}}_{A}"
                     r"\begin{bmatrix}c\\m\end{bmatrix}=\underbrace{\begin{bmatrix}1\\2\\2\end{bmatrix}}_{\mathbf b}", 36)
         grup = VGroup(sistem, mat).arrange(RIGHT, buff=1.0)
-        tanya = teks("Ax = b mustahil.  Lalu x mana yang 'paling dekat'?", 30, KUNING).next_to(grup, DOWN, buff=0.7)
+        tanya = teks("Lalu x mana yang paling dekat?", 30, KUNING).next_to(grup, DOWN, buff=0.7)
         self.area(VGroup(grup, tanya))
+
+        self.ke(7)                                            # tiga persamaan, dua bilangan
         self.play(FadeOut(VGroup(ax, lab, titik, garis, ilus)), run_time=0.5)
         self.play(Write(sistem), run_time=1.2)
-        self.ket("Tiga persamaan, dua bilangan tak diketahui: sistem ini tidak punya solusi.")
+        self.ket("3 persamaan, 2 bilangan")
+
+        self.ke(8)                                            # bentuk matriks A x = b
         self.play(Write(mat), run_time=1.2)
+        self.ket("Ax = b")
+
+        self.ke(9)                                            # tidak punya solusi
+        self.ket("Tidak ada solusi", warna=MERAH)
+
+        self.ke(10)                                           # x mana yang paling dekat?
         self.play(FadeIn(tanya, shift=UP * 0.2), run_time=0.6)
-        self.ket("Jawabannya: ganti b dengan titik terdekat yang masih bisa dicapai. Itulah proyeksi.", tahan=3.2)
+
+        self.ke(11)                                           # ganti b dengan titik terdekat yang tercapai
+        self.ket("Ganti b dengan titik terdekat")
+
+        self.ke(12)                                           # itulah proyeksi
+        self.ket("Proyeksi", warna=KUNING)
         self.tutup()
 
 
