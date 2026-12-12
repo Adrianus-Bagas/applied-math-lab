@@ -1,0 +1,56 @@
+# Jadwal pengiriman email materi (T05). Dibaca tools/kirim.py; cron VPS mengirim Senin & Kamis 05:30 WIB.
+#
+# Satu [[kirim]] = satu email. Kolom:
+#   tanggal  Senin (M1) atau Kamis (M2), WIB. Tanggal lain tidak ikut cron (bmt rencana memperingatkan).
+#   kode     KODE materi: materi/<KODE>/<KODE>.tex atau cek-cepat/<KODE>.tex. PDF dibuat ulang saat kirim.
+#   judul    opsional; bawaan = \judulmateri di .tex.
+#   topik    rencana isi bila .tex belum ditulis (hanya untuk bmt rencana).
+#   video    opsional, daftar nama video; tautan diambil dari Drive gdrive:BMT/video/<vid>.mp4 (hasil bmt final).
+#   catatan  opsional, paragraf tambahan di email.
+#
+# Batch produksi (T06+) menambah entri di sini bersama .tex-nya. Pra-cek tiap Minggu & Rabu 19:00 WIB
+# memperingatkan entri 10 hari ke depan yang .tex-nya belum ada di repo.
+
+[[kirim]]
+tanggal = 2026-12-28
+kode = "cek-cepat-P"
+judul = "Cek Cepat minggu prasyarat P1–P3"
+catatan = """
+Kerjakan tiga bagian (P1, P2, P3), masing-masing 6 soal dalam 15 menit, tanpa catatan. \
+Nilai sendiri setiap soal dengan kunci di akhir PDF: B (benar), R (ragu), S (salah).
+
+Lapor ke Claude paling lambat Minggu 3 Jan 2027 dengan format: P1: BBBRBB, P2: ..., P3: ...
+Semua B → minggu itu cukup dibaca ringkas (kotak CATAT + latihan L2–L3). Ada R/S → pelajari penuh.
+P1-M1 tiba Senin 4 Jan 2027 pukul 05.30."""
+
+# ---- Blok P: minggu prasyarat (tanpa video) ----
+
+[[kirim]]
+tanggal = 2027-01-04
+kode = "P1-M1"
+
+[[kirim]]
+tanggal = 2027-01-07
+kode = "P1-M2"
+
+[[kirim]]
+tanggal = 2027-01-11
+kode = "P2-M1"
+topik = "Fungsi elementer dan turunan: eksponen, logaritma, polinomial, kompleks dasar, aturan rantai, maks/min"
+
+[[kirim]]
+tanggal = 2027-01-14
+kode = "P2-M2"
+topik = "Persen vs log-return harga, inflasi majemuk; rata-rata meminimumkan Σ(xᵢ − c)²"
+
+[[kirim]]
+tanggal = 2027-01-18
+kode = "P3-M1"
+topik = "Integral dan Taylor: integral tentu, TDK, substitusi, parsial, tak wajar; deret Taylor"
+
+[[kirim]]
+tanggal = 2027-01-21
+kode = "P3-M2"
+topik = "Kepadatan peluang sebagai luas; ln(1+x) ≈ x; kombinatorika dasar"
+
+# ---- Blok F1 mulai Senin 25 Jan 2027: ditambahkan batch produksi T06 ----

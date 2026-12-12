@@ -1,12 +1,12 @@
 ---
 name: bmt-pipeline
-description: WAJIB dimuat untuk setiap pesan yang diawali kata "bmt" (mis. "bmt pdf P1-M1", "bmt video mg03_proyeksi S2Garis"). Menjalankan pipeline materi "Belajar Matematika Terapan" lewat pipeline/jalan.sh. Kata setelah perintah adalah KODE materi (P1-M1, cek-cepat-P) atau NAMA VIDEO (mg03_proyeksi), bukan kata biasa.
-version: 1.1.0
+description: WAJIB dimuat untuk setiap pesan yang diawali kata "bmt" (mis. "bmt pdf P1-M1", "bmt video mg03_proyeksi S2Garis", "bmt rencana"). Menjalankan pipeline materi "Belajar Matematika Terapan" lewat pipeline/jalan.sh. Kata setelah perintah adalah KODE materi (P1-M1, cek-cepat-P) atau NAMA VIDEO (mg03_proyeksi), bukan kata biasa.
+version: 1.2.0
 requires_toolsets: [terminal]
 ---
 # BMT Pipeline
 
-Sumber skill: repo `belajar-matematika-terapan/pipeline/hermes/bmt-pipeline/SKILL.md` (T04). Logika ada di skrip, bukan di agen.
+Sumber skill: repo `belajar-matematika-terapan/pipeline/hermes/bmt-pipeline/SKILL.md` (T04). Logika ada di skrip, bukan di agen. v1.2.0 (T05): email terjadwal (`rencana`, `kirim`, `uji-email`).
 
 ## Satu-satunya perintah yang boleh dijalankan
 
@@ -26,6 +26,9 @@ Pesan user berbentuk `bmt <perintah> [arg] [arg2]`. Buang kata `bmt`, lalu terus
 | "bmt cek mg03_proyeksi S3Bidang" | `cek mg03_proyeksi S3Bidang` |
 | "bmt final mg03_proyeksi" | `final mg03_proyeksi` |
 | "bmt daftar" | `daftar` |
+| "bmt rencana" (jadwal email ke depan + kesiapan) | `rencana` |
+| "bmt uji-email" / "bmt uji-email P1-M1" (email [UJI], tidak dicatat) | `uji-email` / `uji-email P1-M1` |
+| "bmt kirim P1-M1" (kirim email materi sekarang) | `kirim P1-M1` |
 
 ## Aturan
 
@@ -34,5 +37,6 @@ Pesan user berbentuk `bmt <perintah> [arg] [arg2]`. Buang kata `bmt`, lalu terus
 3. `final` hanya bila user menulis "bmt final <vid>" secara eksplisit (render 1080p60 memakan ±10–20 menit CPU VPS).
 4. Bila keluaran berisi "DITOLAK", sampaikan apa adanya dan tanyakan maksud user. Jangan mencoba variasi lain.
 5. Langsung jalankan perintah yang diminta. Validasi kode/nama video/scene dilakukan `jalan.sh`. Tanya hanya bila pesan user sendiri tidak jelas.
-6. `daftar` jalan langsung; teruskan keluarannya apa adanya.
+6. `daftar` dan `rencana` jalan langsung; teruskan keluarannya apa adanya.
 7. Pesan berawalan "mui" milik skill lain (`mui-pipeline`); jangan dicampur.
+8. Email Senin & Kamis 05.30 WIB dikirim cron, bukan agen. `kirim <KODE>` hanya bila user menulis "bmt kirim <KODE>" secara eksplisit (mengirim email sungguhan); `kirim` dan `uji-email` jalan di latar seperti aturan 2.

@@ -1,7 +1,7 @@
 # Pipeline VPS + Hermes + Telegram (T04)
 
 Pola sama dengan `mui-anim` (docs/pipeline.md di sana): Claude menulis LaTeX/Manim dan push ke `main`; VPS
-merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Email terjadwal = T05.
+merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Email terjadwal (T05): cron user `bmt` + `tools/kirim.py`, jadwal di `docs/jadwal.toml`.
 
 ## Peran
 
@@ -20,6 +20,9 @@ merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Emai
 | `bmt cek <vid> [Scene]` | git pull → `tools/cek_layar.py` (Manim `--dry_run`) → daftar tabrakan/keluar layar ke Telegram; juga dijalankan otomatis sebelum `bmt video` |
 | `bmt final <vid>` | git pull → Manim `-qh` semua scene + gabung → video ke Telegram |
 | `bmt daftar` | daftar kode materi, Cek Cepat, dan video + scenenya |
+| `bmt rencana` | kiriman email 3 minggu ke depan: tex ada?, video di Drive?, sudah terkirim? |
+| `bmt uji-email [KODE]` | email `[UJI]` sekarang (bawaan `cek-cepat-P`), tidak dicatat terkirim |
+| `bmt kirim <KODE>` | kirim email materi sekarang (susulan bila VPS mati saat jadwal), dicatat terkirim |
 
 ## Setup sekali (sebagai `adrianus`, ±20 menit)
 
@@ -69,9 +72,58 @@ sudo -u bmt /home/bmt/belajar-matematika-terapan/pipeline/jalan.sh daftar
 
 Lalu dari Telegram: `bmt pdf cek-cepat-P` (uji PDF) dan `bmt video mg03_proyeksi S2Garis` (uji Manim).
 
+## Email terjadwal (T05)
+
+Alur: `docs/jadwal.toml` (tanggal → KODE [+ video]) → cron (`pipeline/cron.bmt`, jam UTC):
+
+| WIB | Tahap | Isi |
+|---|---|---|
+| Minggu & Rabu 19.00 | `_siapkan` | git pull, buat PDF kiriman besok, cek video di Drive, peringatkan materi 10 hari ke depan yang `.tex`-nya belum ada → Telegram (diam bila semua siap) |
+| Senin & Kamis 05.30 | `_kirim` | git pull, buat ulang PDF, email (PDF terlampir + tautan video Drive) via SMTP Gmail, arsip PDF ke `gdrive:BMT/pdf/`, catat `~/log/terkirim.tsv` → Telegram |
+| Senin & Kamis 06.30 | `_kirim` | ulangan; yang sudah terkirim dilewati |
+
+Video: `bmt final <vid>` kini mengunggah `keluaran/<vid>/<vid>.mp4` ke `gdrive:BMT/video/` sebelum Telegram; email mengambil
+tautan file dari sana (tautan biasa Drive, terbuka untuk akun Google-mu sendiri, tidak dibagikan publik). Video yang belum ada
+di Drive ditulis "menyusul" dan email tetap terkirim. Log: `/home/bmt/log/kirim-YYYYMM.log`.
+
+### Setup sekali T05 (sebagai `adrianus`, ±15 menit)
+
+```bash
+# 1. App password Gmail (butuh Verifikasi 2 Langkah): myaccount.google.com/apppasswords → nama "bmt-vps" → 16 huruf.
+#    Tulis sendiri ke .env (jangan tempel di chat). Spasi di app password boleh dibiarkan.
+sudo -u bmt -H nano /home/bmt/belajar-matematika-terapan/.env
+#    tambahkan:
+#    SMTP_USER=alamat@gmail.com
+#    SMTP_PASS=xxxx xxxx xxxx xxxx
+#    EMAIL_KE=alamat@gmail.com          # opsional, bawaan = SMTP_USER
+
+# 2. rclone untuk bmt: salin remote "gdrive" milik mui (scope drive.file; Drive & token sama)
+sudo -u mui -H rclone config file                     # lihat lokasinya, biasanya /home/mui/.config/rclone/rclone.conf
+sudo install -D -o bmt -g bmt -m 600 /home/mui/.config/rclone/rclone.conf /home/bmt/.config/rclone/rclone.conf
+sudo -u bmt -H rclone mkdir gdrive:BMT/video && sudo -u bmt -H rclone mkdir gdrive:BMT/pdf
+sudo -u bmt -H rclone lsd gdrive:BMT                  # harus menampilkan pdf dan video
+
+# 3. Tarik kode T05 + skill Hermes v1.2.0
+sudo -u bmt -H git -C /home/bmt/belajar-matematika-terapan pull --ff-only
+sudo install -D -o hermes -g hermes -m 644 \
+  /home/bmt/belajar-matematika-terapan/pipeline/hermes/bmt-pipeline/SKILL.md \
+  /home/hermes/.hermes/skills/bmt/bmt-pipeline/SKILL.md
+sudo -iu hermes hermes gateway restart
+
+# 4. Uji tanpa Telegram
+sudo -u bmt /home/bmt/belajar-matematika-terapan/pipeline/jalan.sh rencana
+sudo -u bmt /home/bmt/belajar-matematika-terapan/pipeline/jalan.sh uji-email   # → cek inbox + Telegram
+
+# 5. Cron (zona VPS harus UTC; bila bukan, sesuaikan jam di cron.bmt)
+timedatectl | grep zone
+sudo crontab -u bmt /home/bmt/belajar-matematika-terapan/pipeline/cron.bmt && sudo crontab -u bmt -l
+```
+
+Bila `cron.bmt` berubah di repo, ulangi perintah `crontab` di langkah 5 (crontab tidak ikut `git pull`).
+
 ## Catatan
 
 - `/home/bmt` harus bisa dibaca `bmt` saja; Hermes tidak membaca `.env`.
-- Batas unggah bot Telegram 50 MB. Video belajar tanpa suara 3–5 menit 1080p60 biasanya 10–30 MB; bila lewat, final perlu diarsipkan ke Drive seperti mui (belum dibuat).
+- Batas unggah bot Telegram 50 MB. Video belajar tanpa suara 3–5 menit 1080p60 biasanya 10–30 MB; video final selalu diarsipkan ke `gdrive:BMT/video/` (T05), jadi video >50 MB tetap aman.
 - Render final ±10–20 menit di 2 vCPU (scene 3D paling berat); jalan dengan `nice -n 19`. Job mui dan bmt memakai kunci terpisah, jadi hindari menjalankan `bmt final` bersamaan dengan render malam mui (23:07 WIB).
 - Bit eksekusi skrip sudah dicatat di git (`git update-index --chmod=+x`).

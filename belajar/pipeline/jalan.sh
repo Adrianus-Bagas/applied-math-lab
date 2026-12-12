@@ -7,11 +7,15 @@
 #   cek    <vid> [Scene]     git pull -> tools/cek_layar.py (Manim --dry_run, tanpa render) -> laporan ke Telegram
 #   final  <vid>             git pull -> Manim -qh semua scene + gabung -> video ke Telegram
 #   daftar                   daftar materi (KODE) dan video yang ada di repo
+#   rencana                  (T05) kiriman email 3 minggu ke depan + kesiapan (tex, video di Drive, terkirim)
+#   kirim  <KODE>            (T05) kirim email materi SEKARANG (susulan/manual), dicatat terkirim
+#   uji-email [KODE]         (T05) email [UJI] (bawaan cek-cepat-P), tidak dicatat
 #   _pdf / _video / _final   tahap latar (dipanggil runner sendiri)
+#   _siapkan / _kirim        (T05) cron: H-1 19.00 WIB buat PDF + cek; Senin & Kamis 05.30 WIB kirim (pipeline/cron.bmt)
 #
 # Semua argumen divalidasi (daftar putih). Job berat jalan di latar, satu per satu (flock).
-# Rahasia di /home/bmt/belajar-matematika-terapan/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
-# Pengiriman email terjadwal (Senin & Kamis) = T05, belum di sini.
+# Rahasia di /home/bmt/belajar-matematika-terapan/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
+#   SMTP_USER, SMTP_PASS (app password Gmail), EMAIL_KE (opsional). Drive: remote rclone "gdrive" milik bmt.
 set -euo pipefail
 umask 077
 export HOME=/home/bmt TZ=Asia/Jakarta
@@ -38,6 +42,9 @@ latar() {
 }
 tarik() { git pull --ff-only -q; uv sync -q; }
 kunci() { exec 9>"$KUNCI"; flock -n 9 || { tg_pesan "⏳ Ada job lain berjalan; $CMD $A1 dibatalkan."; exit 1; }; }
+# Email terjadwal menunggu job lain (render final ±20 menit) alih-alih batal.
+kunci_tunggu() { exec 9>"$KUNCI"; flock -w 2400 9 || { tg_pesan "❌ $CMD: kunci pipeline tertahan >40 menit."; exit 1; }; }
+kirim_py() { uv run --no-sync python tools/kirim.py "$@"; }
 cek_kode() {
   [[ "$A1" =~ ^[A-Za-z0-9-]{2,40}$ ]] || tolak "kode tidak sah"
   [[ -f "materi/$A1/$A1.tex" || -f "cek-cepat/$A1.tex" ]] || git pull --ff-only -q || true
@@ -62,6 +69,9 @@ case "$CMD" in
     echo "Materi:"; ls -1 materi 2>/dev/null | sed 's/^/  /'
     echo "Cek Cepat:"; ls -1 cek-cepat/*.tex 2>/dev/null | xargs -rn1 basename | sed 's/\.tex$//; s/^/  /'
     echo "Video:"; for d in video/*/; do n=$(basename "$d"); [[ -f "$d/$n.py" ]] && echo "  $n: $(tools/video.sh scene "$n" | tr '\n' ' ')"; done ;;
+  rencana) git pull --ff-only -q || true; kirim_py rencana ;;
+  kirim) cek_kode; latar kirim_manual ;;
+  uji-email) A1="${A1:-cek-cepat-P}"; cek_kode; A2=uji; latar kirim_manual ;;
 
   _pdf)
     cek_kode; trap 'gagal $LINENO' ERR; kunci; tarik
@@ -80,8 +90,27 @@ $(uv run python tools/cek_layar.py "$A1" $A2 2>&1 | tail -n 40 || true)"
   _final)
     cek_vid; trap 'gagal $LINENO' ERR; kunci; tarik
     hasil=$(nice -n 19 tools/video.sh final "$A1" | tail -1)
-    tg_video "keluaran/$A1/$A1.mp4" "🎬 $A1 final 1080p60 · $(git log -1 --format=%h)"
-    tg_pesan "✅ Final $A1: $hasil"
+    # Drive dulu (tautan email diambil dari sini), baru Telegram (batas bot 50 MB)
+    rclone copyto "keluaran/$A1/$A1.mp4" "${BMT_REMOTE:-gdrive:BMT}/video/$A1.mp4" -q
+    tg_video "keluaran/$A1/$A1.mp4" "🎬 $A1 final 1080p60 · $(git log -1 --format=%h)" \
+      || tg_pesan "Video $A1 tidak terkirim ke Telegram (>50 MB?); ada di Drive BMT/video."
+    tg_pesan "✅ Final $A1: $hasil · Drive BMT/video/$A1.mp4 (tautan otomatis masuk email)"
     rm -rf "media/videos/$A1" ;;
-  *) tolak "perintah: pdf <KODE> | video <vid> [Scene] | cek <vid> [Scene] | final <vid> | daftar" ;;
+
+  _kirim_manual)
+    cek_kode; trap 'gagal $LINENO' ERR; kunci_tunggu; tarik
+    if [[ "$A2" == uji ]]; then tg_pesan "$(kirim_py kirim --kode "$A1" --uji 2>&1 | tail -n 15)"
+    else tg_pesan "$(kirim_py kirim --kode "$A1" 2>&1 | tail -n 15)"; fi ;;
+  _siapkan|_kirim)
+    # dari cron (pipeline/cron.bmt): log bulanan, kabar ke Telegram hanya bila ada yang perlu dilihat
+    BMT_LOG="$LOG/kirim-$(date +%Y%m).log"; exec >> "$BMT_LOG" 2>&1
+    echo "== $(date '+%F %T') $CMD"
+    trap 'gagal $LINENO' ERR; kunci_tunggu
+    tarik || echo "git pull/uv sync gagal; pakai salinan repo lokal"   # email tetap jalan walau GitHub bermasalah
+    if [[ "$CMD" == _siapkan ]]; then out=$(kirim_py siapkan 2>&1) && rc=0 || rc=$?
+    else out=$(kirim_py kirim 2>&1) && rc=0 || rc=$?; fi
+    echo "$out"
+    [[ "$out" == "Tidak ada kiriman"* || -z "$out" ]] || tg_pesan "$out"
+    exit "$rc" ;;
+  *) tolak "perintah: pdf <KODE> | video <vid> [Scene] | cek <vid> [Scene] | final <vid> | daftar | rencana | kirim <KODE> | uji-email [KODE]" ;;
 esac
