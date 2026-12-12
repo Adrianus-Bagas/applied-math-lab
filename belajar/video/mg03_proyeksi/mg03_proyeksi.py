@@ -47,7 +47,8 @@ class S1Masalah(SceneBMT):
         self.ket("Harga beras tiga bulan. Kita ingin satu garis tren y = c + m t.")
 
         # coba beberapa garis: tidak ada yang melewati ketiga titik
-        garis = ax.plot(lambda t: 0 + 1 * t, x_range=[0, 4], color=MERAH, stroke_width=3)
+        # garis dipotong agar tidak melewati batas atas sumbu (y ≤ 3): y = t berhenti di t = 3
+        garis = ax.plot(lambda t: 0 + 1 * t, x_range=[0, 3], color=MERAH, stroke_width=3)
         self.play(Create(garis), run_time=0.8)
         self.ket("Garis lewat titik 1 dan 2 meleset di titik 3.", tahan=2.2)
         g2 = ax.plot(lambda t: 1 + 0.5 * t, x_range=[0, 4], color=MERAH, stroke_width=3)

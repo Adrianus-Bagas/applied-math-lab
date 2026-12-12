@@ -114,8 +114,8 @@ class _Keterangan:
             t.scale_to_fit_width(config.frame_width * 0.9)
         t.move_to(UP * (config.frame_height / 2 - PITA_ATAS / 2))
         self._tetap(t)
+        self._judul = t                      # dicatat dulu: saat FadeIn ia sudah dikenal sebagai teks tetap
         self.play(FadeIn(t, shift=DOWN * 0.2), run_time=0.6)
-        self._judul = t
         return t
 
     def ket(self, s, tahan=None, warna=TXT):
@@ -125,10 +125,12 @@ class _Keterangan:
             baru.scale_to_fit_width(config.frame_width * 0.9)
         baru.move_to(DOWN * (config.frame_height / 2 - PITA_BAWAH / 2))
         self._tetap(baru)
-        if self._ket is not None:
-            self.play(FadeOut(self._ket, run_time=0.25))
+        lama, self._ket = self._ket, baru    # dicatat dulu (lihat judul)
+        if lama is not None:
+            self._keluar = (lama,)
+            self.play(FadeOut(lama, run_time=0.25))
+            self._keluar = ()
         self.play(FadeIn(baru, run_time=0.35))
-        self._ket = baru
         self.wait(tahan if tahan is not None else max(1.5, DETIK_PER_KATA * len(s.split())))
         return baru
 
@@ -156,10 +158,12 @@ class _Keterangan:
             pts = m.get_all_points()
             if len(pts) == 0:
                 return None
-            try:
-                pts = self.renderer.camera.project_points(pts)
-            except Exception:
-                pass
+            cam = self.renderer.camera
+            # --dry_run tidak memanggil capture_mobjects(), jadi rotation_matrix kamera masih sudut bawaan
+            # (tampak atas). Perbarui dulu dari phi/theta/gamma terkini sebelum memproyeksikan.
+            if hasattr(cam, "reset_rotation_matrix"):
+                cam.reset_rotation_matrix()
+            pts = cam.project_points(pts)
             return (pts[:, 0].min(), pts[:, 1].min(), pts[:, 0].max(), pts[:, 1].max())
         if m.width == 0 and m.height == 0:
             return None
@@ -198,6 +202,7 @@ class _Keterangan:
         sc = type(self).__name__
         tampak = [m for m in self.mobjects if self._terlihat(m)]
         tetap = [x for x in (self._judul, self._ket) if x is not None]
+        tetap += [x for x in getattr(self, "_keluar", ()) if x is not None]
         for m in tampak:
             k = self._kotak(m)
             if k is None:
