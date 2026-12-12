@@ -1,0 +1,338 @@
+\documentclass{bmt}
+\kode{P3-M1}
+\judulmateri{Integral dan deret Taylor}
+\jenis{Materi 1 — teori}
+\jadwal{Senin, 18 Januari 2027 (minggu prasyarat P3)}
+\estimasi{$\pm$5 jam: modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
+\dipakaidi{Mg 5 (Taylor orde 2), Mg 7 (metode Newton), Mg 8--10 (peluang kontinu, ekspektasi, normal); J1: aproksimasi log-return}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item P2-M1: tabel turunan, aturan perkalian dan rantai.
+  \item P1-M1: notasi $\Sigma$ dan $\sum_{i=1}^n i^2=\tfrac16n(n+1)(2n+1)$ (cukup tahu rumusnya).
+  \item Tahu bahwa $n!=1\cdot2\cdots n$ dan $0!=1$.
+\end{prasyarat}
+
+\begin{target}
+  \item Menjelaskan integral tentu sebagai limit jumlah Riemann dan menghitung jumlah Riemann kecil dengan tangan.
+  \item Menyatakan dan memakai teorema dasar kalkulus (TDK) kedua bagian, beserta ide buktinya.
+  \item Menghitung integral dengan substitusi dan integral parsial; menurunkan rumus parsial dari aturan perkalian.
+  \item Memeriksa konvergensi integral tak wajar; membuktikan $\int_1^\infty x^{-p}\,dx$ konvergen $\iff p>1$.
+  \item Menulis polinomial Taylor $e^x,\sin x,\cos x,\ln(1+x),\frac1{1-x}$, menaksir nilai fungsi, dan membatasi galatnya dengan sisa Lagrange.
+\end{target}
+
+% =====================================================================
+\section{Motivasi: akumulasi dan aproksimasi}
+
+\begin{baca}[Dua ide untuk minggu ini]
+\textbf{Integral = akumulasi.} Bila laju pasokan cabai ke pasar induk adalah $q(t)$ ton/hari, total pasokan selama 10 hari adalah ``jumlah dari $q(t)\,dt$''. Di P3-M2 ide yang sama menjadi \emph{peluang = luas di bawah kurva kepadatan}, dan di Mg 8--10 menjadi ekspektasi dan variansi variabel acak kontinu.
+
+\textbf{Taylor = mengganti fungsi rumit dengan polinomial.} Komputer tidak ``tahu'' $e^{x}$; ia menghitung polinomial yang cukup dekat. Taylor orde 1 menjelaskan kenapa persen $\approx$ log-return; Taylor orde 2 adalah dasar metode Newton (Mg 7) dan aproksimasi kuadrat fungsi rugi (Mg 5).
+\end{baca}
+
+% =====================================================================
+\section{Integral tentu sebagai limit jumlah Riemann}
+
+\begin{catat}[Jumlah Riemann dan integral tentu]
+Bagi $[a,b]$ menjadi $n$ selang sama lebar $\Delta x=\frac{b-a}{n}$, titik $x_k=a+k\Delta x$. Pilih titik sampel $x_k^*$ di selang ke-$k$. Jumlah Riemann:
+\[
+R_n=\sum_{k=1}^{n}f(x_k^*)\,\Delta x.
+\qquad\text{Integral tentu:}\qquad \int_a^bf(x)\,dx=\lim_{n\to\infty}R_n
+\]
+(ada untuk $f$ kontinu). Titik kiri: $x_k^*=x_{k-1}$; kanan: $x_k^*=x_k$; tengah: $x_k^*=\tfrac12(x_{k-1}+x_k)$.
+
+Sifat: linear $\int(\alpha f+\beta g)=\alpha\int f+\beta\int g$; aditif $\int_a^b=\int_a^c+\int_c^b$; monoton: $f\le g\Rightarrow\int_a^bf\le\int_a^bg$; $\int_b^a=-\int_a^b$.
+\end{catat}
+
+\begin{baca}[Contoh: $\int_0^1x^2\,dx$ dengan $n=4$]
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.5\linewidth,height=4.2cm,xmin=0,xmax=1.05,ymin=0,ymax=1.1,axis lines=left,
+  xtick={0,0.25,0.5,0.75,1},ytick={0,0.5,1},tick label style={font=\scriptsize}]
+\foreach \k in {0,1,2,3}{
+  \edef\tmp{\noexpand\fill[bmtBiruMuda,draw=bmtBiru] (axis cs:\k*0.25,0) rectangle (axis cs:\k*0.25+0.25,{(\k*0.25+0.25)^2});}\tmp }
+\addplot[domain=0:1,samples=50,thick,bmtMerah] {x^2};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+$\Delta x=\tfrac14$. Titik kanan: $\tfrac14\bigl(\tfrac1{16}+\tfrac4{16}+\tfrac9{16}+\tfrac{16}{16}\bigr)=\tfrac{30}{64}\approx0{,}469$ (persegi panjang di gambar, terlalu besar karena $f$ naik). Titik kiri: $\tfrac{14}{64}\approx0{,}219$ (terlalu kecil). Titik tengah: $\tfrac{84}{256}\approx0{,}328$. Nilai eksak $\tfrac13$.
+Dengan titik kanan umum: $R_n=\frac1n\sum_{k=1}^n\frac{k^2}{n^2}=\frac{(n+1)(2n+1)}{6n^2}\to\frac13$. Menghitung limit seperti ini untuk setiap fungsi melelahkan; TDK menghemat semuanya.
+\end{baca}
+
+% =====================================================================
+\section{Teorema dasar kalkulus}
+
+\begin{catat}[TDK]
+Misalkan $f$ kontinu pada $[a,b]$.
+\begin{enumerate}[label=(\arabic*)]
+  \item Fungsi $F(x)=\int_a^xf(t)\,dt$ terdiferensialkan dan $F'(x)=f(x)$.
+  \item Bila $G$ antiturunan $f$ ($G'=f$), maka $\displaystyle\int_a^bf(x)\,dx=G(b)-G(a)=\bigl[G(x)\bigr]_a^b$.
+\end{enumerate}
+Akibat aturan rantai: $\dfrac{d}{dx}\displaystyle\int_a^{g(x)}f(t)\,dt=f(g(x))\,g'(x)$.
+Antiturunan ditulis $\int f(x)\,dx=G(x)+C$.
+\end{catat}
+
+\begin{bukti}[$F(x+h)-F(x)$ adalah luas pita sempit selebar $h$, kira-kira $f(x)\,h$]
+(1) Untuk $h>0$: $F(x+h)-F(x)=\int_x^{x+h}f(t)\,dt$. Misalkan $m_h$ dan $M_h$ nilai minimum dan maksimum $f$ di $[x,x+h]$. Dengan sifat monoton, $m_hh\le F(x+h)-F(x)\le M_hh$, jadi
+$m_h\le\frac{F(x+h)-F(x)}{h}\le M_h$. Karena $f$ kontinu, $m_h\to f(x)$ dan $M_h\to f(x)$ saat $h\to0$, sehingga hasil bagi dijepit menuju $f(x)$. Kasus $h<0$ sama.
+(2) $F$ dan $G$ sama-sama antiturunan $f$, jadi $(F-G)'=0$ dan $F-G$ konstan, katakan $F=G+C$. Dari $F(a)=0$ diperoleh $C=-G(a)$. Maka $\int_a^bf=F(b)=G(b)-G(a)$.
+\end{bukti}
+
+\begin{catat}[Antiturunan dasar]
+\begin{center}
+\begin{tabular}{ll@{\qquad}ll}
+\toprule
+$f(x)$ & $\int f\,dx$ & $f(x)$ & $\int f\,dx$\\
+\midrule
+$x^r$ ($r\ne-1$) & $\dfrac{x^{r+1}}{r+1}+C$ & $e^{kx}$ & $\dfrac1ke^{kx}+C$\\[6pt]
+$\dfrac1x$ & $\ln\abs x+C$ & $\sin x$ & $-\cos x+C$\\[6pt]
+$a^x$ & $\dfrac{a^x}{\ln a}+C$ & $\cos x$ & $\sin x+C$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{catat}
+
+\begin{kerjakan}
+(a) Hitung $\displaystyle\int_1^2\Bigl(x^2-\frac1x\Bigr)dx$ (pakai $\ln2\approx0{,}693$).\quad
+(b) Tentukan $\dfrac{d}{dx}\displaystyle\int_1^{x}\ln t\,dt$ tanpa menghitung integralnya.
+\end{kerjakan}
+
+% =====================================================================
+\section{Teknik: substitusi dan parsial}
+
+\begin{catat}[Substitusi (kebalikan aturan rantai)]
+Bila $u=g(x)$, $du=g'(x)\,dx$:
+\[
+\int f(g(x))\,g'(x)\,dx=\int f(u)\,du,\qquad
+\int_a^bf(g(x))\,g'(x)\,dx=\int_{g(a)}^{g(b)}f(u)\,du.
+\]
+Integral tentu: \emph{batas ikut diganti}.
+\end{catat}
+
+\begin{baca}[Contoh]
+$\displaystyle\int_0^1x\,e^{-x^2}dx$: $u=-x^2$, $du=-2x\,dx$, batas $0\to0$, $1\to-1$.
+$=\displaystyle-\tfrac12\int_0^{-1}e^u\,du=\tfrac12\int_{-1}^0e^u\,du=\tfrac12(1-e^{-1})\approx0{,}316$.
+
+$\displaystyle\int\frac{\ln x}{x}dx$: $u=\ln x$, $du=dx/x$, hasil $\tfrac12(\ln x)^2+C$.
+
+Tanda untuk substitusi: ada fungsi di dalam fungsi, \emph{dan} turunan fungsi dalam muncul sebagai faktor (sampai konstanta).
+\end{baca}
+
+\begin{catat}[Integral parsial]
+\[
+\int u\,dv=uv-\int v\,du,\qquad
+\int_a^bu\,v'\,dx=\bigl[uv\bigr]_a^b-\int_a^bu'v\,dx.
+\]
+Pilih $u$ yang turunannya lebih sederhana (urutan kasar: $\ln$, polinomial, eksponen/trigonometri).
+\end{catat}
+\begin{bukti}[integralkan aturan perkalian]
+$(uv)'=u'v+uv'$. Integralkan kedua ruas dari $a$ ke $b$ dan pakai TDK (2) di ruas kiri: $[uv]_a^b=\int_a^bu'v+\int_a^buv'$. Pindahkan suku.
+\end{bukti}
+
+\begin{baca}[Contoh]
+$\displaystyle\int xe^x\,dx$: $u=x$, $dv=e^xdx$, $du=dx$, $v=e^x$. Hasil $xe^x-\int e^xdx=(x-1)e^x+C$.
+
+$\displaystyle\int\ln x\,dx$: $u=\ln x$, $dv=dx$, $v=x$. Hasil $x\ln x-\int x\cdot\frac1x\,dx=x\ln x-x+C$.
+
+Parsial dua kali: untuk $\int x^2e^x\,dx$ pakai $u=x^2$, lalu hasilnya berisi $\int xe^x\,dx$ yang sudah diketahui.
+\end{baca}
+
+\begin{kerjakan}
+Hitung $\displaystyle\int_0^1x^2e^{x}\,dx$ (jawab dalam $e$, lalu angkanya).
+\end{kerjakan}
+
+% =====================================================================
+\section{Integral tak wajar}
+
+\begin{catat}[Definisi]
+\[
+\int_a^\infty f(x)\,dx=\lim_{b\to\infty}\int_a^bf(x)\,dx,\qquad
+\int_{-\infty}^{\infty}f=\int_{-\infty}^{0}f+\int_0^\infty f.
+\]
+Bila $f$ tak terbatas di dekat $a$: $\int_a^bf=\lim_{c\to a^+}\int_c^bf$. \textbf{Konvergen} bila limitnya ada dan berhingga; selain itu \textbf{divergen}.
+\end{catat}
+
+\begin{catat}[Teorema — uji-$p$]
+$\displaystyle\int_1^\infty\frac{dx}{x^p}$ konvergen $\iff p>1$, dan nilainya $\dfrac1{p-1}$.
+Juga $\displaystyle\int_0^\infty e^{-\lambda x}\,dx=\frac1\lambda$ untuk $\lambda>0$.
+\end{catat}
+\begin{bukti}[hitung integral sampai $b$, lihat apakah $b^{1-p}$ menuju nol]
+Untuk $p\ne1$: $\int_1^bx^{-p}dx=\frac{b^{1-p}-1}{1-p}$. Bila $p>1$, $b^{1-p}\to0$ dan limitnya $\frac{-1}{1-p}=\frac1{p-1}$. Bila $p<1$, $b^{1-p}\to\infty$: divergen. Untuk $p=1$: $\int_1^b\frac{dx}x=\ln b\to\infty$: divergen.
+Eksponensial: $\int_0^be^{-\lambda x}dx=\frac{1-e^{-\lambda b}}{\lambda}\to\frac1\lambda$.
+\end{bukti}
+
+\begin{baca}[Kenapa ini penting untuk peluang]
+Kepadatan peluang harus berintegral $1$ di seluruh garis real, jadi integral tak wajar adalah syarat dasarnya. Ekor yang meluruh seperti $e^{-x}$ (atau $e^{-x^2/2}$ untuk normal) selalu konvergen; ekor yang meluruh seperti $1/x$ tidak. Distribusi dengan ekor ``tebal'' (meluruh seperti $x^{-p}$ dengan $p$ kecil) bisa tidak punya rata-rata atau variansi. Lonjakan harga cabai kadang lebih cocok dengan ekor tebal daripada normal: ini isu nyata di J1.
+
+Ketakwajaran di titik terbatas: $\int_0^1x^{-1/2}dx=\lim_{c\to0^+}[2\sqrt x]_c^1=2$, konvergen walau fungsinya meledak di $0$.
+\end{baca}
+
+% =====================================================================
+\section{Deret Taylor satu variabel}
+
+\begin{catat}[Polinomial Taylor dan sisa Lagrange]
+Polinomial Taylor orde $n$ dari $f$ di sekitar $a$:
+\[
+P_n(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k=f(a)+f'(a)(x-a)+\frac{f''(a)}{2!}(x-a)^2+\dots
+\]
+$P_n$ adalah satu-satunya polinomial derajat $\le n$ yang nilai dan $n$ turunan pertamanya sama dengan $f$ di $a$. Untuk $a=0$ disebut Maclaurin.
+
+\textbf{Sisa Lagrange}: bila $f^{(n+1)}$ ada di antara $a$ dan $x$, maka ada $\xi$ di antara keduanya dengan
+\[
+f(x)-P_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-a)^{n+1}.
+\]
+\end{catat}
+
+\begin{catat}[Deret Maclaurin yang harus hafal]
+\begin{align*}
+e^x&=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\dots &&\text{semua }x\\
+\sin x&=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\dots,\qquad \cos x=1-\frac{x^2}{2!}+\frac{x^4}{4!}-\dots &&\text{semua }x\\
+\ln(1+x)&=x-\frac{x^2}2+\frac{x^3}3-\dots &&-1<x\le1\\
+\frac1{1-x}&=1+x+x^2+x^3+\dots &&\abs x<1
+\end{align*}
+\end{catat}
+
+\begin{baca}[Dari mana koefisien $1/k!$]
+Misalkan $f(x)=c_0+c_1x+c_2x^2+c_3x^3+\dots$. Masukkan $x=0$: $c_0=f(0)$. Turunkan sekali lalu $x=0$: $c_1=f'(0)$. Turunkan dua kali: $2c_2=f''(0)$. Tiga kali: $3\cdot2\cdot c_3=f'''(0)$. Pola: $k!\,c_k=f^{(k)}(0)$.
+
+Untuk $e^x$ semua turunan di $0$ bernilai $1$, jadi $c_k=1/k!$. Untuk $\ln(1+x)$: $f'=(1+x)^{-1}$, $f''=-(1+x)^{-2}$, $f'''=2(1+x)^{-3}$, jadi $c_1=1$, $c_2=-\tfrac12$, $c_3=\tfrac23\cdot\tfrac12=\tfrac13$.
+\end{baca}
+
+\begin{baca}[Contoh: menaksir $e^{0{,}1}$ dan menjamin galatnya]
+$P_3(0{,}1)=1+0{,}1+0{,}005+0{,}000167=1{,}105167$. Sisa: $\frac{e^{\xi}}{4!}(0{,}1)^4$ dengan $0<\xi<0{,}1$. Karena $e^\xi<e^{0{,}1}<1{,}2$, galat $<\frac{1{,}2\times0{,}0001}{24}=5\times10^{-6}$. Nilai sebenarnya $1{,}1051709$: galat $4{,}3\times10^{-6}$, di bawah jaminan.
+
+Pola penting: bila $x$ kecil, setiap suku tambahan mengecil cepat (karena $x^k$ dan $k!$). Aproksimasi orde 1 $e^x\approx1+x$ dan $\ln(1+x)\approx x$ sudah bagus untuk $\abs x$ beberapa persen.
+\end{baca}
+
+\begin{baca}[Bonus: rumus Euler menyambung P2-M1]
+Masukkan $x=i\theta$ ke deret $e^x$, dengan $i^2=-1$, $i^3=-i$, $i^4=1$:
+\[
+e^{i\theta}=\Bigl(1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\dots\Bigr)+i\Bigl(\theta-\frac{\theta^3}{3!}+\dots\Bigr)=\cos\theta+i\sin\theta.
+\]
+Jadi bentuk polar $r(\cos\theta+i\sin\theta)=re^{i\theta}$, dan ``argumen dijumlahkan saat dikalikan'' adalah sifat eksponen biasa. Khususnya $e^{i\pi}=-1$.
+\end{baca}
+
+\begin{kerjakan}
+(a) Tulis $P_3$ untuk $\ln(1+x)$ dan taksir $\ln1{,}1$. Bandingkan dengan $\ln1{,}1\approx0{,}09531$.\\
+(b) Tulis $P_2$ untuk $\sqrt{1+x}$ di sekitar $0$ dan taksir $\sqrt{1{,}1}$.
+\end{kerjakan}
+
+% =====================================================================
+\begin{ringkasan}
+  \item Jumlah Riemann (kiri, kanan, tengah) dan definisi integral tentu; sifat linear, aditif, monoton.
+  \item TDK (1) dan (2), dengan ide bukti ``pita selebar $h$'' dan ``dua antiturunan berbeda konstanta''; versi rantai $\frac{d}{dx}\int_a^{g(x)}f$.
+  \item Tabel antiturunan dasar.
+  \item Substitusi (batas ikut diganti) dan parsial (dengan bukti dari aturan perkalian).
+  \item Integral tak wajar; uji-$p$ dengan bukti; $\int_0^\infty e^{-\lambda x}=1/\lambda$.
+  \item Rumus $P_n$, alasan koefisien $f^{(k)}(a)/k!$, sisa Lagrange; lima deret Maclaurin.
+  \item Contoh $e^{0{,}1}$ dengan jaminan galat; rumus Euler $e^{i\theta}=\cos\theta+i\sin\theta$.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{10}\label{soal:1}
+Hitung: (a) $\displaystyle\int_0^2(x^3-2x+1)\,dx$,\quad (b) $\displaystyle\int_1^e\frac{dx}x$,\quad (c) $\displaystyle\int_0^\pi\sin x\,dx$.
+\end{soal}
+
+\begin{soal}{1}{10}\label{soal:2}
+Dengan substitusi: (a) $\displaystyle\int_0^2\frac{x}{1+x^2}\,dx$ (pakai $\ln5\approx1{,}609$),\quad (b) $\displaystyle\int(2x+1)^4\,dx$.
+\end{soal}
+
+\begin{soal}{1}{15}\label{soal:3}
+Dengan parsial: (a) $\displaystyle\int_1^ex\ln x\,dx$,\quad (b) $\displaystyle\int_0^\infty x^2e^{-x}\,dx$ (tulis sebagai limit; pakai fakta $b^ke^{-b}\to0$ saat $b\to\infty$).
+\end{soal}
+
+\begin{soal}{2}{12}\label{soal:4}
+Konvergen atau divergen? Bila konvergen, berapa nilainya?
+(a) $\int_0^\infty e^{-0{,}5x}dx$,\quad (b) $\int_1^\infty x^{-3/2}dx$,\quad (c) $\int_0^1\frac{dx}x$,\quad (d) $\int_{-\infty}^\infty\frac{dx}{1+x^2}$ (ingat $(\arctan x)'=\frac1{1+x^2}$, $\arctan x\to\pm\frac\pi2$).
+\end{soal}
+
+\begin{soal}{1}{10}\label{soal:5}
+Tulis Maclaurin $\cos x$ sampai suku $x^4$ dan taksir $\cos0{,}2$. Pakai sisa Lagrange (suku berikutnya yang tidak nol adalah orde 6, dan $\abs{\cos^{(6)}}\le1$) untuk menjamin galatnya.
+\end{soal}
+
+\begin{soal}{2}{8}\label{soal:6}
+(a) Tentukan $\dfrac{d}{dx}\displaystyle\int_0^{x^2}e^{-t^2}dt$.
+(b) $\int e^{-t^2}dt$ tidak punya rumus dengan fungsi elementer. Kenapa (a) tetap bisa dijawab? Apa artinya bagi fungsi distribusi normal $\Phi$ yang akan muncul di Mg 9?
+\end{soal}
+
+\begin{soal}{3}{15}\label{soal:7}
+Buktikan dengan induksi dan integral parsial: $\displaystyle\int_0^\infty x^ne^{-x}\,dx=n!$ untuk setiap bilangan bulat $n\ge0$. (Fakta $b^ne^{-b}\to0$ boleh dipakai.)
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Banjir memutus jalan dari sentra produksi. Laju pasokan cabai ke sebuah pasar induk (ton/hari) setelah jalan dibuka kembali dimodelkan $q(t)=100-60e^{-0{,}2t}$, $t$ dalam hari (kondisi normal $100$ ton/hari).
+(a) Hitung total pasokan selama 10 hari pertama (pakai $e^{-2}\approx0{,}1353$).
+(b) Berapa kekurangan dibanding kondisi normal? Gambarkan kekurangan itu sebagai luas.
+(c) Kekurangan \emph{total} bila waktu dibiarkan tak hingga: hitung $\int_0^\infty60e^{-0{,}2t}dt$. Tafsirkan untuk dinas yang ingin menyiapkan cadangan pasokan.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:9}
+Hari ini harga cabai $P(0)=50$ ribu Rp/kg, naik dengan laju $P'(0)=2$ ribu/hari, dan lajunya sendiri bertambah $P''(0)=0{,}4$ ribu/hari$^2$.
+(a) Pakai Taylor orde 1 dan orde 2 untuk meramal $P(3)$.
+(b) Ramalan orde 2 untuk $t=30$? Apakah masuk akal?
+(c) Dalam 3--4 kalimat: kenapa ramalan Taylor bagus untuk jangka pendek tetapi berbahaya untuk jangka panjang? Hubungkan dengan sisa Lagrange (faktor $(x-a)^{n+1}$).
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+(a) $\bigl[\tfrac{x^3}3-\ln x\bigr]_1^2=\tfrac83-\ln2-\tfrac13=\tfrac73-\ln2\approx1{,}640$.
+(b) TDK (1): $\ln x$ (untuk $x>0$). Tidak perlu tahu $\int\ln t\,dt$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+$u=x^2$, $dv=e^xdx$: $\int x^2e^x=x^2e^x-2\int xe^x=x^2e^x-2(x-1)e^x=(x^2-2x+2)e^x$.
+$\bigl[(x^2-2x+2)e^x\bigr]_0^1=e-2\approx0{,}718$. Jebakan: lupa tanda minus di $-2\int xe^x$, sehingga muncul $(x^2+2x-2)e^x$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+(a) $P_3=x-\frac{x^2}2+\frac{x^3}3$; $P_3(0{,}1)=0{,}1-0{,}005+0{,}000333=0{,}095333$, galat $\approx2{,}3\times10^{-5}$ (sekitar suku berikutnya $x^4/4=2{,}5\times10^{-5}$).
+(b) $f=(1+x)^{1/2}$, $f'=\tfrac12(1+x)^{-1/2}$, $f''=-\tfrac14(1+x)^{-3/2}$. $P_2=1+\frac x2-\frac{x^2}8$; $P_2(0{,}1)=1{,}04875$ (sebenarnya $1{,}04881$).
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+(a) $\bigl[\tfrac{x^4}4-x^2+x\bigr]_0^2=4-4+2=2$. (b) $\ln e-\ln1=1$. (c) $[-\cos x]_0^\pi=1+1=2$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+(a) $u=1+x^2$, $du=2x\,dx$, batas $1\to5$: $\tfrac12\int_1^5\frac{du}u=\tfrac12\ln5\approx0{,}805$.
+(b) $u=2x+1$, $du=2dx$: $\tfrac12\cdot\frac{u^5}5=\frac{(2x+1)^5}{10}+C$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+(a) $u=\ln x$, $dv=x\,dx$: $\frac{x^2}2\ln x-\int\frac x2dx=\frac{x^2}2\ln x-\frac{x^2}4$. Dari $1$ ke $e$: $\frac{e^2}2-\frac{e^2}4-(0-\frac14)=\frac{e^2+1}4\approx2{,}097$.
+(b) $\int_0^bx^2e^{-x}dx=\bigl[-x^2e^{-x}\bigr]_0^b+2\int_0^bxe^{-x}dx$, dan $\int_0^bxe^{-x}dx=\bigl[-xe^{-x}\bigr]_0^b+\int_0^be^{-x}dx$. Saat $b\to\infty$ semua suku batas $\to0$, sisa $2\cdot1\cdot1=2$. (Sesuai Soal \ref{soal:7}: $2!=2$.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+(a) $1/0{,}5=2$. (b) $p=1{,}5>1$: $1/(1{,}5-1)=2$. (c) $\lim_{c\to0^+}(-\ln c)=\infty$: divergen.
+(d) $\lim\bigl[\arctan x\bigr]_{-b}^{b}=\frac\pi2-(-\frac\pi2)=\pi$. (Dibagi $\pi$, ini kepadatan Cauchy: ekornya meluruh seperti $x^{-2}$, integralnya konvergen, tetapi $\int x\cdot\frac{1}{\pi(1+x^2)}dx$ tidak; distribusi ini tidak punya rata-rata.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+$\cos x\approx1-\frac{x^2}2+\frac{x^4}{24}$; $\cos0{,}2\approx1-0{,}02+0{,}0000667=0{,}9800667$.
+Karena suku $x^5$ nol, $P_4=P_5$; sisa orde 6: $\abs{\text{galat}}\le\frac{0{,}2^6}{720}\approx8{,}9\times10^{-8}$. Nilai sebenarnya $0{,}98006658$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+(a) $e^{-(x^2)^2}\cdot2x=2xe^{-x^4}$.
+(b) TDK (1) hanya butuh integran kontinu, tidak butuh rumus antiturunan. $\Phi(z)=\int_{-\infty}^z\frac1{\sqrt{2\pi}}e^{-t^2/2}dt$ juga tidak punya rumus elementer, tetapi turunannya diketahui persis (kepadatan normal), dan nilainya dihitung dengan tabel atau numerik (misalnya Taylor, P3-M2).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+Misalkan $I_n=\int_0^\infty x^ne^{-x}dx$. Dasar: $I_0=1=0!$.
+Langkah: parsial dengan $u=x^{n+1}$, $dv=e^{-x}dx$:
+$\int_0^bx^{n+1}e^{-x}dx=\bigl[-x^{n+1}e^{-x}\bigr]_0^b+(n+1)\int_0^bx^ne^{-x}dx$. Suku batas $\to0$, jadi $I_{n+1}=(n+1)I_n=(n+1)\cdot n!=(n+1)!$.
+(Ini fungsi gamma: $\Gamma(n+1)=n!$, muncul lagi di distribusi gamma dan prior Bayes.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $\int_0^{10}(100-60e^{-0{,}2t})dt=1000-\frac{60}{0{,}2}\bigl(1-e^{-2}\bigr)=1000-300(0{,}8647)\approx740{,}6$ ton.
+(b) Kekurangan $\approx259{,}4$ ton: luas antara garis $q=100$ dan kurva $q(t)$ dari $0$ ke $10$.
+(c) $60/0{,}2=300$ ton. Hampir seluruh kekurangan ($259/300\approx86\%$) terjadi di 10 hari pertama. Cadangan sekitar 300 ton cukup untuk menutup seluruh gangguan, dan sebaiknya dilepas di awal saat laju kekurangannya paling besar.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) Orde 1: $50+2\cdot3=56$. Orde 2: $56+\tfrac12(0{,}4)(9)=57{,}8$ ribu.
+(b) $50+60+\tfrac12(0{,}4)(900)=290$ ribu Rp/kg. Tidak masuk akal: harga cabai historis jauh di bawah itu.
+(c) Taylor hanya memakai informasi \emph{di satu titik} ($t=0$). Galatnya sebanding dengan $f^{(n+1)}(\xi)\,t^{n+1}/(n+1)!$; untuk $t$ kecil faktor $t^{n+1}$ sangat kecil, tetapi untuk $t$ besar justru meledak, dan turunan tinggi (perubahan pasokan, panen, kebijakan) tidak diketahui. Untuk jangka panjang perlu model yang memakai banyak data dan struktur (musim, rata-rata jangka panjang), yaitu isi J1.
+\end{jawab}
+\end{document}

@@ -1,0 +1,320 @@
+\documentclass{bmt}
+\kode{P2-M2}
+\judulmateri{Persen vs log-return, inflasi majemuk, rata-rata sebagai minimizer}
+\jenis{Materi 2 — penerapan}
+\jadwal{Kamis, 14 Januari 2027 (minggu prasyarat P2)}
+\estimasi{$\pm$5 jam: modul 2 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2,5 jam}
+\dipakaidi{Mg 3 (kuadrat terkecil), Mg 7 (titik stasioner), Mg 10 (MLE); J1: log-return sebagai data dasar semua model harga}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item P2-M1: sifat logaritma, $(\ln x)'=1/x$, aturan rantai, uji turunan pertama dan kedua.
+  \item P2-M1 Soal 7: $\ln x\le x-1$ untuk $x>0$, kesamaan hanya di $x=1$. (Kalau belum mengerjakan, baca dulu kuncinya.)
+  \item P1-M2: $\xbar$, JK, Teorema 4.1 $\sum(x_i-\xbar)=0$, median.
+\end{prasyarat}
+
+\begin{target}
+  \item Menghitung return persen dan log-return dari deret harga, dan menjelaskan kenapa log-return bisa dijumlahkan lintas waktu.
+  \item Membuktikan: jumlah log-return $=\ln(P_n/P_0)$, dan log-return $\le$ return persen.
+  \item Mengubah inflasi bulanan $\leftrightarrow$ tahunan, menghitung waktu ganda, dan membedakan kenaikan nominal dan riil.
+  \item Membuktikan dengan dua cara bahwa $\xbar$ meminimumkan $\sum(x_i-c)^2$, dan menyebut apa yang diminimumkan median.
+\end{target}
+
+% =====================================================================
+\section{Kasus: naik 50\%, turun 50\%, kok tidak kembali?}
+
+\begin{baca}[Teka-teki di grup WhatsApp pedagang]
+Harga cabai rawit di sebuah pasar: minggu lalu Rp40.000/kg, minggu ini naik 50\% menjadi Rp60.000, minggu depan diperkirakan turun 50\%. Seorang pedagang berkata, ``Naik 50, turun 50, berarti kembali ke 40 ribu.'' Padahal $60\times0{,}5=30$ ribu.
+
+Masalahnya: persen dihitung dari \emph{basis yang berbeda}. Naik dihitung dari 40, turun dihitung dari 60. Persen tidak bisa dijumlahkan begitu saja lintas waktu. Materi ini memperkenalkan ukuran perubahan yang \emph{bisa} dijumlahkan: log-return.
+\end{baca}
+
+\begin{baca}[Data kasus: harga cabai rawit mingguan, satu pasar]
+\begin{center}
+\begin{tabular}{l*{6}{c}}
+\toprule
+Minggu $t$ & 0 & 1 & 2 & 3 & 4 & 5\\
+$P_t$ (ribu Rp/kg) & 50 & 60 & 72 & 54 & 45 & 50\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textit{Data ilustrasi, dibuat supaya hitungan tangan rapi. Harga minggu 5 sama persis dengan minggu 0.}}
+\end{baca}
+
+% =====================================================================
+\section{Return persen dan log-return}
+
+\begin{catat}[Dua ukuran perubahan harga]
+Untuk deret harga positif $P_0,P_1,\dots,P_n$:
+\begin{itemize}
+  \item \textbf{Return persen} (sederhana): $r_t=\dfrac{P_t-P_{t-1}}{P_{t-1}}=\dfrac{P_t}{P_{t-1}}-1$.
+  \item \textbf{Log-return}: $\ell_t=\ln\dfrac{P_t}{P_{t-1}}=\ln P_t-\ln P_{t-1}$.
+  \item Hubungan: $\ell_t=\ln(1+r_t)$ dan $r_t=e^{\ell_t}-1$.
+\end{itemize}
+\end{catat}
+
+\begin{baca}[Hitungan untuk data kasus]
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$t$ & $P_t$ & $P_t/P_{t-1}$ & $r_t$ & $\ell_t$\\
+\midrule
+1 & 60 & $1{,}2$ & $+20{,}0\%$ & $0{,}1823$\\
+2 & 72 & $1{,}2$ & $+20{,}0\%$ & $0{,}1823$\\
+3 & 54 & $0{,}75$ & $-25{,}0\%$ & $-0{,}2877$\\
+4 & 45 & $0{,}8\overline{3}$ & $-16{,}7\%$ & $-0{,}1823$\\
+5 & 50 & $1{,}\overline{1}$ & $+11{,}1\%$ & $0{,}1054$\\
+\midrule
+Jumlah & & & $+9{,}4\%$ & $0{,}0000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Rata-rata return persen $\approx+1{,}89\%$ per minggu, padahal harga akhir \emph{sama} dengan harga awal. Jumlah log-return tepat nol, cocok dengan kenyataan ``tidak berubah''. Perhatikan juga simetri: naik dari 45 ke 50 dan turun dari 54 ke 45 tidak simetris dalam persen ($+11{,}1\%$ vs $-16{,}7\%$), tetapi naik $1{,}2\times$ dan turun ke $\frac1{1{,}2}\times$ punya log-return $\pm0{,}1823$ yang persis berlawanan.
+\end{baca}
+
+\begin{catat}[Teorema 2.2 — log-return aditif lintas waktu]
+\[
+\sum_{t=1}^{n}\ell_t=\ln\frac{P_n}{P_0},\qquad\text{sehingga}\qquad P_n=P_0\,e^{\sum\ell_t}\quad\text{dan}\quad
+\bar\ell=\frac1n\ln\frac{P_n}{P_0}.
+\]
+Untuk return persen yang berlaku adalah perkalian: $P_n=P_0\prod_{t=1}^n(1+r_t)$.
+\end{catat}
+\begin{bukti}[jumlah teleskopik dari selisih log]
+$\sum_{t=1}^n(\ln P_t-\ln P_{t-1})=\ln P_n-\ln P_0$ karena semua suku tengah saling meniadakan (sifat teleskopik, P1-M1). Bentuk perkalian: $P_n/P_0=\prod_t P_t/P_{t-1}=\prod_t(1+r_t)$.
+\end{bukti}
+
+\begin{catat}[Teorema 2.3 — log-return tidak pernah melebihi return persen]
+Untuk $r>-1$: $\ln(1+r)\le r$, dengan kesamaan hanya bila $r=0$.
+Untuk $r$ kecil, $\ln(1+r)\approx r$ (bukti dan ukuran galatnya di P3).
+\end{catat}
+\begin{bukti}[substitusi $x=1+r$ ke $\ln x\le x-1$]
+Dari P2-M1 Soal 7: $\ln x\le x-1$ untuk $x>0$, kesamaan hanya di $x=1$. Ambil $x=1+r>0$: $\ln(1+r)\le r$, kesamaan hanya bila $1+r=1$.
+\end{bukti}
+
+\begin{baca}[Mana yang dipakai kapan]
+\begin{itemize}
+  \item \textbf{Lintas waktu} (minggu ke minggu): log-return dijumlahkan, return persen dikalikan. Rata-rata dan variansi log-return bermakna; rata-rata aritmetika return persen bias ke atas (contoh tadi: $+1{,}89\%$ untuk harga yang tidak berubah).
+  \item \textbf{Lintas komoditas} pada satu periode (keranjang belanja): return persen keranjang $=$ rata-rata berbobot return persen tiap komoditas, persis. Log-return tidak (Soal \ref{soal:3}).
+  \item Laporan untuk publik biasanya persen (lebih mudah dipahami); model di J1 bekerja dengan log-return.
+\end{itemize}
+\end{baca}
+
+\begin{kerjakan}
+(a) Pada teka-teki 40 $\to$ 60 $\to$ 30, hitung kedua log-return dan jumlahnya. Cocokkan dengan $\ln(30/40)$. (Pakai $\ln1{,}5\approx0{,}405$, $\ln2\approx0{,}693$.)\\
+(b) Harga naik 25\%. Berapa persen harus turun agar kembali ke harga semula? Berapa log-return turunnya?
+\end{kerjakan}
+
+% =====================================================================
+\section{Inflasi majemuk}
+
+\begin{catat}[Rumus majemuk]
+\begin{itemize}
+  \item Laju tetap $r$ per periode selama $n$ periode: $P_n=P_0(1+r)^n$.
+  \item Bulanan ke tahunan: $1+r_{\text{thn}}=(1+r_{\text{bln}})^{12}$. Tahunan ke bulanan: $r_{\text{bln}}=(1+r_{\text{thn}})^{1/12}-1$.
+  \item \textbf{Rata-rata geometrik} return: $g=\Bigl(\prod_{t=1}^n(1+r_t)\Bigr)^{1/n}-1=e^{\bar\ell}-1$. Inilah laju tetap yang menghasilkan perubahan total yang sama.
+  \item \textbf{Waktu ganda}: $(1+r)^T=2\iff T=\dfrac{\ln2}{\ln(1+r)}\approx\dfrac{0{,}693}{r}$. ``Aturan 70'': $T\approx70/(\text{laju dalam persen})$.
+  \item \textbf{Nominal vs riil}: bila harga suatu barang naik $r$ dan inflasi umum $\pi$, kenaikan riil adalah $\dfrac{1+r}{1+\pi}-1\approx r-\pi$.
+\end{itemize}
+\end{catat}
+
+\begin{baca}[Contoh hitung]
+\textbf{Bulanan ke tahunan.} Inflasi $0{,}3\%$ per bulan bukan $3{,}6\%$ per tahun, melainkan $(1{,}003)^{12}-1\approx3{,}66\%$. Selisihnya kecil karena $r$ kecil, tetapi untuk cabai yang bisa naik $20\%$ sebulan, $(1{,}2)^{12}\approx8{,}9$ kali lipat, bukan $240\%$.
+
+\textbf{Waktu ganda.} Dengan inflasi $3\%$ per tahun, harga berlipat dua dalam $\ln2/\ln1{,}03\approx23{,}4$ tahun; aturan 70 memberi $23{,}3$. Aturan 70 berasal dari $\ln(1+r)\approx r$ dan $\ln 2\approx0{,}693$; dibulatkan ke 70 karena mudah dibagi.
+
+\textbf{Nominal vs riil.} Harga beras naik $10\%$ setahun sementara inflasi $3\%$: kenaikan riil $1{,}10/1{,}03-1\approx6{,}8\%$. Beras menjadi lebih mahal \emph{dibanding barang lain}, tidak sekadar ikut inflasi.
+
+\textbf{Data kasus.} $\bar\ell=0$, jadi rata-rata geometrik $g=e^0-1=0\%$. Rata-rata aritmetika $+1{,}89\%$ salah menceritakan apa yang terjadi.
+\end{baca}
+
+\begin{baca}[Kenapa rata-rata aritmetika selalu $\ge$ rata-rata geometrik]
+Untuk dua periode, $\frac{(1+r_1)+(1+r_2)}2\ge\sqrt{(1+r_1)(1+r_2)}$ adalah ketaksamaan AM--GM (Soal \ref{soal:5}). Selisihnya membesar bila return lebih bergejolak: kira-kira $\bar r-g\approx\tfrac12\Var(r)$. Komoditas yang bergejolak seperti cabai paling ``tertipu'' oleh rata-rata aritmetika. Ini muncul lagi di J1 sebagai koreksi $\tfrac12\sigma^2$ saat mengubah ramalan log harga kembali ke harga.
+\end{baca}
+
+\begin{kerjakan}
+(a) Inflasi tahunan $4\%$. Berapa inflasi bulanan setara? (Pakai $1{,}04^{1/12}\approx1{,}00327$.)\\
+(b) Berapa tahun harga berlipat dua pada $4\%$? Bandingkan dengan aturan 70. (Pakai $\ln1{,}04\approx0{,}0392$.)
+\end{kerjakan}
+
+% =====================================================================
+\section{Rata-rata adalah angka yang paling dekat dengan semua data}
+
+\begin{baca}[Pertanyaan: satu angka acuan]
+Dinas ingin satu ``harga acuan'' $c$ untuk enam kota Jawa Timur (data P1-M2: $58,54,50,62,56,80$). Bila acuan meleset dari harga kota $i$ sebesar $x_i-c$, kerugiannya diukur dengan kuadrat $(x_i-c)^2$ (meleset dua kali lebih jauh dihukum empat kali lebih berat). Berapa $c$ yang membuat jumlah kerugian $S(c)=\sum(x_i-c)^2$ paling kecil?
+\end{baca}
+
+\begin{catat}[Teorema 4.1 — rata-rata meminimumkan jumlah kuadrat]
+Untuk data $x_1,\dots,x_n$, fungsi $S(c)=\sum_{i=1}^n(x_i-c)^2$ mencapai minimum global tunggal di $c=\xbar$, dan
+\[
+S(c)=\sum_{i=1}^n(x_i-\xbar)^2+n(\xbar-c)^2=\mathrm{JK}+n(\xbar-c)^2.
+\]
+Akibatnya $\min_c S(c)=\mathrm{JK}$: jumlah kuadrat simpangan adalah ``galat terkecil yang mungkin'' bila data diwakili satu angka.
+\end{catat}
+
+\begin{bukti}[cara kalkulus: turunkan, samakan nol, cek turunan kedua]
+$S'(c)=\sum_i2(x_i-c)(-1)=-2\Bigl(\sum_ix_i-nc\Bigr)$. $S'(c)=0\iff c=\frac1n\sum x_i=\xbar$.
+$S''(c)=2n>0$ untuk semua $c$, jadi $S$ cembung (parabola terbuka ke atas) dan titik stasionernya minimum global.
+\end{bukti}
+
+\begin{bukti}[cara aljabar: sisipkan $\xbar$, lalu suku silang hilang karena $\sum(x_i-\xbar)=0$]
+$x_i-c=(x_i-\xbar)+(\xbar-c)$. Kuadratkan dan jumlahkan:
+\[
+S(c)=\sum_i(x_i-\xbar)^2+2(\xbar-c)\sum_i(x_i-\xbar)+n(\xbar-c)^2.
+\]
+Suku tengah nol (P1-M2 Teorema 4.1). Suku terakhir $\ge0$ dan bernilai nol hanya bila $c=\xbar$.
+\end{bukti}
+
+\begin{baca}[Hitungan, dan kenapa ini penting]
+$S(60)=560$ (JK di P1-M2). Bila dinas memakai median $57$: $S(57)=560+6\cdot3^2=614$. Rumus dekomposisi langsung memberi ``biaya'' memilih angka selain rata-rata.
+
+Dua cara bukti di atas akan diulang dalam bentuk besar:
+\begin{itemize}
+  \item \textbf{Cara kalkulus} $\to$ Mg 5: turunan fungsi rugi $\lVert\mathbf b-A\mathbf x\rVert^2$ terhadap vektor $\mathbf x$, disamakan nol, memberi persamaan normal.
+  \item \textbf{Cara aljabar} (suku silang hilang karena ortogonal) $\to$ Mg 3: proyeksi ortogonal. Di sini $\sum(x_i-\xbar)\cdot1=0$ berarti vektor simpangan tegak lurus vektor $(1,\dots,1)$.
+\end{itemize}
+Rata-rata adalah kuadrat terkecil yang paling sederhana: mencocokkan model ``konstan'' ke data.
+\end{baca}
+
+\begin{catat}[Median meminimumkan jumlah nilai mutlak]
+$A(c)=\sum_{i=1}^n\abs{x_i-c}$ diminimumkan oleh median (untuk $n$ genap: setiap $c$ di antara dua data tengah).
+\end{catat}
+
+\begin{baca}[Kenapa median (sketsa)]
+$A(c)$ linear sepotong-sepotong. Di antara dua data, menggeser $c$ ke kanan sejauh $\delta$ menambah jarak ke data di kiri $c$ dan mengurangi jarak ke data di kanan $c$, masing-masing $\delta$. Kemiringan $A$ = (banyak data di kiri) $-$ (banyak data di kanan). Kemiringan negatif selama lebih banyak data di kanan, positif setelah lebih banyak di kiri: minimum saat data terbagi dua sama banyak, yaitu di median.
+
+Enam kota: $A(57)=1+3+7+5+1+23=40$, $A(60)=44$, $A(56)=A(58)=40$. Semua $c\in[56,58]$ minimum.
+
+Pilihan rugi menentukan pemusatan: kuadrat $\to$ rata-rata (sensitif pencilan, karena galat besar dihukum kuadrat), mutlak $\to$ median (robust). Di Mg 10, rugi kuadrat muncul dari asumsi galat normal (MLE); di Mg 27 rugi yang lebih robust dipakai untuk data harga yang penuh lonjakan.
+\end{baca}
+
+\begin{kerjakan}
+Data bawang merah P1-M2 dengan salah ketik: $38,41,36,90,40$. Hitung $S(\xbar)$, $S(\med)$, $A(\xbar)$, dan $A(\med)$. Angka mana yang ``menang'' menurut tiap ukuran rugi?
+\end{kerjakan}
+
+% =====================================================================
+\begin{ringkasan}
+  \item Definisi $r_t$ dan $\ell_t$; hubungan $\ell=\ln(1+r)$, $r=e^\ell-1$.
+  \item Teorema 2.2 $\sum\ell_t=\ln(P_n/P_0)$ dengan bukti teleskopik; bentuk perkalian untuk $r_t$.
+  \item Teorema 2.3 $\ln(1+r)\le r$ dari $\ln x\le x-1$.
+  \item Kapan persen (lintas komoditas), kapan log (lintas waktu). Contoh $50\to\dots\to50$: rata-rata $r=+1{,}89\%$, $\bar\ell=0$.
+  \item Majemuk: bulanan $\leftrightarrow$ tahunan, rata-rata geometrik $g=e^{\bar\ell}-1$, waktu ganda $\ln2/\ln(1+r)$ dan aturan 70, riil $(1+r)/(1+\pi)-1$.
+  \item Teorema 4.1 $S(c)=\mathrm{JK}+n(\xbar-c)^2$, dengan kedua bukti (kalkulus dan aljabar).
+  \item Median meminimumkan $\sum\abs{x_i-c}$ (argumen kemiringan); rugi kuadrat vs mutlak.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{12}\label{soal:1}
+Harga bawang merah mingguan (ribu Rp/kg, ilustrasi): $32,\ 40,\ 36,\ 45$.
+Hitung tiga return persen dan tiga log-return (pakai $\ln1{,}25\approx0{,}2231$, $\ln0{,}9\approx-0{,}1054$). Cek Teorema 2.2 dengan $\ln(45/32)\approx0{,}3409$, lalu hitung rata-rata geometrik return per minggu.
+\end{soal}
+
+\begin{soal}{1}{10}\label{soal:2}
+(a) Inflasi bulanan $0{,}5\%$ selama setahun. Berapa inflasi tahunan? (Pakai $1{,}005^{12}\approx1{,}0617$.)
+(b) Harga minyak goreng Rp14.000 naik dengan laju tetap $6\%$ per tahun. Berapa harganya setelah 5 tahun? ($1{,}06^5\approx1{,}338$.) Kira-kira kapan menjadi Rp28.000?
+\end{soal}
+
+\begin{soal}{2}{15}\label{soal:3}
+Keranjang belanja sebuah rumah tangga: nilai belanja 60\% beras dan 40\% cabai. Dalam sebulan beras naik $2\%$, cabai naik $30\%$.
+(a) Berapa persen kenaikan biaya keranjang? Jelaskan kenapa rata-rata berbobot return persen tepat.
+(b) Hitung $\ln(1+r_{\text{keranjang}})$ dan $0{,}6\ln1{,}02+0{,}4\ln1{,}3$ ($\ln1{,}02\approx0{,}0198$, $\ln1{,}3\approx0{,}2624$, $\ln1{,}132\approx0{,}1240$). Sama? Simpulkan aturan ``persen aditif lintas \dots, log aditif lintas \dots''.
+\end{soal}
+
+\begin{soal}{2}{8}\label{soal:4}
+(a) Harga naik $r$ (desimal) lalu turun $d$ dan kembali ke harga semula. Tunjukkan $d=\dfrac{r}{1+r}$; hitung untuk $r=0{,}5$.
+(b) Tunjukkan bahwa dalam log-return, kenaikan dan penurunannya selalu berlawanan tanda dengan besar sama. Apa keuntungan sifat ini saat menghitung variansi perubahan harga?
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:5}
+(a) Buktikan untuk $a,b>0$: $\dfrac{a+b}2\ge\sqrt{ab}$, dengan kesamaan hanya bila $a=b$. (Petunjuk: $(\sqrt a-\sqrt b)^2\ge0$.)
+(b) Simpulkan untuk dua return $r_1,r_2>-1$: rata-rata aritmetika $\tfrac12(r_1+r_2)\ge$ rata-rata geometrik $g$. Kapan sama?
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:6}
+Dengan bobot $w_i>0$, buktikan bahwa $S_w(c)=\sum_i w_i(x_i-c)^2$ diminimumkan secara global tunggal oleh rata-rata berbobot $\xbar_w=\sum w_ix_i/\sum w_i$. Pakai cara kalkulus.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:7}
+Tiga kota dengan harga $50,54,80$.
+(a) Tulis $A(c)=\abs{50-c}+\abs{54-c}+\abs{80-c}$ sebagai fungsi linear pada tiap selang $(-\infty,50]$, $[50,54]$, $[54,80]$, $[80,\infty)$ dan tentukan kemiringannya.
+(b) Di mana minimumnya, dan berapa nilainya? Bandingkan dengan $A(\xbar)$.
+\end{soal}
+
+\begin{soal}{4}{20}\label{soal:8}
+Harga beras medium rata-rata nasional per tahun (ribu Rp/kg, ilustrasi): 2020: $11{,}0$; 2021: $11{,}2$; 2022: $11{,}8$; 2023: $13{,}2$; 2024: $13{,}8$.
+(a) Hitung empat return tahunan dan rata-rata aritmetikanya.
+(b) Hitung laju pertumbuhan tahunan majemuk $g=(13{,}8/11{,}0)^{1/4}-1$ (pakai $\ln(13{,}8/11{,}0)\approx0{,}2268$ dan $e^{0{,}0567}\approx1{,}0583$).
+(c) Sebuah berita menulis ``harga beras naik rata-rata 5,9\% per tahun''. Benar, salah, atau menyesatkan? Angka mana yang sebaiknya dipakai untuk memproyeksikan harga 2029?
+(d) Bila inflasi umum rata-rata 3\% per tahun pada periode itu, berapa kenaikan riil beras per tahun?
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:9}
+Dinas memilih harga acuan mingguan $c$ dari harga tujuh pasar: $48,50,51,52,53,55,85$ (satu pasar terkena gangguan pasokan).
+(a) Hitung $\xbar$ dan median.
+(b) Dengan Teorema 4.1, hitung berapa besar $S(\med)-S(\xbar)$ tanpa menghitung $S$ secara langsung.
+(c) Acuan dipakai untuk menentukan subsidi angkut ke pasar-pasar. Dalam 4--5 kalimat, rekomendasikan rata-rata atau median, dengan menimbang ukuran rugi mana yang mencerminkan tujuan dinas dan pengaruh pasar ke-7.
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+(a) $\ell_1=\ln1{,}5\approx0{,}405$; $\ell_2=\ln0{,}5=-\ln2\approx-0{,}693$; jumlah $\approx-0{,}288$. $\ln(30/40)=\ln0{,}75=\ln1{,}5-\ln2\approx-0{,}288$. Cocok. Dalam log, ``naik lalu turun'' yang kembali ke awal harus punya besar sama; di sini turunnya lebih besar.
+(b) $1{,}25(1-d)=1\Rightarrow d=0{,}2$: turun $20\%$. Log-return turun $=\ln0{,}8=-\ln1{,}25\approx-0{,}223$, lawan persis dari naiknya.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+(a) $r_{\text{bln}}\approx0{,}327\%$, bukan $4/12\approx0{,}333\%$.
+(b) $T=0{,}693/0{,}0392\approx17{,}7$ tahun; aturan 70 memberi $17{,}5$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+$\xbar=49$, median $40$.
+$S(49)=\mathrm{JK}=2116$ (dari P1-M2 KERJAKAN 4). $S(40)=2116+5\cdot9^2=2521$.
+$A(49)=11+8+13+41+9=82$. $A(40)=2+1+4+50+0=57$.
+Rugi kuadrat: rata-rata menang. Rugi mutlak: median menang (jauh). Satu salah ketik mendominasi $S$ tetapi tidak $A$.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+$r$: $+25\%$, $-10\%$, $+25\%$. $\ell$: $0{,}2231$, $-0{,}1054$, $0{,}2231$; jumlah $0{,}3408\approx\ln(45/32)$ (selisih pembulatan).
+$\bar\ell\approx0{,}1136$, $g=e^{0{,}1136}-1\approx12{,}0\%$ per minggu. Cek: $32\cdot1{,}12^3\approx45{,}0$. Bandingkan rata-rata aritmetika $r$: $13{,}3\%$, lebih besar.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+(a) $\approx6{,}17\%$ per tahun.
+(b) $14\,000\cdot1{,}338\approx18\,730$ Rp. Waktu ganda $\approx70/6\approx11{,}7$ tahun (tepatnya $\ln2/\ln1{,}06\approx11{,}9$).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+(a) $0{,}6(2\%)+0{,}4(30\%)=13{,}2\%$. Tepat, karena nilai keranjang baru $=0{,}6V\cdot1{,}02+0{,}4V\cdot1{,}30=1{,}132V$: perubahan nilai adalah jumlah perubahan bagian.
+(b) $\ln1{,}132\approx0{,}1240$, sedangkan rata-rata berbobot log-return $\approx0{,}0119+0{,}1050=0{,}1168$. Tidak sama. Persen aditif lintas \emph{komoditas} (satu periode), log aditif lintas \emph{waktu} (satu komoditas).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+(a) $(1+r)(1-d)=1\Rightarrow d=1-\frac1{1+r}=\frac r{1+r}$. Untuk $r=0{,}5$: $d=\tfrac13$, turun $33{,}3\%$.
+(b) Naik: $\ln(1+r)$; turun kembali: $\ln\frac1{1+r}=-\ln(1+r)$. Dengan log-return, naik dan turun dengan faktor yang sama tercatat simetris di sekitar nol, sehingga rata-rata dan variansinya tidak condong ke satu arah. Dengan persen, pasangan naik-turun yang saling meniadakan ($+50\%$, $-33{,}3\%$) tercatat tidak simetris: rata-ratanya positif padahal harga tidak berubah, dan sebaran persen condong ke kanan (bisa naik tanpa batas, turun paling banyak $100\%$).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+(a) $(\sqrt a-\sqrt b)^2=a-2\sqrt{ab}+b\ge0\Rightarrow\frac{a+b}2\ge\sqrt{ab}$; sama $\iff\sqrt a=\sqrt b\iff a=b$.
+(b) Ambil $a=1+r_1$, $b=1+r_2$: $1+\tfrac12(r_1+r_2)\ge\sqrt{(1+r_1)(1+r_2)}=1+g$. Sama hanya bila $r_1=r_2$ (tanpa gejolak).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$S_w'(c)=-2\sum w_i(x_i-c)=-2\bigl(\sum w_ix_i-c\sum w_i\bigr)=0\iff c=\xbar_w$. $S_w''=2\sum w_i>0$, jadi cembung dan minimum global tunggal.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+(a) $c\le50$: $A=184-3c$ (kemiringan $-3$). $50\le c\le54$: $A=84-c$ ($-1$). $54\le c\le80$: $A=c-24$ ($+1$). $c\ge80$: $A=3c-184$ ($+3$).
+(b) Minimum di $c=54$ (median), $A(54)=30$. $\xbar=61{,}33$: $A(\xbar)\approx37{,}3$. Jebakan: menyamakan turunan dengan nol; $A$ tidak terdiferensialkan di titik data, dan minimumnya justru di titik patah.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $r$: $1{,}82\%$; $5{,}36\%$; $11{,}86\%$; $4{,}55\%$. Rata-rata aritmetika $\approx5{,}90\%$.
+(b) $\bar\ell=0{,}2268/4=0{,}0567$; $g\approx5{,}83\%$ per tahun. Cek: $11\cdot1{,}0583^4\approx13{,}8$.
+(c) Menyesatkan ringan: $5{,}9\%$ adalah rata-rata aritmetika, sedikit di atas laju yang benar-benar menghasilkan kenaikan $11{,}0\to13{,}8$. Untuk proyeksi pakai $g$: $13{,}8\cdot1{,}0583^5\approx18{,}3$ ribu pada 2029. Bedanya kecil di sini karena gejolak beras kecil; untuk cabai bisa besar.
+(d) $1{,}0583/1{,}03-1\approx2{,}7\%$ per tahun riil.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) $\sum=394$, $\xbar\approx56{,}29$; median $52$.
+(b) $S(52)-S(\xbar)=7(56{,}29-52)^2\approx7(18{,}37)\approx128{,}6$.
+(c) Contoh jawaban: Subsidi angkut berlaku untuk banyak pasar sekaligus, jadi acuan seharusnya mewakili pasar yang tipikal. Rata-rata $56{,}3$ ditarik ke atas oleh satu pasar terganggu ($85$) sehingga enam pasar lain tampak ``di bawah acuan'' semua; rugi kuadrat terlalu mementingkan satu kasus ekstrem. Median $52$ (rugi mutlak) mewakili pasar tipikal dan tidak terpengaruh besarnya lonjakan. Pasar ke-7 ditangani terpisah sebagai kasus khusus (operasi pasar lokal). Rekomendasi: median.
+\end{jawab}
+\end{document}

@@ -38,21 +38,18 @@ kode = "P1-M2"
 [[kirim]]
 tanggal = 2027-01-11
 kode = "P2-M1"
-topik = "Fungsi elementer dan turunan: eksponen, logaritma, polinomial, kompleks dasar, aturan rantai, maks/min"
 
 [[kirim]]
 tanggal = 2027-01-14
 kode = "P2-M2"
-topik = "Persen vs log-return harga, inflasi majemuk; rata-rata meminimumkan Σ(xᵢ − c)²"
 
 [[kirim]]
 tanggal = 2027-01-18
 kode = "P3-M1"
-topik = "Integral dan Taylor: integral tentu, TDK, substitusi, parsial, tak wajar; deret Taylor"
 
 [[kirim]]
 tanggal = 2027-01-21
 kode = "P3-M2"
-topik = "Kepadatan peluang sebagai luas; ln(1+x) ≈ x; kombinatorika dasar"
+judul = "Peluang sebagai luas, persen ≈ log-return, dan kombinatorika"
 
 # ---- Blok F1 mulai Senin 25 Jan 2027: ditambahkan batch produksi T06 ----

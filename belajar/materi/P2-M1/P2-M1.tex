@@ -1,0 +1,385 @@
+\documentclass{bmt}
+\kode{P2-M1}
+\judulmateri{Fungsi elementer dan turunan}
+\jenis{Materi 1 — teori}
+\jadwal{Senin, 11 Januari 2027 (minggu prasyarat P2)}
+\estimasi{$\pm$5 jam: modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
+\dipakaidi{Mg 3 dan 5 (turunan fungsi rugi), Mg 4 (nilai eigen kompleks), Mg 7 (titik stasioner); J1: log-return, akar polinomial karakteristik}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item P1-M1: fungsi, domain, komposisi $f\circ g$, fungsi invers.
+  \item Aljabar SMA: faktorisasi kuadrat, rumus $abc$, pangkat dan akar ($a^{m}a^{n}=a^{m+n}$, $(a^m)^n=a^{mn}$).
+  \item Ingat nilai $\sin$ dan $\cos$ di $0^\circ,30^\circ,45^\circ,60^\circ,90^\circ$.
+\end{prasyarat}
+
+\begin{target}
+  \item Memakai sifat eksponen dan logaritma untuk menyederhanakan dan menyelesaikan persamaan.
+  \item Mencari akar polinomial derajat 3 dengan uji akar rasional dan teorema faktor (beserta buktinya).
+  \item Menghitung dengan bilangan kompleks: operasi, konjugat, modulus, bentuk polar; tahu kenapa akar kompleks polinomial real datang berpasangan.
+  \item Menurunkan fungsi elementer dengan aturan perkalian, pembagian, dan rantai; membuktikan aturan perkalian.
+  \item Mencari maksimum/minimum satu variabel dan membuktikan teorema Fermat (ekstrem lokal $\Rightarrow f'=0$).
+\end{target}
+
+% =====================================================================
+\section{Motivasi: empat alat yang akan dipakai terus}
+
+\begin{baca}[Kenapa minggu ini]
+Di jalur harga pangan, empat alat ini muncul berulang:
+\begin{itemize}
+  \item \textbf{Eksponen dan logaritma}: harga tumbuh secara majemuk, dan logaritma mengubah perkalian menjadi penjumlahan. Itulah dasar \emph{log-return} (P2-M2).
+  \item \textbf{Akar polinomial}: perilaku model harga $y_t=a_1y_{t-1}+a_2y_{t-2}$ ditentukan akar persamaan $\lambda^2-a_1\lambda-a_2=0$. Akar bisa kompleks, dan modulusnya menentukan apakah guncangan harga mereda.
+  \item \textbf{Turunan}: laju perubahan, kemiringan fungsi rugi, dan syarat optimum. Kuadrat terkecil (Mg 3, 5) dan gradient descent (Mg 7) dibangun di atasnya.
+  \item \textbf{Maksimum/minimum}: hampir semua estimasi di kurikulum ini berbentuk ``cari parameter yang membuat galat paling kecil''.
+\end{itemize}
+\end{baca}
+
+% =====================================================================
+\section{Eksponen dan logaritma}
+
+\begin{catat}[Sifat eksponen]
+Untuk $a,b>0$ dan $x,y\in\R$:
+\[
+a^{x}a^{y}=a^{x+y},\qquad \frac{a^{x}}{a^{y}}=a^{x-y},\qquad (a^{x})^{y}=a^{xy},
+\]
+\[
+(ab)^{x}=a^{x}b^{x},\qquad a^{0}=1,\qquad a^{-x}=\frac1{a^x}.
+\]
+Fungsi $x\mapsto a^x$ ($a>0$, $a\ne1$) bernilai positif, naik bila $a>1$, turun bila $0<a<1$.
+Bilangan Euler $e=\lim_{n\to\infty}\left(1+\frac1n\right)^n\approx2{,}71828$; $\exp(x)=e^x$.
+\end{catat}
+
+\begin{baca}[Dari mana $e$ datang: bunga majemuk]
+Tabungan Rp1 dengan bunga $100\%$ per tahun. Dibayar sekali: Rp2. Dibayar dua kali (50\% tiap semester): $(1{,}5)^2=2{,}25$. Dua belas kali: $(1+\tfrac1{12})^{12}\approx2{,}613$. Setiap hari: $(1+\tfrac1{365})^{365}\approx2{,}7146$. Batasnya, majemuk ``terus-menerus'', adalah $e$. Lebih umum, $(1+\tfrac{r}{n})^{n}\to e^{r}$. Di P2-M2, $e^{rt}$ menjadi model harga yang tumbuh dengan laju relatif tetap $r$.
+\end{baca}
+
+\begin{catat}[Logaritma]
+Untuk $a>0$, $a\ne1$, dan $x>0$: $\;y=\log_a x \iff a^{y}=x$. Jadi $\log_a$ adalah invers $a^{x}$:
+$a^{\log_a x}=x$ dan $\log_a(a^{y})=y$. Notasi: $\ln x=\log_e x$, $\log x=\log_{10}x$.
+
+Sifat ($x,y>0$):
+\[
+\log_a(xy)=\log_a x+\log_a y,\qquad \log_a\frac{x}{y}=\log_a x-\log_a y,
+\]
+\[
+\log_a(x^{r})=r\log_a x,\qquad \log_a x=\frac{\ln x}{\ln a}\ \ \text{(ganti basis)}.
+\]
+Domain $\ln$ adalah $(0,\infty)$; $\ln x<0$ untuk $0<x<1$, $\ln1=0$, $\ln e=1$.
+\end{catat}
+
+\begin{bukti}[tulis $x=a^{u}$, $y=a^{v}$, lalu pakai sifat eksponen]
+Misalkan $u=\log_ax$ dan $v=\log_ay$, jadi $x=a^u$ dan $y=a^v$. Maka $xy=a^ua^v=a^{u+v}$, sehingga $\log_a(xy)=u+v$. Sifat kedua dan ketiga sama: $x/y=a^{u-v}$ dan $x^r=a^{ru}$. Untuk ganti basis: $x=e^{\ln x}$ dan $a=e^{\ln a}$, jadi $a^{y}=x$ berarti $e^{y\ln a}=e^{\ln x}$, sehingga $y=\ln x/\ln a$.
+\end{bukti}
+
+\begin{baca}[Kenapa logaritma penting untuk data harga]
+Logaritma mengubah \emph{perkalian menjadi penjumlahan}. Harga yang naik 10\% lalu 20\% menjadi $P\cdot1{,}1\cdot1{,}2$. Logaritmanya $\ln P+\ln1{,}1+\ln1{,}2$, yaitu penjumlahan. Semua alat yang bekerja dengan jumlah (rata-rata, variansi, regresi, filter Kalman) bisa dipakai pada $\ln$ harga. Ini alasan utama kenapa hampir semua model di J1 bekerja pada log harga, bukan harga.
+\end{baca}
+
+\begin{kerjakan}
+(a) Hitung tanpa kalkulator: $\log_3 81+\ln\dfrac{1}{e^{2}}-\log 0{,}001$.\\
+(b) Selesaikan $2^{x+1}=24$ dalam bentuk $\ln$, lalu taksir dengan $\ln2\approx0{,}693$ dan $\ln3\approx1{,}099$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Polinomial dan akarnya}
+
+\begin{catat}[Polinomial, akar, teorema sisa dan faktor]
+Polinomial derajat $n$: $p(x)=a_nx^n+\dots+a_1x+a_0$ dengan $a_n\ne0$. Bilangan $r$ disebut \textbf{akar} bila $p(r)=0$.
+\begin{itemize}
+  \item \textbf{Teorema sisa}: sisa pembagian $p(x)$ oleh $(x-r)$ adalah $p(r)$.
+  \item \textbf{Teorema faktor}: $(x-r)$ membagi habis $p(x)$ $\iff$ $p(r)=0$.
+  \item \textbf{Uji akar rasional}: bila semua $a_i$ bulat dan $r=\tfrac pq$ (bentuk paling sederhana) adalah akar, maka $p$ membagi $a_0$ dan $q$ membagi $a_n$.
+  \item Polinomial derajat $n$ punya paling banyak $n$ akar real; tepat $n$ akar kompleks bila dihitung dengan multiplisitas (teorema dasar aljabar, tanpa bukti).
+  \item \textbf{Vieta (kuadrat)}: akar $r_1,r_2$ dari $ax^2+bx+c$ memenuhi $r_1+r_2=-b/a$ dan $r_1r_2=c/a$.
+\end{itemize}
+\end{catat}
+
+\begin{bukti}[$x^k-r^k$ selalu habis dibagi $x-r$]
+Teorema sisa: tulis $p(x)-p(r)=\sum_{k=1}^{n}a_k(x^k-r^k)$. Setiap $x^k-r^k=(x-r)(x^{k-1}+x^{k-2}r+\dots+r^{k-1})$, jadi $p(x)-p(r)=(x-r)q(x)$ untuk suatu polinomial $q$. Artinya $p(x)=(x-r)q(x)+p(r)$: sisanya $p(r)$.
+Teorema faktor langsung mengikuti: sisa nol $\iff p(r)=0$.
+\end{bukti}
+
+\begin{baca}[Contoh: $p(x)=x^3-4x^2+x+6$]
+Kandidat akar rasional: pembagi $6$, yaitu $\pm1,\pm2,\pm3,\pm6$. Coba $x=-1$: $-1-4-1+6=0$. Jadi $(x+1)$ faktor. Pembagian sintetik dengan $-1$:
+\[
+\begin{array}{r|rrrr}
+-1 & 1 & -4 & 1 & 6\\
+   &   & -1 & 5 & -6\\\hline
+   & 1 & -5 & 6 & 0
+\end{array}
+\]
+Hasil bagi $x^2-5x+6=(x-2)(x-3)$. Akar: $-1,2,3$. Cek Vieta untuk kubik: jumlah akar $=4=-(-4)/1$.
+\end{baca}
+
+\begin{kerjakan}
+Tentukan semua akar $x^3-2x^2-5x+6=0$ dan tulis faktorisasinya.
+\end{kerjakan}
+
+% =====================================================================
+\section{Bilangan kompleks dasar}
+
+\begin{catat}[Bilangan kompleks]
+$i$ didefinisikan dengan $i^2=-1$. Bilangan kompleks $z=a+bi$ ($a,b\in\R$): bagian real $a$, bagian imajiner $b$.
+\begin{itemize}
+  \item Operasi: $(a+bi)\pm(c+di)=(a\pm c)+(b\pm d)i$; $(a+bi)(c+di)=(ac-bd)+(ad+bc)i$.
+  \item Konjugat $\bar z=a-bi$; $z\bar z=a^2+b^2$. Pembagian: $\dfrac{z}{w}=\dfrac{z\bar w}{w\bar w}$.
+  \item Modulus $\abs{z}=\sqrt{a^2+b^2}$ (jarak ke titik asal); $\abs{zw}=\abs{z}\abs{w}$.
+  \item Sifat konjugat: $\overline{z+w}=\bar z+\bar w$, $\overline{zw}=\bar z\,\bar w$, $\overline{z^n}=\bar z^{\,n}$, dan $\bar c=c$ bila $c$ real.
+  \item Bentuk polar: $z=r(\cos\theta+i\sin\theta)$, $r=\abs{z}$, $\theta$ = argumen. Perkalian: modulus dikalikan, argumen dijumlahkan. Akibatnya $z^n=r^n(\cos n\theta+i\sin n\theta)$ (de Moivre).
+\end{itemize}
+\end{catat}
+
+\begin{baca}[Contoh hitung]
+$z=1+2i$, $w=3-i$. $z+w=4+i$. $zw=3-i+6i-2i^2=5+5i$. $\abs{z}=\sqrt5$.
+\[
+\frac zw=\frac{(1+2i)(3+i)}{(3-i)(3+i)}=\frac{1+7i}{10}=0{,}1+0{,}7i.
+\]
+
+Bentuk polar $\tfrac12+\tfrac12i$: $r=\sqrt{0{,}5}\approx0{,}707$, $\theta=45^\circ$. Dikalikan dengan dirinya sendiri, modulus mengecil ($0{,}707^2=0{,}5$) dan titiknya berputar $45^\circ$ lagi. Pangkat yang makin tinggi berputar sambil menyusut ke nol.
+\end{baca}
+
+\begin{catat}[Teorema — akar kompleks berpasangan]
+Bila semua koefisien $p$ real dan $p(z)=0$, maka $p(\bar z)=0$. Khususnya akar $ax^2+bx+c$ dengan diskriminan $D=b^2-4ac<0$ adalah
+$x=\dfrac{-b\pm i\sqrt{-D}}{2a}$, sepasang konjugat.
+\end{catat}
+\begin{bukti}[ambil konjugat kedua ruas $p(z)=0$]
+$0=\bar0=\overline{p(z)}=\overline{\sum a_kz^k}=\sum\overline{a_k}\,\overline{z^k}=\sum a_k\bar z^{\,k}=p(\bar z)$, memakai sifat konjugat jumlah, hasil kali, pangkat, dan $\bar a_k=a_k$.
+\end{bukti}
+
+\begin{baca}[Kenapa insinyur data peduli: guncangan yang berayun dan mereda]
+Misalkan simpangan harga dari keseimbangan mengikuti $y_t=y_{t-1}-0{,}5\,y_{t-2}$. Mulai dari $y_0=y_1=1$:
+\[
+1,\ 1,\ 0{,}5,\ 0,\ -0{,}25,\ -0{,}25,\ -0{,}125,\ 0,\ 0{,}0625,\ \dots
+\]
+Barisan ini berayun (naik, turun di bawah nol, naik lagi) sambil mengecil. Coba $y_t=\lambda^t$: diperoleh $\lambda^2-\lambda+0{,}5=0$, akar $\lambda=\tfrac12\pm\tfrac12i$. Modulus $0{,}707<1$ membuat ayunan mereda; argumen $45^\circ$ membuat satu putaran penuh tiap $360/45=8$ langkah (perhatikan nol di $t=3$ dan $t=7$).
+Aturan ``stabil bila semua $\abs{\lambda}<1$'' akan muncul lagi sebagai nilai eigen di Mg 4 dan model AR di J1.
+\end{baca}
+
+\begin{kerjakan}
+(a) Tentukan akar $x^2+2x+5=0$ dan modulusnya.\quad
+(b) Hitung $(1+i)^2$ dan $(1+i)^4$ dengan aljabar biasa, lalu cek dengan bentuk polar ($r=\sqrt2$, $\theta=45^\circ$).
+\end{kerjakan}
+
+% =====================================================================
+\section{Turunan}
+
+\begin{catat}[Definisi turunan]
+\[
+f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}
+\]
+bila limitnya ada (dari kiri dan kanan sama). $f'(x)$ = kemiringan garis singgung = laju perubahan sesaat. Notasi lain: $\dfrac{df}{dx}$, $\dfrac{d}{dx}f$.
+Terdiferensialkan $\Rightarrow$ kontinu; kebalikannya tidak: $\abs{x}$ kontinu di $0$ tetapi turunan kiri $-1\ne$ turunan kanan $+1$.
+\end{catat}
+
+\begin{catat}[Tabel turunan dan aturan]
+\begin{center}
+\begin{tabular}{ll@{\qquad}ll}
+\toprule
+$f(x)$ & $f'(x)$ & $f(x)$ & $f'(x)$\\
+\midrule
+$x^{r}$ & $rx^{r-1}$ & $\ln x$ & $1/x$ \quad($x>0$)\\
+$e^{x}$ & $e^{x}$ & $\log_a x$ & $1/(x\ln a)$\\
+$a^{x}$ & $a^{x}\ln a$ & $\sin x$ & $\cos x$\\
+konstanta & $0$ & $\cos x$ & $-\sin x$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Linear: $(\alpha f+\beta g)'=\alpha f'+\beta g'$.
+  \item Perkalian: $(fg)'=f'g+fg'$.\qquad Pembagian: $\left(\dfrac fg\right)'=\dfrac{f'g-fg'}{g^2}$.
+  \item \textbf{Rantai}: $\bigl(f(g(x))\bigr)'=f'(g(x))\,g'(x)$. ``Turunan luar dihitung di dalam, kali turunan dalam.''
+\end{itemize}
+\end{catat}
+
+\begin{bukti}[tambah-kurang $f(x+h)g(x)$ di pembilang]
+\[
+\frac{f(x+h)g(x+h)-f(x)g(x)}{h}=f(x+h)\,\frac{g(x+h)-g(x)}{h}+g(x)\,\frac{f(x+h)-f(x)}{h}.
+\]
+Saat $h\to0$: $f(x+h)\to f(x)$ (terdiferensialkan $\Rightarrow$ kontinu), dan kedua hasil bagi menuju $g'(x)$ dan $f'(x)$. Jadi $(fg)'=fg'+gf'$.
+\end{bukti}
+
+\begin{baca}[Dua turunan yang diturunkan dari aturan rantai]
+\textbf{$a^x$}: tulis $a^x=e^{x\ln a}$. Dengan rantai, $(a^x)'=e^{x\ln a}\cdot\ln a=a^x\ln a$.
+
+\textbf{$\ln x$}: dari $e^{\ln x}=x$, turunkan kedua ruas terhadap $x$: $e^{\ln x}\cdot(\ln x)'=1$, jadi $(\ln x)'=1/e^{\ln x}=1/x$. Teknik ``turunkan identitas'' ini berlaku untuk invers apa pun.
+
+\textbf{Contoh rantai} yang akan sering muncul di statistik: $\dfrac{d}{dx}e^{-x^2/2}=e^{-x^2/2}\cdot(-x)=-x\,e^{-x^2/2}$ (kurva normal, Mg 9), dan $\dfrac{d}{dx}\ln(x^2+1)=\dfrac{2x}{x^2+1}$.
+\end{baca}
+
+\begin{baca}[Laju relatif = turunan logaritma]
+Untuk $P(t)>0$, $\dfrac{d}{dt}\ln P(t)=\dfrac{P'(t)}{P(t)}$: laju perubahan \emph{relatif} (persen per satuan waktu). Bila $P(t)=P_0e^{rt}$, maka $\ln P=\ln P_0+rt$ dan laju relatifnya konstan $r$. Grafik $\ln P$ terhadap $t$ berupa garis lurus. Inilah yang dimanfaatkan P2-M2.
+\end{baca}
+
+\begin{kerjakan}
+Turunkan: (a) $x^{3}e^{2x}$, (b) $\ln(3x+1)$, (c) $\sqrt{1+x^2}$, (d) $100\,(1{,}05)^{t}$ terhadap $t$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Maksimum dan minimum satu variabel}
+
+\begin{catat}[Ekstrem dan titik kritis]
+\begin{itemize}
+  \item $f$ punya \textbf{maksimum lokal} di $c$ bila $f(c)\ge f(x)$ untuk semua $x$ di sekitar $c$; maksimum global bila untuk semua $x$ di domain. Minimum: analog.
+  \item \textbf{Titik kritis}: $f'(c)=0$ atau $f'(c)$ tidak ada.
+  \item \textbf{Teorema Fermat}: bila $f$ punya ekstrem lokal di titik dalam $c$ dan $f'(c)$ ada, maka $f'(c)=0$.
+  \item \textbf{Uji turunan pertama}: $f'$ berganti tanda $+\to-$ di $c$ $\Rightarrow$ maks lokal; $-\to+$ $\Rightarrow$ min lokal.
+  \item \textbf{Uji turunan kedua}: $f'(c)=0$ dan $f''(c)<0$ $\Rightarrow$ maks lokal; $f''(c)>0$ $\Rightarrow$ min lokal; $f''(c)=0$ $\Rightarrow$ tidak dapat disimpulkan.
+  \item \textbf{Interval tertutup} $[a,b]$, $f$ kontinu: maksimum dan minimum global pasti ada (teorema nilai ekstrem) dan dicapai di titik kritis atau ujung interval. Bandingkan nilainya.
+\end{itemize}
+\end{catat}
+
+\begin{bukti}[periksa tanda hasil bagi selisih dari kanan dan dari kiri]
+Misalkan maksimum lokal di $c$. Untuk $h>0$ kecil, $f(c+h)-f(c)\le0$ sehingga $\frac{f(c+h)-f(c)}{h}\le0$; limitnya, $f'(c)\le0$. Untuk $h<0$ kecil, pembilang $\le0$ dan penyebut $<0$, jadi hasil baginya $\ge0$ dan $f'(c)\ge0$. Keduanya memaksa $f'(c)=0$. Minimum: sama dengan tanda dibalik.
+\end{bukti}
+
+\begin{baca}[Peringatan: $f'(c)=0$ tidak cukup]
+$f(x)=x^3$: $f'(0)=0$ tetapi $0$ bukan ekstrem ($f'$ positif di kedua sisi). Teorema Fermat hanya satu arah: ekstrem $\Rightarrow f'=0$. Di Mg 7 ini muncul lagi sebagai ``titik pelana'' dan kenapa konveksitas penting.
+\end{baca}
+
+\begin{baca}[Contoh: menahan cabai di gudang]
+Seorang pedagang punya 100 kg cabai. Harga diperkirakan naik $p(t)=40+2t$ ribu Rp/kg per hari, tetapi cabai menyusut (busuk, kering): beratnya $w(t)=100e^{-0{,}04t}$ kg. Pendapatan bila dijual hari ke-$t$:
+\[
+R(t)=(40+2t)\cdot100e^{-0{,}04t}\quad\text{ribu Rp}.
+\]
+Aturan perkalian dan rantai:
+$R'(t)=100e^{-0{,}04t}\bigl[2-0{,}04(40+2t)\bigr]=100e^{-0{,}04t}\,(0{,}4-0{,}08t)$.
+Karena $e^{-0{,}04t}>0$, tanda $R'$ = tanda $0{,}4-0{,}08t$: positif untuk $t<5$, negatif untuk $t>5$. Maka $t=5$ adalah maksimum global pada $[0,\infty)$: $R(5)=50\cdot100e^{-0{,}2}\approx4094$ ribu Rp, dibanding $R(0)=4000$. Menahan 5 hari menambah sekitar 2{,}3\%; menahan 10 hari sudah lebih buruk lagi ($\approx4022$).
+\textit{(Angka ilustrasi.)}
+\end{baca}
+
+\begin{kerjakan}
+Tentukan maksimum dan minimum global $f(x)=x^3-3x$ pada $[-2,3]$.
+\end{kerjakan}
+
+% =====================================================================
+\begin{ringkasan}
+  \item Sifat eksponen; definisi $e$ sebagai limit $(1+1/n)^n$.
+  \item Definisi $\log_a$ sebagai invers $a^x$; tiga sifat logaritma + ganti basis, dengan bukti ``tulis $x=a^u$''.
+  \item Teorema sisa dan faktor (bukti lewat $x^k-r^k=(x-r)(\dots)$); uji akar rasional; Vieta.
+  \item Operasi kompleks, konjugat, modulus, bentuk polar, de Moivre. Teorema akar berpasangan + bukti satu baris.
+  \item Contoh $y_t=y_{t-1}-0{,}5y_{t-2}$: akar $\tfrac12\pm\tfrac12 i$, modulus $<1$ $\Rightarrow$ ayunan mereda.
+  \item Definisi turunan; tabel turunan; aturan perkalian (dengan bukti), pembagian, rantai; $(\ln P)'=P'/P$.
+  \item Titik kritis, teorema Fermat (dengan bukti), uji turunan pertama dan kedua, prosedur interval tertutup.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{10}\label{soal:1}
+(a) $\log_2 48-\log_2 3$.\quad (b) $e^{3\ln 2}$.\quad (c) Selesaikan $\ln(x+1)-\ln x=\ln 3$. Perhatikan domain.
+\end{soal}
+
+\begin{soal}{1}{12}\label{soal:2}
+Tentukan semua akar $2x^3-3x^2-11x+6=0$ (petunjuk: uji akar rasional, termasuk pecahan $\pm\tfrac12,\pm\tfrac32$). Cek jumlah akarnya dengan Vieta.
+\end{soal}
+
+\begin{soal}{1}{12}\label{soal:3}
+Turunkan: (a) $x^2\ln x$,\quad (b) $\dfrac{e^x}{1+e^x}$,\quad (c) $(x^2+1)^{10}$,\quad (d) $2^{x^2}$.
+\end{soal}
+
+\begin{soal}{2}{15}\label{soal:4}
+Simpangan harga mengikuti $y_t=1{,}2\,y_{t-1}-0{,}72\,y_{t-2}$.
+(a) Tulis persamaan karakteristiknya dan tentukan akarnya, modulus, dan argumennya.
+(b) Tanpa menghitung barisan panjang, apakah guncangan berayun? Mereda? Kira-kira berapa langkah satu putaran ayunan?
+(c) Hitung $y_2,y_3,y_4$ dari $y_0=y_1=1$ untuk mengecek (b).
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:5}
+Pakai definisi limit untuk memeriksa apakah fungsi berikut terdiferensialkan di $x=0$; bila ya, berapa turunannya?
+(a) $f(x)=x\abs{x}$,\quad (b) $g(x)=\sqrt[3]{x}$. Jelaskan secara geometris apa yang terjadi pada (b).
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:6}
+Buktikan aturan pembagian $\left(\frac fg\right)'=\frac{f'g-fg'}{g^2}$ dengan menulis $\frac fg=f\cdot g^{-1}$ lalu memakai aturan perkalian dan aturan rantai (anggap $g(x)\ne0$).
+\end{soal}
+
+\begin{soal}{3}{15}\label{soal:7}
+Buktikan $\ln x\le x-1$ untuk semua $x>0$, dengan kesamaan hanya di $x=1$. (Petunjuk: cari minimum global $h(x)=x-1-\ln x$ di $(0,\infty)$.) Ketaksamaan ini dipakai di P2-M2 untuk membuktikan bahwa log-return selalu $\le$ return persen.
+\end{soal}
+
+\begin{soal}{4}{20}\label{soal:8}
+Kelompok tani menjual $q$ ton cabai ke pasar induk. Makin banyak pasokan, makin rendah harga: $p(q)=60-4q$ ribu Rp/kg ($0\le q\le15$). Biaya produksi dan angkut Rp20 juta per ton.
+(a) Tunjukkan laba (juta Rp) adalah $L(q)=40q-4q^2$. (Ingat 1 ton = 1000 kg.)
+(b) Tentukan $q$ optimal, laba maksimum, dan harga jual saat itu. Pastikan itu maksimum global.
+(c) Bila biaya naik menjadi Rp60 juta per ton, apa yang terjadi? Tafsirkan.
+(d) Satu kalimat: kenaikan produksi yang serentak (panen raya) memukul petani. Jelaskan dengan model ini.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:9}
+Harga beras dimodelkan $P(t)=12e^{0{,}03t}$ ribu Rp/kg, $t$ dalam tahun sejak 2027.
+(a) Hitung $P'(t)$ dan laju relatif $P'(t)/P(t)$. Apa artinya angka $0{,}03$?
+(b) Kapan harga mencapai Rp15.000/kg? (Pakai $\ln1{,}25\approx0{,}2231$.)
+(c) Model lain: $Q(t)=12+0{,}36t$. Keduanya punya laju yang sama di $t=0$. Mana yang laju relatifnya konstan, dan mana yang laju mutlaknya konstan? Model mana yang lebih masuk akal untuk 20 tahun ke depan bila inflasi relatif stabil?
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+(a) $\log_381=4$ ($3^4=81$); $\ln e^{-2}=-2$; $\log10^{-3}=-3$. Hasil $4-2-(-3)=5$.
+(b) $x+1=\log_224$, jadi $x=\log_224-1=\log_2 12=\dfrac{\ln12}{\ln2}=\dfrac{2\ln2+\ln3}{\ln2}\approx\dfrac{1{,}386+1{,}099}{0{,}693}\approx3{,}585$. Cek: $2^{4{,}585}\approx24$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+Kandidat $\pm1,\pm2,\pm3,\pm6$. $p(1)=1-2-5+6=0$. Sintetik dengan $1$: hasil bagi $x^2-x-6=(x-3)(x+2)$.
+Akar $1,3,-2$; $p(x)=(x-1)(x-3)(x+2)$. Jumlah akar $2=-(-2)/1$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+(a) $D=4-20=-16$, $x=\frac{-2\pm4i}{2}=-1\pm2i$; modulus $\sqrt{1+4}=\sqrt5$.
+(b) $(1+i)^2=1+2i+i^2=2i$; $(1+i)^4=(2i)^2=-4$. Polar: $(\sqrt2)^2=2$ dengan argumen $90^\circ$ memberi $2i$; $(\sqrt2)^4=4$ dengan argumen $180^\circ$ memberi $-4$. Cocok.
+\end{jawab}
+\begin{jawab}{KERJAKAN 4}
+(a) $3x^2e^{2x}+2x^3e^{2x}=x^2e^{2x}(3+2x)$.
+(b) $\dfrac{3}{3x+1}$ (jangan lupa turunan dalam $3$).
+(c) $\tfrac12(1+x^2)^{-1/2}\cdot2x=\dfrac{x}{\sqrt{1+x^2}}$.
+(d) $100(1{,}05)^t\ln1{,}05$. Jebakan: menulis $100t(1{,}05)^{t-1}$; aturan pangkat $x^r$ hanya berlaku bila pangkatnya konstan.
+\end{jawab}
+\begin{jawab}{KERJAKAN 5}
+$f'(x)=3x^2-3=0\iff x=\pm1$ (keduanya di dalam $[-2,3]$).
+$f(-2)=-2$, $f(-1)=2$, $f(1)=-2$, $f(3)=18$.
+Maksimum global $18$ di $x=3$ (ujung!); minimum global $-2$, dicapai di $x=-2$ dan $x=1$. Jebakan: berhenti di titik kritis dan lupa memeriksa ujung interval.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+(a) $\log_2(48/3)=\log_216=4$. (b) $e^{\ln 2^3}=8$.
+(c) Domain $x>0$. $\ln\frac{x+1}{x}=\ln3\Rightarrow\frac{x+1}x=3\Rightarrow x=\tfrac12$, memenuhi domain.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$p(3)=54-27-33+6=0$. Sintetik dengan $3$: $2,\ 3,\ -2$, jadi hasil bagi $2x^2+3x-2=(2x-1)(x+2)$.
+Akar $3,\ \tfrac12,\ -2$. Vieta: jumlah $=-(-3)/2=1{,}5=3+0{,}5-2$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+(a) $2x\ln x+x$. (b) $\dfrac{e^x(1+e^x)-e^xe^x}{(1+e^x)^2}=\dfrac{e^x}{(1+e^x)^2}$ (fungsi logistik; muncul lagi di Mg 31).
+(c) $10(x^2+1)^9\cdot2x=20x(x^2+1)^9$. (d) $2^{x^2}\ln2\cdot2x$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+(a) $\lambda^2-1{,}2\lambda+0{,}72=0$; $D=1{,}44-2{,}88=-1{,}44$; $\lambda=0{,}6\pm0{,}6i$. Modulus $\sqrt{0{,}72}\approx0{,}849$, argumen $45^\circ$.
+(b) Akar kompleks $\Rightarrow$ berayun; modulus $<1$ $\Rightarrow$ mereda, tetapi lebih lambat daripada contoh di modul ($0{,}849>0{,}707$). Satu putaran $\approx360/45=8$ langkah.
+(c) $y_2=1{,}2-0{,}72=0{,}48$; $y_3=1{,}2(0{,}48)-0{,}72(1)=-0{,}144$; $y_4=1{,}2(-0{,}144)-0{,}72(0{,}48)=-0{,}5184$. Sudah turun di bawah nol: berayun.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+(a) $\frac{f(h)-f(0)}{h}=\frac{h\abs h}{h}=\abs h\to0$. Terdiferensialkan, $f'(0)=0$.
+(b) $\frac{h^{1/3}}{h}=h^{-2/3}\to+\infty$. Tidak terdiferensialkan: grafik punya garis singgung \emph{tegak} di titik asal (kemiringan tak hingga), walau fungsinya kontinu dan mulus terlihat.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+Rantai: $(g^{-1})'=-g^{-2}g'$. Perkalian: $(fg^{-1})'=f'g^{-1}+f\cdot(-g^{-2}g')=\dfrac{f'}{g}-\dfrac{fg'}{g^2}=\dfrac{f'g-fg'}{g^2}$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+$h'(x)=1-\tfrac1x$: negatif di $(0,1)$, nol di $1$, positif di $(1,\infty)$. Uji turunan pertama: $x=1$ minimum, dan karena $h$ turun lalu naik di seluruh domain, minimum itu global. $h(1)=0$, jadi $h(x)\ge0$, yaitu $\ln x\le x-1$. Kesamaan hanya di $x=1$ karena $h$ \emph{tegas} turun di kiri dan tegas naik di kanan. (Cara lain: $h''=1/x^2>0$, konveks.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) Pendapatan: $q$ ton $=1000q$ kg dikali $(60-4q)\cdot1000$ Rp $=q(60-4q)$ juta Rp. Biaya $20q$ juta. $L=60q-4q^2-20q=40q-4q^2$.
+(b) $L'=40-8q=0\Rightarrow q=5$; $L''=-8<0$, dan $L$ parabola terbuka ke bawah, jadi global. $L(5)=100$ juta Rp; harga $60-20=40$ ribu Rp/kg.
+(c) $L=-4q^2$, maksimum di $q=0$: tidak menguntungkan berproduksi sama sekali, karena harga tertinggi ($60$) baru setara dengan biaya per kg ($60$).
+(d) Bila semua kelompok tani menambah pasokan bersamaan, $q$ melewati $5$ dan harga jatuh lebih cepat daripada tambahan volume; laba turun walau panen lebih banyak.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) $P'(t)=0{,}36e^{0{,}03t}$ ribu Rp/tahun; $P'/P=0{,}03$: harga tumbuh $3\%$ per tahun (secara kontinu) di sepanjang waktu.
+(b) $12e^{0{,}03t}=15\Rightarrow t=\ln(1{,}25)/0{,}03\approx7{,}44$ tahun, sekitar pertengahan 2034.
+(c) $P$: laju relatif konstan ($3\%$), laju mutlak membesar. $Q$: laju mutlak konstan ($360$ Rp/tahun), laju relatif mengecil ($0{,}36/Q$). Dengan inflasi relatif stabil, kenaikan harga cenderung proporsional dengan tingkat harga, jadi $P$ lebih masuk akal untuk jangka panjang.
+\end{jawab}
+\end{document}

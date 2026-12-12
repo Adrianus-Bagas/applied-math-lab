@@ -1,0 +1,322 @@
+\documentclass{bmt}
+\kode{P3-M2}
+\judulmateri{Peluang sebagai luas, persen $\approx$ log-return, dan kombinatorika}
+\jenis{Materi 2 — penerapan}
+\jadwal{Kamis, 21 Januari 2027 (minggu prasyarat P3)}
+\estimasi{$\pm$5 jam: modul 2 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2,5 jam}
+\dipakaidi{Mg 8 (variabel acak kontinu, binomial), Mg 9 (normal), Mg 10 (MLE eksponensial); J1: log-return, deteksi lonjakan}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item P3-M1: TDK, integral parsial, integral tak wajar, $\int_0^\infty e^{-\lambda x}dx=1/\lambda$, deret Maclaurin $e^x$ dan $\ln(1+x)$.
+  \item P2-M2: return persen $r$, log-return $\ell=\ln(1+r)$, Teorema 2.3 $\ln(1+r)\le r$.
+\end{prasyarat}
+
+\begin{target}
+  \item Memeriksa apakah suatu fungsi adalah kepadatan peluang, mencari konstanta normalisasi, dan menghitung peluang, fungsi distribusi, median, dan rata-rata dengan integral.
+  \item Memakai distribusi eksponensial untuk waktu tunggu, termasuk sifat tanpa ingatan.
+  \item Menaksir $\Phi(z)$ untuk $z$ kecil dengan mengintegralkan deret Taylor.
+  \item Membuktikan $0\le x-\ln(1+x)\le\tfrac12x^2$ untuk $x\ge0$ dan memakainya untuk memutuskan kapan persen $\approx$ log-return.
+  \item Menghitung dengan aturan perkalian, permutasi, kombinasi; membuktikan identitas Pascal dan memakai teorema binomial.
+\end{target}
+
+% =====================================================================
+\section{Dari histogram ke kepadatan}
+
+\begin{baca}[Kasus: keterlambatan truk cabai]
+Truk cabai dari Brebes dijadwalkan tiba di Pasar Induk Kramat Jati pukul 02.00. Pengelola mencatat keterlambatan $X$ (jam) selama berbulan-bulan. Truk tidak pernah datang lebih awal dan tidak pernah terlambat lebih dari 2 jam, dan keterlambatan sekitar 1 jam paling sering. Histogram dengan selang makin sempit (dan tinggi batang diskalakan supaya \emph{luas} total $=1$) mendekati sebuah kurva mulus $f(x)$, misalnya $f(x)=c\,x(2-x)$ pada $[0,2]$.
+{\small\textit{Kasus dan bentuk kurva ilustrasi.}}
+
+Pertanyaan pengelola: berapa peluang truk tiba paling lambat pukul 02.30 ($X\le0{,}5$)? Jawabannya adalah \emph{luas} di bawah $f$ dari $0$ sampai $0{,}5$.
+\end{baca}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.62\linewidth,height=4.4cm,xmin=0,xmax=2.1,ymin=0,ymax=0.9,axis lines=left,
+  xlabel={$x$ (jam)},ylabel={$f(x)$},tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[domain=0:0.5,samples=30,fill=bmtBiruMuda,draw=none] {0.75*x*(2-x)} \closedcycle;
+\addplot[domain=0:2,samples=60,thick,bmtBiru] {0.75*x*(2-x)};
+\node[font=\scriptsize,bmtBiru] at (axis cs:0.33,0.12) {$0{,}156$};
+\node[font=\scriptsize] at (axis cs:1.55,0.72) {$f(x)=\tfrac34x(2-x)$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{catat}[Kepadatan peluang dan fungsi distribusi]
+Fungsi $f$ adalah \textbf{kepadatan peluang} (pdf) bila $f(x)\ge0$ untuk semua $x$ dan $\displaystyle\int_{-\infty}^{\infty}f(x)\,dx=1$. Variabel acak kontinu $X$ dengan kepadatan $f$:
+\[
+P(a\le X\le b)=\int_a^bf(x)\,dx,\qquad
+F(x)=P(X\le x)=\int_{-\infty}^xf(t)\,dt\quad\text{(fungsi distribusi, cdf)}.
+\]
+\begin{itemize}
+  \item $F$ naik dari $0$ ke $1$, dan $F'(x)=f(x)$ di titik kontinuitas $f$ (TDK 1). $P(a<X\le b)=F(b)-F(a)$.
+  \item $P(X=a)=0$ untuk setiap $a$; jadi $<$ atau $\le$ tidak berpengaruh.
+  \item $f(x)$ \emph{bukan} peluang dan boleh lebih dari $1$; yang peluang adalah luas $f(x)\,\Delta x$.
+  \item Median $m$: $F(m)=\tfrac12$. Rata-rata (ekspektasi): $E[X]=\displaystyle\int_{-\infty}^\infty x\,f(x)\,dx$ (dibahas penuh di Mg 8).
+\end{itemize}
+\end{catat}
+
+\begin{baca}[Hitungan untuk kasus truk]
+Normalisasi: $\int_0^2x(2-x)dx=\bigl[x^2-\tfrac{x^3}3\bigr]_0^2=4-\tfrac83=\tfrac43$, jadi $c=\tfrac34$.
+Peluang: $P(X\le0{,}5)=\tfrac34\bigl[x^2-\tfrac{x^3}3\bigr]_0^{0{,}5}=\tfrac34\bigl(0{,}25-0{,}0417\bigr)=0{,}15625$. Hanya sekitar 1 dari 6 truk tiba sebelum 02.30.
+Rata-rata: $\tfrac34\int_0^2x^2(2-x)dx=\tfrac34\bigl[\tfrac{2x^3}3-\tfrac{x^4}4\bigr]_0^2=\tfrac34\cdot\tfrac43=1$ jam (sesuai simetri kurva terhadap $x=1$).
+\end{baca}
+
+\begin{kerjakan}
+Untuk kasus truk: tulis $F(x)$ pada $[0,2]$, lalu hitung $P(0{,}5<X\le1{,}5)$ dengan $F$. Cek bahwa $F(1)=\tfrac12$ (median $=1$).
+\end{kerjakan}
+
+% =====================================================================
+\section{Distribusi eksponensial: waktu tunggu}
+
+\begin{catat}[Distribusi eksponensial]
+$T\sim\mathrm{Eksp}(\lambda)$, $\lambda>0$: $f(t)=\lambda e^{-\lambda t}$ untuk $t\ge0$ (nol untuk $t<0$).
+\[
+F(t)=1-e^{-\lambda t},\qquad P(T>t)=e^{-\lambda t},\qquad E[T]=\frac1\lambda,\qquad\text{median}=\frac{\ln2}{\lambda}.
+\]
+\textbf{Tanpa ingatan}: $P(T>s+t\mid T>s)=P(T>t)$.
+\end{catat}
+
+\begin{bukti}[{$F$ dari integral langsung; $E[T]$ dengan parsial}]
+$F(t)=\int_0^t\lambda e^{-\lambda u}du=\bigl[-e^{-\lambda u}\bigr]_0^t=1-e^{-\lambda t}$, dan $F(t)\to1$ saat $t\to\infty$ (jadi $f$ memang kepadatan).
+$E[T]=\int_0^\infty t\lambda e^{-\lambda t}dt$: $u=t$, $dv=\lambda e^{-\lambda t}dt$, $v=-e^{-\lambda t}$. Hasil $\bigl[-te^{-\lambda t}\bigr]_0^\infty+\int_0^\infty e^{-\lambda t}dt=0+\frac1\lambda$.
+Median: $1-e^{-\lambda m}=\tfrac12\iff m=\ln2/\lambda$.
+\end{bukti}
+
+\begin{baca}[Contoh: waktu sampai lonjakan harga berikutnya]
+Misalkan ``lonjakan'' = harga cabai naik lebih dari 10\% dalam sehari, dan waktu antar-lonjakan rata-rata 20 hari: $\lambda=\tfrac1{20}$ per hari.
+$P(\text{lonjakan dalam 7 hari})=1-e^{-0{,}35}\approx0{,}295$. $P(\text{tidak ada lonjakan selama 30 hari})=e^{-1{,}5}\approx0{,}223$. Median $20\ln2\approx13{,}9$ hari: separuh waktu tunggu lebih pendek dari 2 minggu, walau rata-ratanya 20 hari. Ekor panjang ke kanan menarik rata-rata di atas median (bandingkan P1-M2).
+{\small\textit{Angka ilustrasi. Di Mg 10, $\lambda$ ditaksir dari data dengan MLE: $\hat\lambda=1/\bar t$.}}
+
+Sifat tanpa ingatan berarti ``sudah 15 hari tenang'' tidak membuat lonjakan lebih mungkin besok. Untuk harga cabai ini \emph{tidak} realistis (menjelang Ramadan dan musim hujan peluang lonjakan naik), dan justru itu yang membuat model musiman di J1 diperlukan.
+\end{baca}
+
+\begin{kerjakan}
+Dengan $\lambda=\tfrac1{20}$: (a) berapa peluang lonjakan terjadi antara hari ke-10 dan hari ke-20? ($e^{-0{,}5}\approx0{,}607$, $e^{-1}\approx0{,}368$.)\quad (b) Berapa $t$ sehingga $P(T\le t)=0{,}9$? ($\ln10\approx2{,}303$.)
+\end{kerjakan}
+
+% =====================================================================
+\section{Kurva normal dan Taylor}
+
+\begin{catat}[Kepadatan normal baku]
+$\displaystyle\varphi(z)=\frac1{\sqrt{2\pi}}e^{-z^2/2}$, $z\in\R$; $\int_{-\infty}^\infty\varphi=1$ (dibuktikan di Mg 9).
+$\Phi(z)=\int_{-\infty}^z\varphi(t)\,dt$. Karena simetris, $\Phi(0)=\tfrac12$ dan
+\[
+\Phi(z)=\frac12+\frac1{\sqrt{2\pi}}\int_0^ze^{-t^2/2}\,dt.
+\]
+\end{catat}
+
+\begin{baca}[Menghitung $\Phi(0{,}5)$ tanpa tabel]
+$\int e^{-t^2/2}dt$ tidak punya rumus elementer, tetapi deretnya punya. Ganti $x=-t^2/2$ di deret $e^x$:
+\[
+e^{-t^2/2}=1-\frac{t^2}2+\frac{t^4}8-\frac{t^6}{48}+\dots
+\]
+Integralkan suku demi suku dari $0$ ke $0{,}5$:
+\[
+0{,}5-\frac{0{,}5^3}{6}+\frac{0{,}5^5}{40}-\frac{0{,}5^7}{336}
+=0{,}5-0{,}020833+0{,}000781-0{,}000023=0{,}479925.
+\]
+Dibagi $\sqrt{2\pi}\approx2{,}506628$: $0{,}191462$. Jadi $\Phi(0{,}5)\approx0{,}691462$; tabel memberi $0{,}6915$. Empat suku sudah benar sampai enam angka. Beginilah fungsi \texttt{norm.cdf} bisa dihitung untuk $z$ kecil; untuk $z$ besar dipakai deret atau pecahan lain.
+\end{baca}
+
+% =====================================================================
+\section{Kapan persen $\approx$ log-return?}
+
+\begin{catat}[Teorema 4.1 — galat aproksimasi $\ln(1+x)\approx x$]
+Untuk $x\ge0$: $\displaystyle0\le x-\ln(1+x)\le\frac{x^2}2$.
+Untuk $-1<x<0$ berlaku $x-\ln(1+x)\ge\frac{x^2}2$ (galat lebih besar untuk penurunan).
+Akibatnya galat relatif $\dfrac{r-\ell}{r}\approx\dfrac r2$: persen dan log-return berbeda sekitar \emph{setengah dari return itu sendiri}, dalam persen.
+\end{catat}
+\begin{bukti}[fungsi selisih bernilai nol di $0$, lalu cek tanda turunannya]
+Batas bawah: P2-M2 Teorema 2.3. Batas atas: $g(x)=\frac{x^2}2-x+\ln(1+x)$, $g(0)=0$, dan
+$g'(x)=x-1+\frac1{1+x}=\frac{(x-1)(1+x)+1}{1+x}=\frac{x^2}{1+x}\ge0$ untuk $x>-1$. Jadi $g$ naik: $g(x)\ge0$ untuk $x\ge0$ (batas atas), dan $g(x)\le0$ untuk $-1<x<0$ (pernyataan kedua).
+\end{bukti}
+
+\begin{baca}[Tabel dan keputusan praktis]
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$r$ & $\ell=\ln(1+r)$ & $r-\ell$ & galat relatif\\
+\midrule
+$1\%$ & $0{,}00995$ & $0{,}00005$ & $0{,}5\%$\\
+$5\%$ & $0{,}04879$ & $0{,}00121$ & $2{,}4\%$\\
+$10\%$ & $0{,}09531$ & $0{,}00469$ & $4{,}7\%$\\
+$20\%$ & $0{,}18232$ & $0{,}01768$ & $8{,}8\%$\\
+$50\%$ & $0{,}40547$ & $0{,}09453$ & $18{,}9\%$\\
+$-20\%$ & $-0{,}22314$ & $0{,}02314$ & $11{,}6\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Beras}: perubahan harian jarang lebih dari $1\%$, jadi persen dan log-return praktis sama; pilih yang mudah dijelaskan.
+\textbf{Cabai}: perubahan harian $10$--$20\%$ biasa, mingguan bisa $50\%$; perbedaannya nyata, dan model J1 harus konsisten memakai log-return.
+Aproksimasi orde 2 $\ln(1+r)\approx r-\tfrac12r^2$ sudah memperbaiki hampir semua galat untuk $\abs r\le20\%$.
+\end{baca}
+
+\begin{kerjakan}
+Harga naik $8\%$. Taksir log-return dengan orde 1 dan orde 2, dan beri batas galat orde 1 dari Teorema 4.1. (Nilai sebenarnya $\ln1{,}08\approx0{,}07696$.)
+\end{kerjakan}
+
+% =====================================================================
+\section{Kombinatorika dasar}
+
+\begin{catat}[Aturan menghitung]
+\begin{itemize}
+  \item \textbf{Aturan perkalian}: tugas bertahap dengan $n_1$ pilihan, lalu $n_2$ pilihan, \dots: total $n_1n_2\cdots n_k$ cara.
+  \item \textbf{Permutasi} (urutan penting, tanpa pengulangan): $P(n,k)=n(n-1)\cdots(n-k+1)=\dfrac{n!}{(n-k)!}$.
+  \item \textbf{Kombinasi} (urutan tidak penting): $\dbinom nk=\dfrac{n!}{k!\,(n-k)!}=\dfrac{P(n,k)}{k!}$.
+  \item Sifat: $\binom nk=\binom n{n-k}$; \textbf{Pascal} $\binom nk=\binom{n-1}{k-1}+\binom{n-1}k$.
+  \item \textbf{Teorema binomial}: $(x+y)^n=\displaystyle\sum_{k=0}^n\binom nkx^ky^{n-k}$.
+  \item \textbf{Peluang klasik} (hasil sama mungkin): $P(A)=\dfrac{\text{banyak hasil di }A}{\text{banyak semua hasil}}$.
+\end{itemize}
+\end{catat}
+
+\begin{bukti}[Pascal, argumen menghitung: pisahkan himpunan yang memuat satu objek tertentu]
+Hitung banyak cara memilih $k$ kota dari $n$. Tandai satu kota, misalnya Surabaya. Pilihan yang memuat Surabaya: sisa $k-1$ kota dipilih dari $n-1$, ada $\binom{n-1}{k-1}$. Yang tidak memuat Surabaya: semua $k$ dari $n-1$ kota lain, ada $\binom{n-1}k$. Kedua kelompok terpisah dan mencakup semua pilihan.
+\end{bukti}
+
+\begin{baca}[Kenapa koefisien binomial muncul di $(x+y)^n$]
+$(x+y)^n=(x+y)(x+y)\cdots(x+y)$. Setiap suku hasil penjabaran memilih $x$ atau $y$ dari tiap kurung. Suku $x^ky^{n-k}$ muncul sebanyak cara memilih $k$ kurung yang menyumbang $x$, yaitu $\binom nk$.
+\end{baca}
+
+\begin{baca}[Contoh: dinas memantau 3 dari 7 kota]
+Memilih: $\binom73=35$ cara. Rute berurutan: $P(7,3)=210$ $(=35\cdot3!)$.
+Bila 3 kota dipilih acak, peluang Surabaya terpilih $=\binom62/\binom73=15/35=\tfrac37$. Cek intuisi: setiap kota punya peluang sama, dan 3 dari 7 kursi terisi.
+
+\textbf{Pola naik-turun harga.} Lima hari, tiap hari harga naik (N) atau turun (T): $2^5=32$ pola. Pola dengan tepat 3 hari naik: $\binom53=10$. Bila tiap hari naik dengan peluang $\tfrac12$ secara saling bebas, $P(\text{tepat 3 naik})=10/32\approx0{,}31$. Bila peluang naik $0{,}6$, setiap pola dengan 3 N dan 2 T berpeluang $0{,}6^3\,0{,}4^2$, jadi totalnya $10\times0{,}216\times0{,}16\approx0{,}346$. Ini distribusi binomial (Mg 8), dan jumlah semua peluangnya $=(0{,}6+0{,}4)^5=1$ menurut teorema binomial.
+\end{baca}
+
+\begin{kerjakan}
+(a) Tiga petugas masing-masing memilih satu dari 5 pasar (boleh sama). Ada berapa kemungkinan?\quad
+(b) Pada lima hari tadi (peluang naik $\tfrac12$), berapa peluang \emph{paling sedikit} 4 hari naik?
+\end{kerjakan}
+
+% =====================================================================
+\begin{ringkasan}
+  \item Definisi kepadatan, $P(a\le X\le b)=\int_a^bf$, cdf $F$, $F'=f$, $P(X=a)=0$, median, $E[X]$.
+  \item Contoh $f=\tfrac34x(2-x)$: normalisasi, $P(X\le0{,}5)=0{,}156$, rata-rata $1$.
+  \item Eksponensial: $f$, $F$, $E[T]=1/\lambda$ (bukti parsial), median $\ln2/\lambda$, tanpa ingatan dan kenapa tidak realistis untuk harga cabai.
+  \item $\Phi(z)=\tfrac12+\frac1{\sqrt{2\pi}}\int_0^ze^{-t^2/2}dt$; deret $e^{-t^2/2}$ diintegralkan suku demi suku.
+  \item Teorema 4.1 $0\le x-\ln(1+x)\le x^2/2$ ($x\ge0$) dengan bukti $g'=x^2/(1+x)$; galat relatif $\approx r/2$; beras vs cabai.
+  \item Aturan perkalian, $P(n,k)$, $\binom nk$, Pascal (bukti menghitung), teorema binomial, peluang klasik.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{15}\label{soal:1}
+$f(x)=k(4-x)$ untuk $0\le x\le4$ (nol di luar).
+(a) Tentukan $k$. (b) Hitung $P(1\le X\le3)$. (c) Tulis $F(x)$ dan cari median (bentuk akar). (d) Hitung $E[X]$.
+\end{soal}
+
+\begin{soal}{1}{8}\label{soal:2}
+(a) $\binom{10}4$,\quad (b) $P(10,4)$,\quad (c) banyak cara memilih 2 dari 4 pasar di Jakarta \emph{dan} 3 dari 5 pasar di Surabaya.
+\end{soal}
+
+\begin{soal}{1}{8}\label{soal:3}
+Harga turun $3\%$. Taksir $\ln0{,}97$ dengan orde 1 dan orde 2. Apakah taksiran orde 1 terlalu besar atau terlalu kecil? Jelaskan dengan Teorema 4.1.
+\end{soal}
+
+\begin{soal}{2}{8}\label{soal:4}
+(a) Seorang teman berkata: ``Kepadatan seragam pada $[0;0{,}5]$ adalah $f(x)=2$; itu mustahil karena peluang tidak bisa lebih dari 1.'' Luruskan.
+(b) ``$P(X=1)=0$ untuk kasus truk, jadi truk tidak mungkin terlambat tepat 1 jam.'' Luruskan juga.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:5}
+Pakai teorema binomial untuk menaksir $(1{,}02)^5$ sampai suku $r^2$. Bandingkan dengan nilai sebenarnya $1{,}10408$. Hubungkan dengan inflasi majemuk P2-M2: kenapa ``$5\times2\%=10\%$'' sedikit kurang dari kenaikan sebenarnya?
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:6}
+Buktikan identitas Pascal secara aljabar dari rumus $\binom nk=\frac{n!}{k!(n-k)!}$ (untuk $1\le k\le n-1$).
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:7}
+Buktikan sifat tanpa ingatan distribusi eksponensial: $P(T>s+t\mid T>s)=P(T>t)$ untuk $s,t\ge0$. (Ingat $P(A\mid B)=P(A\cap B)/P(B)$.)
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:8}
+Buktikan $\sum_{k=0}^n\binom nk=2^n$ dengan dua cara: (a) teorema binomial; (b) argumen menghitung himpunan bagian dari $n$ kota.
+\end{soal}
+
+\begin{soal}{4}{20}\label{soal:9}
+Dinas mencatat selang (hari) antara lima lonjakan harga cabai terakhir: $12,\ 25,\ 8,\ 30,\ 25$ (ilustrasi).
+(a) Taksir $\lambda$ dengan $\hat\lambda=1/\bar t$.
+(b) Dengan model eksponensial, berapa peluang ada lonjakan dalam 14 hari ke depan? ($e^{-0{,}7}\approx0{,}497$.)
+(c) Sudah 10 hari tanpa lonjakan. Menurut model, berapa peluang lonjakan dalam 14 hari berikutnya? Apakah masuk akal bila sekarang dua minggu sebelum Ramadan? Usulkan satu perbaikan model dalam 2--3 kalimat.
+\end{soal}
+
+\begin{soal}{4}{20}\label{soal:10}
+Dari 12 pasar di sebuah kota, 3 pasar diam-diam memakai timbangan yang tidak tera. Petugas metrologi memeriksa $k$ pasar yang dipilih acak.
+(a) Untuk $k=4$, berapa peluang \emph{tidak satu pun} pasar bermasalah tertangkap? Berapa peluang paling sedikit satu tertangkap?
+(b) Berapa $k$ terkecil agar peluang paling sedikit satu tertangkap $\ge90\%$?
+(c) Dua kalimat untuk kepala dinas: berapa pasar yang perlu diperiksa, dan apa asumsi di balik angka ini.
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+$F(x)=\tfrac34\bigl(x^2-\tfrac{x^3}3\bigr)$ untuk $0\le x\le2$ (nol di kiri, satu di kanan).
+$F(1{,}5)=\tfrac34(2{,}25-1{,}125)=0{,}84375$; $F(0{,}5)=0{,}15625$; $P=0{,}6875$.
+$F(1)=\tfrac34\cdot\tfrac23=\tfrac12$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+(a) $F(20)-F(10)=e^{-0{,}5}-e^{-1}\approx0{,}607-0{,}368=0{,}239$.
+(b) $1-e^{-t/20}=0{,}9\Rightarrow t=20\ln10\approx46$ hari.
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+Orde 1: $0{,}08$. Orde 2: $0{,}08-0{,}0032=0{,}0768$. Batas galat orde 1: $0\le0{,}08-\ell\le0{,}0032$; galat sebenarnya $0{,}00304$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 4}
+(a) Aturan perkalian dengan pengulangan: $5^3=125$.
+(b) $P(4\text{ naik})+P(5\text{ naik})=\frac{\binom54+\binom55}{32}=\frac{6}{32}=0{,}1875$.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+(a) $\int_0^4(4-x)dx=8$, $k=\tfrac18$.
+(b) $\tfrac18\bigl[4x-\tfrac{x^2}2\bigr]_1^3=\tfrac18(7{,}5-3{,}5)=0{,}5$.
+(c) $F(x)=\tfrac18\bigl(4x-\tfrac{x^2}2\bigr)=\frac{8x-x^2}{16}$. $F(m)=\tfrac12\Rightarrow m^2-8m+8=0\Rightarrow m=4-2\sqrt2\approx1{,}17$ (akar lain $4+2\sqrt2$ di luar $[0,4]$).
+(d) $\tfrac18\int_0^4(4x-x^2)dx=\tfrac18\bigl(32-\tfrac{64}3\bigr)=\tfrac43$. Rata-rata $>$ median: kepadatan condong ke kanan.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+(a) $210$. (b) $10\cdot9\cdot8\cdot7=5040$. (c) Aturan perkalian: $\binom42\binom53=6\cdot10=60$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+Orde 1: $-0{,}03$. Orde 2: $-0{,}03-0{,}00045=-0{,}03045$ (sebenarnya $-0{,}030459$).
+Orde 1 terlalu besar (kurang negatif): $\ln(1+x)\le x$ selalu (Teorema 2.3 P2-M2), dan untuk $x<0$ selisihnya bahkan $\ge x^2/2$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+(a) $f(x)$ adalah \emph{kepadatan}, bukan peluang: peluang $=f\times$ lebar. Di sini $\int_0^{0{,}5}2\,dx=1$, dan selang mana pun punya peluang $\le1$.
+(b) Peluang nol untuk satu titik tidak berarti mustahil; artinya satu titik tidak punya luas. Yang bermakna adalah selang, misalnya $P(0{,}95\le X\le1{,}05)\approx f(1)\cdot0{,}1=0{,}075$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+$(1+r)^5=1+5r+10r^2+\dots\approx1+0{,}1+0{,}004=1{,}104$. Sebenarnya $1{,}10408$; sisa $10r^3+\dots$.
+``$5\times2\%$'' hanya suku $5r$; suku $\binom52r^2$ dan seterusnya adalah ``bunga atas bunga'' (kenaikan dihitung dari harga yang sudah naik).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$\binom{n-1}{k-1}+\binom{n-1}k=\frac{(n-1)!}{(k-1)!(n-k)!}+\frac{(n-1)!}{k!(n-k-1)!}
+=\frac{(n-1)!}{k!(n-k)!}\bigl[k+(n-k)\bigr]=\frac{n!}{k!(n-k)!}$. (Samakan penyebut ke $k!(n-k)!$.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+Kejadian $\{T>s+t\}$ termuat dalam $\{T>s\}$, jadi irisannya $\{T>s+t\}$.
+$P(T>s+t\mid T>s)=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=P(T>t)$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $x=y=1$ di teorema binomial: $2^n=\sum\binom nk$.
+(b) Setiap kota dimasukkan atau tidak: $2^n$ himpunan bagian (aturan perkalian). Dikelompokkan menurut ukurannya $k$, setiap kelompok berisi $\binom nk$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) $\bar t=100/5=20$, $\hat\lambda=0{,}05$ per hari.
+(b) $1-e^{-0{,}7}\approx0{,}503$.
+(c) Sama, $0{,}503$, karena tanpa ingatan. Tidak masuk akal menjelang Ramadan, saat permintaan naik dan lonjakan lebih sering. Perbaikan: biarkan laju bergantung waktu, $\lambda(t)$ lebih besar pada periode hari raya dan musim hujan (proses Poisson tak homogen), atau model lonjakan sebagai fungsi variabel musim di J1.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:10}}
+(a) Tidak tertangkap: semua 4 dari 9 pasar baik, $\binom94/\binom{12}4=126/495\approx0{,}255$. Paling sedikit satu: $\approx0{,}745$.
+(b) $k=5$: $1-\binom95/\binom{12}5=1-126/792\approx0{,}841$. $k=6$: $1-84/924\approx0{,}909$. Jadi $k=6$.
+(c) Memeriksa 6 dari 12 pasar memberi peluang sekitar 91\% menemukan paling sedikit satu dari 3 pasar bermasalah. Angka ini menganggap pasar dipilih benar-benar acak dan pedagang tidak tahu jadwal pemeriksaan sebelumnya.
+\end{jawab}
+\end{document}
