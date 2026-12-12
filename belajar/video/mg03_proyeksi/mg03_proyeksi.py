@@ -143,16 +143,19 @@ class S3Bidang(SceneBMT3D):
         ax = ThreeDAxes(x_range=[0, 3, 1], y_range=[0, 3, 1], z_range=[0, 3, 1],
                         x_length=3 * sk, y_length=3 * sk, z_length=3 * sk,
                         axis_config={"color": MUTED, "stroke_width": 2})
-        # Kamera dihitung lewat proyeksi ThreeDCamera (phi 68°, theta -40° -> -10°, zoom 0,85):
-        # objek 3D tetap di kolom kiri x ∈ [-4,0; 0,8] dan y ∈ [-2,9; 2,5] sepanjang putaran,
-        # jadi tidak menyentuh pita judul (y > 3,0), pita keterangan (y < -3,05), atau kolom rumus (x > 1,2).
-        self.set_camera_orientation(phi=68 * DEGREES, theta=-40 * DEGREES, zoom=0.85,
-                                    frame_center=np.array([0.28, 1.86, 0.11]))
+        # Kamera dihitung lewat proyeksi ThreeDCamera (phi 68°, theta -40° -> -10°, zoom 0,9).
+        # Catatan: ThreeDAxes menaruh titik (0,0,0) di ORIGIN, jadi objek terletak di [0; 3,45]³.
+        # Hasil simulasi (dicocokkan dengan laporan cek_layar VPS): objek 3D tetap di x ∈ [-4,0; 0,2],
+        # y ∈ [-2,7; 2,5] sepanjang putaran -> bebas dari pita judul (y > 3,0), pita keterangan
+        # (y < -3,05), dan kolom rumus (x > 1,2).
+        self.set_camera_orientation(phi=68 * DEGREES, theta=-40 * DEGREES, zoom=0.9,
+                                    frame_center=np.array([2.07, 3.36, 1.38]))
         c3 = lambda v: ax.c2p(*v)
         self.judul("Ruang kolom: semua A x yang mungkin")
 
         # bidang = himpunan c·a1 + m·a2 (potongan jajaran genjang)
-        sudut = [c3(-0.3 * A1 + -0.1 * A2), c3(1.6 * A1 - 0.1 * A2), c3(1.6 * A1 + 0.9 * A2), c3(-0.3 * A1 + 0.9 * A2)]
+        # potongan bidang c ∈ [-0,2; 1,3], m ∈ [-0,1; 0,8]: memuat p (c = 2/3, m = 1/2), tidak menjulang ke judul
+        sudut = [c3(-0.2 * A1 - 0.1 * A2), c3(1.3 * A1 - 0.1 * A2), c3(1.3 * A1 + 0.8 * A2), c3(-0.2 * A1 + 0.8 * A2)]
         bidang = Polygon(*sudut, stroke_color=BIRU, stroke_width=1, fill_color=BIRU, fill_opacity=0.18)
         v1 = Arrow3D(c3([0, 0, 0]), c3(A1), color=BIRU, thickness=0.015)
         v2 = Arrow3D(c3([0, 0, 0]), c3(A2), color=BIRU, thickness=0.015)
