@@ -90,11 +90,12 @@ di Drive ditulis "menyusul" dan email tetap terkirim. Log: `/home/bmt/log/kirim-
 
 ```bash
 # 1. App password Gmail (butuh Verifikasi 2 Langkah): myaccount.google.com/apppasswords → nama "bmt-vps" → 16 huruf.
-#    Tulis sendiri ke .env (jangan tempel di chat). Spasi di app password boleh dibiarkan.
+#    Tulis sendiri ke .env (jangan tempel di chat). Tulis TANPA spasi: .env di-source oleh bash, jadi nilai
+#    berspasi tanpa kutip membuat jalan.sh berhenti ("command not found").
 sudo -u bmt -H nano /home/bmt/belajar-matematika-terapan/.env
 #    tambahkan:
 #    SMTP_USER=alamat@gmail.com
-#    SMTP_PASS=xxxx xxxx xxxx xxxx
+#    SMTP_PASS=xxxxxxxxxxxxxxxx
 #    EMAIL_KE=alamat@gmail.com          # opsional, bawaan = SMTP_USER
 
 # 2. rclone untuk bmt: remote "gdrive" SENDIRI untuk akun Google BMT (berbeda dengan akun mui; jangan salin
