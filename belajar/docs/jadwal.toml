@@ -6,6 +6,8 @@
 #   judul    opsional; bawaan = \judulmateri di .tex.
 #   topik    rencana isi bila .tex belum ditulis (hanya untuk bmt rencana).
 #   video    opsional, daftar nama video; tautan diambil dari Drive gdrive:BMT/video/<vid>.mp4 (hasil bmt final).
+#   qa       opsional, true = draf video sudah lolos QA user. Pra-cek H-1 lalu merender final otomatis
+#            (±10–20 menit per video) bila belum ada di Drive. Tanpa qa = true: tidak dirender, email menulis "menyusul".
 #   catatan  opsional, paragraf tambahan di email.
 #
 # Batch produksi (T06+) menambah entri di sini bersama .tex-nya. Pra-cek tiap Minggu & Rabu 19:00 WIB

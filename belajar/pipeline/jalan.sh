@@ -11,7 +11,8 @@
 #   kirim  <KODE>            (T05) kirim email materi SEKARANG (susulan/manual), dicatat terkirim
 #   uji-email [KODE]         (T05) email [UJI] (bawaan cek-cepat-P), tidak dicatat
 #   _pdf / _video / _final   tahap latar (dipanggil runner sendiri)
-#   _siapkan / _kirim        (T05) cron: H-1 19.00 WIB buat PDF + cek; Senin & Kamis 05.30 WIB kirim (pipeline/cron.bmt)
+#   _siapkan / _kirim        (T05) cron: H-1 19.00 WIB buat PDF + cek + render final video qa = true yang belum di Drive;
+#                            Senin & Kamis 05.30 WIB kirim (pipeline/cron.bmt)
 #
 # Semua argumen divalidasi (daftar putih). Job berat jalan di latar, satu per satu (flock).
 # Rahasia di /home/bmt/belajar-matematika-terapan/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
@@ -45,6 +46,17 @@ kunci() { exec 9>"$KUNCI"; flock -n 9 || { tg_pesan "⏳ Ada job lain berjalan; 
 # Email terjadwal menunggu job lain (render final ±20 menit) alih-alih batal.
 kunci_tunggu() { exec 9>"$KUNCI"; flock -w 2400 9 || { tg_pesan "❌ $CMD: kunci pipeline tertahan >40 menit."; exit 1; }; }
 kirim_py() { uv run --no-sync python tools/kirim.py "$@"; }
+# render final + arsip Drive + Telegram (dipakai `bmt final` dan render otomatis H-1 untuk video qa = true)
+render_final() {
+  local v="$1" hasil
+  hasil=$(nice -n 19 tools/video.sh final "$v" | tail -1)
+  # Drive dulu (tautan email diambil dari sini), baru Telegram (batas bot 50 MB)
+  rclone copyto "keluaran/$v/$v.mp4" "${BMT_REMOTE:-gdrive:BMT}/video/$v.mp4" -q
+  tg_video "keluaran/$v/$v.mp4" "🎬 $v final 1080p60 · $(git log -1 --format=%h)" \
+    || tg_pesan "Video $v tidak terkirim ke Telegram (>50 MB?); ada di Drive BMT/video."
+  tg_pesan "✅ Final $v: $hasil · Drive BMT/video/$v.mp4 (tautan otomatis masuk email)"
+  rm -rf "media/videos/$v"
+}
 cek_kode() {
   [[ "$A1" =~ ^[A-Za-z0-9-]{2,40}$ ]] || tolak "kode tidak sah"
   [[ -f "materi/$A1/$A1.tex" || -f "cek-cepat/$A1.tex" ]] || git pull --ff-only -q || true
@@ -89,13 +101,7 @@ $(uv run python tools/cek_layar.py "$A1" $A2 2>&1 | tail -n 40 || true)"
     tg_pesan "✅ Draf $A1 selesai. Revisi → minta Claude, lalu 'bmt video $A1 <Scene>'. Lolos → 'bmt final $A1'." ;;
   _final)
     cek_vid; trap 'gagal $LINENO' ERR; kunci; tarik
-    hasil=$(nice -n 19 tools/video.sh final "$A1" | tail -1)
-    # Drive dulu (tautan email diambil dari sini), baru Telegram (batas bot 50 MB)
-    rclone copyto "keluaran/$A1/$A1.mp4" "${BMT_REMOTE:-gdrive:BMT}/video/$A1.mp4" -q
-    tg_video "keluaran/$A1/$A1.mp4" "🎬 $A1 final 1080p60 · $(git log -1 --format=%h)" \
-      || tg_pesan "Video $A1 tidak terkirim ke Telegram (>50 MB?); ada di Drive BMT/video."
-    tg_pesan "✅ Final $A1: $hasil · Drive BMT/video/$A1.mp4 (tautan otomatis masuk email)"
-    rm -rf "media/videos/$A1" ;;
+    render_final "$A1" ;;
 
   _kirim_manual)
     cek_kode; trap 'gagal $LINENO' ERR; kunci_tunggu; tarik
@@ -111,6 +117,13 @@ $(uv run python tools/cek_layar.py "$A1" $A2 2>&1 | tail -n 40 || true)"
     else out=$(kirim_py kirim 2>&1) && rc=0 || rc=$?; fi
     echo "$out"
     [[ "$out" == "Tidak ada kiriman"* || -z "$out" ]] || tg_pesan "$out"
+    if [[ "$CMD" == _siapkan ]]; then
+      # video kiriman besok yang lolos QA (qa = true di jadwal.toml) tapi belum di Drive -> render final sekarang
+      for v in $(kirim_py perlu-final 2>/dev/null || true); do
+        [[ "$v" =~ ^[a-z0-9_]{2,40}$ ]] || continue
+        A1="$v"; render_final "$v" || { tg_pesan "❌ render otomatis $v gagal; email besok menulis 'menyusul'."; rc=1; }
+      done
+    fi
     exit "$rc" ;;
   *) tolak "perintah: pdf <KODE> | video <vid> [Scene] | cek <vid> [Scene] | final <vid> | daftar | rencana | kirim <KODE> | uji-email [KODE]" ;;
 esac

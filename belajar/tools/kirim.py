@@ -4,6 +4,7 @@
   python tools/kirim.py rencana [--hari 21]          daftar kiriman ke depan + kesiapan
   python tools/kirim.py siapkan                       (cron H-1 19:00 WIB) buat PDF kiriman besok, cek video,
                                                       peringatkan entri 10 hari ke depan yang .tex-nya belum ada
+  python tools/kirim.py perlu-final                   (cron H-1) nama video kiriman besok yang qa = true tapi belum di Drive
   python tools/kirim.py kirim [--kode K] [--uji] [--simpan DIR]
         tanpa --kode : kiriman bertanggal hari ini (WIB); sudah terkirim -> dilewati (aman diulang cron)
         --kode K     : kirim K sekarang (manual/susulan), dicatat terkirim
@@ -232,7 +233,9 @@ def cmd_rencana(a) -> int:
         else:
             tanda.append("tex ✓" if sumber_tex(e["kode"]) else "⚠️ tex belum ada")
             for v in e.get("video", []):
-                tanda.append(f"🎬 {v} " + ("✓" if vd and v in vd else "?" if vd is None else "⚠️ belum di Drive"))
+                tanda.append(f"🎬 {v} " + ("✓" if vd and v in vd else "?" if vd is None
+                                             else "belum di Drive, QA ✓ → final otomatis H-1" if e.get("qa") is True
+                                             else "⚠️ belum di Drive, belum QA"))
             if e["tanggal"].weekday() not in (0, 3):
                 tanda.append("⚠️ bukan Senin/Kamis (cron tidak mengirim)")
             if e["tanggal"] < hari:
@@ -260,8 +263,11 @@ def cmd_siapkan(a) -> int:
             for v in e.get("video", []):
                 if vd is None:
                     laporan.append(f"   🎬 {v}: Drive tidak bisa dicek")
+                elif v not in vd and e.get("qa") is True:
+                    laporan.append(f"   🎬 {v} belum di Drive, sudah lolos QA → render final otomatis sekarang")
                 elif v not in vd:
-                    laporan.append(f"   ⚠️ 🎬 {v} belum di Drive → bmt final {v} (email tetap terkirim, video 'menyusul')")
+                    laporan.append(f"   ⚠️ 🎬 {v} belum di Drive dan belum qa = true → QA draf lalu bmt final {v}"
+                                   " (email tetap terkirim, video 'menyusul')")
     kurang = [e for e in jadwal() if hari_ini() < e["tanggal"] <= hari_ini() + dt.timedelta(days=10)
               and not sumber_tex(e["kode"])]
     for e in kurang:
@@ -271,6 +277,22 @@ def cmd_siapkan(a) -> int:
         return 0  # tidak ada kiriman besok dan semua siap: diam
     print("\n".join(laporan))
     return 0 if ok else 1
+
+
+def cmd_perlu_final(a) -> int:
+    """Satu nama per baris: video kiriman besok yang sudah lolos QA (qa = true) tapi belum ada di Drive."""
+    besok = hari_ini() + dt.timedelta(days=1)
+    calon = [v for e in jadwal() if e["tanggal"] == besok and e.get("qa") is True for v in e.get("video", [])]
+    if not calon:
+        return 0
+    vd = video_drive()
+    if vd is None:
+        print("Drive tidak bisa dicek", file=sys.stderr)
+        return 1
+    for v in calon:
+        if v not in vd and (AKAR / "video" / v / f"{v}.py").is_file():
+            print(v)
+    return 0
 
 
 def cmd_kirim(a) -> int:
@@ -318,6 +340,7 @@ def main() -> int:
     r = sp.add_parser("rencana")
     r.add_argument("--hari", type=int, default=21)
     sp.add_parser("siapkan")
+    sp.add_parser("perlu-final")
     k = sp.add_parser("kirim")
     k.add_argument("--kode")
     k.add_argument("--uji", action="store_true")
@@ -325,7 +348,8 @@ def main() -> int:
     a = p.parse_args()
     if getattr(a, "kode", None) and not re.fullmatch(r"[A-Za-z0-9-]{2,40}", a.kode):
         raise SystemExit("DITOLAK: kode tidak sah")
-    return {"rencana": cmd_rencana, "siapkan": cmd_siapkan, "kirim": cmd_kirim}[a.cmd](a)
+    return {"rencana": cmd_rencana, "siapkan": cmd_siapkan, "perlu-final": cmd_perlu_final,
+            "kirim": cmd_kirim}[a.cmd](a)
 
 
 if __name__ == "__main__":
