@@ -102,4 +102,5 @@ kode = "Mg05-M1"
 tanggal = 2027-02-25
 kode = "Mg05-M2"
 
-# Mg 6 (1–4 Mar 2027): minggu cadangan + checkpoint AL/K, tanpa kiriman materi baru (batch T08 menentukan isinya).
+# Mg 6 (1 & 4 Mar 2027) diisi materi OPT (isi "Mg 7" di tabel F1 KURIKULUM-V2), karena Idulfitri ±Mg 7 ditukar dengan cadangan:
+# Mg 7 (8–14 Mar) = cadangan + checkpoint AL/K. Modul memanggil materi OPT ini "Mg 6". Ditambahkan batch T08.

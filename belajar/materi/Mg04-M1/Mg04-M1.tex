@@ -4,7 +4,7 @@
 \jenis{Materi 1 — teori}
 \jadwal{Senin, 15 Februari 2027 (Fondasi I, Minggu 4)}
 \estimasi{$\pm$5 jam: modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
-\dipakaidi{Mg 4-M2 (dua pasar saling memengaruhi), Mg 5 (Hessian, kurva level elips), Mg 7 (laju belajar GD dan eigen Hessian), Mg 9 (elips kovarians), Mg 14 (akar polinomial AR), Mg 19 (stabilitas VAR), F2 (potret fase PD)}
+\dipakaidi{Mg 4-M2 (dua pasar saling memengaruhi), Mg 5 (Hessian, kurva level elips), Mg 6 (laju belajar GD dan eigen Hessian), Mg 9 (elips kovarians), Mg 14 (akar polinomial AR), Mg 19 (stabilitas VAR), F2 (potret fase PD)}
 
 \begin{document}
 \sampul
@@ -157,7 +157,7 @@ Matriks simetris $A$ \textbf{definit positif} (DP) bila $\mathbf x^{\mathsf T}A\
 $f(\mathbf x)=\mathbf x^{\mathsf T}A\mathbf x$ untuk $A$ DP adalah ``mangkuk'' dengan dasar di $\mathbf 0$. Kurva level $f=1$ adalah elips dengan sumbu searah vektor eigen dan setengah-panjang sumbu $1/\sqrt{\lambda_i}$: arah eigen besar = mangkuk curam = elips pendek. Untuk $S$ di atas, sumbu pendek searah $(2,1)$ (panjang $1/\sqrt6$), sumbu panjang searah $(1,-2)$ (panjang $1$).
 \begin{itemize}
   \item Mg 5: Hessian DP $\Rightarrow$ titik stasioner adalah minimum. Fungsi rugi kuadrat terkecil punya Hessian $2A^{\mathsf T}A$, DP bila kolom bebas linear.
-  \item Mg 7: laju belajar gradient descent dibatasi nilai eigen \emph{terbesar} Hessian; elips yang sangat lonjong (rasio eigen besar) membuat GD berzig-zag.
+  \item Mg 6: laju belajar gradient descent dibatasi nilai eigen \emph{terbesar} Hessian; elips yang sangat lonjong (rasio eigen besar) membuat GD berzig-zag.
   \item Mg 9: matriks kovarians selalu SDP, dan kurva level kepadatan normal adalah elips dengan sumbu = vektor eigen $\Sigma$.
 \end{itemize}
 \end{baca}

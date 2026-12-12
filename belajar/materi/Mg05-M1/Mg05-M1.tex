@@ -4,7 +4,7 @@
 \jenis{Materi 1 — teori}
 \jadwal{Senin, 22 Februari 2027 (Fondasi I, Minggu 5)}
 \estimasi{$\pm$5 jam: modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
-\dipakaidi{Mg 5-M2 (persamaan normal lewat gradien), Mg 7 (titik stasioner, gradient descent, Newton), Mg 10 (MLE: gradien log-likelihood), Mg 32 (backprop = aturan rantai), J2 (PINN: turunan terhadap masukan)}
+\dipakaidi{Mg 5-M2 (persamaan normal lewat gradien), Mg 6 (titik stasioner, gradient descent, Newton), Mg 10 (MLE: gradien log-likelihood), Mg 32 (backprop = aturan rantai), J2 (PINN: turunan terhadap masukan)}
 
 \begin{document}
 \sampul
@@ -27,7 +27,7 @@
 \section{Kenapa banyak variabel}
 
 \begin{baca}[Rugi sebagai permukaan]
-Di Mg 3 garis tren $c+mt$ dipilih dengan meminimumkan jumlah kuadrat galat $L(c,m)=\sum_i(y_i-c-mt_i)^2$. Ini fungsi \emph{dua} variabel: sebuah permukaan di atas bidang $(c,m)$, dan garis terbaik adalah dasar lembahnya. Di P2 kita mencari minimum fungsi satu variabel dengan $f'=0$. Minggu ini menyiapkan alat yang sama untuk banyak variabel: gradien ($\nabla L=\mathbf 0$) dan Hessian (lembah atau puncak). Di Mg 7 gradien yang sama dipakai untuk \emph{berjalan} menuruni lembah (gradient descent), dan di Mg 32 untuk melatih jaringan saraf.
+Di Mg 3 garis tren $c+mt$ dipilih dengan meminimumkan jumlah kuadrat galat $L(c,m)=\sum_i(y_i-c-mt_i)^2$. Ini fungsi \emph{dua} variabel: sebuah permukaan di atas bidang $(c,m)$, dan garis terbaik adalah dasar lembahnya. Di P2 kita mencari minimum fungsi satu variabel dengan $f'=0$. Minggu ini menyiapkan alat yang sama untuk banyak variabel: gradien ($\nabla L=\mathbf 0$) dan Hessian (lembah atau puncak). Di Mg 6 gradien yang sama dipakai untuk \emph{berjalan} menuruni lembah (gradient descent), dan di Mg 32 untuk melatih jaringan saraf.
 \end{baca}
 
 % =====================================================================
@@ -135,7 +135,7 @@ Untuk (i) kita terima versi satu-variabel yang diperluas (bukti formal di buku K
 \[
 f(\mathbf x+\mathbf h)=f(\mathbf x)+\nabla f(\mathbf x)^{\mathsf T}\mathbf h+\tfrac12\mathbf h^{\mathsf T}H_f(\mathbf x)\mathbf h+o(\lVert\mathbf h\rVert^2).
 \]
-Akibat: bila $\nabla f(\mathbf x^*)=\mathbf 0$ dan $H_f(\mathbf x^*)$ definit positif, $\mathbf x^*$ minimum lokal (Mg 7 merinci).
+Akibat: bila $\nabla f(\mathbf x^*)=\mathbf 0$ dan $H_f(\mathbf x^*)$ definit positif, $\mathbf x^*$ minimum lokal (Mg 6 merinci).
 \end{catat}
 \begin{bukti}[terapkan Taylor satu variabel pada $g(t)=f(\mathbf x+t\mathbf h)$ di $t=1$]
 $g'(t)=\nabla f(\mathbf x+t\mathbf h)\cdot\mathbf h=\sum_ih_if_{x_i}$, $g''(t)=\sum_i\sum_jh_ih_jf_{x_ix_j}=\mathbf h^{\mathsf T}H_f\mathbf h$ (aturan rantai sekali lagi pada tiap $f_{x_i}$). Taylor P3-M1: $g(1)\approx g(0)+g'(0)+\frac12g''(0)$. Sisa yang tepat ($o(\lVert\mathbf h\rVert^2)$) kita terima.
@@ -173,7 +173,7 @@ $\frac12\mathbf x^{\mathsf T}A\mathbf x-\mathbf x^{*\mathsf T}A\mathbf x+\frac12
 \begin{baca}[Contoh dan arti]
 $A=\begin{pmatrix}2&1\\1&4\end{pmatrix}$, $\mathbf b=(3,5)$: $\mathbf x^*=A^{-1}\mathbf b=\frac17\begin{pmatrix}4&-1\\-1&2\end{pmatrix}\binom35=(1,1)$. Kurva level $q$ adalah elips yang berpusat di $(1,1)$, sama bentuknya dengan kurva level $f$ di Bagian 3.
 
-Rumus ini adalah ``kotak perkakas'' minggu-minggu berikutnya. Setiap fungsi rugi kuadrat (kuadrat terkecil, Mg 5-M2; log-likelihood normal, Mg 10; regresi ridge, Mg 31) berbentuk $q$, sehingga minimumnya adalah solusi SPL $A\mathbf x=\mathbf b$, dan kelonjongan elips (rasio eigen $A$) menentukan sulit-mudahnya gradient descent (Mg 7).
+Rumus ini adalah ``kotak perkakas'' minggu-minggu berikutnya. Setiap fungsi rugi kuadrat (kuadrat terkecil, Mg 5-M2; log-likelihood normal, Mg 10; regresi ridge, Mg 31) berbentuk $q$, sehingga minimumnya adalah solusi SPL $A\mathbf x=\mathbf b$, dan kelonjongan elips (rasio eigen $A$) menentukan sulit-mudahnya gradient descent (Mg 6).
 \end{baca}
 
 \begin{kerjakan}
