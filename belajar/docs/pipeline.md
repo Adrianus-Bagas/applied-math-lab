@@ -97,9 +97,13 @@ sudo -u bmt -H nano /home/bmt/belajar-matematika-terapan/.env
 #    SMTP_PASS=xxxx xxxx xxxx xxxx
 #    EMAIL_KE=alamat@gmail.com          # opsional, bawaan = SMTP_USER
 
-# 2. rclone untuk bmt: salin remote "gdrive" milik mui (scope drive.file; Drive & token sama)
-sudo -u mui -H rclone config file                     # lihat lokasinya, biasanya /home/mui/.config/rclone/rclone.conf
-sudo install -D -o bmt -g bmt -m 600 /home/mui/.config/rclone/rclone.conf /home/bmt/.config/rclone/rclone.conf
+# 2. rclone untuk bmt: remote "gdrive" SENDIRI untuk akun Google BMT (berbeda dengan akun mui; jangan salin
+#    rclone.conf mui — Drive-nya akan ikut akun mui). Folder harus milik bmt (bukan `install -D` sebagai root).
+sudo -u bmt -H mkdir -p /home/bmt/.config/rclone
+#    Di laptop, terminal lain (biarkan terbuka): ssh -L 53682:127.0.0.1:53682 lab-vps
+sudo -u bmt -H rclone config
+#    n → nama gdrive → storage drive → client_id/secret kosong → scope drive.file → service_account kosong
+#    → advanced n → web browser y → buka URL 127.0.0.1:53682 di browser laptop, login akun BMT → shared drive n → y → q
 sudo -u bmt -H rclone mkdir gdrive:BMT/video && sudo -u bmt -H rclone mkdir gdrive:BMT/pdf
 sudo -u bmt -H rclone lsd gdrive:BMT                  # harus menampilkan pdf dan video
 
