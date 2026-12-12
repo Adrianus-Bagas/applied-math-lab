@@ -1,0 +1,269 @@
+\documentclass{bmt}
+\kode{Mg04-M1}
+\judulmateri{Nilai dan vektor eigen, diagonalisasi, matriks simetris, definit positif}
+\jenis{Materi 1 — teori}
+\jadwal{Senin, 15 Februari 2027 (Fondasi I, Minggu 4)}
+\estimasi{$\pm$5 jam: modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
+\dipakaidi{Mg 4-M2 (dua pasar saling memengaruhi), Mg 5 (Hessian, kurva level elips), Mg 7 (laju belajar GD dan eigen Hessian), Mg 9 (elips kovarians), Mg 14 (akar polinomial AR), Mg 19 (stabilitas VAR), F2 (potret fase PD)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Mg 2-M1: determinan, Teorema 5.2 ($\det=0\iff$ ada $\mathbf x\ne\mathbf 0$ dengan $A\mathbf x=\mathbf 0$), invers $2\times2$.
+  \item Mg 3-M1: bebas linear, basis; $A^{\mathsf T}A$ dan $\lVert A\mathbf y\rVert^2$.
+  \item P2-M1: akar polinomial kuadrat, bilangan kompleks, modulus $\abs{a+bi}=\sqrt{a^2+b^2}$; contoh $y_t=y_{t-1}-0{,}5y_{t-2}$.
+\end{prasyarat}
+
+\begin{target}
+  \item Menghitung nilai dan vektor eigen matriks $2\times2$ (dan $3\times3$ segitiga) lewat polinomial karakteristik; memakai $\operatorname{tr}A=\sum\lambda$, $\det A=\prod\lambda$.
+  \item Mendiagonalkan $A=PDP^{-1}$ dan menghitung $A^t$; membuktikan bahwa nilai eigen berbeda memberi vektor eigen bebas linear.
+  \item Membuktikan bahwa vektor eigen matriks simetris untuk nilai eigen berbeda saling ortogonal, dan menyatakan teorema spektral.
+  \item Menguji definit positif (lewat eigen dan lewat uji $2\times2$) dan membuktikan $A^{\mathsf T}A$ semidefinit positif.
+\end{target}
+
+% =====================================================================
+\section{Arah yang tidak berputar}
+
+\begin{baca}[Kenapa eigen]
+Di Mg 4-M2 harga dua pasar berubah menurut $\mathbf x_{t+1}=A\mathbf x_t$, jadi $\mathbf x_t=A^t\mathbf x_0$. Menghitung $A^{50}$ dengan perkalian berulang melelahkan dan tidak menjelaskan apa-apa. Tetapi ada arah istimewa: bila $A\mathbf v=\lambda\mathbf v$, maka $A^t\mathbf v=\lambda^t\mathbf v$. Pada arah itu matriks hanya \emph{meregangkan} (atau membalik) tanpa memutar, dan perilaku jangka panjang terbaca dari $\abs\lambda$: membesar bila $>1$, mengecil bila $<1$. Video Mg 4 memperlihatkan ini: semua vektor berputar ketika dikalikan $A$, kecuali yang searah vektor eigen.
+\end{baca}
+
+% =====================================================================
+\section{Definisi dan cara menghitung}
+
+\begin{catat}[Definisi — nilai dan vektor eigen]
+Untuk $A\in\R^{n\times n}$, bilangan $\lambda$ (real atau kompleks) adalah \textbf{nilai eigen} dengan \textbf{vektor eigen} $\mathbf v\ne\mathbf 0$ bila $A\mathbf v=\lambda\mathbf v$.
+\[
+\lambda\ \text{nilai eigen}\iff(A-\lambda I)\mathbf v=\mathbf 0\ \text{punya solusi }\mathbf v\ne\mathbf 0\iff\det(A-\lambda I)=0 .
+\]
+$p(\lambda)=\det(A-\lambda I)$ adalah \textbf{polinomial karakteristik} (derajat $n$). Untuk $2\times2$:
+\[
+\det\begin{pmatrix}a-\lambda&b\\c&d-\lambda\end{pmatrix}=\lambda^2-(a+d)\lambda+(ad-bc)=\lambda^2-(\operatorname{tr}A)\lambda+\det A .
+\]
+Akibatnya $\lambda_1+\lambda_2=\operatorname{tr}A$ dan $\lambda_1\lambda_2=\det A$ (Vieta, P2-M1). Berlaku umum: $\sum\lambda_i=\operatorname{tr}A$, $\prod\lambda_i=\det A$.\\
+Matriks segitiga: nilai eigen = entri diagonal.
+\end{catat}
+
+\begin{baca}[Contoh]
+$A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$: $\operatorname{tr}=7$, $\det=10$, $\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2)$.
+\begin{itemize}
+  \item $\lambda=5$: $A-5I=\begin{pmatrix}-1&1\\2&-2\end{pmatrix}$, baris kedua kelipatan baris pertama; $-v_1+v_2=0$, $\mathbf v_1=(1,1)$.
+  \item $\lambda=2$: $A-2I=\begin{pmatrix}2&1\\2&1\end{pmatrix}$; $2v_1+v_2=0$, $\mathbf v_2=(1,-2)$.
+\end{itemize}
+Cek: $A(1,1)^{\mathsf T}=(5,5)$, $A(1,-2)^{\mathsf T}=(2,-4)$. Vektor eigen hanya tentu \emph{arahnya}: setiap kelipatan tak nol juga vektor eigen.
+
+Matriks $A-\lambda I$ \emph{harus} singular untuk $\lambda$ yang benar. Bila eliminasi memberi pivot penuh, ada salah hitung $\lambda$: cek berguna saat menghitung tangan.
+\end{baca}
+
+\begin{kerjakan}
+Hitung nilai dan vektor eigen dari (a) $\begin{pmatrix}1&2\\3&2\end{pmatrix}$, (b) $\begin{pmatrix}2&0&0\\1&3&0\\4&5&1\end{pmatrix}$ (cukup nilai eigen dan satu vektor eigen untuk $\lambda=1$). Cek jumlah dan hasil kali nilai eigen terhadap trace dan determinan.
+\end{kerjakan}
+
+% =====================================================================
+\section{Diagonalisasi dan pangkat matriks}
+
+\begin{catat}[Teorema 3.1 — diagonalisasi]
+Bila $A\in\R^{n\times n}$ punya $n$ vektor eigen bebas linear $\mathbf v_1,\dots,\mathbf v_n$ dengan nilai eigen $\lambda_1,\dots,\lambda_n$, dan $P=[\mathbf v_1\ \cdots\ \mathbf v_n]$, $D=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$, maka
+\[
+AP=PD,\qquad A=PDP^{-1},\qquad A^t=PD^tP^{-1}\ \ (t=1,2,\dots).
+\]
+Setara: setiap $\mathbf x_0=c_1\mathbf v_1+\dots+c_n\mathbf v_n$ (dengan $\mathbf c=P^{-1}\mathbf x_0$) memenuhi $A^t\mathbf x_0=c_1\lambda_1^t\mathbf v_1+\dots+c_n\lambda_n^t\mathbf v_n$.
+\end{catat}
+\begin{bukti}[kolom per kolom, lalu induksi; $P^{-1}P=I$ menghapus di tengah]
+Kolom ke-$j$ dari $AP$ adalah $A\mathbf v_j=\lambda_j\mathbf v_j$, kolom ke-$j$ dari $PD$ (Mg 1-M1, kombinasi kolom). $P$ invertibel karena kolomnya bebas linear, jadi $A=PDP^{-1}$.
+Induksi: $A^{t+1}=A^tA=PD^tP^{-1}PDP^{-1}=PD^{t+1}P^{-1}$.
+Bentuk kedua: $A^t\mathbf x_0=\sum_jc_jA^t\mathbf v_j=\sum_jc_j\lambda_j^t\mathbf v_j$.
+\end{bukti}
+
+\begin{catat}[Teorema 3.2 — nilai eigen berbeda $\Rightarrow$ vektor eigen bebas linear]
+Bila $\lambda_1\ne\lambda_2$ dengan vektor eigen $\mathbf v_1,\mathbf v_2$, maka $\mathbf v_1,\mathbf v_2$ bebas linear. (Berlaku untuk $k$ nilai eigen berbeda; buktinya induksi dengan ide yang sama.) Akibat: matriks $n\times n$ dengan $n$ nilai eigen berbeda selalu dapat didiagonalkan.
+\end{catat}
+\begin{bukti}[kalikan kombinasi nol dengan $A$ dan dengan $\lambda_2$, lalu kurangkan]
+Misalkan $c_1\mathbf v_1+c_2\mathbf v_2=\mathbf 0$. Kalikan dengan $A$: $c_1\lambda_1\mathbf v_1+c_2\lambda_2\mathbf v_2=\mathbf 0$. Kalikan persamaan awal dengan $\lambda_2$ dan kurangkan: $c_1(\lambda_1-\lambda_2)\mathbf v_1=\mathbf 0$. Karena $\lambda_1\ne\lambda_2$ dan $\mathbf v_1\ne\mathbf 0$, $c_1=0$; lalu $c_2\mathbf v_2=\mathbf 0$ memberi $c_2=0$.
+\end{bukti}
+
+\begin{baca}[Contoh: $A^3$ tanpa perkalian berulang]
+$P=\begin{pmatrix}1&1\\1&-2\end{pmatrix}$, $P^{-1}=\frac13\begin{pmatrix}2&1\\1&-1\end{pmatrix}$, $D^3=\operatorname{diag}(125,8)$:
+\[
+A^3=PD^3P^{-1}=\begin{pmatrix}125&8\\125&-16\end{pmatrix}\frac13\begin{pmatrix}2&1\\1&-1\end{pmatrix}=\begin{pmatrix}86&39\\78&47\end{pmatrix}.
+\]
+Untuk $t$ besar, $5^t$ mendominasi: $A^t\mathbf x_0\approx c_1 5^t(1,1)$ untuk hampir setiap $\mathbf x_0$ (yang $c_1\ne0$). Arah eigen dengan $\abs\lambda$ terbesar ``menang''.
+
+\textbf{Tidak semua matriks dapat didiagonalkan.} $J=\begin{pmatrix}1&1\\0&1\end{pmatrix}$: $\lambda=1$ ganda, tetapi $(J-I)\mathbf v=\mathbf 0$ hanya memberi arah $(1,0)$. Satu arah eigen untuk ruang berdimensi dua; $J^t=\begin{pmatrix}1&t\\0&1\end{pmatrix}$ tumbuh linear walaupun $\abs\lambda=1$.
+\end{baca}
+
+\begin{kerjakan}
+Diagonalkan $\begin{pmatrix}1&2\\3&2\end{pmatrix}$ (KERJAKAN 1a) dan hitung $A^4\mathbf x_0$ untuk $\mathbf x_0=(3,2)$ dengan menguraikan $\mathbf x_0$ dalam basis eigen.
+\end{kerjakan}
+
+% =====================================================================
+\section{Nilai eigen kompleks: berputar sambil menyusut}
+
+\begin{baca}[Matriks rotasi dan matriks pendamping]
+$R=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ memutar $90^\circ$: tak ada arah real yang tetap. $\lambda^2+1=0$, $\lambda=\pm i$, $\abs\lambda=1$: berputar tanpa membesar atau mengecil.
+
+Contoh P2-M1, $y_t=y_{t-1}-0{,}5y_{t-2}$, ditulis sebagai sistem dengan $\mathbf x_t=(y_t,y_{t-1})$:
+\[
+\mathbf x_{t}=\underbrace{\begin{pmatrix}1&-0{,}5\\1&0\end{pmatrix}}_{C}\mathbf x_{t-1},\qquad
+\det(C-\lambda I)=\lambda^2-\lambda+0{,}5 .
+\]
+Ini persis polinomial P2-M1, dengan akar $\frac12\pm\frac12i$ dan $\abs\lambda=\frac1{\sqrt2}\approx0{,}707$. Nilai eigen kompleks dengan $\abs\lambda<1$: lintasan berputar sambil menyusut, deret harga \emph{berayun mereda}. $C$ disebut \textbf{matriks pendamping} (companion); di Mg 14 dan Mg 19 syarat stasioner AR dan VAR dibaca dari eigen matriks seperti ini.
+\end{baca}
+
+\begin{catat}[Aturan kestabilan $\mathbf x_{t+1}=A\mathbf x_t$]
+Bila $A$ dapat didiagonalkan (real atau kompleks): $\mathbf x_t\to\mathbf 0$ untuk setiap $\mathbf x_0$ $\iff$ semua $\abs{\lambda_i}<1$. Nilai eigen terbesar dalam modulus, $\rho(A)=\max\abs{\lambda_i}$ (\textbf{jari-jari spektral}), menentukan laju: $\lVert\mathbf x_t\rVert$ kira-kira sebanding $\rho^t$. Eigen kompleks menambah ayunan; eigen negatif membuat tanda berganti tiap langkah.
+\end{catat}
+
+% =====================================================================
+\section{Matriks simetris}
+
+\begin{catat}[Teorema 5.1 — sifat matriks simetris $A=A^{\mathsf T}$]
+\begin{enumerate}[label=(\roman*)]
+  \item Semua nilai eigen real.
+  \item Vektor eigen untuk nilai eigen berbeda saling ortogonal.
+  \item (\textbf{Teorema spektral}) Ada matriks ortogonal $Q$ ($Q^{\mathsf T}Q=I$, kolomnya vektor eigen satuan yang saling tegak lurus) sehingga $A=Q\Lambda Q^{\mathsf T}=\sum_i\lambda_i\mathbf q_i\mathbf q_i^{\mathsf T}$.
+\end{enumerate}
+\end{catat}
+\begin{bukti}[(ii): hitung $\mathbf v_1^{\mathsf T}A\mathbf v_2$ dengan dua cara]
+$\lambda_1\,\mathbf v_1\cdot\mathbf v_2=(A\mathbf v_1)^{\mathsf T}\mathbf v_2=\mathbf v_1^{\mathsf T}A^{\mathsf T}\mathbf v_2=\mathbf v_1^{\mathsf T}A\mathbf v_2=\lambda_2\,\mathbf v_1\cdot\mathbf v_2$. Jadi $(\lambda_1-\lambda_2)\,\mathbf v_1\cdot\mathbf v_2=0$, dan $\lambda_1\ne\lambda_2$ memaksa $\mathbf v_1\cdot\mathbf v_2=0$.
+(i) dan (iii) diterima tanpa bukti di sini (bukti (i) memakai konjugat kompleks; (iii) induksi pada $n$). Untuk $2\times2$, (i) bisa dicek langsung: diskriminan $(a+d)^2-4(ad-b^2)=(a-d)^2+4b^2\ge0$.
+\end{bukti}
+
+\begin{baca}[Contoh]
+$S=\begin{pmatrix}5&2\\2&2\end{pmatrix}$: $\lambda^2-7\lambda+6=0$, $\lambda=6$ dan $1$. Vektor eigen $(2,1)$ dan $(1,-2)$, dan memang $(2,1)\cdot(1,-2)=0$. Dengan vektor satuan $\mathbf q_1=\frac1{\sqrt5}(2,1)$, $\mathbf q_2=\frac1{\sqrt5}(1,-2)$:
+$S=6\,\mathbf q_1\mathbf q_1^{\mathsf T}+1\,\mathbf q_2\mathbf q_2^{\mathsf T}$. Matriks simetris adalah jumlah proyeksi ke arah-arah tegak lurus (Mg 3-M1), masing-masing diberi bobot nilai eigen.
+\end{baca}
+
+% =====================================================================
+\section{Definit positif}
+
+\begin{catat}[Definisi dan Teorema 6.1]
+Matriks simetris $A$ \textbf{definit positif} (DP) bila $\mathbf x^{\mathsf T}A\mathbf x>0$ untuk semua $\mathbf x\ne\mathbf 0$; \textbf{semidefinit positif} (SDP) bila $\ge0$.
+\begin{enumerate}[label=(\roman*)]
+  \item $A$ DP $\iff$ semua nilai eigen $>0$ (SDP $\iff$ semua $\ge0$).
+  \item Uji $2\times2$: $\begin{pmatrix}a&b\\b&c\end{pmatrix}$ DP $\iff a>0$ dan $ac-b^2>0$.
+  \item Untuk sembarang $A\in\R^{m\times n}$: $A^{\mathsf T}A$ SDP, dan DP $\iff$ kolom $A$ bebas linear.
+\end{enumerate}
+\end{catat}
+\begin{bukti}[(i) ganti koordinat ke basis eigen; (ii) lengkapkan kuadrat; (iii) $\mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x=\lVert A\mathbf x\rVert^2$]
+(i) Dengan $A=Q\Lambda Q^{\mathsf T}$ dan $\mathbf y=Q^{\mathsf T}\mathbf x$ (bijektif, $\mathbf y=\mathbf 0\iff\mathbf x=\mathbf 0$): $\mathbf x^{\mathsf T}A\mathbf x=\mathbf y^{\mathsf T}\Lambda\mathbf y=\sum_i\lambda_iy_i^2$. Ini $>0$ untuk semua $\mathbf y\ne\mathbf 0$ $\iff$ semua $\lambda_i>0$ (ambil $\mathbf y=\mathbf e_i$ untuk arah $\Rightarrow$).\\
+(ii) $ax^2+2bxy+cy^2=a\bigl(x+\frac bay\bigr)^2+\frac{ac-b^2}a\,y^2$ untuk $a\ne0$. Positif untuk semua $(x,y)\ne\mathbf 0$ $\iff a>0$ dan $ac-b^2>0$ (bila $a\le0$, ambil $(x,y)=(1,0)$).\\
+(iii) $\mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x=\lVert A\mathbf x\rVert^2\ge0$, nol hanya bila $A\mathbf x=\mathbf 0$; bila kolom bebas linear, itu hanya $\mathbf x=\mathbf 0$ (Mg 3-M1 Teorema 4.2).
+\end{bukti}
+
+\begin{baca}[Makna geometri: mangkuk dan elips]
+$f(\mathbf x)=\mathbf x^{\mathsf T}A\mathbf x$ untuk $A$ DP adalah ``mangkuk'' dengan dasar di $\mathbf 0$. Kurva level $f=1$ adalah elips dengan sumbu searah vektor eigen dan setengah-panjang sumbu $1/\sqrt{\lambda_i}$: arah eigen besar = mangkuk curam = elips pendek. Untuk $S$ di atas, sumbu pendek searah $(2,1)$ (panjang $1/\sqrt6$), sumbu panjang searah $(1,-2)$ (panjang $1$).
+\begin{itemize}
+  \item Mg 5: Hessian DP $\Rightarrow$ titik stasioner adalah minimum. Fungsi rugi kuadrat terkecil punya Hessian $2A^{\mathsf T}A$, DP bila kolom bebas linear.
+  \item Mg 7: laju belajar gradient descent dibatasi nilai eigen \emph{terbesar} Hessian; elips yang sangat lonjong (rasio eigen besar) membuat GD berzig-zag.
+  \item Mg 9: matriks kovarians selalu SDP, dan kurva level kepadatan normal adalah elips dengan sumbu = vektor eigen $\Sigma$.
+\end{itemize}
+\end{baca}
+
+\begin{kerjakan}
+(a) Mana yang DP: $\begin{pmatrix}2&1\\1&2\end{pmatrix}$, $\begin{pmatrix}1&2\\2&1\end{pmatrix}$, $\begin{pmatrix}3&6\\6&14\end{pmatrix}$? Pakai uji $2\times2$, lalu cek dengan nilai eigen untuk dua yang pertama.\\
+(b) Untuk $\begin{pmatrix}1&2\\2&1\end{pmatrix}$, cari $\mathbf x$ dengan $\mathbf x^{\mathsf T}A\mathbf x<0$.
+\end{kerjakan}
+
+% =====================================================================
+\begin{ringkasan}
+  \item $A\mathbf v=\lambda\mathbf v$, $\mathbf v\ne\mathbf 0$ $\iff\det(A-\lambda I)=0$. $2\times2$: $\lambda^2-\operatorname{tr}A\,\lambda+\det A=0$; $\sum\lambda=\operatorname{tr}$, $\prod\lambda=\det$. Segitiga: diagonal.
+  \item $A=PDP^{-1}$, $A^t=PD^tP^{-1}$; $A^t\mathbf x_0=\sum c_j\lambda_j^t\mathbf v_j$, $\mathbf c=P^{-1}\mathbf x_0$. Contoh $\begin{pmatrix}4&1\\2&3\end{pmatrix}$: $5,(1,1)$ dan $2,(1,-2)$.
+  \item Teorema 3.2: $\lambda$ berbeda $\Rightarrow$ vektor eigen bebas linear (kalikan $A$ dan $\lambda_2$, kurangkan). Tak semua dapat didiagonalkan ($\begin{pmatrix}1&1\\0&1\end{pmatrix}$).
+  \item Kompleks: $\abs\lambda<1$ berputar menyusut. Pendamping $\begin{pmatrix}1&-0{,}5\\1&0\end{pmatrix}$: $\frac12\pm\frac12i$. Stabil $\iff\rho(A)<1$.
+  \item Simetris: eigen real, vektor eigen ortogonal (bukti $\mathbf v_1^{\mathsf T}A\mathbf v_2$), $A=Q\Lambda Q^{\mathsf T}=\sum\lambda_i\mathbf q_i\mathbf q_i^{\mathsf T}$.
+  \item DP $\iff$ eigen $>0$ $\iff$ ($2\times2$) $a>0$, $ac-b^2>0$. $A^{\mathsf T}A$ SDP; DP $\iff$ kolom bebas linear. Kurva level = elips, sumbu = vektor eigen, panjang $1/\sqrt\lambda$.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{10}\label{soal:1}
+Hitung nilai dan vektor eigen $\begin{pmatrix}3&1\\1&3\end{pmatrix}$. Tulis dekomposisi spektral $Q\Lambda Q^{\mathsf T}$ dan cek dengan mengalikan.
+\end{soal}
+
+\begin{soal}{1}{10}\label{soal:2}
+Untuk $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$ dan $\mathbf x_0=(2,-1)$, uraikan $\mathbf x_0=c_1(1,1)+c_2(1,-2)$ dan hitung $A^2\mathbf x_0$ dua cara (rumus eigen dan perkalian langsung).
+\end{soal}
+
+\begin{soal}{2}{8}\label{soal:3}
+Tanpa menghitung vektor eigen: (a) nilai eigen $A$ adalah $2$ dan $-3$; berapa nilai eigen $A^2$, $A^{-1}$, $A+5I$? (b) Matriks $2\times2$ dengan $\operatorname{tr}=1$ dan $\det=-6$: apa nilai eigennya? Apakah $\mathbf x_{t+1}=A\mathbf x_t$ stabil?
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:4}
+Untuk $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$ ($b\ne0$), tunjukkan bahwa nilai eigennya $a\pm bi$, dan bahwa matriks ini sama dengan $r$ kali matriks rotasi sudut $\theta$ dengan $r=\sqrt{a^2+b^2}$. Apa yang terjadi pada $\mathbf x_t$ untuk $a=b=\frac12$?
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:5}
+Buktikan: bila $A\mathbf v=\lambda\mathbf v$ dan $A$ invertibel, maka $\lambda\ne0$ dan $A^{-1}\mathbf v=\lambda^{-1}\mathbf v$. Buktikan juga bahwa $A$ dan $A^{\mathsf T}$ punya nilai eigen yang sama (petunjuk: $\det M^{\mathsf T}=\det M$).
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:6}
+Buktikan bahwa matriks kovarians sampel $S=\frac1{n-1}CC^{\mathsf T}$ (Mg 1-M2) semidefinit positif, sehingga semua nilai eigennya $\ge0$. Kapan tidak definit positif? Beri contoh dari data kasus Mg 1-M2 (petunjuk: Surabaya dan Kediri).
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:7}
+Matriks proyeksi $P$ ($P^2=P$) hanya punya nilai eigen $0$ dan $1$. Buktikan, lalu cek dengan $P=\frac1{10}\begin{pmatrix}9&3\\3&1\end{pmatrix}$ (proyeksi ke arah $(3,1)$). Vektor eigen mana untuk $\lambda=1$ dan $\lambda=0$?
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Kurva level $f(x,y)=5x^2+4xy+2y^2=6$ (matriks $S$ di Bagian 5). Tentukan arah dan setengah-panjang kedua sumbu elips. Bila $f$ adalah ``biaya kesalahan'' menaksir dua harga (cabai di arah $x$, bawang di arah $y$, ilustrasi), kesalahan arah mana yang paling mahal? Jelaskan dalam 2--3 kalimat.
+\end{soal}
+
+\begin{soal}{4}{12}\label{soal:9}
+Model pangsa pasar beras dua merek di sebuah kota: tiap bulan $90\%$ pembeli merek A tetap, $10\%$ pindah ke B; $80\%$ pembeli B tetap, $20\%$ pindah ke A. Dengan $\mathbf x_t=$ (pangsa A, pangsa B): $\mathbf x_{t+1}=M\mathbf x_t$, $M=\begin{pmatrix}0{,}9&0{,}2\\0{,}1&0{,}8\end{pmatrix}$.
+(a) Hitung nilai dan vektor eigen $M$.
+(b) Mulai $\mathbf x_0=(0{,}5;\,0{,}5)$, tulis $\mathbf x_t$ dengan rumus eigen. Ke mana pangsa pasar menuju, dan seberapa cepat?
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+(a) $\lambda^2-3\lambda-4=(\lambda-4)(\lambda+1)$. $\lambda=4$: $A-4I=\begin{pmatrix}-3&2\\3&-2\end{pmatrix}$, $\mathbf v=(2,3)$. $\lambda=-1$: $\begin{pmatrix}2&2\\3&3\end{pmatrix}$, $\mathbf v=(1,-1)$. Cek: $4-1=3=\operatorname{tr}$, $-4=\det$.
+(b) Segitiga bawah: $\lambda=2,3,1$; jumlah $6=\operatorname{tr}$, hasil kali $6=\det$. $\lambda=1$: $(A-I)\mathbf v=\mathbf 0$ dengan $A-I=\begin{pmatrix}1&0&0\\1&2&0\\4&5&0\end{pmatrix}$: $v_1=0$, $v_2=0$, $v_3$ bebas: $\mathbf v=(0,0,1)$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+$P=\begin{pmatrix}2&1\\3&-1\end{pmatrix}$, $D=\operatorname{diag}(4,-1)$, $P^{-1}=\frac15\begin{pmatrix}1&1\\3&-2\end{pmatrix}$.
+$\mathbf c=P^{-1}(3,2)=\frac15(5,5)=(1,1)$: $\mathbf x_0=(2,3)+(1,-1)$.
+$A^4\mathbf x_0=4^4(2,3)+(-1)^4(1,-1)=(512+1,\ 768-1)=(513,767)$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+(a) $\begin{pmatrix}2&1\\1&2\end{pmatrix}$: $2>0$, $4-1=3>0$, DP (eigen $3,1$). $\begin{pmatrix}1&2\\2&1\end{pmatrix}$: $1-4<0$, tidak (eigen $3,-1$). $\begin{pmatrix}3&6\\6&14\end{pmatrix}$: $3>0$, $42-36=6>0$, DP; ini $A^{\mathsf T}A$ tren Mg 3, kolomnya bebas linear.
+(b) Arah eigen $\lambda=-1$: $\mathbf x=(1,-1)$, $\mathbf x^{\mathsf T}A\mathbf x=1-4+1=-2<0$.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+$\lambda^2-6\lambda+8$: $\lambda=4$, $(1,1)$; $\lambda=2$, $(1,-1)$. $Q=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$, $\Lambda=\operatorname{diag}(4,2)$. $Q\Lambda Q^{\mathsf T}=\frac12\begin{pmatrix}4&2\\4&-2\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix}=\frac12\begin{pmatrix}6&2\\2&6\end{pmatrix}$. Cocok.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$c_1+c_2=2$, $c_1-2c_2=-1$: $c_2=1$, $c_1=1$. $A^2\mathbf x_0=25(1,1)+4(1,-2)=(29,17)$. Langsung: $A\mathbf x_0=(7,1)$, $A(7,1)^{\mathsf T}=(29,17)$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+(a) $A^2$: $4,9$. $A^{-1}$: $\frac12,-\frac13$. $A+5I$: $7,2$ (vektor eigen sama di ketiganya).
+(b) $\lambda^2-\lambda-6=0$: $3$ dan $-2$. $\abs\lambda>1$: tidak stabil (tumbuh $\sim3^t$).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+$\det=(a-\lambda)^2+b^2=0\iff\lambda=a\pm bi$. Dengan $a=r\cos\theta$, $b=r\sin\theta$: $r\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$. $a=b=\frac12$: $r=\frac1{\sqrt2}$, $\theta=45^\circ$; tiap langkah memutar $45^\circ$ dan menyusutkan panjang dengan faktor $0{,}707$: spiral ke titik asal.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+$\lambda=0$ berarti $A\mathbf v=\mathbf 0$ dengan $\mathbf v\ne\mathbf 0$, bertentangan dengan invertibel. Kalikan $A\mathbf v=\lambda\mathbf v$ dengan $\lambda^{-1}A^{-1}$: $\lambda^{-1}\mathbf v=A^{-1}\mathbf v$. $\det(A^{\mathsf T}-\lambda I)=\det\bigl((A-\lambda I)^{\mathsf T}\bigr)=\det(A-\lambda I)$: polinomial karakteristik sama. (Vektor eigennya bisa berbeda.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$\mathbf w^{\mathsf T}S\mathbf w=\frac1{n-1}\lVert C^{\mathsf T}\mathbf w\rVert^2\ge0$ (Mg 1-M2 Soal 5). Tidak DP bila ada $\mathbf w\ne\mathbf 0$ dengan $C^{\mathsf T}\mathbf w=\mathbf 0$, yaitu kombinasi kota yang simpangannya selalu nol. Kasus: $\mathbf c_S+\mathbf c_K=\mathbf 0$, jadi $\mathbf w=(1,0,1,0)$ memberi $\mathbf w^{\mathsf T}S\mathbf w=0$; $S$ punya nilai eigen $0$. (Juga: dengan $n=5$ hari, $C$ berukuran $4\times5$ dengan $C\mathbf 1=\mathbf 0$, sehingga rank $C\le4$.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+$P\mathbf v=\lambda\mathbf v\Rightarrow P^2\mathbf v=\lambda^2\mathbf v$, tetapi $P^2\mathbf v=P\mathbf v=\lambda\mathbf v$. Jadi $\lambda^2=\lambda$, $\lambda\in\{0,1\}$. Contoh: $\operatorname{tr}=1$, $\det=\frac{9-9}{100}=0$: eigen $1,0$. $\lambda=1$: $(3,1)$ (di ruang yang diproyeksikan). $\lambda=0$: $(1,-3)$ (tegak lurus, dibuang).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+$\mathbf x^{\mathsf T}S\mathbf x=6$ dengan $S$ eigen $6$ arah $(2,1)$ dan $1$ arah $(1,-2)$. Sepanjang $\mathbf q_1$: $6y_1^2=6\Rightarrow$ setengah-sumbu $1$. Sepanjang $\mathbf q_2$: $y_2^2=6\Rightarrow\sqrt6\approx2{,}45$. Kesalahan paling mahal searah $(2,1)$, yaitu kedua harga salah ke arah yang sama (cabai dua kali bawang): biaya naik $6\times$ per satuan kuadrat. Salah ke arah $(1,-2)$ (berlawanan) paling murah.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) $\operatorname{tr}=1{,}7$, $\det=0{,}72-0{,}02=0{,}7$: $\lambda^2-1{,}7\lambda+0{,}7=(\lambda-1)(\lambda-0{,}7)$. $\lambda=1$: $(2,1)$; $\lambda=0{,}7$: $(1,-1)$.
+(b) $(0{,}5;0{,}5)=c_1(2,1)+c_2(1,-1)$: $c_1=\frac13$, $c_2=-\frac16$. $\mathbf x_t=\frac13(2,1)-\frac16(0{,}7)^t(1,-1)$. Menuju $(\frac23,\frac13)$; selisihnya menyusut $30\%$ per bulan (separuh dalam $\ln2/\ln(1/0{,}7)\approx1{,}9$ bulan). Nilai eigen $1$ muncul karena total pangsa selalu 1 (kolom $M$ berjumlah 1): matriks Markov.
+\end{jawab}
+\end{document}

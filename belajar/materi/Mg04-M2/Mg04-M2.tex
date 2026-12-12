@@ -1,0 +1,282 @@
+\documentclass{bmt}
+\kode{Mg04-M2}
+\judulmateri{Dua pasar yang saling memengaruhi: iterasi $\mathbf x_{t+1}=A\mathbf x_t$ dan kestabilan}
+\jenis{Materi 2 — penerapan}
+\jadwal{Kamis, 18 Februari 2027 (Fondasi I, Minggu 4)}
+\estimasi{$\pm$5 jam: modul 2 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2,5 jam}
+\dipakaidi{Mg 14 (AR dan akar polinomial), Mg 19 (VAR: matriks companion, IRF, estimasi), Mg 21 (GSTAR), Mg 22 (model ruang keadaan), F2 (sistem PD linear)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Mg 4-M1: eigen $2\times2$, $A^t\mathbf x_0=\sum c_j\lambda_j^t\mathbf v_j$, eigen kompleks, aturan kestabilan $\rho(A)<1$.
+  \item Mg 2-M1: invers $2\times2$, SPL. P2-M1: contoh $y_t=y_{t-1}-0{,}5y_{t-2}$. P2-M2: waktu paruh/ganda dengan log.
+\end{prasyarat}
+
+\begin{target}
+  \item Menulis model harga dua pasar sebagai $\mathbf x_{t+1}=A\mathbf x_t+\mathbf b$, mencari keseimbangan $\mathbf x^*=(I-A)^{-1}\mathbf b$, dan beralih ke simpangan.
+  \item Mengiterasi tangan 3 langkah dan mencocokkannya dengan rumus eigen; membaca ``mode'' lambat dan cepat.
+  \item Menghitung waktu paruh guncangan dari nilai eigen dan menilai stabil/tidak stabil.
+  \item Menaksir $A$ dari pengamatan berurutan ($A=X_1X_0^{-1}$) sebagai cikal bakal VAR.
+\end{target}
+
+% =====================================================================
+\section{Kasus: guncangan pasokan di Surabaya}
+
+\begin{baca}[Cerita]
+Banjir memutus jalur pasokan cabai ke Pasar Keputran, Surabaya. Harga di Surabaya melonjak Rp10.000/kg di atas biasanya, sementara Malang belum berubah. Pedagang Malang mulai mengirim cabai ke Surabaya (harga Surabaya turun, Malang naik), dan sebagian pembeli besar Surabaya berbelanja ke Malang. Pertanyaan dinas: berapa lama sampai harga kedua kota kembali normal, dan bagaimana jalannya?
+\end{baca}
+
+\begin{catat}[Model]
+$\mathbf p_t=(p^S_t,p^M_t)$ harga mingguan (ribu Rp/kg). Model linear sederhana:
+\[
+\mathbf p_{t+1}=A\mathbf p_t+\mathbf b,\qquad A=\begin{pmatrix}0{,}6&0{,}2\\0{,}3&0{,}5\end{pmatrix},\quad\mathbf b=\begin{pmatrix}10{,}8\\8\end{pmatrix}.
+\]
+Baris pertama: harga Surabaya minggu depan $=0{,}6\times$ harga Surabaya sekarang $+\,0{,}2\times$ harga Malang sekarang $+\,10{,}8$. Diagonal = kegigihan (persistence) harga sendiri; luar diagonal = rambatan antarkota.
+{\small\textit{Koefisien ilustrasi, dipilih supaya hitungan rapi. Menaksirnya dari data adalah pokok Mg 19.}}
+\end{catat}
+
+% =====================================================================
+\section{Keseimbangan dan simpangan}
+
+\begin{catat}[Teorema 2.1 — keseimbangan]
+Bila $I-A$ invertibel, $\mathbf p^*=(I-A)^{-1}\mathbf b$ adalah satu-satunya titik tetap ($\mathbf p^*=A\mathbf p^*+\mathbf b$), dan simpangan $\mathbf x_t=\mathbf p_t-\mathbf p^*$ memenuhi
+\[
+\mathbf x_{t+1}=A\mathbf x_t,\qquad\mathbf x_t=A^t\mathbf x_0 .
+\]
+$I-A$ invertibel $\iff1$ bukan nilai eigen $A$.
+\end{catat}
+\begin{bukti}[kurangkan persamaan titik tetap dari persamaan dinamika]
+$\mathbf p^*=A\mathbf p^*+\mathbf b\iff(I-A)\mathbf p^*=\mathbf b$, tunggal bila $I-A$ invertibel. Kurangkan: $\mathbf p_{t+1}-\mathbf p^*=A(\mathbf p_t-\mathbf p^*)$. Terakhir: $\det(I-A)=0\iff\det(A-1\cdot I)=0$.
+\end{bukti}
+
+\begin{baca}[Hitungan]
+$I-A=\begin{pmatrix}0{,}4&-0{,}2\\-0{,}3&0{,}5\end{pmatrix}$, $\det=0{,}2-0{,}06=0{,}14$,
+$\mathbf p^*=\frac1{0{,}14}\begin{pmatrix}0{,}5&0{,}2\\0{,}3&0{,}4\end{pmatrix}\begin{pmatrix}10{,}8\\8\end{pmatrix}=\frac1{0{,}14}\begin{pmatrix}7\\6{,}44\end{pmatrix}=\begin{pmatrix}50\\46\end{pmatrix}.$
+Harga normal Surabaya 50, Malang 46 (tingkat yang sama dengan Mg 1-M1). Guncangan: $\mathbf p_0=(60,46)$, jadi $\mathbf x_0=(10,0)$. Mulai sekarang kita bekerja dengan simpangan.
+\end{baca}
+
+% =====================================================================
+\section{Iterasi tangan dan rumus eigen}
+
+\begin{baca}[Tiga minggu dengan tangan]
+\[
+\mathbf x_1=A\begin{pmatrix}10\\0\end{pmatrix}=\begin{pmatrix}6\\3\end{pmatrix},\quad
+\mathbf x_2=A\begin{pmatrix}6\\3\end{pmatrix}=\begin{pmatrix}4{,}2\\3{,}3\end{pmatrix},\quad
+\mathbf x_3=A\begin{pmatrix}4{,}2\\3{,}3\end{pmatrix}=\begin{pmatrix}3{,}18\\2{,}91\end{pmatrix}.
+\]
+Minggu 1: Surabaya turun cepat, Malang naik (cabai Malang tersedot ke Surabaya). Minggu 2: Malang masih naik sedikit. Minggu 3: keduanya hampir sama dan turun bersama-sama.
+\end{baca}
+
+\begin{baca}[Penjelasan lewat eigen]
+$\operatorname{tr}A=1{,}1$, $\det A=0{,}24$: $\lambda^2-1{,}1\lambda+0{,}24=0$, $\lambda=\frac{1{,}1\pm0{,}5}2$, yaitu $0{,}8$ dan $0{,}3$.
+\begin{itemize}
+  \item $\lambda_1=0{,}8$: $(A-0{,}8I)=\begin{pmatrix}-0{,}2&0{,}2\\0{,}3&-0{,}3\end{pmatrix}$, $\mathbf v_1=(1,1)$: \emph{mode bersama}, kedua kota menyimpang sama besar.
+  \item $\lambda_2=0{,}3$: $(A-0{,}3I)=\begin{pmatrix}0{,}3&0{,}2\\0{,}3&0{,}2\end{pmatrix}$, $\mathbf v_2=(2,-3)$: \emph{mode selisih}, satu kota di atas normal dan yang lain di bawah.
+\end{itemize}
+Uraikan $\mathbf x_0=(10,0)=c_1(1,1)+c_2(2,-3)$: $c_1+2c_2=10$, $c_1-3c_2=0$, jadi $c_2=2$, $c_1=6$.
+\[
+\mathbf x_t=6\,(0{,}8)^t\begin{pmatrix}1\\1\end{pmatrix}+2\,(0{,}3)^t\begin{pmatrix}2\\-3\end{pmatrix}.
+\]
+Cek $t=1$: $4{,}8(1,1)+0{,}6(2,-3)=(6,3)$. $t=3$: $3{,}072(1,1)+0{,}054(2,-3)=(3{,}18;\,2{,}91)$.
+\end{baca}
+
+\begin{catat}[Membaca dinamika dari eigen]
+\begin{itemize}
+  \item Setiap guncangan = campuran mode. Mode dengan $\abs\lambda$ kecil (selisih, $0{,}3$) hilang cepat: arbitrase antarkota menutup selisih harga dalam 1--2 minggu.
+  \item Mode dengan $\abs\lambda$ terbesar (bersama, $0{,}8$) menentukan lamanya pemulihan. \textbf{Waktu paruh}: $\lambda^t=\frac12\iff t=\dfrac{\ln2}{\ln(1/\lambda)}$. Untuk $0{,}8$: $\frac{0{,}693}{0{,}223}\approx3{,}1$ minggu.
+  \item Stabil (kembali ke keseimbangan dari guncangan apa pun) $\iff\rho(A)<1$.
+\end{itemize}
+\end{catat}
+
+\begin{baca}[Gambar lintasan simpangan]
+\begin{center}
+\begin{tikzpicture}[scale=0.55]
+\draw[->] (-0.5,0)--(11,0) node[right]{\small$x^S$};
+\draw[->] (0,-0.5)--(0,5.5) node[above]{\small$x^M$};
+\draw[gray,dashed] (0,0)--(5.5,5.5) node[above right]{\small mode bersama $(1,1)$};
+\foreach \x/\y in {10/0,6/3,4.2/3.3,3.18/2.91,2.49/2.409,1.976/1.952,1.576/1.569}
+  \fill[blue] (\x,\y) circle (3pt);
+\draw[blue,thick] (10,0)--(6,3)--(4.2,3.3)--(3.18,2.91)--(2.49,2.409)--(1.976,1.952)--(1.576,1.569);
+\node[below] at (10,0) {\small$\mathbf x_0$};
+\node[above] at (6,3) {\small$\mathbf x_1$};
+\node[above] at (4.2,3.3) {\small$\mathbf x_2$};
+\end{tikzpicture}
+\end{center}
+Lintasan cepat ``jatuh'' ke garis mode bersama (mode selisih mati), lalu meluncur ke titik asal sepanjang garis itu dengan laju $0{,}8$ per minggu. Inilah gambar video Mg 4: arah eigen tidak berputar.
+\end{baca}
+
+\begin{kerjakan}
+Guncangan lain: pasokan Malang terganggu, $\mathbf x_0=(0,10)$.
+(a) Uraikan $\mathbf x_0$ dalam basis eigen dan tulis $\mathbf x_t$.
+(b) Hitung $\mathbf x_1,\mathbf x_2$ dengan tangan dan cocokkan.
+(c) Mana yang lebih lama pulih, guncangan di Surabaya atau di Malang? (Bandingkan $c_1$.)
+\end{kerjakan}
+
+% =====================================================================
+\section{Kapan sistem tidak stabil}
+
+\begin{baca}[Rambatan terlalu kuat]
+Misalkan pasar sangat ``panik'': $A'=\begin{pmatrix}0{,}9&0{,}4\\0{,}4&0{,}9\end{pmatrix}$ (kenaikan di satu kota memicu kenaikan besar di kota lain). Eigen: $1{,}3$ dengan $(1,1)$ dan $0{,}5$ dengan $(1,-1)$. Dari $\mathbf x_0=(10,0)$: $(9,4)$, $(9{,}7;7{,}2)$, $(11{,}61;10{,}36)$, $(14{,}59;13{,}97)$, \dots: meledak $\sim1{,}3^t$.
+Dalam kenyataan harga tidak naik tanpa batas: pembeli berhenti membeli, pemerintah mengintervensi, pasokan datang. Model linear dengan $\rho>1$ adalah tanda bahwa \emph{model} tidak lagi berlaku, atau ada kekuatan penyeimbang yang belum dimasukkan. Saat menaksir VAR dari data (Mg 19), $\rho(\hat A)\ge1$ adalah peringatan untuk memeriksa ulang (misalnya perlu differencing, Mg 13).
+\end{baca}
+
+\begin{baca}[Siklus tanam: eigen kompleks]
+Satu pasar, tetapi petani menanam berdasarkan harga dua periode lalu. Contoh P2-M1 dalam bentuk simpangan: $y_t=y_{t-1}-0{,}5y_{t-2}$, matriks pendamping $C=\begin{pmatrix}1&-0{,}5\\1&0\end{pmatrix}$, $\lambda=\frac12\pm\frac12i$, $\abs\lambda=\frac1{\sqrt2}$, sudut $45^\circ$. Dari $(y_0,y_{-1})=(0,4)$:
+\[
+y:\ 0,\ -2,\ -2,\ -1,\ 0,\ 0{,}5,\ 0{,}5,\ 0{,}25,\ 0,\ \dots
+\]
+Harga berayun dengan periode $360^\circ/45^\circ=8$ periode dan amplitudo menyusut $\frac1{\sqrt2}$ tiap periode (separuh tiap 2 periode). Inilah ``siklus cabai'': harga tinggi $\to$ banyak yang menanam $\to$ panen melimpah $\to$ harga jatuh $\to$ sedikit yang menanam $\to$ \dots
+\end{baca}
+
+\begin{kerjakan}
+Untuk $A'$, cek nilai eigen dengan trace dan determinan, dan uraikan $(10,0)$ dalam basis $(1,1),(1,-1)$. Tulis $\mathbf x_t$ dan cek $\mathbf x_2=(9{,}7;\,7{,}2)$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Respons impuls: tabel yang dibaca pembuat kebijakan}
+
+\begin{catat}[Respons impuls]
+Respons sistem $\mathbf x_{t+1}=A\mathbf x_t$ terhadap guncangan satuan di variabel $j$ pada waktu 0 adalah $A^t\mathbf e_j$, yaitu \textbf{kolom ke-$j$ dari $A^t$}. Karena linear, guncangan sembarang $\mathbf x_0=\sum_jx_{0j}\mathbf e_j$ memberi $\sum_jx_{0j}A^t\mathbf e_j$: cukup simpan respons untuk tiap variabel. Di Mg 19 tabel ini bernama \emph{impulse response function} (IRF) VAR.
+\end{catat}
+
+\begin{baca}[Tabel untuk kasus (guncangan 10 ribu Rp/kg)]
+\begin{center}
+\begin{tabular}{llccccccc}
+\toprule
+Guncangan di & Respons & $t=0$ & 1 & 2 & 3 & 4 & 5 & 6\\
+\midrule
+Surabaya & Surabaya & 10 & 6 & 4,2 & 3,18 & 2,49 & 1,98 & 1,58\\
+         & Malang   & 0  & 3 & \textbf{3,3} & 2,91 & 2,41 & 1,95 & 1,57\\
+\midrule
+Malang   & Surabaya & 0  & 2 & \textbf{2,2} & 1,94 & 1,61 & 1,30 & 1,05\\
+         & Malang   & 10 & 5 & 3,1 & 2,21 & 1,69 & 1,33 & 1,05\\
+\bottomrule
+\end{tabular}
+\end{center}
+Tiga hal yang langsung terbaca:
+\begin{enumerate}
+  \item \textbf{Puncak tertunda.} Kota yang tidak terguncang mencapai simpangan terbesar di minggu 2, bukan minggu 1. Peringatan dini untuk Malang masih berguna seminggu setelah guncangan Surabaya.
+  \item \textbf{Menyatu.} Setelah $\pm3$ minggu, kedua baris tiap blok hampir sama: mode selisih ($0{,}3^t$) sudah mati, tersisa mode bersama.
+  \item \textbf{Ekor sama.} Keduanya meluruh dengan faktor $0{,}8$ per minggu; guncangan Surabaya meninggalkan ekor lebih besar ($c_1=6$ vs $4$).
+\end{enumerate}
+\end{baca}
+
+\begin{kerjakan}
+Hitung $A^2$ langsung dan cek bahwa $10\times$ kolomnya sama dengan baris $t=2$ di tabel. Lalu, tanpa iterasi baru, tentukan $\mathbf x_2$ untuk guncangan gabungan $\mathbf x_0=(10,-5)$ (Surabaya naik, Malang turun).
+\end{kerjakan}
+
+% =====================================================================
+\section{Dari data ke $A$: cikal bakal VAR}
+
+\begin{baca}[Menaksir $A$ dari tiga pengamatan berurutan]
+Misalkan kita tidak tahu $A$ tetapi mengamati simpangan $\mathbf x_0=(10,0)$, $\mathbf x_1=(6,3)$, $\mathbf x_2=(4{,}2;\,3{,}3)$. Dua transisi ditulis sekaligus:
+\[
+\underbrace{[\mathbf x_1\ \mathbf x_2]}_{X_1}=A\underbrace{[\mathbf x_0\ \mathbf x_1]}_{X_0}
+\quad\Longrightarrow\quad A=X_1X_0^{-1}=\begin{pmatrix}6&4{,}2\\3&3{,}3\end{pmatrix}\frac1{30}\begin{pmatrix}3&-6\\0&10\end{pmatrix}=\begin{pmatrix}0{,}6&0{,}2\\0{,}3&0{,}5\end{pmatrix}.
+\]
+Pas sekali, karena data dibangkitkan dari model tanpa derau dan dua transisi cukup untuk empat koefisien. Data asli berderau dan punya banyak transisi: $X_1\approx AX_0$ dengan $X_0$ berukuran $2\times T$, dan $A$ ditaksir dengan kuadrat terkecil per baris (Mg 3; Mg 19). Persamaan normal baris $i$: $X_0X_0^{\mathsf T}\hat{\mathbf a}_i=X_0\mathbf y_i$.
+\end{baca}
+
+% =====================================================================
+\begin{ringkasan}
+  \item $\mathbf p_{t+1}=A\mathbf p_t+\mathbf b$; keseimbangan $\mathbf p^*=(I-A)^{-1}\mathbf b$ (ada bila $1$ bukan eigen); simpangan $\mathbf x_{t+1}=A\mathbf x_t$.
+  \item Kasus: $A=\begin{pmatrix}0{,}6&0{,}2\\0{,}3&0{,}5\end{pmatrix}$, $\mathbf p^*=(50,46)$, eigen $0{,}8\,(1,1)$ dan $0{,}3\,(2,-3)$; $\mathbf x_t=6(0{,}8)^t(1,1)+2(0{,}3)^t(2,-3)$.
+  \item Mode cepat (selisih) mati dulu; mode lambat (bersama) menentukan pemulihan. Waktu paruh $\ln2/\ln(1/\lambda)$: $\approx3{,}1$ minggu.
+  \item Respons impuls = kolom $A^t$; puncak tertunda di kota yang tidak terguncang, lalu menyatu ke mode bersama.
+  \item $\rho(A)\ge1$: meledak, model perlu diperiksa. Eigen kompleks: siklus berperiode $360^\circ/\theta$.
+  \item $A=X_1X_0^{-1}$ dari dua transisi; dengan banyak data: kuadrat terkecil (VAR, Mg 19).
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{12}\label{soal:1}
+$C=\begin{pmatrix}0{,}7&0{,}1\\0{,}2&0{,}6\end{pmatrix}$. Hitung nilai dan vektor eigen, tulis $\mathbf x_t$ untuk $\mathbf x_0=(10,0)$, dan hitung $\mathbf x_1,\mathbf x_2$ dengan tangan untuk mengecek.
+\end{soal}
+
+\begin{soal}{1}{8}\label{soal:2}
+Hitung waktu paruh untuk $\lambda=0{,}9$, $0{,}8$, $0{,}5$ (pakai $\ln0{,}9\approx-0{,}105$, $\ln0{,}8\approx-0{,}223$). Berapa minggu sampai simpangan tinggal $10\%$ bila $\lambda=0{,}8$?
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:3}
+Pada model kasus, ganti $\mathbf b$ menjadi $(12;\,8)$ (biaya angkut ke Surabaya naik). Hitung keseimbangan baru. Apakah nilai eigen dan waktu paruh berubah? Jelaskan.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:4}
+Kolom kedua $A$ kasus menggambarkan efek simpangan Malang. Bila koefisien rambatan dari Malang ke Surabaya ($a_{12}$) dinaikkan dari $0{,}2$ ke $0{,}4$ (koefisien lain tetap), hitung $\rho(A)$ baru. Apakah lebih cepat atau lebih lambat pulih? Beri tafsiran ekonomi.
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:5}
+Buktikan bahwa untuk $A\in\R^{2\times2}$ dengan nilai eigen real, $\rho(A)<1$ setara dengan tiga syarat: $\abs{\det A}<1$, $1-\operatorname{tr}A+\det A>0$, dan $1+\operatorname{tr}A+\det A>0$. (Petunjuk: $p(\lambda)=\lambda^2-\operatorname{tr}A\,\lambda+\det A$; akar di $(-1,1)$ $\iff$ $p(1)>0$, $p(-1)>0$, dan hasil kali akar $<1$ dalam nilai mutlak.) Cek untuk $A$ kasus dan $A'$.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:6}
+Buktikan bahwa bila $\rho(A)<1$ dan $A$ dapat didiagonalkan, maka $\sum_{t=0}^\infty A^t=(I-A)^{-1}$. Tafsirkan $(I-A)^{-1}\mathbf x_0$ sebagai ``total simpangan kumulatif'' dari satu guncangan, lalu hitung untuk $\mathbf x_0=(10,0)$ pada kasus.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:7}
+\emph{Operasi pasar.} Pada minggu 0 setelah guncangan (simpangan $(10,0)$), Bulog dapat menurunkan harga Surabaya sebesar $u$ seketika: $\mathbf x_0=(10-u,\,0)$. Biaya operasi pasar sebanding $u$.
+(a) Tulis $c_1$ (koefisien mode lambat) sebagai fungsi $u$.
+(b) Simpangan kumulatif Surabaya + Malang dari Soal \ref{soal:6} adalah $\mathbf 1^{\mathsf T}(I-A)^{-1}\mathbf x_0$. Hitung untuk $u=0$ dan $u=5$.
+(c) Bandingkan dengan operasi pasar di Malang sebesar $u=5$ (yaitu $\mathbf x_0=(10,-5)$). Mana yang lebih efektif per rupiah, dan kenapa (lihat baris $\mathbf 1^{\mathsf T}(I-A)^{-1}$)?
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Simpangan harga bawang merah Brebes ($B$) dan Jakarta ($J$) tiga minggu berurutan (ribu Rp/kg, ilustrasi): $\mathbf x_0=(4,0)$, $\mathbf x_1=(2,2)$, $\mathbf x_2=(1{,}4;\,1{,}6)$.
+(a) Taksir $A$ dengan $A=X_1X_0^{-1}$.
+(b) Hitung nilai eigen $A$ dan waktu paruh mode lambat.
+(c) Kenapa taksiran ini sangat rapuh untuk data asli? Sebutkan dua hal yang perlu ditambahkan sebelum hasilnya dipakai untuk kebijakan.
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+(a) $c_1+2c_2=0$, $c_1-3c_2=10$: $c_2=-2$, $c_1=4$. $\mathbf x_t=4(0{,}8)^t(1,1)-2(0{,}3)^t(2,-3)$.
+(b) $\mathbf x_1=A(0,10)^{\mathsf T}=(2,5)$; rumus: $3{,}2(1,1)-0{,}6(2,-3)=(2,5)$. $\mathbf x_2=(2{,}2;\,3{,}1)$; rumus: $2{,}56(1,1)-0{,}18(2,-3)=(2{,}2;3{,}1)$.
+(c) Guncangan Surabaya: $c_1=6$; Malang: $c_1=4$. Guncangan sebesar sama di Surabaya meninggalkan mode lambat lebih besar, jadi lebih lama terasa.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+$\operatorname{tr}=1{,}8=1{,}3+0{,}5$, $\det=0{,}81-0{,}16=0{,}65=1{,}3\cdot0{,}5$. $(10,0)=5(1,1)+5(1,-1)$. $\mathbf x_t=5(1{,}3)^t(1,1)+5(0{,}5)^t(1,-1)$. $t=2$: $8{,}45(1,1)+1{,}25(1,-1)=(9{,}7;\,7{,}2)$.
+\end{jawab}
+
+\begin{jawab}{KERJAKAN 3}
+$A^2=\begin{pmatrix}0{,}36+0{,}06&0{,}12+0{,}10\\0{,}18+0{,}15&0{,}06+0{,}25\end{pmatrix}=\begin{pmatrix}0{,}42&0{,}22\\0{,}33&0{,}31\end{pmatrix}$; $10\times$ kolom 1 $=(4{,}2;3{,}3)$, kolom 2 $=(2{,}2;3{,}1)$. Cocok.
+$\mathbf x_2=(4{,}2;3{,}3)-\tfrac12(2{,}2;3{,}1)=(3{,}1;\ 1{,}75)$.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+$\operatorname{tr}=1{,}3$, $\det=0{,}4$: $\lambda=0{,}8$, $(1,1)$; $\lambda=0{,}5$, $(-1,2)$ (dari $0{,}2v_1+0{,}1v_2=0$). $(10,0)=c_1(1,1)+c_2(-1,2)$: $c_1-c_2=10$, $c_1+2c_2=0$: $c_2=-\frac{10}3$, $c_1=\frac{20}3$. $\mathbf x_t=\frac{20}3(0{,}8)^t(1,1)-\frac{10}3(0{,}5)^t(-1,2)$.
+$\mathbf x_1=(7,2)$; $\mathbf x_2=(5{,}1;\,2{,}6)$. Rumus $t=2$: $4{,}267(1,1)-0{,}833(-1,2)=(5{,}1;\,2{,}6)$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$\lambda=0{,}9$: $0{,}693/0{,}105\approx6{,}6$; $0{,}8$: $\approx3{,}1$; $0{,}5$: $1$. Tinggal $10\%$: $t=\ln10/\ln1{,}25\approx2{,}303/0{,}223\approx10{,}3$ minggu.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+$\mathbf p^*=\frac1{0{,}14}(0{,}5\cdot12+0{,}2\cdot8,\ 0{,}3\cdot12+0{,}4\cdot8)=\frac1{0{,}14}(7{,}6;\ 6{,}8)\approx(54{,}3;\ 48{,}6)$. Eigen dan waktu paruh tidak berubah: keduanya hanya bergantung pada $A$. $\mathbf b$ menggeser tempat tujuan, bukan cara menuju ke sana. (Perhatikan Malang ikut naik $2{,}6$ karena rambatan.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+$\operatorname{tr}=1{,}1$, $\det=0{,}3-0{,}12=0{,}18$, $\lambda=\frac{1{,}1\pm\sqrt{1{,}21-0{,}72}}2=\frac{1{,}1\pm0{,}7}2$: $0{,}9$ dan $0{,}2$. $\rho=0{,}9$: lebih lambat pulih (waktu paruh $6{,}6$ minggu). Rambatan lebih kuat membuat guncangan ``dipantulkan'' bolak-balik antarkota lebih lama sebelum hilang.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+$p$ terbuka ke atas dengan dua akar real $\lambda_1\le\lambda_2$. Keduanya di $(-1,1)$ $\iff$ $p(1)>0$, $p(-1)>0$, dan titik puncak $\frac{\operatorname{tr}}2\in(-1,1)$. Dengan $\abs{\det}=\abs{\lambda_1\lambda_2}<1$ dan $p(\pm1)>0$, kedua akar di sisi yang sama dari $\pm1$; bila keduanya $>1$ atau $<-1$ maka $\abs{\lambda_1\lambda_2}>1$, kontradiksi. Kasus: $\det=0{,}24$, $p(1)=1-1{,}1+0{,}24=0{,}14>0$, $p(-1)=2{,}34>0$: stabil. $A'$: $p(1)=1-1{,}8+0{,}65=-0{,}15<0$: tidak stabil (ada akar $>1$).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$\sum_{t=0}^\infty A^t=P\bigl(\sum_tD^t\bigr)P^{-1}=P\operatorname{diag}\bigl(\frac1{1-\lambda_i}\bigr)P^{-1}=(I-A)^{-1}$ (deret geometrik, $\abs{\lambda_i}<1$). $\sum_t\mathbf x_t=(I-A)^{-1}\mathbf x_0=\frac1{0{,}14}(0{,}5\cdot10,\ 0{,}3\cdot10)=(35{,}7;\ 21{,}4)$: total ``ribu Rp/kg $\times$ minggu'' kelebihan harga di tiap kota. Cek dengan eigen: $6\cdot\frac1{0{,}2}(1,1)+2\cdot\frac1{0{,}7}(2,-3)=(30+5{,}71;\ 30-8{,}57)$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+(a) $c_1+2c_2=10-u$, $c_1-3c_2=0$: $c_1=\frac35(10-u)$.
+(b) $\mathbf 1^{\mathsf T}(I-A)^{-1}=\frac1{0{,}14}(0{,}8;\ 0{,}6)\approx(5{,}71;\ 4{,}29)$. $u=0$: $57{,}1$. $u=5$: $5{,}71\cdot5=28{,}6$.
+(c) Malang: $(10,-5)$ memberi $57{,}1-5\cdot4{,}29=35{,}7$. Per satuan $u$, intervensi Surabaya mengurangi kumulatif $5{,}71$, Malang $4{,}29$. Lebih efektif di Surabaya: harga Surabaya lebih gigih ($a_{11}=0{,}6>a_{22}=0{,}5$) dan merambat ke Malang dengan bobot $0{,}3$, jadi penurunan di sana ``diwariskan'' lebih lama.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $X_0=\begin{pmatrix}4&2\\0&2\end{pmatrix}$, $X_0^{-1}=\frac18\begin{pmatrix}2&-2\\0&4\end{pmatrix}$, $X_1=\begin{pmatrix}2&1{,}4\\2&1{,}6\end{pmatrix}$. $A=X_1X_0^{-1}=\frac18\begin{pmatrix}4&1{,}6\\4&2{,}4\end{pmatrix}=\begin{pmatrix}0{,}5&0{,}2\\0{,}5&0{,}3\end{pmatrix}$.
+(b) $\operatorname{tr}=0{,}8$, $\det=0{,}15-0{,}1=0{,}05$; $\lambda=\frac{0{,}8\pm\sqrt{0{,}64-0{,}2}}2=\frac{0{,}8\pm0{,}663}2$: $0{,}732$ dan $0{,}068$. Waktu paruh $\ln2/\ln(1/0{,}732)\approx0{,}693/0{,}312\approx2{,}2$ minggu.
+(c) Empat koefisien dari tepat empat angka: tidak ada sisa untuk menilai derau, dan galat ukur kecil di $\mathbf x_1$ (yang muncul di $X_0$ dan $X_1$) bisa mengubah $A$ besar-besaran (kepekaan, Mg 2-M2). Perlu: (1) banyak transisi dan kuadrat terkecil dengan pita ketidakpastian (Mg 10--11, 19); (2) pemeriksaan bahwa simpangan diukur dari keseimbangan yang benar (musiman, tren), plus uji kestabilan $\rho(\hat A)<1$.
+\end{jawab}
+\end{document}

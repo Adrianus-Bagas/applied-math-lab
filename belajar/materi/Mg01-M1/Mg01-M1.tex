@@ -1,0 +1,322 @@
+\documentclass{bmt}
+\kode{Mg01-M1}
+\judulmateri{Vektor, hasil kali titik, norma, dan perkalian matriks}
+\jenis{Materi 1 — teori}
+\jadwal{Senin, 25 Januari 2027 (Fondasi I, Minggu 1)}
+\estimasi{$\pm$5 jam: modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
+\dipakaidi{Mg 1-M2 (kemiripan harga antarkota), Mg 3 (proyeksi), Mg 5 (gradien, turunan berarah), Mg 9 (kovarians), Mg 35 (attention = hasil kali titik)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item P1-M1: notasi $\sum$ dan sifat-sifatnya; bukti langsung.
+  \item P1-M2: rata-rata, simpangan $x_i-\xbar$, JK.
+  \item Akar kuadrat dan teorema Pythagoras di bidang.
+\end{prasyarat}
+
+\begin{target}
+  \item Menghitung hasil kali titik, norma, jarak, dan sudut dua vektor di $\R^n$.
+  \item Membuktikan ketaksamaan Cauchy--Schwarz dan ketaksamaan segitiga.
+  \item Menghitung panjang proyeksi $\mathbf b$ ke arah $\mathbf a$, yaitu $\mathbf a\cdot\mathbf b/\lVert\mathbf a\rVert$.
+  \item Mengalikan matriks dengan tiga cara (baris--kolom, kombinasi kolom, jumlah hasil kali luar) dan membuktikan $(AB)^{\mathsf T}=B^{\mathsf T}A^{\mathsf T}$.
+\end{target}
+
+% =====================================================================
+\section{Kenapa vektor?}
+
+\begin{baca}[Satu kota, lima hari, satu objek]
+Harga cabai rawit di Surabaya selama lima hari, misalnya $48,49,50,51,52$ ribu Rp/kg, bisa dipandang sebagai \emph{satu} objek: titik di ruang berdimensi lima. Begitu harga sebuah kota menjadi satu titik, pertanyaan ``kota mana yang harganya mirip?'' berubah menjadi pertanyaan geometri: titik mana yang dekat, dan vektor mana yang searah. Semua alat Fondasi I (proyeksi, eigen, gradien, kovarians) dibangun di atas dua operasi minggu ini: hasil kali titik dan perkalian matriks.
+\end{baca}
+
+% =====================================================================
+\section{Vektor di $\R^n$}
+
+\begin{catat}[Definisi — vektor dan operasinya]
+Vektor di $\R^n$ adalah daftar terurut $n$ bilangan real, ditulis sebagai kolom
+$\mathbf x=(x_1,\dots,x_n)^{\mathsf T}$. Untuk $\mathbf x,\mathbf y\in\R^n$ dan skalar $c\in\R$:
+\begin{itemize}
+  \item penjumlahan $\mathbf x+\mathbf y=(x_1+y_1,\dots,x_n+y_n)$; perkalian skalar $c\mathbf x=(cx_1,\dots,cx_n)$;
+  \item vektor nol $\mathbf 0$, vektor satu $\mathbf 1=(1,\dots,1)$, vektor satuan baku $\mathbf e_i$ (1 di posisi $i$, lainnya 0);
+  \item \textbf{kombinasi linear} $c_1\mathbf v_1+\dots+c_k\mathbf v_k$.
+\end{itemize}
+Setiap $\mathbf x$ adalah kombinasi linear vektor satuan baku: $\mathbf x=x_1\mathbf e_1+\dots+x_n\mathbf e_n$.
+\end{catat}
+
+\begin{baca}[Contoh kombinasi linear dalam bahasa harga]
+Harga lima hari $\mathbf x=(48,49,50,51,52)$ bisa ditulis $\mathbf x=50\cdot\mathbf 1+(-2,-1,0,1,2)$: ``tingkat'' $50$ ditambah ``pola'' naik teratur. Pemisahan tingkat dan pola ini (centering, P1-M2) akan memutuskan jawaban kasus di Mg 1-M2.
+\end{baca}
+
+% =====================================================================
+\section{Hasil kali titik, norma, jarak}
+
+\begin{catat}[Definisi — hasil kali titik, norma, jarak]
+\[
+\mathbf x\cdot\mathbf y=\mathbf x^{\mathsf T}\mathbf y=\sum_{i=1}^n x_iy_i,\qquad
+\lVert\mathbf x\rVert=\sqrt{\mathbf x\cdot\mathbf x}=\sqrt{\textstyle\sum x_i^2},\qquad
+d(\mathbf x,\mathbf y)=\lVert\mathbf x-\mathbf y\rVert.
+\]
+Sifat (semua mengikuti langsung dari sifat $\sum$):
+(i) simetris $\mathbf x\cdot\mathbf y=\mathbf y\cdot\mathbf x$;
+(ii) linear $(a\mathbf x+b\mathbf z)\cdot\mathbf y=a\,\mathbf x\cdot\mathbf y+b\,\mathbf z\cdot\mathbf y$;
+(iii) positif $\mathbf x\cdot\mathbf x\ge0$, sama dengan nol hanya bila $\mathbf x=\mathbf 0$.\\
+Akibat: $\lVert c\mathbf x\rVert=\abs c\,\lVert\mathbf x\rVert$ dan
+$\lVert\mathbf x+\mathbf y\rVert^2=\lVert\mathbf x\rVert^2+2\,\mathbf x\cdot\mathbf y+\lVert\mathbf y\rVert^2$.
+\end{catat}
+
+\begin{baca}[Contoh hitung]
+$\mathbf u=(2,1,2)$, $\mathbf v=(1,2,2)$: $\mathbf u\cdot\mathbf v=2+2+4=8$, $\lVert\mathbf u\rVert=\lVert\mathbf v\rVert=\sqrt9=3$, $d(\mathbf u,\mathbf v)=\lVert(1,-1,0)\rVert=\sqrt2$.
+
+Tiga hubungan yang sudah dikenal ternyata hasil kali titik:
+jumlah $\sum x_i=\mathbf 1\cdot\mathbf x$; rata-rata $\xbar=\frac1n\mathbf 1\cdot\mathbf x$; JK $=\lVert\mathbf x-\xbar\mathbf 1\rVert^2$.
+Teorema $\sum(x_i-\xbar)=0$ dari P1-M2 berbunyi: $\mathbf 1\cdot(\mathbf x-\xbar\mathbf 1)=0$.
+\end{baca}
+
+\begin{catat}[Teorema 3.2 — ketaksamaan Cauchy--Schwarz]
+Untuk semua $\mathbf x,\mathbf y\in\R^n$: $\abs{\mathbf x\cdot\mathbf y}\le\lVert\mathbf x\rVert\,\lVert\mathbf y\rVert$, dengan kesamaan jika dan hanya jika salah satu vektor kelipatan skalar vektor lainnya.
+\end{catat}
+\begin{bukti}[parabola $q(t)=\lVert\mathbf x-t\mathbf y\rVert^2$ tidak pernah negatif, jadi diskriminannya $\le0$]
+Bila $\mathbf y=\mathbf 0$ kedua ruas nol. Misalkan $\mathbf y\ne\mathbf 0$. Untuk setiap $t\in\R$,
+\[
+0\le q(t)=\lVert\mathbf x\rVert^2-2t\,\mathbf x\cdot\mathbf y+t^2\lVert\mathbf y\rVert^2 .
+\]
+Ini polinomial kuadrat dalam $t$ dengan koefisien utama positif yang tidak pernah negatif, jadi paling banyak punya satu akar real dan diskriminannya $\le0$:
+$4(\mathbf x\cdot\mathbf y)^2-4\lVert\mathbf x\rVert^2\lVert\mathbf y\rVert^2\le0$. Akar kuadratkan.
+Kesamaan $\iff$ diskriminan nol $\iff$ ada $t$ dengan $q(t)=0\iff\mathbf x=t\mathbf y$.
+\end{bukti}
+
+\begin{catat}[Akibat 3.3 — ketaksamaan segitiga]
+$\lVert\mathbf x+\mathbf y\rVert\le\lVert\mathbf x\rVert+\lVert\mathbf y\rVert$, sehingga
+$d(\mathbf x,\mathbf z)\le d(\mathbf x,\mathbf y)+d(\mathbf y,\mathbf z)$.
+\end{catat}
+\begin{bukti}[kembangkan kuadratnya lalu pakai Cauchy--Schwarz pada suku tengah]
+$\lVert\mathbf x+\mathbf y\rVert^2=\lVert\mathbf x\rVert^2+2\,\mathbf x\cdot\mathbf y+\lVert\mathbf y\rVert^2
+\le\lVert\mathbf x\rVert^2+2\lVert\mathbf x\rVert\lVert\mathbf y\rVert+\lVert\mathbf y\rVert^2=(\lVert\mathbf x\rVert+\lVert\mathbf y\rVert)^2$.
+Untuk jarak, tulis $\mathbf x-\mathbf z=(\mathbf x-\mathbf y)+(\mathbf y-\mathbf z)$.
+\end{bukti}
+
+\begin{kerjakan}
+$\mathbf x=(4,0,3)$, $\mathbf y=(1,2,-2)$. Hitung $\mathbf x\cdot\mathbf y$, $\lVert\mathbf x\rVert$, $\lVert\mathbf y\rVert$, $d(\mathbf x,\mathbf y)^2$. Periksa Cauchy--Schwarz dan cek rumus $\lVert\mathbf x-\mathbf y\rVert^2=\lVert\mathbf x\rVert^2-2\,\mathbf x\cdot\mathbf y+\lVert\mathbf y\rVert^2$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Sudut, ortogonal, dan proyeksi ke satu vektor}
+
+\begin{catat}[Definisi — sudut dan ortogonal]
+Untuk $\mathbf x,\mathbf y\ne\mathbf 0$, sudut $\theta\in[0,\pi]$ didefinisikan oleh
+\[
+\cos\theta=\frac{\mathbf x\cdot\mathbf y}{\lVert\mathbf x\rVert\,\lVert\mathbf y\rVert}\qquad(\text{\emph{kemiripan kosinus}}).
+\]
+Cauchy--Schwarz menjamin nilai ini ada di $[-1,1]$, jadi definisi ini sah di $\R^n$ berapa pun $n$.
+$\mathbf x$ dan $\mathbf y$ \textbf{ortogonal} ($\mathbf x\perp\mathbf y$) bila $\mathbf x\cdot\mathbf y=0$.\\
+\textbf{Pythagoras:} $\mathbf x\perp\mathbf y\Rightarrow\lVert\mathbf x+\mathbf y\rVert^2=\lVert\mathbf x\rVert^2+\lVert\mathbf y\rVert^2$.
+\end{catat}
+
+\begin{baca}[Tanda hasil kali titik]
+$\mathbf x\cdot\mathbf y>0$: sudut lancip, ``searah''. $=0$: tegak lurus, ``tidak berhubungan''. $<0$: tumpul, ``berlawanan''.
+Contoh: $(1,1,0)$ dan $(1,0,1)$ punya $\cos\theta=\frac1{\sqrt2\sqrt2}=\frac12$, jadi $\theta=60^\circ$; dan $\mathbf u,\mathbf v$ di atas punya $\cos\theta=8/9$.
+Di Mg 1-M2 kosinus antara vektor harga yang sudah di-\emph{center} ternyata sama dengan koefisien korelasi; di Mg 35 skor attention Transformer adalah hasil kali titik (berskala).
+\end{baca}
+
+\begin{catat}[Proyeksi $\mathbf b$ ke arah $\mathbf a$]
+Untuk $\mathbf a\ne\mathbf 0$:
+\[
+\text{panjang bertanda}\;=\;\frac{\mathbf a\cdot\mathbf b}{\lVert\mathbf a\rVert}=\lVert\mathbf b\rVert\cos\theta,
+\qquad
+\mathbf p=\frac{\mathbf a\cdot\mathbf b}{\mathbf a\cdot\mathbf a}\,\mathbf a,
+\qquad
+(\mathbf b-\mathbf p)\perp\mathbf a .
+\]
+\end{catat}
+\begin{bukti}[cek langsung bahwa sisa tegak lurus]
+$\mathbf a\cdot(\mathbf b-\mathbf p)=\mathbf a\cdot\mathbf b-\dfrac{\mathbf a\cdot\mathbf b}{\mathbf a\cdot\mathbf a}\,\mathbf a\cdot\mathbf a=0$.
+Panjang: $\lVert\mathbf p\rVert=\dfrac{\abs{\mathbf a\cdot\mathbf b}}{\mathbf a\cdot\mathbf a}\lVert\mathbf a\rVert=\dfrac{\abs{\mathbf a\cdot\mathbf b}}{\lVert\mathbf a\rVert}$.
+\end{bukti}
+
+\begin{baca}[Gambar: hasil kali titik = panjang proyeksi kali panjang $\mathbf a$]
+\begin{center}
+\begin{tikzpicture}[scale=1.25,>=stealth]
+\draw[->,gray] (-0.3,0)--(3.6,0); \draw[->,gray] (0,-0.3)--(0,2.4);
+\draw[gray!60,dashed] (-0.3,-0.1)--(3.6,1.2);
+\draw[->,thick,blue] (0,0)--(3,1) node[right]{$\mathbf a=(3,1)$};
+\draw[->,thick,red!70!black] (0,0)--(1,2) node[above]{$\mathbf b=(1,2)$};
+\draw[->,thick,green!50!black] (0,0)--(1.5,0.5) node[below right]{$\mathbf p=(1{,}5;\;0{,}5)$};
+\draw[dashed] (1,2)--(1.5,0.5);
+\draw (1.358,0.453)--(1.311,0.595)--(1.453,0.642);
+\end{tikzpicture}
+\end{center}
+$\mathbf a\cdot\mathbf b=5$, $\mathbf a\cdot\mathbf a=10$, jadi $\mathbf p=\frac12\mathbf a$ dan sisa $\mathbf b-\mathbf p=(-0{,}5;\,1{,}5)\perp\mathbf a$. Gambar yang sama dipakai di video Mg 3: proyeksi ke satu vektor adalah kasus paling kecil dari proyeksi ke ruang kolom, dan sisa yang tegak lurus adalah inti kuadrat terkecil.
+\end{baca}
+
+\begin{kerjakan}
+(a) Hitung sudut antara $(1,1)$ dan $(1,-1)$, lalu antara $(1,0,0)$ dan $(1,1,1)$ (cukup $\cos\theta$).\\
+(b) Proyeksikan $\mathbf b=(2,3)$ ke arah $\mathbf a=(1,1)$; tunjukkan sisanya tegak lurus $\mathbf a$.\\
+(c) Proyeksikan $\mathbf x=(48,49,50,51,52)$ ke arah $\mathbf 1\in\R^5$. Apa arti koefisien $\frac{\mathbf 1\cdot\mathbf x}{\mathbf 1\cdot\mathbf 1}$?
+\end{kerjakan}
+
+% =====================================================================
+\section{Matriks dan perkaliannya}
+
+\begin{catat}[Definisi — matriks, perkalian matriks-vektor dan matriks-matriks]
+Matriks $A\in\R^{m\times n}$ berisi $a_{ij}$ (baris $i$, kolom $j$). Transpos $A^{\mathsf T}$: $(A^{\mathsf T})_{ij}=a_{ji}$.
+Untuk $A\in\R^{m\times n}$, $B\in\R^{n\times p}$, hasil kali $AB\in\R^{m\times p}$:
+\[
+(AB)_{ij}=\sum_{k=1}^n a_{ik}b_{kj}=(\text{baris }i\text{ dari }A)\cdot(\text{kolom }j\text{ dari }B).
+\]
+Syarat: banyak kolom $A$ = banyak baris $B$. Tiga cara melihat hasil kali yang sama:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{baris $\cdot$ kolom}: setiap entri adalah hasil kali titik;
+  \item \textbf{kombinasi kolom}: $A\mathbf x=x_1\mathbf a_1+\dots+x_n\mathbf a_n$ ($\mathbf a_j$ = kolom $A$), dan kolom ke-$j$ dari $AB$ adalah $A\mathbf b_j$;
+  \item \textbf{jumlah hasil kali luar}: $AB=\sum_{k=1}^n\mathbf a_k\,\mathbf b^{(k)}$, dengan $\mathbf b^{(k)}$ baris ke-$k$ dari $B$.
+\end{enumerate}
+Identitas $I$: $AI=IA=A$. Secara umum $AB\ne BA$.
+\end{catat}
+
+\begin{baca}[Contoh hitung, dua cara]
+\[
+A=\begin{pmatrix}1&2&0\\-1&1&3\end{pmatrix},\qquad
+B=\begin{pmatrix}2&1\\0&-1\\1&4\end{pmatrix},\qquad
+AB=\begin{pmatrix}2&-1\\1&10\end{pmatrix}.
+\]
+Baris--kolom: $(AB)_{22}=(-1)(1)+(1)(-1)+(3)(4)=10$.
+Kombinasi kolom: kolom pertama $AB$ $=A(2,0,1)^{\mathsf T}=2\binom{1}{-1}+0\binom21+1\binom03=\binom21$.
+Sebaliknya $BA$ berukuran $3\times3$:
+$BA=\begin{pmatrix}1&5&3\\1&-1&-3\\-3&6&12\end{pmatrix}$, bahkan ukurannya pun berbeda dari $AB$.
+\end{baca}
+
+\begin{catat}[Teorema 5.2 — sifat perkalian matriks]
+Bila ukurannya cocok: (i) asosiatif $(AB)C=A(BC)$; (ii) distributif $A(B+C)=AB+AC$;
+(iii) $(AB)^{\mathsf T}=B^{\mathsf T}A^{\mathsf T}$; (iv) $\mathbf x\cdot\mathbf y=\mathbf x^{\mathsf T}\mathbf y$ dan $(A\mathbf x)\cdot\mathbf y=\mathbf x\cdot(A^{\mathsf T}\mathbf y)$.
+\end{catat}
+\begin{bukti}[bandingkan entri $(i,j)$ kedua ruas]
+(iii) $\bigl((AB)^{\mathsf T}\bigr)_{ij}=(AB)_{ji}=\sum_k a_{jk}b_{ki}=\sum_k (B^{\mathsf T})_{ik}(A^{\mathsf T})_{kj}=(B^{\mathsf T}A^{\mathsf T})_{ij}$.\\
+(iv) $(A\mathbf x)\cdot\mathbf y=(A\mathbf x)^{\mathsf T}\mathbf y=\mathbf x^{\mathsf T}A^{\mathsf T}\mathbf y=\mathbf x\cdot(A^{\mathsf T}\mathbf y)$, memakai (iii) dan asosiatif.\\
+(i) $\bigl((AB)C\bigr)_{ij}=\sum_l\bigl(\sum_k a_{ik}b_{kl}\bigr)c_{lj}=\sum_k a_{ik}\bigl(\sum_l b_{kl}c_{lj}\bigr)=\bigl(A(BC)\bigr)_{ij}$: tukar urutan dua $\sum$ berhingga (P1-M1).
+\end{bukti}
+
+\begin{baca}[Kenapa sifat (iv) penting]
+Sifat (iv) adalah ``memindahkan $A$ ke seberang titik dengan mentranspos''. Di Mg 3 inilah langkah yang mengubah syarat ``galat tegak lurus semua kolom $A$'' menjadi $A^{\mathsf T}(\mathbf b-A\hat{\mathbf x})=\mathbf 0$. Di Mg 9 sifat (iii) memberi $\operatorname{Cov}(A\mathbf X)=A\Sigma A^{\mathsf T}$.
+
+Dua matriks istimewa yang muncul terus: $A^{\mathsf T}A$ (matriks Gram, entri $(i,j)$ $=\mathbf a_i\cdot\mathbf a_j$, selalu simetris) dan $\mathbf x\mathbf x^{\mathsf T}$ (hasil kali luar, rank 1).
+\end{baca}
+
+\begin{kerjakan}
+$A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$, $B=\begin{pmatrix}0&1\\1&0\end{pmatrix}$.
+(a) Hitung $AB$ dan $BA$ dan jelaskan dengan kata-kata apa yang dilakukan $B$ dari kanan dan dari kiri.
+(b) Hitung $A^{\mathsf T}A$ dan cek bahwa entri $(1,2)$-nya sama dengan hasil kali titik kolom 1 dan kolom 2 dari $A$.
+\end{kerjakan}
+
+% =====================================================================
+\begin{ringkasan}
+  \item Vektor = titik di $\R^n$; kombinasi linear; $\mathbf x=\xbar\mathbf 1+(\mathbf x-\xbar\mathbf 1)$ (tingkat + pola).
+  \item $\mathbf x\cdot\mathbf y=\sum x_iy_i$, $\lVert\mathbf x\rVert=\sqrt{\mathbf x\cdot\mathbf x}$, $d=\lVert\mathbf x-\mathbf y\rVert$; $\lVert\mathbf x\pm\mathbf y\rVert^2=\lVert\mathbf x\rVert^2\pm2\mathbf x\cdot\mathbf y+\lVert\mathbf y\rVert^2$.
+  \item Cauchy--Schwarz $\abs{\mathbf x\cdot\mathbf y}\le\lVert\mathbf x\rVert\lVert\mathbf y\rVert$, bukti diskriminan $q(t)=\lVert\mathbf x-t\mathbf y\rVert^2$. Akibat: ketaksamaan segitiga.
+  \item $\cos\theta=\mathbf x\cdot\mathbf y/(\lVert\mathbf x\rVert\lVert\mathbf y\rVert)$; ortogonal $\iff\mathbf x\cdot\mathbf y=0$; Pythagoras.
+  \item Proyeksi $\mathbf p=\frac{\mathbf a\cdot\mathbf b}{\mathbf a\cdot\mathbf a}\mathbf a$, sisa $\perp\mathbf a$. Contoh $\mathbf a=(3,1)$, $\mathbf b=(1,2)$, $\mathbf p=\frac12\mathbf a$.
+  \item $(AB)_{ij}=\sum_k a_{ik}b_{kj}$; tiga cara (baris--kolom, kombinasi kolom, hasil kali luar); $AB\ne BA$.
+  \item $(AB)^{\mathsf T}=B^{\mathsf T}A^{\mathsf T}$ dan $(A\mathbf x)\cdot\mathbf y=\mathbf x\cdot A^{\mathsf T}\mathbf y$, bukti per entri.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{10}\label{soal:1}
+$\mathbf a=(1,2,3,4)$, $\mathbf b=(4,3,2,1)$. Hitung $\mathbf a\cdot\mathbf b$, $\lVert\mathbf a\rVert$, $d(\mathbf a,\mathbf b)$, dan $\cos\theta$. Lalu hitung $\mathbf a-\bar a\mathbf 1$ dan $\mathbf b-\bar b\mathbf 1$ serta kosinus keduanya.
+\end{soal}
+
+\begin{soal}{1}{10}\label{soal:2}
+$A=\begin{pmatrix}2&0&1\\1&3&-1\end{pmatrix}$, $\mathbf x=(1,-1,2)$.
+Hitung $A\mathbf x$ dengan cara baris--kolom dan dengan cara kombinasi kolom. Lalu hitung $AA^{\mathsf T}$ dan $A^{\mathsf T}A$ (ukurannya?).
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:3}
+Benar atau salah, beri alasan atau contoh penyangkal:
+(a) Bila $\mathbf x\cdot\mathbf y=\mathbf x\cdot\mathbf z$ dan $\mathbf x\ne\mathbf 0$, maka $\mathbf y=\mathbf z$.
+(b) Bila $AB=\mathbf 0$ (matriks nol), maka $A=\mathbf 0$ atau $B=\mathbf 0$.
+(c) $(A+B)^2=A^2+2AB+B^2$ untuk semua matriks persegi $A,B$.
+\end{soal}
+
+\begin{soal}{2}{8}\label{soal:4}
+Tunjukkan bahwa bila $\mathbf x\perp\mathbf y$ maka $\lVert\mathbf x+\mathbf y\rVert=\lVert\mathbf x-\mathbf y\rVert$. Apa artinya untuk diagonal-diagonal sebuah jajargenjang?
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:5}
+Buktikan \emph{hukum jajargenjang}: $\lVert\mathbf x+\mathbf y\rVert^2+\lVert\mathbf x-\mathbf y\rVert^2=2\lVert\mathbf x\rVert^2+2\lVert\mathbf y\rVert^2$, dan \emph{identitas polarisasi}: $\mathbf x\cdot\mathbf y=\frac14\bigl(\lVert\mathbf x+\mathbf y\rVert^2-\lVert\mathbf x-\mathbf y\rVert^2\bigr)$.
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:6}
+Buktikan bahwa untuk setiap matriks $A$, matriks $A^{\mathsf T}A$ simetris dan $\mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x\ge0$ untuk semua $\mathbf x$. Kapan bernilai nol?
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:7}
+Dengan Cauchy--Schwarz untuk $\mathbf x$ dan $\mathbf 1$, buktikan $\bigl(\sum_{i=1}^n x_i\bigr)^2\le n\sum_{i=1}^n x_i^2$. Simpulkan $\xbar^2\le\frac1n\sum x_i^2$; kapan sama? Hubungkan dengan rumus alternatif variansi di P1-M2.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Sebuah warung membeli tiga barang (beras, gula, minyak) dalam kuantitas $\mathbf q=(10,2,3)$ (kg, kg, liter). Harga per satuan di dua pemasok: $\mathbf h_1=(13,17,18)$ dan $\mathbf h_2=(12{,}5;\ 18;\ 19)$ ribu Rp (ilustrasi).
+(a) Tulis total belanja di tiap pemasok sebagai hasil kali titik dan hitung.
+(b) Susun $H=\begin{pmatrix}\mathbf h_1^{\mathsf T}\\\mathbf h_2^{\mathsf T}\end{pmatrix}$ dan tulis kedua total sekaligus sebagai $H\mathbf q$.
+(c) Bila warung punya dua pola belanja $\mathbf q$ dan $\mathbf q'=(5,4,4)$, tulis keempat total sebagai satu perkalian matriks $HQ$. Pemasok mana yang lebih murah untuk tiap pola?
+\end{soal}
+
+\begin{soal}{4}{12}\label{soal:9}
+Rata-rata berbobot sebagai hasil kali titik. Indeks harga sederhana dihitung dari harga $\mathbf p=(13,\,40,\,17)$ (beras, cabai, gula; ribu Rp/kg, ilustrasi) dengan bobot konsumsi $\mathbf w=(0{,}6;\,0{,}1;\,0{,}3)$.
+(a) Hitung $\mathbf w\cdot\mathbf p$. Kenapa bobot harus berjumlah 1, dan bagaimana syarat itu ditulis dengan $\mathbf 1$?
+(b) Cabai naik 50\% dan lainnya tetap. Hitung perubahan indeks dengan memakai linearitas $\mathbf w\cdot(\mathbf p+\Delta\mathbf p)=\mathbf w\cdot\mathbf p+\mathbf w\cdot\Delta\mathbf p$.
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+$\mathbf x\cdot\mathbf y=4+0-6=-2$; $\lVert\mathbf x\rVert=5$; $\lVert\mathbf y\rVert=3$; $\mathbf x-\mathbf y=(3,-2,5)$, $d^2=38$.
+Cauchy--Schwarz: $\abs{-2}\le15$. Rumus: $25-2(-2)+9=38$. Cocok. $\cos\theta=-2/15$: sedikit tumpul.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+(a) $(1,1)\cdot(1,-1)=0$: $90^\circ$. $\cos\theta=1/\sqrt3\approx0{,}577$ ($\theta\approx54{,}7^\circ$, sudut antara rusuk kubus dan diagonal ruangnya).
+(b) $\mathbf p=\frac52(1,1)=(2{,}5;\,2{,}5)$; sisa $(-0{,}5;\,0{,}5)$, dan $(1,1)\cdot(-0{,}5;0{,}5)=0$.
+(c) Koefisien $=\frac{250}{5}=50=\xbar$; $\mathbf p=50\cdot\mathbf 1$ dan sisanya $(-2,-1,0,1,2)$ adalah simpangan. Rata-rata adalah proyeksi ke arah $\mathbf 1$; sisa $\perp\mathbf 1$ adalah teorema $\sum(x_i-\xbar)=0$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+(a) $AB=\begin{pmatrix}2&1\\4&3\end{pmatrix}$ (dari kanan: menukar kolom), $BA=\begin{pmatrix}3&4\\1&2\end{pmatrix}$ (dari kiri: menukar baris).
+(b) $A^{\mathsf T}A=\begin{pmatrix}10&14\\14&20\end{pmatrix}$; kolom $(1,3)\cdot(2,4)=14$. Cocok.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+$\mathbf a\cdot\mathbf b=4+6+6+4=20$; $\lVert\mathbf a\rVert=\sqrt{30}$; $\mathbf a-\mathbf b=(-3,-1,1,3)$, $d=\sqrt{20}$; $\cos\theta=20/30=\frac23$.
+$\bar a=\bar b=2{,}5$: $(-1{,}5;-0{,}5;0{,}5;1{,}5)$ dan $(1{,}5;0{,}5;-0{,}5;-1{,}5)$, kosinus $=-1$. Tanpa centering vektornya ``cukup searah'' ($\frac23$); setelah centering, polanya persis berlawanan (satu naik, satu turun). Pesan ini dipakai di Mg 1-M2.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$A\mathbf x=(2+0+2,\;1-3-2)=(4,-4)$; kombinasi kolom: $1\binom21-1\binom03+2\binom1{-1}=\binom4{-4}$.
+$AA^{\mathsf T}=\begin{pmatrix}5&1\\1&11\end{pmatrix}$ ($2\times2$), $A^{\mathsf T}A=\begin{pmatrix}5&3&1\\3&9&-3\\1&-3&2\end{pmatrix}$ ($3\times3$). Keduanya simetris.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+(a) Salah: $\mathbf x=(1,0)$, $\mathbf y=(0,1)$, $\mathbf z=(0,2)$. Yang benar: $\mathbf x\cdot(\mathbf y-\mathbf z)=0$, yaitu $\mathbf y-\mathbf z\perp\mathbf x$.
+(b) Salah: $A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$, $B=\begin{pmatrix}0&0\\0&1\end{pmatrix}$.
+(c) Salah umumnya: $(A+B)^2=A^2+AB+BA+B^2$; sama hanya bila $AB=BA$. Contoh: $A,B$ dari KERJAKAN 3.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+$\lVert\mathbf x\pm\mathbf y\rVert^2=\lVert\mathbf x\rVert^2\pm0+\lVert\mathbf y\rVert^2$, sama. Jajargenjang dengan sisi tegak lurus (persegi panjang) punya dua diagonal sama panjang.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+Jumlahkan dan kurangkan $\lVert\mathbf x\pm\mathbf y\rVert^2=\lVert\mathbf x\rVert^2\pm2\mathbf x\cdot\mathbf y+\lVert\mathbf y\rVert^2$: jumlahnya $2\lVert\mathbf x\rVert^2+2\lVert\mathbf y\rVert^2$, selisihnya $4\,\mathbf x\cdot\mathbf y$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$(A^{\mathsf T}A)^{\mathsf T}=A^{\mathsf T}(A^{\mathsf T})^{\mathsf T}=A^{\mathsf T}A$. $\mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x=(A\mathbf x)^{\mathsf T}(A\mathbf x)=\lVert A\mathbf x\rVert^2\ge0$, nol $\iff A\mathbf x=\mathbf 0$. (Mg 4: $A^{\mathsf T}A$ semidefinit positif; definit positif bila kolom $A$ bebas linear, Mg 3.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+$\abs{\mathbf 1\cdot\mathbf x}\le\lVert\mathbf 1\rVert\lVert\mathbf x\rVert=\sqrt n\lVert\mathbf x\rVert$; kuadratkan. Bagi dengan $n^2$: $\xbar^2\le\frac1n\sum x_i^2$. Sama $\iff\mathbf x$ kelipatan $\mathbf 1$ (semua data sama). Selisihnya $\frac1n\sum x_i^2-\xbar^2=\frac1n\mathrm{JK}\ge0$: rumus alternatif variansi, dan Cauchy--Schwarz menjamin hasilnya tidak negatif.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $\mathbf h_1\cdot\mathbf q=130+34+54=218$; $\mathbf h_2\cdot\mathbf q=125+36+57=218$ ribu. Sama!
+(b) $H\mathbf q=(218,218)$.
+(c) $Q=\begin{pmatrix}10&5\\2&4\\3&4\end{pmatrix}$, $HQ=\begin{pmatrix}218&205\\218&210{,}5\end{pmatrix}$. Pola $\mathbf q$: sama saja; pola $\mathbf q'$ (lebih sedikit beras): pemasok 1 lebih murah. Pemasok 2 hanya unggul di beras, jadi semakin banyak porsi beras semakin menarik.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) $\mathbf w\cdot\mathbf p=7{,}8+4+5{,}1=16{,}9$. Bobot berjumlah 1 ($\mathbf w\cdot\mathbf 1=1$) supaya bila semua harga sama dengan $c$, indeksnya juga $c$: $\mathbf w\cdot(c\mathbf 1)=c$.
+(b) $\Delta\mathbf p=(0,20,0)$, $\mathbf w\cdot\Delta\mathbf p=2$; indeks $18{,}9$, naik $\approx11{,}8\%$. Kenaikan 50\% satu komoditas berbobot kecil menjadi kenaikan indeks sekitar seperlimanya.
+\end{jawab}
+\end{document}

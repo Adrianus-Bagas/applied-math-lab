@@ -1,0 +1,279 @@
+\documentclass{bmt}
+\kode{Mg03-M2}
+\judulmateri{Tren linear harga beras bulanan dengan kuadrat terkecil}
+\jenis{Materi 2 — penerapan}
+\jadwal{Kamis, 11 Februari 2027 (Fondasi I, Minggu 3)}
+\estimasi{$\pm$5 jam: modul 2 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2,5 jam}
+\dipakaidi{Mg 5-M2 (rugi kuadrat terkecil lewat gradien), Mg 7 (GD pada data yang sama), Mg 11 (regresi statistik, $R^2$, residual), Mg 15--16 (tren vs musiman, evaluasi ramalan)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Mg 3-M1: persamaan normal, Teorema 4.1 (Pythagoras), galat $\perp$ ruang kolom, Soal 4 (waktu di-center).
+  \item Mg 2-M1: invers $2\times2$. P1-M2: rata-rata, JK.
+\end{prasyarat}
+
+\begin{target}
+  \item Menghitung garis tren kuadrat terkecil untuk 4--6 titik dengan tangan, dengan dan tanpa centering waktu.
+  \item Membuktikan rumus kemiringan $\hat m=\sum(t_i-\bar t)(y_i-\bar y)/\sum(t_i-\bar t)^2$ dan dekomposisi $\mathrm{JK_{tot}}=\mathrm{JK_{reg}}+\mathrm{JK_{gal}}$.
+  \item Membaca residual: tanda, pola, dan pengaruh satu titik menyimpang.
+  \item Menilai kapan ramalan dari tren linear wajar dan kapan menyesatkan (musim panen).
+\end{target}
+
+% =====================================================================
+\section{Kasus: beras naik terus menjelang akhir tahun}
+
+\begin{baca}[Data dan pertanyaan]
+Harga beras medium rata-rata sebuah kota (ratus Rp/kg):
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+Bulan & Agu 2026 & Sep & Okt & Nov & Des\\
+$t$ & 1 & 2 & 3 & 4 & 5\\
+$y_t$ & 128 & 129 & 132 & 135 & 136\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textit{Data ilustrasi berpola musim paceklik (harga cenderung naik Agustus--Januari, turun saat panen raya Maret--April). Angka asli BPS/PIHPS dipakai setelah Lab berjalan.}}
+
+Pertanyaan pemerintah daerah: (1) berapa kenaikan rata-rata per bulan? (2) berapa perkiraan Januari 2027? (3) seberapa bisa dipercaya?
+\end{baca}
+
+% =====================================================================
+\section{Garis tren lewat persamaan normal}
+
+\begin{baca}[Hitung langsung dengan $t=1,\dots,5$]
+$A=\begin{pmatrix}1&1&1&1&1\\1&2&3&4&5\end{pmatrix}^{\mathsf T}$, $\mathbf y=(128,129,132,135,136)$.
+\[
+A^{\mathsf T}A=\begin{pmatrix}5&\sum t\\\sum t&\sum t^2\end{pmatrix}=\begin{pmatrix}5&15\\15&55\end{pmatrix},\qquad
+A^{\mathsf T}\mathbf y=\begin{pmatrix}\sum y\\\sum ty\end{pmatrix}=\begin{pmatrix}660\\2002\end{pmatrix}.
+\]
+$\det=275-225=50$.
+$\hat c=\frac{55\cdot660-15\cdot2002}{50}=\frac{6270}{50}=125{,}4$; $\hat m=\frac{5\cdot2002-15\cdot660}{50}=\frac{110}{50}=2{,}2$.
+\[
+\hat y=125{,}4+2{,}2\,t .
+\]
+Jawaban (1): naik rata-rata Rp220/kg per bulan.
+\end{baca}
+
+\begin{baca}[Lebih ringan: center waktunya]
+Dengan $s=t-3\in\{-2,-1,0,1,2\}$ kolom $A$ menjadi ortogonal: $A^{\mathsf T}A=\begin{pmatrix}5&0\\0&10\end{pmatrix}$, sehingga
+$\hat c_s=\frac{660}5=132=\bar y$ dan $\hat m=\frac{\sum s\,y}{\sum s^2}=\frac{-256-129+0+135+272}{10}=\frac{22}{10}=2{,}2$.
+Garis $\hat y=132+2{,}2(t-3)=125{,}4+2{,}2t$: sama (Mg 3-M1 Soal 4). Garis selalu melewati $(\bar t,\bar y)=(3,132)$.
+\end{baca}
+
+\begin{catat}[Teorema 2.1 — rumus regresi garis]
+Untuk data $(t_i,y_i)$, $i=1,\dots,n$, dengan $t_i$ tidak semuanya sama, garis kuadrat terkecil $\hat y=\hat c+\hat mt$ adalah
+\[
+\hat m=\frac{\sum_i(t_i-\bar t)(y_i-\bar y)}{\sum_i(t_i-\bar t)^2}=\frac{S_{ty}}{S_{tt}},\qquad \hat c=\bar y-\hat m\bar t .
+\]
+\end{catat}
+\begin{bukti}[persamaan normal dua baris; baris pertama memberi $\hat c$, sisipkan ke baris kedua]
+Persamaan normal: $n\hat c+\hat m\sum t_i=\sum y_i$ dan $\hat c\sum t_i+\hat m\sum t_i^2=\sum t_iy_i$.
+Baris pertama dibagi $n$: $\hat c=\bar y-\hat m\bar t$. Sisipkan ke baris kedua:
+$(\bar y-\hat m\bar t)n\bar t+\hat m\sum t_i^2=\sum t_iy_i$, sehingga $\hat m\bigl(\sum t_i^2-n\bar t^2\bigr)=\sum t_iy_i-n\bar t\bar y$.
+Dengan rumus alternatif (P1-M2): $\sum t_i^2-n\bar t^2=S_{tt}$ dan $\sum t_iy_i-n\bar t\bar y=S_{ty}$. $S_{tt}>0$ karena $t_i$ tidak semuanya sama.
+\end{bukti}
+
+\begin{baca}[Hubungan dengan korelasi (Mg 1-M2)]
+$\hat m=\dfrac{S_{ty}}{S_{tt}}=\dfrac{S_{ty}}{\sqrt{S_{tt}S_{yy}}}\sqrt{\dfrac{S_{yy}}{S_{tt}}}=r_{ty}\,\dfrac{s_y}{s_t}$: kemiringan adalah korelasi yang diberi satuan. Bila $t$ dan $y$ sama-sama distandarkan (z-skor), kemiringannya tepat $r$.
+\end{baca}
+
+\begin{kerjakan}
+Harga gula pasir empat bulan (ratus Rp/kg, ilustrasi): $170,172,171,175$ untuk $t=1,2,3,4$. Hitung garis tren dengan Teorema 2.1 dan dengan persamaan normal. Cek bahwa garis melewati $(\bar t,\bar y)$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Residual dan kualitas kecocokan}
+
+\begin{baca}[Residual kasus beras]
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+$t$ & 1 & 2 & 3 & 4 & 5\\
+$y_t$ & 128 & 129 & 132 & 135 & 136\\
+$\hat y_t$ & $127{,}6$ & $129{,}8$ & $132$ & $134{,}2$ & $136{,}4$\\
+$e_t=y_t-\hat y_t$ & $0{,}4$ & $-0{,}8$ & $0$ & $0{,}8$ & $-0{,}4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Cek ortogonalitas: $\sum e_t=0$, $\sum te_t=0{,}4-1{,}6+0+3{,}2-2=0$. JK galat $\lVert\mathbf e\rVert^2=0{,}16+0{,}64+0+0{,}64+0{,}16=1{,}6$.
+Residual kecil (paling jauh Rp80/kg) dan tanpa pola lengkung jelas.
+\end{baca}
+
+\begin{catat}[Teorema 3.1 — dekomposisi jumlah kuadrat dan $R^2$]
+Untuk model yang memuat konstanta:
+\[
+\underbrace{\lVert\mathbf y-\bar y\mathbf 1\rVert^2}_{\mathrm{JK_{tot}}}=\underbrace{\lVert\hat{\mathbf y}-\bar y\mathbf 1\rVert^2}_{\mathrm{JK_{reg}}}+\underbrace{\lVert\mathbf e\rVert^2}_{\mathrm{JK_{gal}}},
+\qquad R^2=\frac{\mathrm{JK_{reg}}}{\mathrm{JK_{tot}}}=1-\frac{\mathrm{JK_{gal}}}{\mathrm{JK_{tot}}}\in[0,1].
+\]
+Untuk regresi garis, $R^2=r_{ty}^2$ (Soal \ref{soal:6}).
+\end{catat}
+\begin{bukti}[Pythagoras: $\hat{\mathbf y}-\bar y\mathbf 1$ ada di ruang kolom, $\mathbf e$ tegak lurus ruang kolom]
+$\mathbf y-\bar y\mathbf 1=(\hat{\mathbf y}-\bar y\mathbf 1)+\mathbf e$. Karena $\mathbf 1\in C(A)$ dan $\hat{\mathbf y}\in C(A)$, vektor $\hat{\mathbf y}-\bar y\mathbf 1\in C(A)$; dan $\mathbf e\perp C(A)$. Pythagoras.
+\end{bukti}
+
+\begin{baca}[Hitungan]
+$\mathrm{JK_{tot}}=16+9+0+9+16=50$, $\mathrm{JK_{reg}}=\hat m^2S_{tt}=4{,}84\cdot10=48{,}4$, $\mathrm{JK_{gal}}=1{,}6$. $48{,}4+1{,}6=50$, dan $R^2=0{,}968$: tren menjelaskan $96{,}8\%$ variasi harga lima bulan ini.
+
+\textbf{Peringatan tentang $R^2$.} $R^2$ tinggi tidak berarti ramalan bagus (Bagian 4), tidak berarti hubungan sebab-akibat, dan dengan $n=5$ mudah tinggi secara kebetulan. Di Mg 16 kita melihat model dengan $R^2=0{,}98$ tetapi galat ramalan $20\%$.
+\end{baca}
+
+\begin{baca}[Satu bulan menyimpang]
+Misalkan November ada operasi pasar sehingga harga $131$, bukan $135$. Garis baru: $\hat y=125{,}8+1{,}8t$; residual $(0{,}4;\,-0{,}4;\,0{,}8;\,-2;\,1{,}2)$, JK galat $6{,}4$.
+Satu titik menggeser kemiringan dari $2{,}2$ ke $1{,}8$ ($-18\%$) dan menyebarkan galat ke bulan-bulan lain (Desember kini tampak ``terlalu mahal''). Penyebabnya rugi kuadrat: galat $-4$ dihukum $16$, jadi garis condong ke titik itu (P2-M2: rugi kuadrat sensitif pencilan). Di data asli, hari/bulan dengan intervensi diberi tanda dan ditangani terpisah (variabel dummy, Mg 11).
+\end{baca}
+
+\begin{kerjakan}
+(a) Untuk kasus asli, hitung $\hat{\mathbf y}$ dengan $P\mathbf y$ hanya untuk komponen $t=3$ dan $t=5$ memakai rumus garis, lalu cek $\sum\hat y_t=\sum y_t$.\\
+(b) Untuk kasus ``November $131$'', hitung $\hat m$ dengan rumus centering $\sum s\,y/\sum s^2$ dan cek $1{,}8$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Bulan intervensi: kolom dummy}
+
+\begin{baca}[Model dengan tanda khusus November]
+Kembali ke data ``November $131$''. Daripada membuang bulan itu, tambahkan kolom \emph{dummy} $\mathbf d=(0,0,0,1,0)$ (bernilai 1 hanya di bulan intervensi):
+\[
+y_t=c+mt+\delta d_t+e_t,\qquad A=[\mathbf 1,\ \mathbf t,\ \mathbf d].
+\]
+Persamaan normal untuk kolom $\mathbf d$ berbunyi $\mathbf d^{\mathsf T}\mathbf e=0$, yaitu $e_4=0$: November dicocokkan tepat oleh $\delta$. Akibatnya $c$ dan $m$ ditentukan oleh empat bulan lain saja ($t=1,2,3,5$; $y=128,129,132,136$):
+$\bar t=2{,}75$, $\bar y=131{,}25$, $S_{tt}=8{,}75$, $S_{ty}=18{,}25$, sehingga $\hat m=\frac{73}{35}\approx2{,}09$ dan $\hat c=\bar y-\hat m\bar t\approx125{,}51$.
+Lalu $\hat\delta=y_4-(\hat c+4\hat m)=131-133{,}86\approx-2{,}86$: taksiran efek operasi pasar, sekitar Rp290/kg di bawah tren.
+\end{baca}
+
+\begin{catat}[Dummy untuk satu pengamatan]
+Kolom dummy yang bernilai 1 di satu pengamatan saja membuat galat pengamatan itu nol, sehingga koefisien lain dihitung seolah pengamatan itu dibuang, dan koefisien dummy = selisih pengamatan itu dari model. Dummy untuk banyak pengamatan (misalnya semua bulan Ramadan) menaksir satu efek rata-rata untuk kelompok itu (Mg 11, Mg 15).
+\end{catat}
+
+\begin{kerjakan}
+Cek $S_{tt}=8{,}75$ dan $S_{ty}=18{,}25$ untuk empat bulan tanpa November. Bandingkan kemiringan $2{,}09$ dengan $2{,}2$ (data asli) dan $1{,}8$ (November dimasukkan apa adanya). Mana yang paling mewakili ``tren pasar tanpa intervensi''?
+\end{kerjakan}
+
+% =====================================================================
+\section{Ramalan: kapan dipercaya}
+
+\begin{baca}[Ramalan Januari 2027]
+$\hat y_6=125{,}4+2{,}2\cdot6=138{,}6$, yaitu Rp13.860/kg. Secara mekanis mudah; secara isi perlu tiga catatan.
+\begin{enumerate}
+  \item \textbf{Ekstrapolasi.} Data hanya $t\in[1,5]$. Garis lurus mengasumsikan penyebab kenaikan (paceklik) berlanjut sama kuatnya. Satu bulan ke depan masih masuk akal; enam bulan ke depan memberi $151{,}8$ untuk Juni, padahal Maret--April biasanya panen raya dan harga turun.
+  \item \textbf{Laju relatif.} $2{,}2/132\approx1{,}7\%$ per bulan $\approx22\%$ per tahun (majemuk, P2-M2). Untuk beras itu jauh di atas inflasi tahunan biasa, tanda bahwa ini pola musiman, bukan tren jangka panjang. Tren log-linear $\ln y=a+bt$ memberi $b\approx0{,}0167$ (laju $1{,}68\%$ per bulan), hampir sama di rentang sempit ini.
+  \item \textbf{Ketidakpastian.} Kita belum punya pita ramalan. Sekadar sebagai rasa: simpangan baku residual $\approx\sqrt{1{,}6/3}\approx0{,}73$ (dibagi $n-2$, alasannya di Mg 11), jadi penyimpangan $\pm$Rp150 di sekitar ramalan bukan hal aneh, dan di luar data rentang ini melebar. Pita yang benar menunggu Mg 10--11 dan 15.
+\end{enumerate}
+\end{baca}
+
+\begin{catat}[Pola kerja tren kuadrat terkecil]
+(1) Plot data. (2) Pilih kolom model (konstanta, $t$, mungkin $t^2$ atau dummy). (3) Center waktu bila menghitung tangan. (4) Persamaan normal. (5) Residual: jumlah nol, tanpa pola, cari pencilan. (6) $R^2$ sebagai ringkasan, bukan bukti. (7) Ramal dekat saja, dengan alasan kenapa penyebabnya masih berlaku.
+\end{catat}
+
+% =====================================================================
+\begin{ringkasan}
+  \item $A^{\mathsf T}A=\begin{pmatrix}n&\sum t\\\sum t&\sum t^2\end{pmatrix}$, $A^{\mathsf T}\mathbf y=(\sum y,\sum ty)$. Kasus: $\hat y=125{,}4+2{,}2t$.
+  \item Teorema 2.1: $\hat m=S_{ty}/S_{tt}$, $\hat c=\bar y-\hat m\bar t$ (bukti: sisipkan baris pertama ke baris kedua). Garis lewat $(\bar t,\bar y)$. $\hat m=r\,s_y/s_t$.
+  \item Center waktu $\Rightarrow A^{\mathsf T}A$ diagonal, hitungan terpisah.
+  \item Residual: $\sum e=0$, $\sum te=0$. Teorema 3.1: $\mathrm{JK_{tot}}=\mathrm{JK_{reg}}+\mathrm{JK_{gal}}$ (Pythagoras), $R^2=r^2$. Kasus: $50=48{,}4+1{,}6$, $R^2=0{,}968$.
+  \item Satu titik menyimpang menggeser garis (rugi kuadrat). Kolom dummy satu bulan $\Rightarrow$ galat bulan itu nol, garis ditentukan bulan lain, koefisien dummy = efek intervensi.
+  \item Ramalan: ekstrapolasi, laju relatif, pita ketidakpastian.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{12}\label{soal:1}
+Harga telur ayam ras (ratus Rp/kg, ilustrasi) enam minggu: $270,272,275,274,278,281$, $t=1,\dots,6$. Hitung garis tren (center: $s=t-3{,}5$), residual, dan $R^2$.
+\end{soal}
+
+\begin{soal}{1}{8}\label{soal:2}
+Untuk KERJAKAN 1 (gula), cek $\sum e_t=0$ dan $\sum te_t=0$, dan hitung $\mathrm{JK_{gal}}$.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:3}
+Kasus beras diubah satuannya: harga dalam ribu Rp/kg ($y'=y/10$) dan waktu dalam tahun sejak Agustus ($t'=t/12$). Tanpa menghitung ulang dari awal, berapa $\hat c'$ dan $\hat m'$? Apakah $R^2$ berubah?
+\end{soal}
+
+\begin{soal}{2}{15}\label{soal:4}
+Data lain: $y=(130,128,129,132,136)$ untuk $t=1,\dots,5$.
+(a) Hitung garis tren dan residualnya. Pola apa yang terlihat di residual?
+(b) Tambahkan kolom $s^2$ ($s=t-3$): $A=[\mathbf 1,\ \mathbf s,\ \mathbf s^2]$. Hitung $A^{\mathsf T}A$ dan $A^{\mathsf T}\mathbf y$ (perhatikan nol-nolnya), selesaikan, dan bandingkan $\mathrm{JK_{gal}}$.
+(c) Tafsirkan koefisien $s^2$ dalam bahasa harga.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:5}
+Buktikan bahwa untuk model yang memuat konstanta, rata-rata nilai ramalan sama dengan rata-rata data: $\frac1n\sum\hat y_i=\bar y$. Kenapa pernyataan ini bisa gagal untuk model tanpa konstanta?
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:6}
+Buktikan $R^2=r_{ty}^2$ untuk regresi garis. (Petunjuk: $\hat{\mathbf y}-\bar y\mathbf 1=\hat m(\mathbf t-\bar t\mathbf 1)$, jadi $\mathrm{JK_{reg}}=\hat m^2S_{tt}=S_{ty}^2/S_{tt}$.)
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:7}
+Dinas memakai garis tren lima bulan untuk memutuskan apakah perlu meminta operasi pasar Bulog pada Januari bila harga diperkirakan melewati Rp13.800/kg.
+(a) Dengan data kasus asli, apa keputusannya? Dengan data ``November $131$''?
+(b) Tulis 4--5 kalimat rekomendasi tentang cara memakai tren ini untuk keputusan, termasuk apa yang harus dilakukan terhadap bulan intervensi dan bagaimana menyatakan ketidakpastian.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Harga beras di dua kota lima bulan yang sama (ratus Rp/kg, ilustrasi):\\ kota P $=(128,129,132,135,136)$ (kasus), kota Q $=(120,121,121,122,121)$.
+(a) Hitung kemiringan tren kota Q.
+(b) Dua kota dalam satu provinsi tetapi trennya berbeda jauh. Sebutkan dua penjelasan yang mungkin (pasokan, akses, data) dan satu analisis tambahan dari Mg 1-M2 yang bisa membantu membedakannya.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:9}
+Tunjukkan bahwa bila semua $y_i$ ditambah konstanta $k$, maka $\hat m$ tetap dan $\hat c$ bertambah $k$; bila semua $y_i$ dikali $a$, kedua koefisien dikali $a$. Pakai rumus Teorema 2.1.
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+$\bar t=2{,}5$, $\bar y=172$. $t-\bar t=(-1{,}5;-0{,}5;0{,}5;1{,}5)$, $y-\bar y=(-2,0,-1,3)$. $S_{ty}=3+0-0{,}5+4{,}5=7$, $S_{tt}=5$. $\hat m=1{,}4$, $\hat c=172-3{,}5=168{,}5$.
+Persamaan normal: $\begin{pmatrix}4&10\\10&30\end{pmatrix}\binom{c}{m}=\binom{688}{1727}$, $\det=20$; $m=\frac{4\cdot1727-10\cdot688}{20}=\frac{28}{20}=1{,}4$, $c=\frac{30\cdot688-10\cdot1727}{20}=\frac{3370}{20}=168{,}5$. Di $t=2{,}5$: $168{,}5+3{,}5=172=\bar y$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+(a) $\hat y_3=125{,}4+6{,}6=132$, $\hat y_5=136{,}4$. $\sum\hat y=127{,}6+129{,}8+132+134{,}2+136{,}4=660=\sum y$.
+(b) $\sum s\,y=-256-129+0+131+272=18$, $\hat m=1{,}8$.
+\end{jawab}
+
+\begin{jawab}{KERJAKAN 3}
+$t-\bar t=(-1{,}75;-0{,}75;0{,}25;2{,}25)$, kuadrat $3{,}0625+0{,}5625+0{,}0625+5{,}0625=8{,}75$. $y-\bar y=(-3{,}25;-2{,}25;0{,}75;4{,}75)$, $S_{ty}=5{,}6875+1{,}6875+0{,}1875+10{,}6875=18{,}25$.
+$2{,}09$ paling mewakili: memakai semua informasi kecuali bulan yang diketahui terganggu. $1{,}8$ bias ke bawah karena intervensi; $2{,}2$ adalah data tanpa intervensi (skenario lain), dan $2{,}09$ dekat dengannya. Selisih sisanya wajar karena dengan empat titik taksiran kemiringan sendiri berderau.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+$s=(-2{,}5;-1{,}5;-0{,}5;0{,}5;1{,}5;2{,}5)$, $\sum s^2=17{,}5$, $\bar y=275$, $\sum s\,y=\sum s(y-\bar y)=(-2{,}5)(-5)+(-1{,}5)(-3)+0+(0{,}5)(-1)+(1{,}5)(3)+(2{,}5)(6)=12{,}5+4{,}5-0{,}5+4{,}5+15=36$.
+$\hat m=36/17{,}5\approx2{,}057$; $\hat y=275+2{,}057(t-3{,}5)$. Ramalan: $269{,}86;\ 271{,}91;\ 273{,}97;\ 276{,}03;\ 278{,}09;\ 280{,}14$. Residual $\approx(0{,}14;\ 0{,}09;\ 1{,}03;\ -2{,}03;\ -0{,}09;\ 0{,}86)$.
+$\mathrm{JK_{tot}}=25+9+0+1+9+36=80$, $\mathrm{JK_{reg}}=36^2/17{,}5\approx74{,}06$, $R^2\approx0{,}926$, $\mathrm{JK_{gal}}\approx5{,}94$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$\hat y=(169{,}9;\,171{,}3;\,172{,}7;\,174{,}1)$, $\mathbf e=(0{,}1;\,0{,}7;\,-1{,}7;\,0{,}9)$. $\sum e=0$; $\sum te=0{,}1+1{,}4-5{,}1+3{,}6=0$. $\mathrm{JK_{gal}}=0{,}01+0{,}49+2{,}89+0{,}81=4{,}2$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+$y'=y/10$, $t'=t/12$: $\hat y'=\frac1{10}(125{,}4+2{,}2\cdot12t')=12{,}54+2{,}64\,t'$. Jadi $\hat c'=12{,}54$ ribu, $\hat m'=2{,}64$ ribu per tahun. $R^2$ tetap (korelasi tak berubah oleh transformasi linear positif, Mg 1-M2 Soal 4).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+(a) $\bar y=131$, $\sum s\,y=16$, $\hat m=1{,}6$, $\hat y=131+1{,}6s$ ($=126{,}2+1{,}6t$). Residual $(2{,}2;-1{,}4;-2;-0{,}6;1{,}8)$: positif di ujung, negatif di tengah, bentuk U. Garis lurus melewatkan lengkungan. $\mathrm{JK_{gal}}=14{,}4$.
+(b) $A^{\mathsf T}A=\begin{pmatrix}5&0&10\\0&10&0\\10&0&34\end{pmatrix}$, $A^{\mathsf T}\mathbf y=(655,16,1324)$. Baris 2: $\hat b_1=1{,}6$. Baris 1 dan 3: $5c+10b_2=655$, $10c+34b_2=1324$ $\Rightarrow14b_2=14$, $b_2=1$, $c=129$. $\hat y=129+1{,}6s+s^2$, residual $(0{,}2;-0{,}4;0;0{,}4;-0{,}2)$, $\mathrm{JK_{gal}}=0{,}4$.
+(c) Koefisien $s^2$ positif: kenaikan makin cepat (percepatan $\approx$ Rp200/kg per bulan$^2$, karena turunan kedua $=2b_2$). Turun sedikit lalu naik makin cepat menjelang akhir tahun. Hati-hati: memperpanjang kurva kuadrat ke depan lebih berbahaya lagi daripada garis.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+Persamaan normal baris untuk kolom $\mathbf 1$: $\mathbf 1^{\mathsf T}\mathbf e=0$, jadi $\sum\hat y_i=\sum y_i-\sum e_i=\sum y_i$. Tanpa konstanta, $\mathbf 1$ belum tentu di $C(A)$, jadi $\sum e_i$ bisa tak nol (Mg 3-M1 Soal 3: $\sum e=\frac4{14}$).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$\hat y_i-\bar y=\hat c+\hat mt_i-(\hat c+\hat m\bar t)=\hat m(t_i-\bar t)$. $\mathrm{JK_{reg}}=\hat m^2S_{tt}=\frac{S_{ty}^2}{S_{tt}}$. $R^2=\frac{S_{ty}^2}{S_{tt}S_{yy}}=r_{ty}^2$ karena $r_{ty}=\frac{S_{ty}}{\sqrt{S_{tt}S_{yy}}}$ (Mg 1-M2 Teorema 4.2). Kasus: $r=22/\sqrt{10\cdot50}\approx0{,}984$, $r^2=0{,}968$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+(a) Asli: $138{,}6>138$: minta operasi pasar. ``November 131'': $125{,}8+10{,}8=136{,}6<138$: tidak. Ironis: operasi pasar November sendiri menurunkan ramalan Januari, padahal efeknya sementara.
+(b) Contoh: Jangan masukkan bulan intervensi apa adanya; tandai dan keluarkan atau beri dummy, supaya tren mencerminkan pasar tanpa intervensi. Laporkan ramalan sebagai rentang, bukan satu angka (dengan $n=5$ dan simpangan residual $\approx$ Rp70--150, ambang Rp13.800 ada di dalam ketidakpastian). Pakai tren hanya untuk satu bulan ke depan dan dampingi dengan pola musiman tahun lalu. Putuskan dengan aturan yang menimbang biaya salah dua arah (terlambat vs tidak perlu). Perbarui keputusan begitu data minggu pertama Januari masuk (cikal bakal Kalman, Mg 23).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $\bar y=121$, $\sum s\,y=(-2)(-1)+(-1)(0)+0+1\cdot1+2\cdot0=3$, $\hat m=0{,}3$.
+(b) Contoh: kota Q dekat sentra produksi atau punya stok cadangan daerah (pasokan stabil); kota P bergantung kiriman antarpulau sehingga paceklik terasa; atau pencatatan di Q memakai harga ``acuan'' yang jarang diperbarui. Analisis tambahan: korelasi pola bulanan setelah centering, ditambah plot harian; korelasi rendah dengan tingkat yang stabil cocok dengan pencatatan yang kaku, sedangkan pola mirip tetapi amplitudo kecil cocok dengan pasokan stabil.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+$y_i+k$: $\bar y+k$, simpangan $y_i-\bar y$ tetap, jadi $S_{ty}$ dan $\hat m$ tetap; $\hat c=\bar y+k-\hat m\bar t$ bertambah $k$. $ay_i$: $S_{ty}$ dikali $a$, jadi $\hat m$ dikali $a$; $\hat c=a\bar y-a\hat m\bar t$ dikali $a$.
+\end{jawab}
+\end{document}

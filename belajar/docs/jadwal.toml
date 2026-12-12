@@ -52,4 +52,54 @@ tanggal = 2027-01-21
 kode = "P3-M2"
 judul = "Peluang sebagai luas, persen ≈ log-return, dan kombinatorika"
 
-# ---- Blok F1 mulai Senin 25 Jan 2027: ditambahkan batch produksi T06 ----
+# ---- Blok F1 Fondasi I, Mg 1–5 (batch produksi T07) ----
+# Video 🎬 Mg 1, 2, 4, 5 belum diproduksi (butuh kredit VO); tambahkan `video = [...]` saat drafnya ada.
+# Mg 3-M1 memakai mg03_proyeksi (T05b); `qa = true` ditambahkan setelah QA draf S2–S5.
+
+[[kirim]]
+tanggal = 2027-01-25
+kode = "Mg01-M1"
+catatan = """
+Fondasi I dimulai (Mg 1–12, sampai 18 Apr 2027). Benang merah kasus: harga cabai dan beras.
+
+Video untuk Mg 1, 2, 4, dan 5 menyusul; modul PDF lengkap tanpa video."""
+
+[[kirim]]
+tanggal = 2027-01-28
+kode = "Mg01-M2"
+
+[[kirim]]
+tanggal = 2027-02-01
+kode = "Mg02-M1"
+
+[[kirim]]
+tanggal = 2027-02-04
+kode = "Mg02-M2"
+
+[[kirim]]
+tanggal = 2027-02-08
+kode = "Mg03-M1"
+video = ["mg03_proyeksi"]
+
+[[kirim]]
+tanggal = 2027-02-11
+kode = "Mg03-M2"
+
+[[kirim]]
+tanggal = 2027-02-15
+kode = "Mg04-M1"
+
+[[kirim]]
+tanggal = 2027-02-18
+kode = "Mg04-M2"
+judul = "Dua pasar yang saling memengaruhi: iterasi x(t+1) = A x(t) dan kestabilan"
+
+[[kirim]]
+tanggal = 2027-02-22
+kode = "Mg05-M1"
+
+[[kirim]]
+tanggal = 2027-02-25
+kode = "Mg05-M2"
+
+# Mg 6 (1–4 Mar 2027): minggu cadangan + checkpoint AL/K, tanpa kiriman materi baru (batch T08 menentukan isinya).
