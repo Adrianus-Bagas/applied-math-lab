@@ -43,5 +43,6 @@ Sumber keputusan: dokumen Project `claude/PROGRESS.md` (T00–T04) dan `claude/K
   - Setiap grup besar dimasukkan lewat `self.area(...)`; grafik + rumus berdampingan lewat `self.kolom_kiri(...)` / `self.kolom_kanan(...)`. Jangan memakai `to_edge`/`to_corner`/`shift` mentah untuk konten.
   - Objek lama hilang dulu sebelum objek baru muncul di tempat yang sama (pola `ganti()` mui).
   - 3D: kamera digerakkan dengan `move_camera` (bukan rotasi ambient) dan batasnya dihitung dulu dengan rumus proyeksi `ThreeDCamera`, supaya objek tetap di area konten sepanjang putaran.
+  - 3D: **jangan** memakai `frame_center` atau `zoom` kamera; keduanya ikut menggeser objek `fixed_in_frame` (judul, keterangan, kotak rumus). Geser dan skalakan objek 3D-nya. Ingat `ThreeDAxes` menaruh titik (0,0,0) di tengah layar.
   - `cek_layar()` jalan setelah setiap `play()`: keluar layar, masuk pita judul/keterangan, teks menimpa teks (termasuk angka sumbu), objek 3D hasil proyeksi.
 - QA: `bmt cek <vid>` (tanpa render, ±1 menit) → `bmt video <vid>` (laporan cek + draf -ql) → revisi → `bmt final <vid>`. Target: laporan cek "Layar OK" sebelum final.

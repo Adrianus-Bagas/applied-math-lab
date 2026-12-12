@@ -22,6 +22,7 @@ B = np.array([1.0, 2.0, 2.0])
 XHAT = np.array([2 / 3, 1 / 2])
 P = XHAT[0] * A1 + XHAT[1] * A2           # (7/6, 5/3, 13/6)
 E = B - P                                 # (-1/6, 1/3, -1/6)
+GESER_3D = np.array([1.863, 3.024, 1.242])   # S3: geseran dunia 3D (lihat komentar di S3Bidang)
 BATAS_S2 = 1.3                            # S2: bidang di kiri, rumus di kanan garis x = 1,3
 
 
@@ -139,17 +140,17 @@ class S3Bidang(SceneBMT3D):
     """Ruang kolom A = bidang di R³; p = proyeksi b; e tegak lurus bidang."""
 
     def construct(self):
-        sk = 1.15  # skala satuan sumbu
+        sk = 1.035  # skala satuan sumbu (1,15 × 0,9)
         ax = ThreeDAxes(x_range=[0, 3, 1], y_range=[0, 3, 1], z_range=[0, 3, 1],
                         x_length=3 * sk, y_length=3 * sk, z_length=3 * sk,
                         axis_config={"color": MUTED, "stroke_width": 2})
-        # Kamera dihitung lewat proyeksi ThreeDCamera (phi 68°, theta -40° -> -10°, zoom 0,9).
-        # Catatan: ThreeDAxes menaruh titik (0,0,0) di ORIGIN, jadi objek terletak di [0; 3,45]³.
-        # Hasil simulasi (dicocokkan dengan laporan cek_layar VPS): objek 3D tetap di x ∈ [-4,0; 0,2],
-        # y ∈ [-2,7; 2,5] sepanjang putaran -> bebas dari pita judul (y > 3,0), pita keterangan
-        # (y < -3,05), dan kolom rumus (x > 1,2).
-        self.set_camera_orientation(phi=68 * DEGREES, theta=-40 * DEGREES, zoom=0.9,
-                                    frame_center=np.array([2.07, 3.36, 1.38]))
+        # Penempatan: kamera TIDAK digeser/di-zoom (frame_center & zoom ikut menggeser judul, keterangan,
+        # dan kotak rumus yang fixed_in_frame). Yang digeser adalah dunia 3D-nya.
+        # ThreeDAxes menaruh (0,0,0) di ORIGIN; geseran GESER_3D dihitung dengan rumus proyeksi
+        # ThreeDCamera (phi 68°, theta -40° -> -10°): objek 3D tetap di x ∈ [-4,0; 0,2], y ∈ [-2,65; 2,5]
+        # -> bebas dari pita judul (y > 3,0), pita keterangan (y < -3,05), kolom rumus (x > 1,2).
+        ax.shift(-GESER_3D)
+        self.set_camera_orientation(phi=68 * DEGREES, theta=-40 * DEGREES)
         c3 = lambda v: ax.c2p(*v)
         self.judul("Ruang kolom: semua A x yang mungkin")
 

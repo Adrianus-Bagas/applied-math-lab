@@ -30,6 +30,8 @@ di sini ditambah cek TABRAKAN dan zona tetap):
 """
 import itertools
 
+import numpy as np
+
 from manim import *
 
 # ---------- palet (selaras kelas LaTeX bmt.cls, versi gelap) ----------
@@ -200,6 +202,11 @@ class _Keterangan:
         w, h = config.frame_width / 2 - margin, config.frame_height / 2 - margin
         t = getattr(self.renderer, "time", 0.0)
         sc = type(self).__name__
+        if isinstance(self, ThreeDScene):
+            cam = self.renderer.camera
+            if np.linalg.norm(cam.frame_center) > 1e-6 or abs(cam.get_zoom() - 1) > 1e-6:
+                print(f"PERINGATAN {sc} t={t:.1f}: kamera 3D memakai frame_center/zoom; ini ikut menggeser "
+                      "judul/keterangan (fixed_in_frame). Geser/skala objek 3D-nya, bukan kamera")
         tampak = [m for m in self.mobjects if self._terlihat(m)]
         tetap = [x for x in (self._judul, self._ket) if x is not None]
         tetap += [x for x in getattr(self, "_keluar", ()) if x is not None]
