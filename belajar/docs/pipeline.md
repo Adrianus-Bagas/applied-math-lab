@@ -44,12 +44,10 @@ sudo -u bmt -H ssh -o StrictHostKeyChecking=accept-new -T git@github.com   # ter
 sudo -iu bmt git clone git@github.com:Adrianus-Bagas/belajar-matematika-terapan.git
 sudo -iu bmt bash -c 'cd ~/belajar-matematika-terapan && uv sync'
 
-# 4. Telegram: boleh bot & chat yang sama dengan mui
-sudo -iu bmt bash -c 'cat > ~/belajar-matematika-terapan/.env' <<'EOF'
-TELEGRAM_BOT_TOKEN=...
-TELEGRAM_CHAT_ID=...
-EOF
-sudo chmod 600 /home/bmt/belajar-matematika-terapan/.env
+# 4. Telegram: bot & chat yang sama dengan mui (disalin tanpa ditampilkan)
+sudo grep -E '^TELEGRAM_(BOT_TOKEN|CHAT_ID)=' /home/mui/mui-anim/.env \
+  | sudo -u bmt tee /home/bmt/belajar-matematika-terapan/.env > /dev/null
+sudo -u bmt chmod 600 /home/bmt/belajar-matematika-terapan/.env
 
 # 5. Hermes boleh menjalankan runner bmt (dan hanya itu)
 echo 'hermes ALL=(bmt) NOPASSWD: /home/bmt/belajar-matematika-terapan/pipeline/jalan.sh' \
@@ -59,7 +57,9 @@ echo 'hermes ALL=(bmt) NOPASSWD: /home/bmt/belajar-matematika-terapan/pipeline/j
 sudo install -D -o hermes -g hermes -m 644 \
   /home/bmt/belajar-matematika-terapan/pipeline/hermes/bmt-pipeline/SKILL.md \
   /home/hermes/.hermes/skills/bmt/bmt-pipeline/SKILL.md
-sudo -u hermes tee -a /home/hermes/.hermes/SOUL.md < /home/bmt/belajar-matematika-terapan/pipeline/hermes/SOUL_bmt.md
+# (baca lewat sudo cat: /home/bmt privat, redirect `<` dijalankan shell adrianus)
+sudo cat /home/bmt/belajar-matematika-terapan/pipeline/hermes/SOUL_bmt.md \
+  | sudo -u hermes tee -a /home/hermes/.hermes/SOUL.md > /dev/null
 sudo -iu hermes hermes gateway restart
 
 # 7. Uji tanpa Telegram
