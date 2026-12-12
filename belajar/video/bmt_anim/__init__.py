@@ -1,7 +1,21 @@
 """Pustaka bersama video Belajar Matematika Terapan (Manim CE).
 
-Video belajar berbeda dari kanal MUI: tanpa VO (pilot T04), narasi berupa keterangan di bawah layar,
-tempo lambat, satu konsep per video.
+Video belajar: satu konsep per video, tempo lambat. Dua mode:
+  - TANPA VO (pilot T04): keterangan bawah = narasi, ditahan sesuai waktu baca.
+  - MODE VO (T05b): scene memanggil self.mulai() di awal. Penjelasan ada di suara (video/<vid>/naskah.txt,
+    direkam `bmt vo <vid>`), keterangan bawah hanya KATA KUNCI (2–6 kata) tanpa tahan, dan animasi
+    menunggu kalimat dengan self.ke(i). Waktu kalimat dari video/<vid>/cues.json.
+
+    class S1Masalah(SceneBMT):          # KODE "S1" dan nama video diambil otomatis
+        def construct(self):
+            self.mulai()                 # wajib baris pertama: audio + cues
+            self.judul("Kenapa proyeksi?")
+            self.ke(2)                   # tunggu kalimat 2 diucapkan
+            self.play(Create(ax), run_time=1.2)   # selalu beri run_time (dihitung cek_timing)
+            self.ket("Tiga titik, satu garis?")
+            self.tutup()                 # menunggu akhir VO, lalu memudar
+
+    Suara mati (uji tata letak): BMT_SUARA=0. Cek waktu tanpa Manim: python3 tools/cek_timing.py <vid>.
 
 TATA LETAK (belajar dari mui-anim: cek_layar() tiap animasi + cek --dry_run sebelum draf;
 di sini ditambah cek TABRAKAN dan zona tetap):
@@ -28,11 +42,17 @@ di sini ditambah cek TABRAKAN dan zona tetap):
             ...
             self.tutup()
 """
+import inspect
 import itertools
+import json
+import os
+import re
+from pathlib import Path
 
 import numpy as np
 
 from manim import *
+from manim.animation.animation import prepare_animation
 
 # ---------- palet (selaras kelas LaTeX bmt.cls, versi gelap) ----------
 BG, TXT, MUTED = "#0F172A", "#E2E8F0", "#94A3B8"
@@ -44,6 +64,9 @@ Tex.set_default(color=TXT)
 MathTex.set_default(color=TXT)
 
 DETIK_PER_KATA = 0.38   # waktu baca keterangan (tanpa VO)
+ROOT = Path(__file__).resolve().parents[2]   # akar repo
+PAKAI_SUARA = os.environ.get("BMT_SUARA", "1") != "0"
+RT_JUDUL, RT_KET, RT_TUTUP = 0.6, 0.6, 0.6   # durasi tetap (dipakai juga oleh tools/cek_timing.py)
 
 # ---------- zona layar (frame 14,2 × 8) ----------
 PITA_ATAS = 1.0          # tinggi pita judul dari tepi atas
@@ -96,6 +119,49 @@ class _Keterangan:
 
     _judul = None
     _ket = None
+    _vo = False
+    t = 0.0          # waktu scene (detik), dihitung sendiri dari run_time setiap play()
+
+    # ----- mode VO -----
+    def nama_video(self):
+        return Path(inspect.getfile(type(self))).stem
+
+    def kode(self):
+        m = re.match(r"S(\d+)", type(self).__name__)
+        if not m:
+            raise SystemExit(f"{type(self).__name__}: nama kelas scene harus berawalan S<n>")
+        return f"S{m.group(1)}"
+
+    def mulai(self):
+        """Aktifkan mode VO: baca waktu kalimat + pasang audio vo/<vid>/S<n>.wav. Panggil di baris pertama."""
+        vid, kode = self.nama_video(), self.kode()
+        f = ROOT / ("vo" if os.environ.get("BMT_CUES") == "vo" else "video") / vid / "cues.json"
+        data = json.loads(f.read_text()) if f.exists() else {}
+        if kode not in data:
+            raise SystemExit(f"{vid} {kode}: waktu kalimat belum ada di {f.relative_to(ROOT)}; jalankan `bmt vo {vid} {kode}`")
+        self.kal, self.total = data[kode]["kalimat"], data[kode]["total"]
+        self._vo = True
+        self.t = 0.0
+        if PAKAI_SUARA:
+            wav = ROOT / "vo" / vid / f"{kode}.wav"
+            if not wav.exists():  # jangan pernah merender video VO tanpa suara
+                raise SystemExit(f"{wav.relative_to(ROOT)} tidak ada (ambil dari Drive: gdrive:BMT/vo/{vid}/)")
+            self.add_sound(str(wav))
+
+    def tunggu_sampai(self, target, nama):
+        if self.t > target + 0.1:
+            print(f"PERINGATAN {type(self).__name__} {nama}: animasi terlambat {self.t - target:.2f} dtk")
+        elif target - self.t >= 1 / config.frame_rate:   # lebih pendek dari 1 frame: lewati
+            self.wait(target - self.t)
+            self.t = target
+
+    def ke(self, i, geser=0.0):
+        """Mode VO: tunggu sampai kalimat ke-i (mulai dari 1) diucapkan, + geser detik."""
+        if not self._vo:
+            raise SystemExit("ke() hanya untuk mode VO: panggil self.mulai() dulu")
+        if not 1 <= i <= len(self.kal):
+            raise SystemExit(f"{self.kode()}: ke({i}) padahal naskah hanya {len(self.kal)} kalimat")
+        self.tunggu_sampai(self.kal[i - 1] + geser, f"kalimat {i}")
 
     # ----- zona -----
     def area(self, mob, lebar=0.92):
@@ -117,11 +183,12 @@ class _Keterangan:
         t.move_to(UP * (config.frame_height / 2 - PITA_ATAS / 2))
         self._tetap(t)
         self._judul = t                      # dicatat dulu: saat FadeIn ia sudah dikenal sebagai teks tetap
-        self.play(FadeIn(t, shift=DOWN * 0.2), run_time=0.6)
+        self.play(FadeIn(t, shift=DOWN * 0.2), run_time=RT_JUDUL)
         return t
 
     def ket(self, s, tahan=None, warna=TXT):
-        """Ganti keterangan bawah; tahan = detik baca (default dari jumlah kata)."""
+        """Ganti keterangan bawah; tahan = detik baca (default dari jumlah kata).
+        Mode VO: s = kata kunci, tidak ditahan (kecuali tahan diberi); durasi tetap RT_KET."""
         baru = teks(s, 26, warna)
         if baru.width > config.frame_width * 0.9:
             baru.scale_to_fit_width(config.frame_width * 0.9)
@@ -130,15 +197,25 @@ class _Keterangan:
         lama, self._ket = self._ket, baru    # dicatat dulu (lihat judul)
         if lama is not None:
             self._keluar = (lama,)
-            self.play(FadeOut(lama, run_time=0.25))
+            self.play(FadeOut(lama), run_time=0.25)
             self._keluar = ()
-        self.play(FadeIn(baru, run_time=0.35))
-        self.wait(tahan if tahan is not None else max(1.5, DETIK_PER_KATA * len(s.split())))
+            self.play(FadeIn(baru), run_time=RT_KET - 0.25)
+        else:
+            self.play(FadeIn(baru), run_time=RT_KET)
+        if self._vo:
+            if tahan:
+                self.wait(tahan)
+        else:
+            self.wait(tahan if tahan is not None else max(1.5, DETIK_PER_KATA * len(s.split())))
         return baru
 
     def tutup(self, jeda=1.0):
-        self.wait(jeda)
-        self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.6)
+        """Akhiri scene: semua objek memudar. Mode VO: menunggu sampai VO selesai (jeda diabaikan)."""
+        if self._vo:
+            self.tunggu_sampai(self.total - RT_TUTUP, "akhir")
+        else:
+            self.wait(jeda)
+        self.play(*[FadeOut(m) for m in self.mobjects], run_time=RT_TUTUP)
         self._judul = self._ket = None
 
     def _tetap(self, m):  # di ThreeDScene, teks harus menempel di layar
@@ -148,7 +225,12 @@ class _Keterangan:
 
     # ----- cek layar & tabrakan (setiap play) -----
     def play(self, *args, **kwargs):
-        super().play(*args, **kwargs)
+        anims = [prepare_animation(a) for a in args]
+        rt = kwargs.get("run_time")
+        if rt is None:
+            rt = max((a.get_run_time() for a in anims), default=0.0)
+        super().play(*anims, **kwargs)
+        self.t += rt
         try:
             self.cek_layar()
         except Exception as e:  # pemeriksa tidak boleh menggagalkan render
@@ -200,7 +282,7 @@ class _Keterangan:
 
     def cek_layar(self, margin=0.05):
         w, h = config.frame_width / 2 - margin, config.frame_height / 2 - margin
-        t = getattr(self.renderer, "time", 0.0)
+        t = self.t
         sc = type(self).__name__
         if isinstance(self, ThreeDScene):
             cam = self.renderer.camera

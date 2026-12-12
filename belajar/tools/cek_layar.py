@@ -29,7 +29,8 @@ def main():
         sys.exit(f"DITOLAK: {py} tidak ada")
     semua = re.findall(r"^class (S\d+\w*)\(", py.read_text(), flags=re.M)
     pilih = sys.argv[2:] or sorted(semua, key=lambda s: int(re.match(r"S(\d+)", s).group(1)))
-    env = {**os.environ, "PYTHONPATH": f"{ROOT / 'video'}:{os.environ.get('PYTHONPATH', '')}"}
+    # BMT_SUARA=0: scene mode VO tetap membaca cues.json, tetapi tidak memasang audio
+    env = {**os.environ, "BMT_SUARA": "0", "PYTHONPATH": f"{ROOT / 'video'}:{os.environ.get('PYTHONPATH', '')}"}
     masalah = 0
     for sc in pilih:
         r = subprocess.run(["uv", "run", "manim", "--dry_run", "-ql", "--progress_bar", "none", str(py), sc],

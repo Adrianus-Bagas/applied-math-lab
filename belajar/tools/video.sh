@@ -2,6 +2,7 @@
 # Render video belajar (Manim CE). Scene diurutkan dari prefiks S<n> di nama kelas.
 #   tools/video.sh draf  <vid> [Scene]   -ql per scene  -> keluaran/<vid>/draf/<Scene>.mp4
 #   tools/video.sh final <vid>           -qh semua scene + gabung -> keluaran/<vid>/<vid>.mp4
+#                                        (ber-VO = ada video/<vid>/naskah.txt: semua scene wajib beraudio, loudnorm -14 LUFS)
 #   tools/video.sh scene <vid>           daftar scene (urut)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -31,7 +32,19 @@ case "$AKSI" in
       uv run manim -qh --progress_bar none --media_dir media "$PY" "$s" >&2
       echo "file '$PWD/media/videos/$VID/1080p60/$s.mp4'" >> "$OUT/daftar.txt"
     done
-    ffmpeg -y -v error -f concat -safe 0 -i "$OUT/daftar.txt" -c copy "$OUT/$VID.mp4"
+    if [[ -f "video/$VID/naskah.txt" ]]; then
+      # T05b: video ber-VO -> setiap scene wajib punya trek audio (concat -c copy), lalu kenyaringan disamakan
+      for s in $(scene); do
+        [[ -n "$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "media/videos/$VID/1080p60/$s.mp4")" ]] \
+          || { echo "DITOLAK: scene $s tanpa audio (belum mode VO / self.mulai())" >&2; exit 2; }
+      done
+      ffmpeg -y -v error -f concat -safe 0 -i "$OUT/daftar.txt" -c copy "$OUT/gabung.mp4"
+      ffmpeg -y -v error -i "$OUT/gabung.mp4" -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 \
+        -c:a aac -b:a 192k "$OUT/$VID.mp4"
+      rm -f "$OUT/gabung.mp4"
+    else
+      ffmpeg -y -v error -f concat -safe 0 -i "$OUT/daftar.txt" -c copy "$OUT/$VID.mp4"
+    fi
     echo "$OUT/$VID.mp4 ($(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/$VID.mp4" | awk '{printf "%d:%02d", $1/60, $1%60}'))" ;;
   *) echo "DITOLAK: aksi $AKSI" >&2; exit 2 ;;
 esac

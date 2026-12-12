@@ -1,4 +1,4 @@
-# Pipeline VPS + Hermes + Telegram (T04)
+# Pipeline VPS + Hermes + Telegram (T04, T05, T05b)
 
 Pola sama dengan `mui-anim` (docs/pipeline.md di sana): Claude menulis LaTeX/Manim dan push ke `main`; VPS
 merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Email terjadwal (T05): cron user `bmt` + `tools/kirim.py`, jadwal di `docs/jadwal.toml`.
@@ -8,7 +8,7 @@ merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Emai
 | User VPS | Pegang | Boleh |
 |---|---|---|
 | `adrianus` | sudo (admin) | semua |
-| `bmt` (baru) | repo `~/belajar-matematika-terapan`, `.venv`, `.env` (Telegram), deploy key **baca** | menjalankan pipeline; tidak pernah push |
+| `bmt` (baru) | repo `~/belajar-matematika-terapan`, `.venv`, `.env` (Telegram, SMTP, ElevenLabs), deploy key **tulis** (sejak T05b) | menjalankan pipeline; push hanya `video/<vid>/cues.json` lewat `bmt vo` |
 | `hermes` | Hermes Agent + gateway Telegram | hanya `sudo -u bmt /home/bmt/belajar-matematika-terapan/pipeline/jalan.sh ...` |
 
 ## Perintah Telegram (awalan `bmt`)
@@ -16,9 +16,10 @@ merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Emai
 | Pesan | Efek |
 |---|---|
 | `bmt pdf <KODE>` | git pull → `tools/pdf.sh` → PDF ke Telegram (`P1-M1`, `P1-M2`, `cek-cepat-P`) |
-| `bmt video <vid> [Scene]` | git pull → Manim `-ql` per scene → klip ke Telegram (QA) |
-| `bmt cek <vid> [Scene]` | git pull → `tools/cek_layar.py` (Manim `--dry_run`) → daftar tabrakan/keluar layar ke Telegram; juga dijalankan otomatis sebelum `bmt video` |
-| `bmt final <vid>` | git pull → Manim `-qh` semua scene + gabung → video ke Telegram |
+| `bmt vo <vid> [S<n>]` | (T05b) naskah → ElevenLabs `/with-timestamps` (Bilqis, `eleven_v4`, sama dengan MUI) → `jeda_vo.py` → `gdrive:BMT/vo/<vid>/` → audio per scene ke Telegram → commit + push `video/<vid>/cues.json`. Tanpa `S<n>`: scene yang belum direkam. Cek sisa kredit, rem 15.000 karakter/jalan |
+| `bmt video <vid> [Scene]` | git pull + VO dari Drive → cek timing + layar → Manim `-ql` per scene → klip ke Telegram (QA) |
+| `bmt cek <vid> [Scene]` | git pull → `tools/cek_timing.py` (animasi vs VO, tanpa Manim) + `tools/cek_layar.py` (Manim `--dry_run`) → laporan ke Telegram; juga dijalankan otomatis sebelum `bmt video` |
+| `bmt final <vid>` | git pull + VO dari Drive → Manim `-qh` semua scene + gabung (video ber-VO: semua scene wajib beraudio, loudnorm −14 LUFS) → Drive `BMT/video/` + Telegram |
 | `bmt daftar` | daftar kode materi, Cek Cepat, dan video + scenenya |
 | `bmt rencana` | kiriman email 3 minggu ke depan: tex ada?, video di Drive?, sudah terkirim? |
 | `bmt uji-email [KODE]` | email `[UJI]` sekarang (bawaan `cek-cepat-P`), tidak dicatat terkirim |
@@ -126,9 +127,50 @@ sudo crontab -u bmt /home/bmt/belajar-matematika-terapan/pipeline/cron.bmt && su
 
 Bila `cron.bmt` berubah di repo, ulangi perintah `crontab` di langkah 5 (crontab tidak ikut `git pull`).
 
+## Voice over (T05b)
+
+Alur per video: Claude menulis `video/<vid>/naskah.txt` → push → **`bmt vo <vid> S1`** (uji pelafalan) → dengar →
+**`bmt vo <vid>`** (sisa scene) → `cues.json` otomatis di git → Claude menulis animasi mode VO + `cek_timing` → push →
+**`bmt video <vid>`** (draf bersuara) → QA → Claude menandai `qa = true` di `jadwal.toml` → render final otomatis H-1
+(atau `bmt final <vid>`). Aturan naskah dan animasi: `docs/format.md` § Voice over.
+
+Penyimpanan: `gdrive:BMT/vo/<vid>/` berisi `mentah/S<n>.mp3` + `S<n>.kata.json` (take ElevenLabs + timestamp),
+`S<n>.wav` (berjeda), `cues.json`. Di VPS folder `vo/<vid>/` hanya sementara (dihapus setelah tiap job).
+
+### Setup sekali T05b (sebagai `adrianus`, ±10 menit)
+
+```bash
+# 1. Deploy key jadi TULIS (untuk push cues.json). Izin deploy key tidak bisa diubah, jadi hapus lalu tambah ulang
+#    kunci publik yang sama:
+sudo cat /home/bmt/.ssh/id_ed25519.pub
+#    -> GitHub: repo belajar-matematika-terapan → Settings → Deploy keys → hapus "bmt-vps"
+#       → Add deploy key, judul bmt-vps, tempel kunci, CENTANG "Allow write access"
+sudo -u bmt -H git -C /home/bmt/belajar-matematika-terapan push --dry-run   # harus "Everything up-to-date"
+
+# 2. Kunci ElevenLabs khusus BMT (akun yang sama dengan MUI, kunci terpisah supaya BMT tidak menghabiskan jatah MUI):
+#    elevenlabs.io → Developers → API Keys → Create: nama "bmt-vps", izin Text to Speech + User (Read),
+#    batas kredit ±15.000. Tulis sendiri ke .env (jangan tempel di chat), TANPA spasi:
+sudo -u bmt -H nano /home/bmt/belajar-matematika-terapan/.env
+#    tambahkan:  ELEVENLABS_API_KEY=sk_xxxxxxxx
+
+# 3. Folder VO di Drive + tarik kode + skill Hermes v1.3.0
+sudo -u bmt -H rclone mkdir gdrive:BMT/vo
+sudo -u bmt -H git -C /home/bmt/belajar-matematika-terapan pull --ff-only
+sudo install -D -o hermes -g hermes -m 644 \
+  /home/bmt/belajar-matematika-terapan/pipeline/hermes/bmt-pipeline/SKILL.md \
+  /home/hermes/.hermes/skills/bmt/bmt-pipeline/SKILL.md
+sudo -iu hermes hermes gateway restart
+
+# 4. Uji tanpa memakai kredit: hitung karakter naskah + baca sisa kredit (menguji kunci)
+sudo -u bmt -H bash -c 'cd ~/belajar-matematika-terapan && set -a && . ./.env && set +a && python3 tools/vo_api.py mg03_proyeksi --cek'
+```
+
+Lalu dari Telegram: `bmt vo mg03_proyeksi S1` (±700 karakter) → dengarkan audio → cek commit "cues mg03_proyeksi" di GitHub.
+
 ## Catatan
 
 - `/home/bmt` harus bisa dibaca `bmt` saja; Hermes tidak membaca `.env`.
-- Batas unggah bot Telegram 50 MB. Video belajar tanpa suara 3–5 menit 1080p60 biasanya 10–30 MB; video final selalu diarsipkan ke `gdrive:BMT/video/` (T05), jadi video >50 MB tetap aman.
+- Kredit ElevenLabs dibagi dengan MUI (paket Creator). Satu video ±3.500 karakter; rekam ulang satu scene memakai kredit lagi.
+- Batas unggah bot Telegram 50 MB. Video belajar 3–5 menit 1080p60 biasanya 10–30 MB; video final selalu diarsipkan ke `gdrive:BMT/video/` (T05), jadi video >50 MB tetap aman.
 - Render final ±10–20 menit di 2 vCPU (scene 3D paling berat); jalan dengan `nice -n 19`. Job mui dan bmt memakai kunci terpisah, jadi hindari menjalankan `bmt final` bersamaan dengan render malam mui (23:07 WIB).
 - Bit eksekusi skrip sudah dicatat di git (`git update-index --chmod=+x`).

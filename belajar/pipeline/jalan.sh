@@ -3,9 +3,12 @@
 #   sudo -u bmt /home/bmt/belajar-matematika-terapan/pipeline/jalan.sh <perintah> [arg] [arg2]
 #
 #   pdf    <KODE>            git pull -> latexmk -> PDF ke Telegram      (P1-M1, cek-cepat-P, ...)
-#   video  <vid> [Scene]     git pull -> Manim -ql per scene -> klip ke Telegram (draf, QA)
-#   cek    <vid> [Scene]     git pull -> tools/cek_layar.py (Manim --dry_run, tanpa render) -> laporan ke Telegram
-#   final  <vid>             git pull -> Manim -qh semua scene + gabung -> video ke Telegram
+#   vo     <vid> [S<n>]      (T05b) naskah -> ElevenLabs (vo_api) -> jeda_vo -> Drive BMT/vo/<vid>/ -> audio ke Telegram
+#                            -> commit + push HANYA video/<vid>/cues.json. Tanpa S<n>: scene yang belum direkam;
+#                            dengan S<n>: rekam ulang scene itu (kredit terpakai lagi)
+#   video  <vid> [Scene]     git pull + VO dari Drive -> cek timing + layar -> Manim -ql per scene -> klip ke Telegram (draf, QA)
+#   cek    <vid> [Scene]     git pull -> tools/cek_timing.py + tools/cek_layar.py (tanpa render) -> laporan ke Telegram
+#   final  <vid>             git pull + VO dari Drive -> Manim -qh semua scene + gabung (+ loudnorm bila ber-VO) -> Drive + Telegram
 #   daftar                   daftar materi (KODE) dan video yang ada di repo
 #   rencana                  (T05) kiriman email 3 minggu ke depan + kesiapan (tex, video di Drive, terkirim)
 #   kirim  <KODE>            (T05) kirim email materi SEKARANG (susulan/manual), dicatat terkirim
@@ -16,7 +19,8 @@
 #
 # Semua argumen divalidasi (daftar putih). Job berat jalan di latar, satu per satu (flock).
 # Rahasia di /home/bmt/belajar-matematika-terapan/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
-#   SMTP_USER, SMTP_PASS (app password Gmail), EMAIL_KE (opsional). Drive: remote rclone "gdrive" milik bmt.
+#   SMTP_USER, SMTP_PASS (app password Gmail), EMAIL_KE (opsional), ELEVENLABS_API_KEY (T05b, kunci khusus BMT).
+#   Drive: remote rclone "gdrive" milik bmt. Push: deploy key TULIS, hanya dipakai kirim_cues (T05b).
 set -euo pipefail
 umask 077
 export HOME=/home/bmt TZ=Asia/Jakarta
@@ -31,6 +35,7 @@ CMD="${1:-}"; A1="${2:-}"; A2="${3:-}"
 
 tg() { curl -sS --max-time 300 -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:?}/$@"; }
 tg_pesan() { tg sendMessage --form-string "chat_id=${TELEGRAM_CHAT_ID:?}" --form-string "text=$1"; }
+tg_audio() { tg sendAudio --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "caption=$2" -F "audio=@$1"; }
 tg_dok() { tg sendDocument --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "caption=$2" -F "document=@$1"; }
 tg_video() { tg sendVideo --form-string "chat_id=$TELEGRAM_CHAT_ID" --form-string "caption=$2" \
   --form-string supports_streaming=true -F "video=@$1"; }
@@ -46,16 +51,56 @@ kunci() { exec 9>"$KUNCI"; flock -n 9 || { tg_pesan "⏳ Ada job lain berjalan; 
 # Email terjadwal menunggu job lain (render final ±20 menit) alih-alih batal.
 kunci_tunggu() { exec 9>"$KUNCI"; flock -w 2400 9 || { tg_pesan "❌ $CMD: kunci pipeline tertahan >40 menit."; exit 1; }; }
 kirim_py() { uv run --no-sync python tools/kirim.py "$@"; }
+DRIVE="${BMT_REMOTE:-gdrive:BMT}"
+OPS_RC=(--filter '- *:Zone.Identifier' -q)
+# VO (T05b): audio berjeda (*.wav) dari Drive untuk render. Video tanpa naskah.txt tidak butuh apa-apa.
+ambil_vo() {
+  local v="$1"
+  [[ -f "video/$v/naskah.txt" ]] || return 0
+  mkdir -p "vo/$v"
+  rclone copy "$DRIVE/vo/$v" "vo/$v" --include '*.wav' "${OPS_RC[@]}"
+}
+# satu-satunya push dari VPS: gabung vo/<vid>/cues.json ke video/<vid>/cues.json, commit, push (deploy key tulis)
+kirim_cues() {
+  local v="$1" f="video/$1/cues.json"
+  python3 - "vo/$v/cues.json" "$f" <<'PY' || return 1
+import json, sys
+from pathlib import Path
+baru, git = Path(sys.argv[1]), Path(sys.argv[2])
+c = json.loads(git.read_text()) if git.exists() else {}
+c.update(json.loads(baru.read_text()))          # per scene: VO baru menimpa
+git.write_text(json.dumps(c, indent=1))
+PY
+  git add -- "$f" || return 1
+  git diff --cached --quiet -- "$f" && { echo "cues $v tidak berubah"; return 0; }
+  git -c user.name="BMT VPS" -c user.email="bmt-vps@users.noreply.github.com" \
+    commit -q -m "cues $v: VO ${A2:-semua} (bmt vo)" -- "$f" || return 1
+  git pull --rebase -q && git push -q && echo "cues $v di-push ($(git rev-parse --short HEAD))"
+}
+cek_naskah() {  # tahap vo: <vid>.py boleh belum ada, cukup naskah.txt
+  [[ "$A1" =~ ^[a-z0-9_]{2,40}$ ]] || tolak "nama video tidak sah"
+  [[ -f "video/$A1/naskah.txt" ]] || git pull --ff-only -q || true
+  [[ -f "video/$A1/naskah.txt" ]] || tolak "video/$A1/naskah.txt tidak ada (sudah di-push?)"
+  if [[ -n "$A2" ]]; then
+    [[ "$A2" =~ ^S[0-9]{1,2}$ ]] && grep -q "^## $A2\b" "video/$A1/naskah.txt" || tolak "scene $A2 tidak ada di naskah"
+  fi
+}
+laporan_cek() {  # cek timing (tanpa Manim) + layar (--dry_run) untuk Telegram
+  local sc="${2:-}"
+  echo "⏱️ cek_timing:"; python3 tools/cek_timing.py "$1" $sc 2>&1 | tail -n 25 || true
+  echo; echo "🔎 cek_layar:"; uv run --no-sync python tools/cek_layar.py "$1" $sc 2>&1 | tail -n 30 || true
+}
 # render final + arsip Drive + Telegram (dipakai `bmt final` dan render otomatis H-1 untuk video qa = true)
 render_final() {
   local v="$1" hasil
+  ambil_vo "$v"
   hasil=$(nice -n 19 tools/video.sh final "$v" | tail -1)
   # Drive dulu (tautan email diambil dari sini), baru Telegram (batas bot 50 MB)
   rclone copyto "keluaran/$v/$v.mp4" "${BMT_REMOTE:-gdrive:BMT}/video/$v.mp4" -q
   tg_video "keluaran/$v/$v.mp4" "🎬 $v final 1080p60 · $(git log -1 --format=%h)" \
     || tg_pesan "Video $v tidak terkirim ke Telegram (>50 MB?); ada di Drive BMT/video."
   tg_pesan "✅ Final $v: $hasil · Drive BMT/video/$v.mp4 (tautan otomatis masuk email)"
-  rm -rf "media/videos/$v"
+  rm -rf "media/videos/$v" "vo/$v"
 }
 cek_kode() {
   [[ "$A1" =~ ^[A-Za-z0-9-]{2,40}$ ]] || tolak "kode tidak sah"
@@ -73,6 +118,7 @@ cek_vid() {
 
 case "$CMD" in
   pdf) cek_kode; latar pdf ;;
+  vo) cek_naskah; latar vo ;;
   video) cek_vid; latar video ;;
   cek) cek_vid; latar cek ;;
   final) cek_vid; [[ -z "$A2" ]] || tolak "final tanpa scene"; latar final ;;
@@ -91,14 +137,39 @@ case "$CMD" in
     tg_dok "keluaran/$A1.pdf" "📄 $A1 · $(git log -1 --format=%h) · $hasil" ;;
   _cek)
     cek_vid; trap 'gagal $LINENO' ERR; kunci; tarik
-    tg_pesan "🔎 cek_layar $A1 ${A2}:
-$(uv run python tools/cek_layar.py "$A1" $A2 2>&1 | tail -n 40 || true)" ;;
+    tg_pesan "$A1 ${A2}
+$(laporan_cek "$A1" "$A2")" ;;
   _video)
     cek_vid; trap 'gagal $LINENO' ERR; kunci; tarik
-    tg_pesan "🔎 cek_layar $A1 ${A2}:
-$(uv run python tools/cek_layar.py "$A1" $A2 2>&1 | tail -n 40 || true)"
+    tg_pesan "$A1 ${A2}
+$(laporan_cek "$A1" "$A2")"
+    ambil_vo "$A1" || tg_pesan "⚠️ VO $A1 tidak bisa diambil dari Drive; scene mode VO akan gagal (jalankan 'bmt vo $A1')."
     for f in $(tools/video.sh draf "$A1" $A2); do tg_video "$f" "🎬 $A1 · $(basename "$f" .mp4) (draf -ql)"; done
-    tg_pesan "✅ Draf $A1 selesai. Revisi → minta Claude, lalu 'bmt video $A1 <Scene>'. Lolos → 'bmt final $A1'." ;;
+    rm -rf "vo/$A1"
+    tg_pesan "✅ Draf $A1 selesai. Revisi → minta Claude, lalu 'bmt video $A1 <Scene>'. Lolos → minta Claude menandai qa = true (final otomatis H-1) atau 'bmt final $A1'." ;;
+  _vo)
+    cek_naskah; trap 'gagal $LINENO' ERR; kunci; tarik
+    export BMT_CUES=vo   # cues ke vo/<vid>/ dulu, lalu kirim_cues menggabungkannya ke git
+    mkdir -p "vo/$A1"
+    rclone copy "$DRIVE/vo/$A1" "vo/$A1" "${OPS_RC[@]}" || true   # take lama (video baru: folder belum ada)
+    rek=$(python3 tools/vo_api.py "$A1" $A2 2>&1) || { tg_pesan "❌ vo $A1:
+$rek"; exit 1; }
+    tg_pesan "🎙️ $rek"
+    if [[ -n "$A2" ]]; then SC="$A2"; else SC=$(grep -oP '^## \KS[0-9]+' "video/$A1/naskah.txt"); fi
+    jv=$(python3 tools/jeda_vo.py "$A1" $A2 2>&1) || { tg_pesan "❌ jeda_vo $A1:
+$(echo "$jv" | tail -n 15)"; exit 1; }
+    rclone copy "vo/$A1" "$DRIVE/vo/$A1" "${OPS_RC[@]}"
+    tg_pesan "⏱️ jeda_vo $A1:
+$(echo "$jv" | grep -E '^S[0-9]+:|mengalir')"
+    for s in $SC; do
+      [[ -f "vo/$A1/$s.wav" ]] || continue
+      ffmpeg -y -loglevel error -i "vo/$A1/$s.wav" -b:a 96k "$LOG/$A1-$s.mp3"
+      tg_audio "$LOG/$A1-$s.mp3" "$A1 · $s"; rm -f "$LOG/$A1-$s.mp3"
+    done
+    cs=$(kirim_cues "$A1" 2>&1) || cs="❌ push cues gagal: $(echo "$cs" | tail -n 5)"
+    rm -rf "vo/$A1"
+    tg_pesan "✅ VO $A1 di Drive BMT/vo/$A1 · $cs
+Ulang satu scene: 'bmt vo $A1 S<n>'. Lolos → minta Claude menulis/menyesuaikan animasi $A1." ;;
   _final)
     cek_vid; trap 'gagal $LINENO' ERR; kunci; tarik
     render_final "$A1" ;;
@@ -125,5 +196,5 @@ $(uv run python tools/cek_layar.py "$A1" $A2 2>&1 | tail -n 40 || true)"
       done
     fi
     exit "$rc" ;;
-  *) tolak "perintah: pdf <KODE> | video <vid> [Scene] | cek <vid> [Scene] | final <vid> | daftar | rencana | kirim <KODE> | uji-email [KODE]" ;;
+  *) tolak "perintah: pdf <KODE> | vo <vid> [S<n>] | video <vid> [Scene] | cek <vid> [Scene] | final <vid> | daftar | rencana | kirim <KODE> | uji-email [KODE]" ;;
 esac
