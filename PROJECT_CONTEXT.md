@@ -1,9 +1,26 @@
 # PROJECT_CONTEXT — Applied Math Lab
 
-> **Versi dokumen:** 1.24
-> **Terakhir diperbarui:** 2026-12-11
+> **Versi dokumen:** 1.25
+> **Terakhir diperbarui:** 2026-12-13
 > **Status:** Dokumen induk lab. Semua proyek dimulai dari nol dengan arsitektur seragam.
 > **Dokumen turunan:** `PROJECT_CONTEXT` MealOps v3.1 (dokumen lama berjudul _MBG v3.1_) tetap menjadi rujukan **model matematis dan algoritma MealOps**; istilah khusus program MBG/SPPG di dalamnya dibaca sebagai istilah umum menurut glosarium §5.1. Bagian yang digantikan oleh dokumen ini dicantumkan di §5.1.
+> **Rencana lintas proyek:** `RENCANA_TERPADU.md` (AML · Belajar Matematika Terapan · Matematika untuk Indonesia) di Project knowledge. Urutan proyek dan alokasi waktu di dokumen ini mengikutinya (§1.1, §8).
+
+### Perubahan v1.25 (13 Des 2026, penyelarasan dengan Kurikulum v2 BMT)
+
+- **Waktu Lab ±7 jam/minggu di akhir pekan** sejak 4 Jan 2027 (Sabtu 09.30–12.00 + 13.30–15.30, Minggu 09.30–12.00). Hari kerja dipakai BMT (Kurikulum v2, 10 jam/minggu) dan review MuI. Sampai 3 Jan 2027 slot hari kerja masih boleh dipakai Lab (§8.1, §8.3).
+- **Siklus AML · BMT · MuI** (§1.1): BMT memasok matematika dan hitungan tangan, AML membangun produk, MuI mendistribusikannya. Rencana lengkap di `RENCANA_TERPADU.md`.
+- **MealOps MVP dipecah** (B1): **MealOps-1** = MO-1 sampai MO-8 (ALNS) + MO-WS, sisa ±78 jam inti, target awal April 2027 (paling lambat 18 Apr). **MealOps-2** = MO-9 (GA) dan MO-10 sampai MO-14 (perbandingan, multi-trip, produksi, holding, Monte Carlo), dikerjakan di minggu cadangan BMT dan setelah DengueSim. Konsekuensi: holding time baru menjadi produk di MealOps-2 (§7.3, §7.8).
+- **Urutan baru** (B2): L0 → MealOps-1 → Harga Pangan (mengikuti BMT J1, 19 Apr – 10 Okt 2027) → DengueSim (mengikuti BMT J2, 22 Nov 2027 – 7 Mei 2028) → L-Final → MealOps-2 → pasca-MVP (§8).
+- **Harga Pangan mengikuti kolom "Lab" BMT J1** (B3): roadmap P1–P8 lama diganti. Matematika dipelajari di BMT (M1/M2); sub-milestone AML bermode K, T, atau Md. Regime switching dan value iteration pindah ke pasca-MVP Harga Pangan (§5.3, §7.5, §7.10).
+- **L1 Pipeline data** (B4, mode T, 21–27 Des 2026): ingest PIHPS harian (cabai, beras, gabah) ke TimescaleDB dan arsip TMA banjir, terjadwal di VPS (§7.2).
+- **Aturan bersama M2 BMT = fixture AML** (B5, §6.3).
+- **Mini-lab WASM untuk MuI** (B6, mode K): kalkulator siklus, Nagel–Schreckenberg, simulator bunga (§7.4).
+- **DengueSim mengikuti BMT J2** (B7): roadmap §7.6 menjadi draf yang direvisi ±Nov 2027; produk = simulator skenario (§5.2).
+- **Banjir calon proyek ke-4** (B8, BMT J3, Jun–Sep 2028): sekarang hanya arsip TMA; keputusan ±awal 2028 (§5.4, §9).
+- **Timeline dihitung ulang** (B9) dengan ±7 jam/minggu dan urutan baru (§8).
+- **Penomoran §7 berubah:** 7.1 L0, 7.2 L1, 7.3 MealOps-1, 7.4 Mini-lab MuI, 7.5 Harga Pangan, 7.6 DengueSim, 7.7 L-Final, 7.8 MealOps-2, 7.9 MealOps pasca-MVP, 7.10 Harga Pangan pasca-MVP. Rujukan §7.x di entri perubahan lama memakai penomoran lama.
+- §1, §2.4, §3, §4.4, §5, §6, §7, §8, §9, §10 diperbarui.
 
 ### Perubahan v1.24 (11 Des 2026, MO-3.1)
 
@@ -183,15 +200,37 @@
 
 ## 1. Visi
 
-Laboratorium portofolio berisi **tiga software** yang intinya adalah implementasi **matematika terapan** (dengan AI sebagai pendukung) untuk masalah nyata di Indonesia. Setiap proyek mewakili **cabang matematika yang berbeda**. Tujuannya ganda: membangun portofolio sekaligus mengulas kembali teori matematika terapan. Karena itu setiap implementasi harus disertai pemahaman konsepnya.
+Laboratorium portofolio berisi **tiga software** (ditambah satu calon proyek keempat, §5.4) yang intinya adalah implementasi **matematika terapan** (dengan AI sebagai pendukung) untuk masalah nyata di Indonesia. Setiap proyek mewakili **cabang matematika yang berbeda**. Tujuannya ganda: membangun portofolio sekaligus mengulas kembali teori matematika terapan. Karena itu setiap implementasi harus disertai pemahaman konsepnya.
 
-| #   | Proyek                         | Masalah                                                                                                                          | Cabang matematika utama                                            |
-| --- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 1   | **MealOps**                    | Produksi di dapur massal dan distribusi makanan perishable ke banyak titik layanan dengan jendela waktu dan batas waktu konsumsi | Optimasi kombinatorial, metaheuristik, simulasi Monte Carlo        |
-| 2   | **DengueSim**                  | Wabah DBD musiman dan efektivitas intervensi                                                                                     | Sistem dinamik (ODE), inferensi Bayesian, kontrol optimal          |
-| 3   | **Harga Pangan** (PanganWatch) | Gejolak harga pangan pokok dan kebijakan stok penyangga                                                                          | Proses stokastik, model state-space, pemrograman dinamik stokastik |
+| #   | Proyek                         | Masalah                                                                                                                          | Cabang matematika utama                                                                                                |
+| --- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1   | **MealOps**                    | Produksi di dapur massal dan distribusi makanan perishable ke banyak titik layanan dengan jendela waktu dan batas waktu konsumsi | Optimasi kombinatorial, metaheuristik, simulasi Monte Carlo                                                            |
+| 2   | **DengueSim**                  | Wabah DBD musiman dan efektivitas intervensi                                                                                     | Sistem dinamik (ODE), asimilasi data (EKF/EnKF), kontrol optimal                                                       |
+| 3   | **Harga Pangan** (PanganWatch) | Gejolak harga pangan pokok dan kebijakan stok penyangga                                                                          | Proses stokastik, model state-space, ramalan ruang-waktu, Bayesian optimization (regime switching dan DP di pasca-MVP) |
+
+Urutan pengerjaan: §8. Sejak v1.25 Harga Pangan dikerjakan sebelum DengueSim, karena keduanya mengikuti jadwal BMT (§1.1).
 
 **Prinsip bersama:** sistem pendukung keputusan, bukan sistem resmi pemerintah. Asumsi, nilai ilustratif, dan hasil model selalu diberi label yang jelas. Tidak ada klaim melampaui apa yang dibuktikan model.
+
+### 1.1 Hubungan dengan BMT dan MuI (sejak v1.25)
+
+Lab adalah satu dari tiga proyek yang saling menyuplai. Rinciannya di `RENCANA_TERPADU.md`.
+
+| Proyek                                              | Peran                                                                                  | Waktu                           |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------- |
+| **BMT** — Belajar Matematika Terapan (Kurikulum v2) | Mesin matematika: M1 (teori) dan M2 (kasus Indonesia dengan hitung tangan, data kecil) | 10 jam/minggu, hari kerja       |
+| **AML** — dokumen ini                               | Produk: Claude menulis kode, pengguna memverifikasi                                    | ±7 jam/minggu, akhir pekan (§8) |
+| **MuI** — Matematika untuk Indonesia                | Distribusi: episode dan Shorts (tayang Sabtu), tautan "Coba sendiri" ke portal AML     | ±1 jam/minggu + QA dari HP      |
+
+**Aliran di antara ketiganya:**
+
+1. **BMT → AML:** hitungan tangan M2 yang terkait fitur Lab menjadi nilai harapan tes AML (aturan di §6.3).
+2. **AML → BMT:** data. Pipeline L1 (§7.2) menyediakan potongan data PIHPS untuk M2 sejak Fondasi I Mg 1 (25 Jan 2027).
+3. **AML → MuI:** mini-lab WASM (§7.4) dan produk live menjadi tautan "Coba sendiri" di episode MuI.
+
+**MealOps di luar siklus.** Matematikanya (VRP, branch-and-bound, ALNS, Wilcoxon, Monte Carlo) tidak ada di Kurikulum v2, sehingga MealOps tetap satu-satunya tempat belajar optimasi kombinatorial dan sesi mode M-nya tetap di AML. **Harga Pangan dan DengueSim mengikuti jalur BMT:** matematikanya dipelajari di BMT, dan AML tidak mengulangnya.
+
+**Prioritas saat waktu bentrok** (`RENCANA_TERPADU.md` §4): (1) tenggat keras MuI dan keamanan → (2) BMT 10 jam/minggu → (3) AML: data dan PanganWatch → (4) MuI rutin → (5) AML: MealOps.
 
 ## 2. Arsitektur Seragam
 
@@ -260,7 +299,7 @@ Aturan praktis: fungsi yang dipanggil jutaan kali dalam satu run masuk ke Rust. 
 Pola ini diterapkan secara selektif supaya tidak menggandakan pekerjaan:
 
 - **MealOps:** validator, evaluator, dan Split ditulis di Python sebagai pemeriksa **independen** terhadap optimizer Rust. Metaheuristik (ALNS, GA) langsung ditulis di Rust, tetapi semua solusinya selalu diperiksa validator Python.
-- **DengueSim dan Harga Pangan:** solver ODE, MCMC, Kalman filter, filter Hamilton, dan value iteration diprototipe di Python dan divalidasi terhadap pustaka referensi sebelum diport ke Rust.
+- **Harga Pangan dan DengueSim:** Kalman filter, solver ODE, dan (bila dipertahankan) MCMC, filter Hamilton, serta value iteration diprototipe di Python dan divalidasi terhadap pustaka referensi sebelum diport ke Rust. Nilai harapan hitung tangannya boleh berasal dari latihan M2 BMT (§6.3).
 
 Sejak v1.22 kedua sisi ditulis Claude, sehingga independensi tidak lagi datang dari perbedaan penulis. Penjaganya adalah nilai harapan hitung tangan pengguna dan oracle brute force yang ditulis terpisah (§6.3).
 
@@ -291,7 +330,7 @@ applied-math-lab/
 │   ├── workflows/ci.yml        # CI ✔: changes → check (matrix) → images (GHCR) → retag → deploy (VPS); ci-ok (LAB-ADR-013/014)
 │   └── dependabot.yml          # update SHA action mingguan ✔
 ├── apps/
-│   └── web/                    # Next.js lab portal ✔: /, /hello, /wasm-demo; Dockerfile ✔; nanti /mealops, /dengue, /pangan
+│   └── web/                    # Next.js lab portal ✔: /, /hello, /wasm-demo; Dockerfile ✔; nanti /mealops, /pangan, /dengue, mini-lab MuI (§7.4)
 ├── services/
 │   ├── hello/                  # walking skeleton lab (L0.4–L0.8)
 │   │   ├── api/                # hello-api ✔: Go, enqueue + status + SSE (LAB-ADR-011); Dockerfile ✔
@@ -325,7 +364,7 @@ applied-math-lab/
 │   └── backup/                 # nanti (pg_dump off-site)
 ├── docs/
 │   ├── decisions/              # ADR lab dan proyek (LAB-ADR-008 sampai 015 ✔, MO-ADR-009 ✔), TEMPLATE.md ✔, README.md (indeks) ✔
-│   ├── mathematics/            # mealops/{model,notasi,generator,README}.md ✔ (model §1–8); nanti dengue/, pangan/
+│   ├── mathematics/            # mealops/{model,notasi,generator,README}.md ✔ (model §1–8); nanti pangan/, dengue/
 │   └── PROGRESS.md             # log handoff antar-thread ✔ (sumber utama; salinan di Project knowledge)
 ├── .cargo/config.toml          # PYO3_PYTHON → .venv/bin/python ✔
 ├── .dockerignore               # konteks build Docker = root repo ✔
@@ -341,7 +380,7 @@ applied-math-lab/
 └── PROJECT_CONTEXT.md
 ```
 
-✔ = sudah ada di repo. Buat direktori hanya ketika sudah ada isi nyatanya. Saat crate atau worker pertama dibuat, tambahkan `services/*/core` dan `services/*/core-py` ke `members` Cargo; `services/*/worker` dan `services/*/core-py` ke `members` uv; path binding baru ke resep `py-ext`, path `python/` binding ke `lint-py` (mypy; `services/*/worker/src` sudah tercakup glob), dan direktori test ke `testpaths` pytest. (Bagian worker sudah dilakukan untuk `services/hello/worker` di L0.4.) API baru memakai pola `services/hello/api` (LAB-ADR-011) dan menambahkan resep `api-<proyek>` serta rewrite dev `/api/<proyek>/*` di `apps/web/next.config.ts`. Untuk container (LAB-ADR-012): Dockerfile API dan worker per proyek, service `migrate` sendiri, entri `/api/<proyek>/*` di Caddyfile, dan manifest anggota workspace baru disalin di tahap dependensi Dockerfile worker. Untuk CI (LAB-ADR-013): path baru masuk filter bahasa di `ci.yml` bila tidak tercakup glob yang ada, setiap image baru mendapat filter image, cabang `case` Dockerfile di job `images`, dan entri di daftar `ALL` job `changes`. Untuk VPS (LAB-ADR-014): service baru di `compose.vps.yaml` (worker dengan `cgroup_parent: lab-workers.slice`), rute `/api/<proyek>/*` dan `readyz` di `infrastructure/Caddyfile`, layanan baru di daftar verifikasi ID image `lab-deploy.sh` (dipasang ulang manual), dan monitor eksternal untuk `readyz` baru. Untuk WASM (LAB-ADR-015): crate `<nama>-wasm`, langkah build-nya di resep `wasm` dan di tahap `wasm` Dockerfile web, serta pembungkus di `apps/web/src/lib/`.
+✔ = sudah ada di repo. Buat direktori hanya ketika sudah ada isi nyatanya (lokasi kode dan data pipeline L1 diputuskan di L1.1). Saat crate atau worker pertama dibuat, tambahkan `services/*/core` dan `services/*/core-py` ke `members` Cargo; `services/*/worker` dan `services/*/core-py` ke `members` uv; path binding baru ke resep `py-ext`, path `python/` binding ke `lint-py` (mypy; `services/*/worker/src` sudah tercakup glob), dan direktori test ke `testpaths` pytest. (Bagian worker sudah dilakukan untuk `services/hello/worker` di L0.4.) API baru memakai pola `services/hello/api` (LAB-ADR-011) dan menambahkan resep `api-<proyek>` serta rewrite dev `/api/<proyek>/*` di `apps/web/next.config.ts`. Untuk container (LAB-ADR-012): Dockerfile API dan worker per proyek, service `migrate` sendiri, entri `/api/<proyek>/*` di Caddyfile, dan manifest anggota workspace baru disalin di tahap dependensi Dockerfile worker. Untuk CI (LAB-ADR-013): path baru masuk filter bahasa di `ci.yml` bila tidak tercakup glob yang ada, setiap image baru mendapat filter image, cabang `case` Dockerfile di job `images`, dan entri di daftar `ALL` job `changes`. Untuk VPS (LAB-ADR-014): service baru di `compose.vps.yaml` (worker dengan `cgroup_parent: lab-workers.slice`), rute `/api/<proyek>/*` dan `readyz` di `infrastructure/Caddyfile`, layanan baru di daftar verifikasi ID image `lab-deploy.sh` (dipasang ulang manual), dan monitor eksternal untuk `readyz` baru. Untuk WASM (LAB-ADR-015): crate `<nama>-wasm`, langkah build-nya di resep `wasm` dan di tahap `wasm` Dockerfile web, serta pembungkus di `apps/web/src/lib/`.
 
 ## 4. Infrastruktur dan Deployment
 
@@ -395,8 +434,9 @@ Batas CPU per container sengaja _overcommit_, tetapi seluruh worker berada di ba
 3. **Satu slot job berat untuk seluruh lab** (diputuskan di L0.8, LAB-ADR-014). Semua container worker berada di cgroup systemd `lab-workers.slice` dengan `CPUQuota=100%`, sehingga kernel memaksakan total worker ≤ 1 vCPU dan satu core selalu tersisa untuk API, web, dan database. Ini batas sumber daya, bukan mutual exclusion: dua job berat yang berjalan bersamaan berbagi satu core. Advisory lock tidak dipakai karena berlingkup per database.
 4. **Batas per job:** batas waktu, ukuran instans maksimum di mode demo, dan rate limit pengajuan job per pengguna.
 5. **Memoisasi hasil.** Kombinasi snapshot skenario + algoritma + seed + versi kode yang sama memakai ulang hasil yang sudah ada (hasil bersifat immutable).
-6. **Komputasi di browser (WASM)** untuk simulasi interaktif DengueSim, Kalman filter interaktif Harga Pangan, dan instans MealOps kecil, sehingga CPU pengunjung yang bekerja.
+6. **Komputasi di browser (WASM)** untuk simulasi interaktif DengueSim, Kalman filter interaktif Harga Pangan, instans MealOps kecil, dan mini-lab MuI (§7.4), sehingga CPU pengunjung yang bekerja.
 7. **Build di CI**, tidak pernah di VPS.
+8. **Ingest data terjadwal (L1, sejak v1.25)** ringan: unduhan harian beberapa komoditas PIHPS dan arsip TMA. Bentuk penjadwalannya (timer systemd di host, container sekali jalan, atau job antrean) diputuskan di L1.1.
 
 **RAM**
 
@@ -458,6 +498,7 @@ Image di-build di CI, tidak pernah di VPS. Test integrasi Go dan Python memakai 
 
 - **Masalah:** dapur massal (dapur produksi terpusat, katering institusi seperti sekolah, rumah sakit, dan kantor, dapur umum tanggap bencana, cloud kitchen) memasak ribuan porsi dalam beberapa batch dan mengirimkannya ke banyak titik layanan dengan armada terbatas. Makanan siap saji bersifat **perishable**: ada batas waktu sejak selesai dimasak sampai dikonsumsi (_holding time_), sehingga jadwal produksi dan rute pengiriman harus diputuskan **bersama**. Memasak terlalu awal melanggar batas waktu; terlalu lambat melanggar jendela waktu titik layanan.
 - **Matematika:** varian VRP dengan jendela waktu dan kapasitas (CVRPTW), multi-trip dan pemecahan demand, penjadwalan batch produksi dengan release date, constraint holding time yang mengikat produksi dan routing, metaheuristik (ALNS, GA memetic), dan simulasi Monte Carlo untuk robustness rencana terhadap ketidakpastian waktu masak dan waktu tempuh.
+- **Dua tahap (sejak v1.25):** **MealOps-1** (CVRPTW: validator, harness, baseline, verifikasi exact, local search, ALNS, walking skeleton live di portal) dan **MealOps-2** (GA memetic, perbandingan, multi-trip, produksi, holding time, Monte Carlo). Bagian paling khas MealOps (perishable, holding time) baru menjadi produk di MealOps-2; model matematisnya sudah lengkap di `model.md` sejak MO-1.
 - **Konteks Indonesia:** program makan bergizi skala besar, katering institusi, dan dapur umum bencana adalah contoh penerapan. Skenario dan data bersifat **sintetis/ilustratif**; MealOps tidak mewakili, tidak dievaluasi terhadap, dan tidak berafiliasi dengan program atau lembaga mana pun.
 - **Batasan:** rencana yang dihasilkan adalah usulan di bawah asumsi model (waktu tempuh, durasi masak, batas holding time sebagai parameter yang dapat diatur), bukan standar keamanan pangan.
 
@@ -591,24 +632,36 @@ Image di-build di CI, tidak pernah di VPS. Test integrasi Go dan Python memakai 
 ### 5.2 DengueSim — pemodelan dan intervensi DBD
 
 - **Masalah:** dinas kesehatan perlu memperkirakan lonjakan kasus DBD musiman dan memilih waktu serta intensitas intervensi (fogging, PSN) dengan anggaran terbatas.
-- **Matematika:** model **SEIR (manusia) – SEI (nyamuk)** dengan parameter yang dipengaruhi iklim; analisis ekuilibrium, kestabilan, dan **R₀ via next-generation matrix**; kalibrasi **MCMC (Metropolis–Hastings)**; **kontrol optimal** (prinsip maksimum Pontryagin, forward–backward sweep).
-- **Lapisan:** Rust (RK4, RK45 adaptif Dormand–Prince, MCMC, forward–backward sweep, target WASM); Python (data, definisi model, diagnosa MCMC, validasi terhadap `solve_ivp`); Go (API skenario, hasil kalibrasi); Next.js (kurva epidemi, peta risiko, simulator slider).
-- **AI:** LLM menjelaskan hasil skenario dalam bahasa awam.
-- **Data (perlu diverifikasi):** kasus DBD per kabupaten/kota (Kemenkes/dinkes, Satu Data); iklim harian (BMKG, alternatif NASA POWER).
+- **Mengikuti BMT J2 (sejak v1.25):** dikerjakan 22 Nov 2027 – 7 Mei 2028, bersamaan dengan jalur J2 Kurikulum v2. Matematikanya dipelajari di BMT (M1/M2); AML membangun produknya. Roadmap §7.6 adalah draf yang direvisi ±Nov 2027 mengikuti kolom "Lab" J2.
+- **Matematika:** model **SEIR (manusia) – SEI (nyamuk)** dengan parameter yang dipengaruhi iklim; analisis ekuilibrium, kestabilan, dan **R₀ via next-generation matrix**; dari J2: **EKF/EnKF** (Extended dan Ensemble Kalman Filter: memperbarui perkiraan keadaan model ODE setiap kali data baru datang), **PINN** (Physics-Informed Neural Network: jaringan saraf yang dilatih agar juga memenuhi persamaan diferensial model), dan **kontrol optimal** (prinsip maksimum Pontryagin, forward–backward sweep). Kalibrasi **MCMC (Metropolis–Hastings)** dari roadmap lama diputuskan saat J2 (§9 nomor 13).
+- **Produk MVP = simulator skenario.** Data DBD mingguan per kabupaten/kota tidak tersedia untuk publik, sehingga kalibrasi ke data nyata tidak menjadi syarat MVP.
+- **Lapisan:** Rust (RK4, RK45 adaptif Dormand–Prince, filter, forward–backward sweep, target WASM; MCMC bila dipertahankan); Python (data, definisi model, validasi terhadap `solve_ivp`, PINN); Go (API skenario); Next.js (kurva epidemi, peta risiko, simulator slider).
+- **AI:** LLM menjelaskan hasil skenario dalam bahasa awam; PINN adalah bagian model, bukan pengambil keputusan.
+- **Data (perlu diverifikasi):** kasus DBD agregat yang publik (Kemenkes/dinkes, Satu Data); iklim harian (BMKG, alternatif NASA POWER).
 - **Batasan:** output berupa proyeksi di bawah asumsi model, bukan prediksi pasti dan bukan pengganti surveilans epidemiologi.
 
 ### 5.3 Harga Pangan (PanganWatch)
 
 - **Masalah:** harga pangan pokok (beras, cabai, bawang) bergejolak dan berbeda antarwilayah. Pengambil kebijakan perlu deteksi dini serta keputusan kapan dan berapa banyak melepas stok penyangga.
-- **Matematika:** harga sebagai **proses stokastik**; **model state-space** (local level + musiman, termasuk efek Ramadan/Lebaran yang bergeser mengikuti kalender Hijriah) dengan **Kalman filter/smoother** dan estimasi MLE; **Markov regime-switching** (filter Hamilton) untuk deteksi lonjakan; simulasi **Monte Carlo** untuk interval prediksi; **pemrograman dinamik stokastik** (persamaan Bellman, value iteration) untuk kebijakan stok penyangga.
-- **Lapisan:** Rust (Kalman filter/smoother, filter Hamilton, generator jalur, value iteration); Python (ingest harian, pembersihan, MLE, validasi terhadap statsmodels, backtesting); Go (API harga dan sinyal, job harian); Next.js (grafik + interval prediksi, peta disparitas, panel peringatan, simulator kebijakan).
-- **AI:** LLM merangkum kondisi harga dan menjelaskan peringatan dini.
-- **Data (perlu diverifikasi):** Panel Harga Pangan Badan Pangan Nasional, PIHPS Nasional (Bank Indonesia), BPS. Data time series disimpan di TimescaleDB.
+- **Mengikuti BMT J1 (sejak v1.25):** dikerjakan 19 Apr – 10 Okt 2027, bersamaan dengan jalur J1 Kurikulum v2. Kolom "Lab" J1 menjadi roadmap MVP (§7.5) dengan capstone **PanganWatch v1** (Mg 36). Matematikanya dipelajari di BMT (M1/M2); AML tidak mengulangnya dengan sesi mode M.
+- **Matematika (MVP):** harga sebagai **proses stokastik**; **model state-space** (local level + musiman, termasuk efek Ramadan/Lebaran yang bergeser mengikuti kalender Hijriah) dengan **Kalman filter/smoother**; **pengisian data hilang**; **ramalan ruang-waktu** dengan pita prediksi; **deteksi anomali**; **rekomendasi kebijakan dengan Bayesian optimization** (BO: mencari parameter kebijakan terbaik ketika setiap evaluasi mahal, dengan model pengganti probabilistik yang memilih titik coba berikutnya); **LSTM dan Transformer** sebagai model pembanding; evaluasi lewat backtesting rolling-origin (MAPE, CRPS, coverage).
+- **Pasca-MVP (§7.10):** **Markov regime-switching** (filter Hamilton) untuk deteksi lonjakan dan **pemrograman dinamik stokastik** (persamaan Bellman, value iteration) untuk kebijakan stok penyangga.
+- **Lapisan:** Rust (Kalman filter/smoother, generator jalur Monte Carlo); Python (ingest harian, pembersihan, pengisian data hilang, ramalan, BO, model pembanding, validasi terhadap statsmodels, backtesting); Go (API harga dan sinyal, job harian); Next.js (grafik + pita prediksi, peta harga dan disparitas, panel peringatan, simulator kebijakan).
+- **AI:** LLM merangkum kondisi harga dan menjelaskan peringatan dini; LSTM dan Transformer hanya pembanding akurasi terhadap model state-space.
+- **Data (perlu diverifikasi):** Panel Harga Pangan Badan Pangan Nasional, PIHPS Nasional (Bank Indonesia), BPS. Ingest harian dimulai di L1.1 (Des 2026), karena deret waktu yang tidak diarsipkan sendiri sulit dikumpulkan mundur; ketentuan penggunaan sumber diperiksa di L1.1. Data time series disimpan di TimescaleDB.
 - **Batasan:** model kebijakan stok adalah penyederhanaan ilustratif, bukan rekomendasi resmi.
+
+### 5.4 Banjir — calon proyek keempat (sejak v1.25)
+
+- **Status:** calon. Keputusan proyek ±awal 2028, menjelang BMT J3 (Jun–Sep 2028).
+- **Yang dikerjakan sekarang:** hanya arsip **TMA** (tinggi muka air) dari DSDA (Dinas Sumber Daya Air) / Pantau Banjir lewat L1.2 (§7.2), karena arsip tidak bisa dibuat mundur dan biayanya hampir nol.
+- **Matematika, lapisan, dan roadmap** ditentukan saat keputusan proyek, mengikuti kolom "Lab" J3.
 
 ## 6. Alur Kolaborasi
 
 Pengguna adalah sarjana matematika dan software engineer frontend (React/Next.js) berpengalaman 3 tahun. **Sejak v1.22 (10 Des 2026), pengguna fokus pada matematika dan Claude menulis seluruh kode.** Dasarnya data `PROGRESS.md`: MO-1 (matematika murni) selesai dalam ~23 jam dari estimasi 31, sedangkan sub-milestone tempat pengguna menulis kode membengkak (MO-2.2 ~1,5×, MO-2.3a ~3×). Setiap sub-milestone di §7 diberi label mode.
+
+**Sejak v1.25, matematika untuk Harga Pangan dan DengueSim dipelajari di BMT** (M1 teori, M2 kasus Indonesia dengan hitung tangan). Sub-milestone AML untuk kedua proyek itu bermode K, T, atau Md; sesi konsep singkat mode K cukup merujuk materi BMT yang sudah dipelajari. Mode M di AML tetap dipakai untuk MealOps, yang matematikanya tidak ada di Kurikulum v2.
 
 ### 6.1 Peran dan mode
 
@@ -636,7 +689,7 @@ Pengguna adalah sarjana matematika dan software engineer frontend (React/Next.js
 
 ### 6.3 Mode K, aturan kode Claude, dan verifikasi (V)
 
-**Mode K:** satu-dua konsep dan satu-dua soal cek, lalu Claude menulis kode, lalu V. Dipakai untuk loader, representasi data, benchmark, integrasi, dan perluasan dari matematika yang sudah dibahas.
+**Mode K:** satu-dua konsep dan satu-dua soal cek, lalu Claude menulis kode, lalu V. Dipakai untuk loader, representasi data, benchmark, integrasi, dan perluasan dari matematika yang sudah dibahas (termasuk matematika yang sudah dipelajari di BMT).
 
 **Aturan kode Claude:**
 
@@ -645,6 +698,8 @@ Pengguna adalah sarjana matematika dan software engineer frontend (React/Next.js
 - Tes lengkap. **Nilai harapan tetap hanya dari hitung tangan pengguna**, tidak dari keluaran kode yang diuji.
 - Diserahkan dalam potongan yang bisa dibaca (per file atau per fungsi), dengan ringkasan bahasa sederhana tentang apa yang dikerjakan setiap bagian.
 - Validator Python dan optimizer Rust tetap ditulis terpisah (§2.4); oracle brute force tetap sederhana dan tidak diimpor kode produksi.
+
+**Aturan bersama: M2 BMT = fixture AML (sejak v1.25).** Hitungan tangan latihan M2 BMT yang terkait fitur Lab disimpan sebagai fixture dengan nilai harapan di `datasets/<proyek>/fixtures/`, disertai rujukan ke soal M2 asalnya (modul dan nomor soal). Karena M2 selalu dihitung tangan dengan data kecil (3–6 titik, matriks 2×2/3×3), aturan "nilai harapan hanya dari hitung tangan" terpenuhi tanpa kerja ganda. Bila M2 belum mencakup kasus yang dibutuhkan tes, hitungan tangan tambahan dibuat di sesi K.
 
 **Verifikasi (V), dikerjakan pengguna:**
 
@@ -664,7 +719,7 @@ Pengguna adalah sarjana matematika dan software engineer frontend (React/Next.js
 ### 6.5 Alur thread (efisiensi token)
 
 - **Satu sub-milestone = satu thread Claude.** Sub-milestone dibatasi **≤ 10 jam** dan bisa dikerjakan dalam beberapa sesi di thread yang sama.
-- Simpan `PROJECT_CONTEXT.md` (lab), `PROJECT_CONTEXT` MealOps (`claude/PROJECT_CONTEXT_MEALOPS_v3.1.md`), `docs/PROGRESS.md`, dan `docs/mathematics/<proyek>/model.md` di Project knowledge. Jangan menempelkan ulang konteks di setiap thread.
+- Simpan `PROJECT_CONTEXT.md` (lab), `RENCANA_TERPADU.md` (lintas proyek), `PROJECT_CONTEXT` MealOps (`claude/PROJECT_CONTEXT_MEALOPS_v3.1.md`), `docs/PROGRESS.md`, dan `docs/mathematics/<proyek>/model.md` di Project knowledge. Jangan menempelkan ulang konteks di setiap thread.
 - **Membuka thread** dengan satu baris: `Thread L0.1 — Lingkungan dev. Status terakhir: lihat PROGRESS.md.`
 - **Kerja di branch** (sejak L0.7): setiap thread dikerjakan di branch sendiri, misalnya `l0.9-rust`. `main` dilindungi ruleset (PR wajib, `ci-ok` wajib), jadi push langsung ke `main` ditolak. Sejak L0.8, merge ke `main` otomatis men-deploy ke VPS bila image atau konfigurasi VPS berubah.
 - **Commit oleh pengguna** (sejak MO-3.1): Claude menyerahkan perubahan sebagai patch atau file; pengguna meninjau, membuat commit, push, dan membuka PR.
@@ -685,9 +740,11 @@ Pengguna adalah sarjana matematika dan software engineer frontend (React/Next.js
 
 ## 7. Roadmap
 
-Konvensi: format `nomor Nama (jam, mode)`. ⭐ menandai titik utama belajar teori. Prefiks: **L** = lab, **MO** = MealOps, **D** = DengueSim, **P** = Harga Pangan. **Status:** ✅ selesai · ⏳ sedang dikerjakan · tanpa tanda = belum dimulai. Milestone bertanda ⏳ selama ada sub-milestone yang sudah dimulai, dan ✅ setelah semua sub-milestone selesai.
+Konvensi: format `nomor Nama (jam, mode)`. ⭐ menandai titik utama belajar teori. Prefiks: **L** = lab (L0 fondasi, L1 pipeline data), **MO** = MealOps, **ML** = mini-lab MuI, **P** = Harga Pangan, **D** = DengueSim, **LF** = L-Final. **Status:** ✅ selesai · ⏳ sedang dikerjakan · tanpa tanda = belum dimulai. Milestone bertanda ⏳ selama ada sub-milestone yang sudah dimulai, dan ✅ setelah semua sub-milestone selesai.
 
-**Mode (§6.1):** **M** matematika berat, **K** matematika ringan + kode Claude, **T** Tuntun, **Md** Mandiri; **L** hanya muncul di sub-milestone yang sudah selesai. **Estimasi v1.22** untuk sub-milestone yang belum dimulai: bekas L yang menjadi M = 0,6 × jam lama; bekas L yang menjadi K = 0,4 × jam lama (minimal 1); T dan Md tidak berubah. Pengecualian: MO-2.3b tetap 2 jam karena memuat pemanasan 5 soal. Dikalibrasi ulang setelah MO-3 (§8.3).
+**Mode (§6.1):** **M** matematika berat, **K** matematika ringan + kode Claude, **T** Tuntun, **Md** Mandiri; **L** hanya muncul di sub-milestone yang sudah selesai. **Estimasi v1.22** untuk sub-milestone yang belum dimulai: bekas L yang menjadi M = 0,6 × jam lama; bekas L yang menjadi K = 0,4 × jam lama (minimal 1); T dan Md tidak berubah. Pengecualian: MO-2.3b tetap 2 jam karena memuat pemanasan 5 soal. Dikalibrasi ulang setelah MO-3 (§8.3). **Estimasi v1.25** (L1, ML, P) adalah estimasi awal dan dikalibrasi di awal pekerjaannya.
+
+**Mg** = minggu Kurikulum v2 BMT (Mg 1 = Fondasi I, 25 Jan 2027; Mg 13 = awal J1, 19 Apr 2027). Tanggal persis setiap Mg mengikuti jadwal BMT (minggu cadangan dan libur menggeser kalender).
 
 ### 7.1 L0 — Fondasi Lab (~59 jam) ✅
 
@@ -706,9 +763,18 @@ Konvensi: format `nomor Nama (jam, mode)`. ⭐ menandai titik utama belajar teor
 | ✅ L0.10 ⭐ Latihan Python numerik: vektorisasi NumPy, SciPy, aritmetika floating-point dan toleransi tes (6, L)                  |
 | ✅ L0.11 Template ADR, `PROGRESS.md`, demo Rust → WASM di portal (4, T)                                                           |
 
-### 7.2 MealOps — MVP (~199 jam) ⏳
+### 7.2 L1 — Pipeline data lab (~8 jam, 21–27 Des 2026)
 
-Detail matematis setiap milestone mengikuti MealOps v3.1 §8–10.
+Data deret waktu harus mulai diarsipkan sekarang: BMT memakai potongan data PIHPS sejak Fondasi I Mg 1 (25 Jan 2027), P1.1 membutuhkan scraper yang sudah berjalan di Mg 13 (19 Apr 2027), dan Kurikulum v2 J3 meminta arsip TMA dimulai sekarang.
+
+| Sub-milestone (jam, mode)                                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L1.1 Ingest PIHPS harian (cabai, beras, gabah) ke TimescaleDB: sumber dan ketentuan penggunaannya, ekstensi TimescaleDB di image Postgres, skema tabel (hypertable), penjadwalan di VPS (§4.4 nomor 8), arsip mentah, dan pemberitahuan bila pengambilan gagal (5, T) |
+| L1.2 Arsip TMA banjir (DSDA / Pantau Banjir): unduh terjadwal ke arsip mentah, dengan penjadwalan yang sama seperti L1.1 (3, T)                                                                                                                                       |
+
+### 7.3 MealOps-1 — CVRPTW + ALNS live (~127 jam; sisa ~78) ⏳
+
+Detail matematis setiap milestone mengikuti MealOps v3.1 §8–10. Urutan pengerjaan (B1): MO-3 → MO-4 → MO-5 → MO-6 → MO-7 → MO-8 → MO-WS. Target selesai awal April 2027, paling lambat 18 Apr (sebelum J1).
 
 **Fase 0 — Formulasi dan fondasi data (~73 jam)**
 
@@ -719,28 +785,41 @@ Detail matematis setiap milestone mengikuti MealOps v3.1 §8–10.
 | ⏳ **MO-3** Validator independen (Python)      | ✅ 3.1 Representasi solusi dan decoder (2, K) · 3.2 Feasibility checker dengan laporan pelanggaran terstruktur (5, M) · 3.3 Objektif/metrik + property test dengan Hypothesis (4, M)                                                                                                                                  | 11    |
 | **MO-4** Core dan harness benchmark            | 4.1 Crate `mealops-core`: model instans/solusi, serde, binding PyO3 (6, T) · 4.2 Runner multi-seed, anggaran, perekaman environment (5, T) · 4.3 ⭐ Wilcoxon signed-rank: implementasi sendiri, verifikasi terhadap SciPy (4, M)                                                                                      | 15    |
 
-**Fase 1 — Routing dan metaheuristik di Rust (~89 jam)**
+**Fase 1 — Routing dan ALNS di Rust, walking skeleton (~54 jam)**
 
-| Milestone                                  | Sub-milestone (jam, mode)                                                                                                                                                                                                                | Total |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **MO-5** Baseline konstruktif              | 5.1 Nearest neighbor yang sadar jendela waktu (2, K) · 5.2 ⭐ Insertion Solomon I1 dan regret insertion (5, M) · 5.3 Benchmark (1, K)                                                                                                    | 8     |
-| **MO-6** Verifikasi tanpa solver eksternal | 6.1 ⭐ Split sebagai shortest path pada DAG: prototipe Python → Rust (4, M) · 6.2 ⭐ Solver exact enumerasi + branch-and-bound (5, M) · 6.3 Lower bound analitis dan Solomon BKS (3, M)                                                  | 12    |
-| **MO-7** Local search bersama              | 7.1a Operator relocate, swap, 2-opt*, or-opt (2, K) · 7.1b ⭐ Evaluasi delta dengan forward time slack (4, M) · 7.2 VND (2, K)                                                                                                           | 8     |
-| **MO-8** ALNS                              | 8.1 ⭐ Operator destroy dan repair (5, M) · 8.2 ⭐ Bobot adaptif dan penerimaan Simulated Annealing: rantai Markov, jadwal pendinginan (5, M) · 8.3 Benchmark dan ablation (2, K)                                                        | 12    |
-| **MO-9** GA memetic                        | 9.1 ⭐ Giant tour, Split, crossover OX (5, M) · 9.2 Seleksi, mutasi, local search pada offspring (3, K) · 9.3 Manajemen diversitas ala HGS; penalti vs repair (3, K) · 9.4 Paralelisme rayon yang reprodusibel, tuning, benchmark (2, K) | 13    |
-| **MO-WS** Walking skeleton                 | WS.1 Go API → antrean → Python worker → `mealops-core`, deploy ke VPS (6, T) · WS.2 Peta rute di Next.js (8, Md)                                                                                                                         | 14    |
-| **MO-10** Profiling dan perbandingan       | 10.1 Profiling Rust: criterion, flamegraph, alokasi di hot loop (8, T) · 10.2 ⭐ ALNS vs GA vs baseline: Wilcoxon berpasangan (2, M)                                                                                                     | 10    |
-| **MO-11** Multi-trip                       | 11.1 Pembentukan trip (2, K) · 11.2 ⭐ Penjadwalan trip ke kendaraan (6, M) · 11.3 Perluasan validator, ALNS, GA; benchmark (4, K)                                                                                                       | 12    |
+| Milestone                                  | Sub-milestone (jam, mode)                                                                                                                                                               | Total |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **MO-5** Baseline konstruktif              | 5.1 Nearest neighbor yang sadar jendela waktu (2, K) · 5.2 ⭐ Insertion Solomon I1 dan regret insertion (5, M) · 5.3 Benchmark (1, K)                                                   | 8     |
+| **MO-6** Verifikasi tanpa solver eksternal | 6.1 ⭐ Split sebagai shortest path pada DAG: prototipe Python → Rust (4, M) · 6.2 ⭐ Solver exact enumerasi + branch-and-bound (5, M) · 6.3 Lower bound analitis dan Solomon BKS (3, M) | 12    |
+| **MO-7** Local search bersama              | 7.1a Operator relocate, swap, 2-opt*, or-opt (2, K) · 7.1b ⭐ Evaluasi delta dengan forward time slack (4, M) · 7.2 VND (2, K)                                                          | 8     |
+| **MO-8** ALNS                              | 8.1 ⭐ Operator destroy dan repair (5, M) · 8.2 ⭐ Bobot adaptif dan penerimaan Simulated Annealing: rantai Markov, jadwal pendinginan (5, M) · 8.3 Benchmark dan ablation (2, K)       | 12    |
+| **MO-WS** Walking skeleton                 | WS.1 Go API → antrean → Python worker → `mealops-core`, deploy ke VPS (6, T) · WS.2 Peta rute di Next.js (8, Md)                                                                        | 14    |
 
-**Fase 2 — Produksi, integrasi, dan robustness (~37 jam)**
+### 7.4 Mini-lab WASM untuk MuI (~9 jam, Feb – Apr 2027)
 
-| Milestone                              | Sub-milestone (jam, mode)                                                                                                                                                                                                                                                              | Total |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **MO-12** Penjadwalan produksi         | 12.1 Model batch satu lini (2, K) · 12.2 Lini paralel, baseline EDD (3, K) · 12.3 ⭐ Penjadwalan eksak instans kecil: programa dinamis/enumerasi (5, M)                                                                                                                                | 10    |
-| **MO-13** Integrasi produksi + routing | 13.1 Release date dan decoder produksi (3, K) · 13.2 Constraint holding, lower bound infeasibility (3, K) · 13.3a ⭐ Pendekatan sekuensial vs iteratif (4, M) · 13.3b ⭐ Pendekatan terintegrasi dan perbandingan (4, M) · 13.4 Integrasi ke ALNS dan GA, ablation, laporan MVP (2, K) | 16    |
-| **MO-14** Simulasi Monte Carlo         | 14.1 ⭐ Model ketidakpastian; simulator eksekusi rencana di Rust (5, M) · 14.2 ⭐ Estimator, interval Wilson, ukuran sampel, common random numbers di Python (4, M) · 14.3 Pemilihan rencana robust dari solusi elite, laporan (2, K)                                                  | 11    |
+Halaman interaktif kecil di portal yang menjadi tautan "Coba sendiri" episode MuI (T8b-D05) sekaligus portofolio. Pola LAB-ADR-015: crate `<nama>-wasm`, pembungkus bertipe di `apps/web/src/lib/`. Setiap mini-lab harus siap sebelum episodenya tayang dan didahulukan dari MealOps bila tenggatnya dekat.
 
-### 7.3 DengueSim — MVP (~95 jam)
+| Sub-milestone (jam, mode)                                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ML.1 Kalkulator siklus, untuk episode K6 (tayang 27 Feb 2027) (3, K) · ML.2 Nagel–Schreckenberg (model lalu lintas automata seluler), untuk episode A6 (tayang 13 Mar 2027) (3, K) · ML.3 Simulator bunga, acuan `cicilan.py` di repo `mui-anim`, untuk episode A5 (tayang 10 Apr 2027) (3, K) |
+
+### 7.5 Harga Pangan (PanganWatch) — MVP mengikuti BMT J1 (~56 jam, 19 Apr – 10 Okt 2027)
+
+Menggantikan roadmap P1–P8 v1.24. Setiap sub-milestone mengikuti kolom "Lab" Kurikulum v2 J1 dan dikerjakan setelah materi BMT-nya dipelajari; nilai harapan tes berasal dari M2 BMT (§6.3). Kolom Mg menunjukkan minggu BMT.
+
+| Milestone                           | Sub-milestone (jam, mode)                                                                                                                                                                           | Total |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **P1** Data dan evaluasi            | 1.1 Scraper PIHPS produksi: dari pipeline L1.1 ke job harian yang dipakai aplikasi (Mg 13) (3, T) · 1.2 Modul evaluasi: backtesting rolling-origin, MAPE, CRPS, coverage pita (Mg 16) (3, K)        | 6     |
+| **P2** Peta harga                   | 2.1 Go API harga + job harian (6, T) · 2.2 Peta harga dan disparitas antarwilayah di portal (Mg 21) (8, Md)                                                                                         | 14    |
+| **P3** Kalman dan data hilang       | 3.1 Kalman filter/smoother inti di Rust + binding PyO3, validasi terhadap statsmodels (Mg 23) (4, K) · 3.2 Pengisi data hilang (Mg 25) (2, K)                                                       | 6     |
+| **P4** Ramalan dan peringatan       | 4.1 Ramalan ruang-waktu + pita prediksi (Mg 26) (4, K) · 4.2 Deteksi anomali dan sinyal peringatan dini (Mg 27) (2, K)                                                                              | 6     |
+| **P5** Kebijakan                    | 5.1 Rekomendasi kebijakan dengan Bayesian optimization (Mg 29) (4, K)                                                                                                                               | 4     |
+| **P6** Pembanding AI                | 6.1 LSTM dan Transformer sebagai pembanding model state-space, dievaluasi dengan modul P1.2 (Mg 34–35) (5, K)                                                                                       | 5     |
+| **P7** PanganWatch v1 (capstone J1) | 7.1 Dashboard: grafik + pita, panel peringatan, simulator kebijakan (10, Md) · 7.2 Ringkasan LLM dengan cek kesetiaan angka (2, K) · 7.3 Deploy dan laporan case study (Mg 36, ±10 Okt 2027) (3, T) | 15    |
+
+### 7.6 DengueSim — MVP mengikuti BMT J2 (draf, ~95 jam, 22 Nov 2027 – 7 Mei 2028)
+
+Tabel ini roadmap v1.24, dipertahankan sebagai draf. Revisi ±Nov 2027 mengikuti kolom "Lab" J2: sesi mode M diganti M1/M2 BMT (jamnya turun), EKF/EnKF dan PINN ditambahkan, D4 (MCMC) dipertahankan atau dihapus (§9 nomor 13), dan D1 menyesuaikan data yang tersedia (data DBD mingguan per kab/kota tidak publik; produk = simulator skenario).
 
 | Milestone                 | Sub-milestone (jam, mode)                                                                                                                                                                                                                                                     | Total |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
@@ -753,26 +832,33 @@ Detail matematis setiap milestone mengikuti MealOps v3.1 §8–10.
 | **D7** Aplikasi           | 7.1 Go API skenario + job kalibrasi/kontrol (6, T) · 7.2 Dashboard: kurva epidemi, peta risiko (10, Md) · 7.3 Deploy (3, T)                                                                                                                                                   | 19    |
 | **D8** LLM dan case study | 8.1 Penjelasan skenario dengan cek kesetiaan angka (2, K) · 8.2 Laporan case study (2, K)                                                                                                                                                                                     | 4     |
 
-### 7.4 Harga Pangan — MVP (~86 jam)
-
-| Milestone                       | Sub-milestone (jam, mode)                                                                                                                                                                                                                                             | Total |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **P1** Riset dan data           | 1.1 ⭐ Dinamika harga pangan, kebijakan stok penyangga dan operasi pasar (2, M) · 1.2 Sumber data; pilih komoditas dan wilayah (2, K) · 1.3 Pipeline ingest terjadwal + TimescaleDB (6, T) · 1.4 Pembersihan, data hilang, analisis eksploratif (2, K)                | 12    |
-| **P2** Fondasi stokastik        | 2.1 ⭐ Random walk, stasioneritas, proses AR, log-return (4, M) · 2.2 ⭐ Musiman dan efek hari besar bergeser (Ramadan/Lebaran) (3, M)                                                                                                                                | 7     |
-| **P3** State-space dan Kalman   | 3.1 ⭐ Model state-space: local level + musiman (4, M) · 3.2 ⭐ Penurunan Kalman filter dari conditioning Gaussian; smoother RTS (4, M) · 3.3 Implementasi Rust; validasi terhadap statsmodels (3, K) · 3.4 ⭐ Estimasi MLE via prediction-error decomposition (4, M) | 15    |
-| **P4** Regime switching         | 4.1 ⭐ Rantai Markov dan model Markov-switching (3, M) · 4.2 ⭐ Filter Hamilton dan smoother Kim di Rust (5, M) · 4.3 Estimasi, validasi terhadap statsmodels, sinyal peringatan dini (2, K)                                                                          | 10    |
-| **P5** Monte Carlo dan prediksi | 5.1 Simulasi jalur harga, interval prediksi (2, K) · 5.2 Backtesting rolling-origin: MAPE, CRPS, coverage interval (4, M)                                                                                                                                             | 6     |
-| **P6** Kebijakan stok penyangga | 6.1 ⭐ MDP dan persamaan Bellman (4, M) · 6.2 ⭐ Value iteration di Rust, diskretisasi state (5, M) · 6.3 Evaluasi kebijakan via simulasi vs aturan ambang sederhana (2, K)                                                                                           | 11    |
-| **P7** Aplikasi                 | 7.1 Go API harga, sinyal, job harian (6, T) · 7.2 Dashboard: grafik, peta disparitas, panel peringatan, simulator kebijakan (12, Md) · 7.3 Deploy + ingest terjadwal di VPS (3, T)                                                                                    | 21    |
-| **P8** LLM dan case study       | 8.1 Ringkasan kondisi harga dengan cek kesetiaan angka (2, K) · 8.2 Laporan case study (2, K)                                                                                                                                                                         | 4     |
-
-### 7.5 L-Final — Penutup lab (~5 jam)
+### 7.7 L-Final — Penutup lab (~5 jam)
 
 | Sub-milestone (jam, mode)                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------ |
 | LF.1 Halaman depan lab portal dan indeks case study (4, Md) · LF.2 Review arsitektur lintas proyek dan README lab (1, K) |
 
-### 7.6 MealOps — Pasca-MVP (~153 jam, setelah ketiga MVP selesai)
+### 7.8 MealOps-2 — GA, multi-trip, produksi, holding, Monte Carlo (~72 jam)
+
+Dikerjakan di minggu cadangan BMT (sejak J1) dan setelah L-Final. Detail matematis mengikuti MealOps v3.1 §8–10; MO-10.2 membutuhkan GA (MO-9).
+
+**Fase 1 lanjutan — GA, profiling, multi-trip (~35 jam)**
+
+| Milestone                            | Sub-milestone (jam, mode)                                                                                                                                                                                                                | Total |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **MO-9** GA memetic                  | 9.1 ⭐ Giant tour, Split, crossover OX (5, M) · 9.2 Seleksi, mutasi, local search pada offspring (3, K) · 9.3 Manajemen diversitas ala HGS; penalti vs repair (3, K) · 9.4 Paralelisme rayon yang reprodusibel, tuning, benchmark (2, K) | 13    |
+| **MO-10** Profiling dan perbandingan | 10.1 Profiling Rust: criterion, flamegraph, alokasi di hot loop (8, T) · 10.2 ⭐ ALNS vs GA vs baseline: Wilcoxon berpasangan (2, M)                                                                                                     | 10    |
+| **MO-11** Multi-trip                 | 11.1 Pembentukan trip (2, K) · 11.2 ⭐ Penjadwalan trip ke kendaraan (6, M) · 11.3 Perluasan validator, ALNS, GA; benchmark (4, K)                                                                                                       | 12    |
+
+**Fase 2 — Produksi, integrasi, dan robustness (~37 jam)**
+
+| Milestone                              | Sub-milestone (jam, mode)                                                                                                                                                                                                                                                              | Total |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **MO-12** Penjadwalan produksi         | 12.1 Model batch satu lini (2, K) · 12.2 Lini paralel, baseline EDD (3, K) · 12.3 ⭐ Penjadwalan eksak instans kecil: programa dinamis/enumerasi (5, M)                                                                                                                                | 10    |
+| **MO-13** Integrasi produksi + routing | 13.1 Release date dan decoder produksi (3, K) · 13.2 Constraint holding, lower bound infeasibility (3, K) · 13.3a ⭐ Pendekatan sekuensial vs iteratif (4, M) · 13.3b ⭐ Pendekatan terintegrasi dan perbandingan (4, M) · 13.4 Integrasi ke ALNS dan GA, ablation, laporan MVP (2, K) | 16    |
+| **MO-14** Simulasi Monte Carlo         | 14.1 ⭐ Model ketidakpastian; simulator eksekusi rencana di Rust (5, M) · 14.2 ⭐ Estimator, interval Wilson, ukuran sampel, common random numbers di Python (4, M) · 14.3 Pemilihan rencana robust dari solusi elite, laporan (2, K)                                                  | 11    |
+
+### 7.9 MealOps — Pasca-MVP (~153 jam, setelah MealOps-2)
 
 | Fase                           | Milestone (sub-milestone)                                                                                                                                                                                                                                                                                                                                                 | Total    |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
@@ -780,44 +866,64 @@ Detail matematis setiap milestone mengikuti MealOps v3.1 §8–10.
 | **F4** Aplikasi                | MO-18 Backend Go (18.1 domain, pgx + sqlc, goose 10, T · 18.2 auth/RBAC dari paket bersama 8, T · 18.3 snapshot, OpenAPI 8, T) · MO-19 Job lanjutan: cancel, retry, SSE (6, T) · MO-20 Dashboard (20.1 master data 10, Md · 20.2 peta rute 10, Md · 20.3 Gantt 10, Md · 20.4 robustness 8, Md)                                                                            | 70       |
 | **F5** Lanjutan                | MO-21 OSRM + waktu tempuh bergantung waktu (10, T · 3, K) · MO-22 Kebijakan dan indikator (2+2, K) · MO-23 What-if dan re-optimasi inkremental (3, K · 2+2, K) · MO-24 LLM (24.1 ⭐ penjelasan 6, M · 24.2a/b ⭐ what-if tool calling 4+4, M · 24.3 ⭐ evaluasi 5, M · 24.4 RAG opsional 10, T) · MO-25 Backup off-site, observability, case study (4, T · 6, T · 2+2, K) | 57 (+10) |
 
+### 7.10 Harga Pangan — Pasca-MVP (~21 jam)
+
+Dipindahkan dari MVP v1.24 (P4 dan P6 lama). Mode M bila matematikanya belum dibahas di BMT, selain itu K; jam di bawah adalah estimasi v1.22.
+
+| Milestone                       | Sub-milestone (jam, mode)                                                                                                                                                                            | Total |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **P8** Regime switching         | 8.1 ⭐ Rantai Markov dan model Markov-switching (3, M) · 8.2 ⭐ Filter Hamilton dan smoother Kim di Rust (5, M) · 8.3 Estimasi, validasi terhadap statsmodels, sinyal peringatan dini (2, K)         | 10    |
+| **P9** Kebijakan stok penyangga | 9.1 ⭐ MDP dan persamaan Bellman (4, M) · 9.2 ⭐ Value iteration di Rust, diskretisasi state (5, M) · 9.3 Evaluasi kebijakan via simulasi vs aturan ambang sederhana dan vs rekomendasi BO P5 (2, K) | 11    |
+
 ## 8. Timeline
 
 ### 8.1 Ringkasan jam
 
-Alokasi: **10–15 jam per minggu**, dengan buffer 20%. Angka jam mengikuti estimasi v1.22 (§7); kolom "sebelum v1.22" untuk perbandingan.
+Alokasi: **±7 jam per minggu di akhir pekan** sejak 4 Jan 2027 (sebelumnya 10–15 jam per minggu), dengan buffer 20%. Hari kerja dipakai Belajar Matematika Terapan (Kurikulum v2, 10 jam/minggu). Selama transisi 14 Des 2026 – 3 Jan 2027, slot hari kerja masih boleh dipakai Lab. Pada minggu cadangan BMT (tiap minggu ke-6; pertama 1–7 Mar 2027), blok BMT Minggu 13.30–16.30 boleh dipakai Lab setelah remedial checkpoint (±3 jam tambahan).
 
-| Tahap              | Jam inti sebelum v1.22 | Jam inti v1.22 | Dengan buffer | 10 jam/minggu | 15 jam/minggu |
-| ------------------ | ---------------------: | -------------: | ------------: | ------------: | ------------: |
-| L0 Fondasi lab ✅  |                     59 |             59 |            71 |       selesai |       selesai |
-| MealOps MVP        |                    317 |            199 |           239 |     24 minggu |     16 minggu |
-| DengueSim MVP      |                    149 |             95 |           114 |     12 minggu |      8 minggu |
-| Harga Pangan MVP   |                    140 |             86 |           103 |     11 minggu |      7 minggu |
-| L-Final            |                      6 |              5 |             6 |      1 minggu |      1 minggu |
-| **Total tiga MVP** |                **671** |        **444** |       **533** |               |               |
-| MealOps pasca-MVP  |                    229 |            153 |           184 |    +19 minggu |    +13 minggu |
+| Tahap                    | Jam inti | Sisa inti per 13 Des 2026 | Sisa dengan buffer | Pada ±7 jam/minggu        |
+| ------------------------ | -------: | ------------------------: | -----------------: | ------------------------- |
+| L0 Fondasi lab ✅        |       59 |                         0 |                  — | selesai                   |
+| L1 Pipeline data         |        8 |                         8 |                 10 | transisi (21–27 Des)      |
+| MealOps-1                |      127 |                        78 |                 94 | ≈13 minggu (+ transisi)   |
+| Mini-lab MuI             |        9 |                         9 |                 11 | ≈2 minggu                 |
+| Harga Pangan MVP         |       56 |                        56 |                 67 | mengikuti J1 (±25 minggu) |
+| DengueSim MVP (draf)     |      ±95 |                       ±95 |               ±114 | mengikuti J2 (±24 minggu) |
+| L-Final                  |        5 |                         5 |                  6 | 1 minggu                  |
+| **Total sampai L-Final** | **±359** |                  **±251** |           **±302** |                           |
+| MealOps-2                |       72 |                        72 |                 86 | ≈12 minggu                |
+| MealOps pasca-MVP        |      153 |                       153 |                184 | ≈26 minggu                |
+| Harga Pangan pasca-MVP   |       21 |                        21 |                 25 | ≈4 minggu                 |
 
-**Sisa MealOps MVP** per 10 Des 2026: MO-1, MO-2.1, MO-2.2, MO-2.3a sudah selesai (45 jam rencana), sehingga tersisa **154 jam inti, ≈185 jam dengan buffer** (19 minggu pada 10 jam/minggu, 13 minggu pada 15 jam/minggu).
+Sebelum v1.25, tiga MVP dihitung 444 jam inti (MealOps MVP 199, DengueSim 95, Harga Pangan 86, L-Final 5, L0 59). Perbedaannya: MealOps MVP dipecah (127 + 72), Harga Pangan MVP turun dari 86 ke 56 karena sesi M pindah ke BMT dan P4/P6 pindah ke pasca-MVP, ditambah L1 dan mini-lab MuI.
 
-### 8.2 Kalender (dihitung ulang mulai Senin, 14 Desember 2026)
+### 8.2 Kalender (sejak v1.25)
 
-| Tahap              | Dengan 15 jam/minggu      | Dengan 10 jam/minggu      |
-| ------------------ | ------------------------- | ------------------------- |
-| L0 Fondasi lab     | ✅ 30 Okt – 11 Nov 2026   | ✅ 30 Okt – 11 Nov 2026   |
-| MealOps MVP (sisa) | 14 Des 2026 – 14 Mar 2027 | 14 Des 2026 – 25 Apr 2027 |
-| DengueSim MVP      | 15 Mar – 9 Mei 2027       | 26 Apr – 18 Jul 2027      |
-| Harga Pangan MVP   | 10 Mei – 27 Jun 2027      | 19 Jul – 3 Okt 2027       |
-| L-Final            | 28 Jun – 4 Jul 2027       | 4 – 10 Okt 2027           |
+| Tahap                                           | Jendela                                                                           | Catatan                                                                                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| L0 Fondasi lab ✅                               | 30 Okt – 11 Nov 2026                                                              |                                                                                                                |
+| MealOps-1: MO-1 – MO-3.1 ✅                     | 12 Nov – 11 Des 2026                                                              |                                                                                                                |
+| Transisi: MO-3.2, MO-3.3, L1                    | 14 Des 2026 – 3 Jan 2027                                                          | Slot hari kerja masih boleh dipakai; L1 dikerjakan 21–27 Des                                                   |
+| MealOps-1: MO-4 – MO-WS, diselingi mini-lab MuI | 4 Jan – awal Apr 2027 (paling lambat 18 Apr)                                      | ±94 jam dengan buffer ÷ ±7 jam/minggu ≈ 13–14 minggu; mini-lab sebelum tanggal tayang (27 Feb, 13 Mar, 10 Apr) |
+| Harga Pangan (BMT J1)                           | 19 Apr – 10 Okt 2027                                                              | PanganWatch v1 = capstone J1 (Mg 36)                                                                           |
+| DengueSim (BMT J2)                              | 22 Nov 2027 – 7 Mei 2028                                                          | Roadmap direvisi ±Nov 2027                                                                                     |
+| L-Final                                         | ±Mei 2028                                                                         | ±1 minggu setelah DengueSim                                                                                    |
+| MealOps-2                                       | Minggu cadangan BMT sejak J1 (±24 jam); sisanya setelah L-Final (±Mei – Jul 2028) | Bila proyek banjir (J3, Jun–Sep 2028) disetujui, jadwal MealOps-2 dan banjir diatur ulang ±awal 2028           |
+| Pasca-MVP (MealOps, Harga Pangan)               | Setelah MealOps-2                                                                 |                                                                                                                |
 
-Sebelum v1.22, ketiga MVP diperkirakan selesai 14 Nov 2027 (15 jam/minggu) atau 21 Mei 2028 (10 jam/minggu).
+**Kapasitas yang belum dialokasikan:** selama J1, tugas PanganWatch (±67 jam dengan buffer) hanya memakai sekitar 40% dari ±175 jam akhir pekan; jeda J1–J2 (11 Okt – 21 Nov 2027) menambah ±40 jam. Penggunaannya (misalnya MealOps-2 lebih awal) diputuskan di §9 nomor 11.
 
-**Urutan:** L0 → MealOps MVP → DengueSim → Harga Pangan → L-Final → MealOps pasca-MVP. MealOps MVP adalah tahap terpanjang. Bila motivasi atau visibilitas portofolio mulai menjadi masalah, DengueSim bisa disisipkan setelah MO-WS, karena saat itu pola empat lapisan sudah terbukti berjalan end-to-end.
+Sebelum v1.25, ketiga MVP diperkirakan selesai 4 Jul 2027 (15 jam/minggu) atau 10 Okt 2027 (10 jam/minggu).
+
+**Urutan:** L0 → MealOps-1 → Harga Pangan (BMT J1) → DengueSim (BMT J2) → L-Final → MealOps-2 → pasca-MVP. L1 dan mini-lab MuI disisipkan sesuai tenggatnya. Harga Pangan dan DengueSim mengikuti jadwal BMT supaya matematika yang sama tidak dipelajari dua kali dan produk tidak dibangun sebelum materinya dipelajari.
 
 ### 8.3 Ritme mingguan
 
-- 2 sesi hari kerja × 1,5–2 jam: sesi matematika (Mode M) dan sesi konsep singkat (Mode K).
-- 1 sesi akhir pekan: verifikasi (V), Mode Tuntun, dan frontend (Mode Md).
-- Satu sub-milestone biasanya selesai dalam 1–3 sesi.
-- Setiap 4–6 minggu, bandingkan jam aktual dengan estimasi di `PROGRESS.md` dan kalibrasi ulang timeline. (Catatan per L0.8: L0.1–L0.8 selesai dalam ~20 jam dari estimasi 39 jam. Sub-milestone Mode Tuntun konsisten di bawah estimasi; sub-milestone Mode Latihan berikutnya belum terkalibrasi. Catatan per L0.9a: sub-milestone Mode Latihan pertama memakan ~20 jam dari estimasi 9 (~2×); estimasi Mode Latihan di §7.2–7.4 kemungkinan terlalu rendah dan dikalibrasi ulang setelah L0.10. Catatan per L0.9b: ~1 jam dari estimasi 1. Catatan per L0.10: 6 jam dari estimasi 6; Mode Latihan total 27 jam dari estimasi 16 (~1,7×, terutama dari L0.9a); kalibrasi ulang §7.2 setelah MO-1. Catatan per MO-1.1: 3 jam dari estimasi 4; Mode Latihan total 30 jam dari estimasi 20 (~1,5×). Catatan per MO-1.2: ~4 jam dari estimasi 6; Mode Latihan total 34 jam dari estimasi 26 (~1,3×). Catatan per MO-1.3: ~2 jam dari estimasi 4; Mode Latihan total 36 jam dari estimasi 30 (~1,2×). Catatan per MO-1.4: ~4 jam dari estimasi 6; Mode Latihan total 40 jam dari estimasi 36 (~1,1×). Catatan per MO-1.5: ~7 jam dari estimasi 8; Mode Latihan total 47 jam dari estimasi 44 (~1,07×). Catatan per MO-1.6: ~3 jam dari estimasi 3; MO-1 selesai dalam ~23 jam dari estimasi 31; Mode Latihan total 50 jam dari estimasi 47 (~1,06×), jadi estimasi §7.2 tidak perlu dikalibrasi ulang. Catatan per MO-2.1: ~1 jam dari estimasi 5; Mode Tuntun tetap konsisten di bawah estimasi. Catatan per MO-2.2: ~9 jam dari estimasi 6 (~1,5×); Mode Latihan total 59 jam dari estimasi 53 (~1,1×). Sub-milestone Latihan yang menggabungkan banyak modul kode dipecah lebih kecil mulai MO-2.3. Catatan per MO-2.3a: ~10 jam dari estimasi 3 (~3×); Mode Latihan total ~69 jam dari estimasi 56 (~1,2×). Gaya satu bagian kecil per sesi menambah jumlah putaran review; estimasi sub-milestone Latihan berikutnya ditinjau di awal thread. Catatan per v1.22: Mode Latihan diganti Mode M dan K; semua estimasi yang belum dimulai dihitung ulang dengan aturan §7 (M 0,6×, K 0,4× jam lama). Aturan ini belum terkalibrasi; kalibrasi pertama setelah MO-3. Catatan per MO-2.3b: ~3,5 jam dari estimasi 2 (pemanasan, tiga konsep dengan soal cek, kode, V, dan fixture `n = 4`); MO-2 selesai dalam ~24 jam dari estimasi 16. Catatan per MO-3.1: ~1,5 jam dari estimasi 2 (dua konsep dengan soal cek, kode, V); Mode K pertama sesuai estimasi.)
+- Sabtu 09.30–12.00 dan Minggu 09.30–12.00: sesi matematika (Mode M) dan sesi konsep singkat (Mode K).
+- Sabtu 13.30–15.30: verifikasi (V), Mode Tuntun, dan frontend (Mode Md).
+- Satu sub-milestone biasanya selesai dalam 1–3 akhir pekan.
+- Susulan BMT diambil Minggu 16.30–17.30 atau Sabtu sore, tidak dari blok pagi Lab. Rincian jam mingguan semua proyek ada di `claude/jadwal-mingguan.md` (proyek lintas AML · BMT · MuI).
+- Setiap 4–6 minggu, bandingkan jam aktual dengan estimasi di `PROGRESS.md` dan kalibrasi ulang timeline. (Catatan per L0.8: L0.1–L0.8 selesai dalam ~20 jam dari estimasi 39 jam. Sub-milestone Mode Tuntun konsisten di bawah estimasi; sub-milestone Mode Latihan berikutnya belum terkalibrasi. Catatan per L0.9a: sub-milestone Mode Latihan pertama memakan ~20 jam dari estimasi 9 (~2×); estimasi Mode Latihan di §7.2–7.4 kemungkinan terlalu rendah dan dikalibrasi ulang setelah L0.10. Catatan per L0.9b: ~1 jam dari estimasi 1. Catatan per L0.10: 6 jam dari estimasi 6; Mode Latihan total 27 jam dari estimasi 16 (~1,7×, terutama dari L0.9a); kalibrasi ulang §7.2 setelah MO-1. Catatan per MO-1.1: 3 jam dari estimasi 4; Mode Latihan total 30 jam dari estimasi 20 (~1,5×). Catatan per MO-1.2: ~4 jam dari estimasi 6; Mode Latihan total 34 jam dari estimasi 26 (~1,3×). Catatan per MO-1.3: ~2 jam dari estimasi 4; Mode Latihan total 36 jam dari estimasi 30 (~1,2×). Catatan per MO-1.4: ~4 jam dari estimasi 6; Mode Latihan total 40 jam dari estimasi 36 (~1,1×). Catatan per MO-1.5: ~7 jam dari estimasi 8; Mode Latihan total 47 jam dari estimasi 44 (~1,07×). Catatan per MO-1.6: ~3 jam dari estimasi 3; MO-1 selesai dalam ~23 jam dari estimasi 31; Mode Latihan total 50 jam dari estimasi 47 (~1,06×), jadi estimasi §7.2 tidak perlu dikalibrasi ulang. Catatan per MO-2.1: ~1 jam dari estimasi 5; Mode Tuntun tetap konsisten di bawah estimasi. Catatan per MO-2.2: ~9 jam dari estimasi 6 (~1,5×); Mode Latihan total 59 jam dari estimasi 53 (~1,1×). Sub-milestone Latihan yang menggabungkan banyak modul kode dipecah lebih kecil mulai MO-2.3. Catatan per MO-2.3a: ~10 jam dari estimasi 3 (~3×); Mode Latihan total ~69 jam dari estimasi 56 (~1,2×). Gaya satu bagian kecil per sesi menambah jumlah putaran review; estimasi sub-milestone Latihan berikutnya ditinjau di awal thread. Catatan per v1.22: Mode Latihan diganti Mode M dan K; semua estimasi yang belum dimulai dihitung ulang dengan aturan §7 (M 0,6×, K 0,4× jam lama). Aturan ini belum terkalibrasi; kalibrasi pertama setelah MO-3. Catatan per MO-2.3b: ~3,5 jam dari estimasi 2 (pemanasan, tiga konsep dengan soal cek, kode, V, dan fixture `n = 4`); MO-2 selesai dalam ~24 jam dari estimasi 16. Catatan per MO-3.1: ~1,5 jam dari estimasi 2 (dua konsep dengan soal cek, kode, V); Mode K pertama sesuai estimasi. Catatan per v1.25: alokasi turun ke ±7 jam/minggu di akhir pekan; kalibrasi setelah MO-3 tetap berlaku dan sekaligus memeriksa apakah target MealOps-1 awal April masih realistis.)
 
 ## 9. Keputusan Terbuka
 
@@ -826,12 +932,16 @@ Sebelum v1.22, ketiga MVP diperkirakan selesai 14 Nov 2027 (15 jam/minggu) atau 
 3. ~~**Kontrak job Go ↔ Python:** JSON Schema vs Protobuf.~~ **Diputuskan di L0.4: JSON Schema 2020-12** per `<kind>.v<N>` (LAB-ADR-010).
 4. ~~**Antrean job:** implementasi sendiri vs pustaka siap pakai.~~ **Diputuskan di L0.4: implementasi sendiri** (LAB-ADR-010).
 5. **Penyedia LLM** dan batas biaya bulanan.
-6. **Wilayah studi DengueSim** dan ketersediaan datanya. Diputuskan di D1.2.
-7. **Komoditas dan wilayah Harga Pangan.** Diputuskan di P1.2.
-8. **Nama final** proyek Harga Pangan.
+6. **Wilayah studi DengueSim** dan ketersediaan datanya. Diputuskan saat revisi roadmap J2 (±Nov 2027); produk MVP = simulator skenario.
+7. **Komoditas dan wilayah Harga Pangan.** Pipeline awal: cabai, beras, gabah (L1.1). Komoditas dan wilayah final mengikuti BMT J1.
+8. **Nama final** proyek Harga Pangan (nama kerja PanganWatch, dipakai untuk capstone J1).
 9. Keputusan terbuka MealOps v3.1 §20 nomor 1–7, 10, 11, dan 14 tetap berlaku. Nomor 8–9 dan 12 sudah atau akan diputuskan di L0 (Docker Engine di WSL sudah dipilih). Nomor 13 menjadi dukungan debugger per bahasa di Zed, dievaluasi di L0.1.
 10. ~~**Slot job berat lintas proyek** (§4.4 nomor 3).~~ **Diputuskan di L0.8: cgroup systemd `lab-workers.slice` (`CPUQuota=100%`) sebagai induk semua container worker** (LAB-ADR-014); batas sumber daya dipaksakan kernel, tanpa kode koordinasi.
+11. **Sisa kapasitas akhir pekan selama J1 dan jeda J1–J2** (±100 jam + ±40 jam, §8.2): MealOps-2 lebih awal, mini-lab tambahan, atau cadangan. Diputuskan di kalibrasi setelah MO-3 atau di awal J1 (±19 Apr 2027).
+12. **Proyek banjir** (calon proyek ke-4, BMT J3, §5.4). Diputuskan ±awal 2028.
+13. **MCMC DengueSim (D4):** dipertahankan atau dihapus. Diputuskan saat revisi roadmap J2 (±Nov 2027).
+14. **Penjadwalan ingest L1** (timer systemd, container sekali jalan, atau job antrean) dan lokasi kodenya di repo. Diputuskan di L1.1.
 
 ## 10. Konteks Singkat untuk Sesi Berikutnya
 
-> Kita membangun **Applied Math Lab**: tiga software portofolio berbasis matematika terapan untuk masalah Indonesia, yaitu **MealOps** (optimasi dapur massal dan distribusi makanan perishable: VRP terintegrasi penjadwalan produksi dengan batas holding time; ALNS + GA memetic; Monte Carlo), **DengueSim** (SEIR–SEI; R₀; MCMC; kontrol optimal Pontryagin), dan **Harga Pangan** (state-space + Kalman; regime switching; value iteration untuk stok penyangga). **Arsitektur seragam:** Next.js (satu lab portal) → Go API (auth, CRUD, orkestrasi job, AI gateway) → antrean job PostgreSQL (`SKIP LOCKED`) → Python worker (modelling, validasi, analisis) → Rust core via PyO3/maturin (hot loop; bisa juga WASM). Go tidak memanggil Rust secara langsung. **Jembatan (LAB-ADR-009):** core Rust murni + crate binding `-py` (PyO3 abi3, rust-numpy, `py.detach`), stub `.pyi`, `just py-ext` sebelum pytest, toleransi oracle dari analisis galat. **WASM (LAB-ADR-015):** crate binding `-wasm` + `wasm-bindgen-cli` dipin (`just wasm`, tanpa wasm-pack); glue di `apps/web/src/wasm/`, biner di `public/wasm/` di luar bundler; pembungkus bertipe di `src/lib/`; demo `/wasm-demo`. **Antrean (LAB-ADR-010):** implementasi sendiri, `lab_jobs` + paket Go `jobqueue` (`Enqueue` dalam `pgx.Tx`) + paket Python `lab_worker`; lock untuk klaim, lease + fencing `attempts` untuk menjalankan; NOTIFY petunjuk, tabel kebenaran; trigger NOTIFY `lab_job_progress` saat status/progres berubah; heartbeat/reaper at-least-once; watchdog timeout; worker crash-only; kontrak JSON Schema `contracts/jobs/<kind>.v<N>.schema.json`. **API + SSE (LAB-ADR-011):** Go `net/http` + `ServeMux`, pola `run`, healthz (liveness) / readyz (DB); SSE berbasis snapshot dengan satu koneksi LISTEN per proses (hub), heartbeat 15 s + polling cadangan; portal `apps/web` dengan rewrite `/api` hanya di dev; walking skeleton `services/hello/{api,worker}` + halaman `/hello`. **Container (LAB-ADR-012):** Dockerfile multi-stage per layanan dengan konteks root repo (Go → distroless + subperintah `healthcheck`; worker → wheel maturin via `uv sync --no-editable`, runtime hanya `.venv`; web → Next.js standalone); `infrastructure/compose.yaml` dengan service `migrate` sekali jalan dan Caddy pemegang routing `/api` (`just stack-up`, `:8000`). **CI (LAB-ADR-013):** satu workflow `ci.yml` — path filter → matrix dinamis `just ci-<bahasa>` (gabungannya = `just check`) → image ke GHCR dari `main` (tag `sha-<7>` + `main`, package publik) → gerbang `ci-ok`; action dipin ke SHA + Dependabot; `main` dilindungi ruleset (kerja di branch, PR, squash merge). **VPS + deploy (LAB-ADR-014):** Hostinger Ubuntu 24.04, `https://applied-math-lab.portfolio-bagas.tech`; SSH kunci saja tanpa root, UFW + firewall hPanel (hanya Caddy punya `ports:`), unattended-upgrades + reboot 03:00 WIB, swap 2 GB; `infrastructure/compose.vps.yaml` (image GHCR `sha-<7>`) di `/opt/applied-math-lab`; merge ke `main` → job `retag` (tag lengkap untuk image tak berubah) → job `deploy` (environment `production`) → SSH user `deploy` yang dikunci forced command `lab-deploy` (SHA wajib di riwayat `main`, konfigurasi dari commit yang sama, pull → up --wait → verifikasi ID image); rollback = deploy SHA lama; semua worker di `lab-workers.slice` (≤ 1 vCPU gabungan, dipaksakan kernel); uptime dipantau monitor eksternal. Pola algoritma: prototipe di Python → port ke Rust → Python sebagai test oracle; di MealOps, validator Python memeriksa semua solusi Rust secara independen. **Repo:** monorepo `github.com/Adrianus-Bagas/applied-math-lab` (LAB-ADR-008): satu `go.mod` di root, workspace Cargo/uv/pnpm, toolchain dipin, `just check` = pemeriksaan CI. **Infra:** VPS 2 vCPU / 8 GB / 100 GB NVMe / 8 TB bandwidth (CPU adalah batas utama; komputasi berat offline, hasil disajikan online), Docker Compose, Caddy, PostgreSQL 18 + PostGIS + TimescaleDB, CI GitHub Actions → GHCR → deploy otomatis. **Dev:** WSL Ubuntu, Docker Engine di WSL, Zed; alias SSH `lab-vps`. **Model matematis MealOps** mengikuti `PROJECT_CONTEXT` MealOps v3.1 §8–10 (di Project knowledge: `claude/PROJECT_CONTEXT_MEALOPS_v3.1.md`); semantik waktu, satuan, dan asumsi yang sudah ditetapkan ada di `docs/mathematics/mealops/model.md` (waktu menit bulat sejak 00:00, `T_j ≤ d_j`, holding = waktu konsumsi − selesai masak; Model A di §2: formulasi dua-indeks, jendela efektif `a'_j`/`d'_j`, `q_j ≥ 1`, pemeriksaan rute lewat jadwal tercepat; contoh hitung tangan H5 dan batas tegas tiga tingkat kegagalan (input tidak valid / instans tidak layak / solusi tidak layak) di §3; Model B di §4: pemecahan demand "penuh dulu", trip pertama tanpa `λ`, `T_j(S) = max(S + Δ_j, T*_j)`, ringkasan trip `(Δ, E*, S^max)`, rantai trip berangkat secepat mungkin, formulasi G0–G10, instans H5-S; Model C di §5: produksi batch P1–P8 dengan durasi bulat `θ`, pemecahan demand dengan `Q̄ = min(Q, D^max)`; Model D di §6: release I1–I2, holding I3–I4, objektif (jarak, `Σ q h`); §7: lower bound holding `ℓ_j`, jendela `𝓕_j`, lima uji instans sebelum pencarian, Helly + greedy piercing untuk batch minimum, jadwal paling lambat dengan sifat lattice sebagai dasar decoder produksi, instans H5-P) ; notasi gabungan di `notasi.md` dan fixture MO-2.3 di `README.md` direktori yang sama. **Kontrak instans (MO-ADR-009):** `mealops.instance.v1`, model Pydantic di `services/mealops/py` sebagai sumber, JSON Schema di-generate ke `contracts/mealops/` (`just schema`, dijaga `--check`, diabaikan prettier); tingkat 1 = skema (Python + Go) + `check_input` (antar-field, Python); tingkat 2 tidak masuk kontrak. **Generator (MO-2.2):** `mealops.generator`, `just gen <seed>`; aliran bernama per komponen, aritmetika bulat yang menjaga segitiga, menjamin tingkat 1 + `a'_j ≤ d'_j` + uji kapasitas, nama berisi sidik parameter + manifest, golden hash; distribusi di `docs/mathematics/mealops/generator.md`. **Fixture + oracle (MO-2.3a):** `datasets/mealops/fixtures/` (H5, varian sebagai JSON Patch, H5-S, H5-P, nilai harapan Model B/D sebagai data); oracle Model A brute force di `mealops.testing`; nilai harapan hanya dari hitung tangan. **Solusi + decoder (MO-3.1):** `mealops.solution.v1` (kendaraan → trip → node, tanpa dapur, node lewat `σ(j)` ke lokasi); `mealops.decode` menghitung jadwal (§1.4, §4.4, `a_j` mentah, berangkat secepat mungkin) tanpa menilai kelayakan. **Solomon (MO-2.3b):** `mealops.solomon`, tipe sendiri (bukan v1); `c = ⌈√(S²D)⌉` dengan jarak dan jam ×`S` (bawaan 10⁴); biaya BKS float dari rute; objektif BKS `(k, D)` leksikografis, gap hanya bila `k = k*`; data di `datasets/mealops/solomon/` (`raw/` di-commit, `SHA256SUMS`). **Kolaborasi (sejak v1.22):** pengguna fokus pada matematika, Claude menulis seluruh kode. _Mode M_ (matematika berat: konsep dan penurunan dituntun → contoh soal → 3–5 soal mekanik/konseptual/pemodelan untuk pengguna, jawaban tidak diberikan sebelum dicoba, petunjuk bertahap → umpan balik per langkah → spesifikasi + nilai harapan hitung tangan → kode Claude → verifikasi), _Mode K_ (konsep singkat → kode Claude → verifikasi), _verifikasi V_ (pengguna menjalankan tes, mencocokkan dengan hitung tangan, menjawab 1–2 pertanyaan tentang kode), _Tuntun_ (setup environment, proyek, deployment: jelaskan alasan dengan bahasa sederhana, beri langkah dan file lengkap), _Mandiri_ (frontend). Satu konsep + satu tugas per pesan, bahasa sederhana; komentar kode dalam Bahasa Indonesia; status roadmap ditandai ✅/⏳; `PROGRESS.md` diperbarui dan PR di-squash merge di akhir setiap thread. **Roadmap:** L0 → MealOps MVP → DengueSim → Harga Pangan → L-Final → MealOps pasca-MVP; satu sub-milestone (≤ 10 jam) per thread; 10–15 jam/minggu; berikutnya MO-3.2 (feasibility checker dengan laporan pelanggaran terstruktur, mode M). AI hanya LLM: mengusulkan dan menjelaskan, solver dan validator yang memutuskan.
+> Kita membangun **Applied Math Lab**: tiga software portofolio berbasis matematika terapan untuk masalah Indonesia, yaitu **MealOps** (optimasi dapur massal dan distribusi makanan perishable: VRP terintegrasi penjadwalan produksi dengan batas holding time; ALNS + GA memetic; Monte Carlo), **Harga Pangan/PanganWatch** (state-space + Kalman, pengisian data hilang, ramalan ruang-waktu dengan pita, deteksi anomali, kebijakan dengan Bayesian optimization, LSTM/Transformer pembanding; regime switching dan value iteration di pasca-MVP), dan **DengueSim** (SEIR–SEI; R₀; EKF/EnKF, PINN, kontrol optimal Pontryagin; produk = simulator skenario), ditambah calon proyek **banjir** (keputusan ±awal 2028). **Siklus lintas proyek (`RENCANA_TERPADU.md`):** BMT (Belajar Matematika Terapan, Kurikulum v2, 10 jam/minggu di hari kerja) memasok matematika dan hitungan tangan M2 (= fixture AML); AML membangun produk; MuI (Matematika untuk Indonesia) mendistribusikannya lewat episode dan mini-lab "Coba sendiri". Harga Pangan mengikuti BMT J1, DengueSim mengikuti BMT J2; MealOps di luar siklus (sesi mode M tetap di AML). **Arsitektur seragam:** Next.js (satu lab portal) → Go API (auth, CRUD, orkestrasi job, AI gateway) → antrean job PostgreSQL (`SKIP LOCKED`) → Python worker (modelling, validasi, analisis) → Rust core via PyO3/maturin (hot loop; bisa juga WASM). Go tidak memanggil Rust secara langsung. **Jembatan (LAB-ADR-009):** core Rust murni + crate binding `-py` (PyO3 abi3, rust-numpy, `py.detach`), stub `.pyi`, `just py-ext` sebelum pytest, toleransi oracle dari analisis galat. **WASM (LAB-ADR-015):** crate binding `-wasm` + `wasm-bindgen-cli` dipin (`just wasm`, tanpa wasm-pack); glue di `apps/web/src/wasm/`, biner di `public/wasm/` di luar bundler; pembungkus bertipe di `src/lib/`; demo `/wasm-demo`. **Antrean (LAB-ADR-010):** implementasi sendiri, `lab_jobs` + paket Go `jobqueue` (`Enqueue` dalam `pgx.Tx`) + paket Python `lab_worker`; lock untuk klaim, lease + fencing `attempts` untuk menjalankan; NOTIFY petunjuk, tabel kebenaran; trigger NOTIFY `lab_job_progress` saat status/progres berubah; heartbeat/reaper at-least-once; watchdog timeout; worker crash-only; kontrak JSON Schema `contracts/jobs/<kind>.v<N>.schema.json`. **API + SSE (LAB-ADR-011):** Go `net/http` + `ServeMux`, pola `run`, healthz (liveness) / readyz (DB); SSE berbasis snapshot dengan satu koneksi LISTEN per proses (hub), heartbeat 15 s + polling cadangan; portal `apps/web` dengan rewrite `/api` hanya di dev; walking skeleton `services/hello/{api,worker}` + halaman `/hello`. **Container (LAB-ADR-012):** Dockerfile multi-stage per layanan dengan konteks root repo (Go → distroless + subperintah `healthcheck`; worker → wheel maturin via `uv sync --no-editable`, runtime hanya `.venv`; web → Next.js standalone); `infrastructure/compose.yaml` dengan service `migrate` sekali jalan dan Caddy pemegang routing `/api` (`just stack-up`, `:8000`). **CI (LAB-ADR-013):** satu workflow `ci.yml` — path filter → matrix dinamis `just ci-<bahasa>` (gabungannya = `just check`) → image ke GHCR dari `main` (tag `sha-<7>` + `main`, package publik) → gerbang `ci-ok`; action dipin ke SHA + Dependabot; `main` dilindungi ruleset (kerja di branch, PR, squash merge). **VPS + deploy (LAB-ADR-014):** Hostinger Ubuntu 24.04, `https://applied-math-lab.portfolio-bagas.tech`; SSH kunci saja tanpa root, UFW + firewall hPanel (hanya Caddy punya `ports:`), unattended-upgrades + reboot 03:00 WIB, swap 2 GB; `infrastructure/compose.vps.yaml` (image GHCR `sha-<7>`) di `/opt/applied-math-lab`; merge ke `main` → job `retag` (tag lengkap untuk image tak berubah) → job `deploy` (environment `production`) → SSH user `deploy` yang dikunci forced command `lab-deploy` (SHA wajib di riwayat `main`, konfigurasi dari commit yang sama, pull → up --wait → verifikasi ID image); rollback = deploy SHA lama; semua worker di `lab-workers.slice` (≤ 1 vCPU gabungan, dipaksakan kernel); uptime dipantau monitor eksternal. Pola algoritma: prototipe di Python → port ke Rust → Python sebagai test oracle; di MealOps, validator Python memeriksa semua solusi Rust secara independen. **Repo:** monorepo `github.com/Adrianus-Bagas/applied-math-lab` (LAB-ADR-008): satu `go.mod` di root, workspace Cargo/uv/pnpm, toolchain dipin, `just check` = pemeriksaan CI. **Infra:** VPS 2 vCPU / 8 GB / 100 GB NVMe / 8 TB bandwidth (CPU adalah batas utama; komputasi berat offline, hasil disajikan online), Docker Compose, Caddy, PostgreSQL 18 + PostGIS + TimescaleDB, CI GitHub Actions → GHCR → deploy otomatis. **Dev:** WSL Ubuntu, Docker Engine di WSL, Zed; alias SSH `lab-vps`. **Model matematis MealOps** mengikuti `PROJECT_CONTEXT` MealOps v3.1 §8–10 (di Project knowledge: `claude/PROJECT_CONTEXT_MEALOPS_v3.1.md`); semantik waktu, satuan, dan asumsi yang sudah ditetapkan ada di `docs/mathematics/mealops/model.md` (waktu menit bulat sejak 00:00, `T_j ≤ d_j`, holding = waktu konsumsi − selesai masak; Model A di §2: formulasi dua-indeks, jendela efektif `a'_j`/`d'_j`, `q_j ≥ 1`, pemeriksaan rute lewat jadwal tercepat; contoh hitung tangan H5 dan batas tegas tiga tingkat kegagalan (input tidak valid / instans tidak layak / solusi tidak layak) di §3; Model B di §4: pemecahan demand "penuh dulu", trip pertama tanpa `λ`, `T_j(S) = max(S + Δ_j, T*_j)`, ringkasan trip `(Δ, E*, S^max)`, rantai trip berangkat secepat mungkin, formulasi G0–G10, instans H5-S; Model C di §5: produksi batch P1–P8 dengan durasi bulat `θ`, pemecahan demand dengan `Q̄ = min(Q, D^max)`; Model D di §6: release I1–I2, holding I3–I4, objektif (jarak, `Σ q h`); §7: lower bound holding `ℓ_j`, jendela `𝓕_j`, lima uji instans sebelum pencarian, Helly + greedy piercing untuk batch minimum, jadwal paling lambat dengan sifat lattice sebagai dasar decoder produksi, instans H5-P) ; notasi gabungan di `notasi.md` dan fixture MO-2.3 di `README.md` direktori yang sama. **Kontrak instans (MO-ADR-009):** `mealops.instance.v1`, model Pydantic di `services/mealops/py` sebagai sumber, JSON Schema di-generate ke `contracts/mealops/` (`just schema`, dijaga `--check`, diabaikan prettier); tingkat 1 = skema (Python + Go) + `check_input` (antar-field, Python); tingkat 2 tidak masuk kontrak. **Generator (MO-2.2):** `mealops.generator`, `just gen <seed>`; aliran bernama per komponen, aritmetika bulat yang menjaga segitiga, menjamin tingkat 1 + `a'_j ≤ d'_j` + uji kapasitas, nama berisi sidik parameter + manifest, golden hash; distribusi di `docs/mathematics/mealops/generator.md`. **Fixture + oracle (MO-2.3a):** `datasets/mealops/fixtures/` (H5, varian sebagai JSON Patch, H5-S, H5-P, nilai harapan Model B/D sebagai data); oracle Model A brute force di `mealops.testing`; nilai harapan hanya dari hitung tangan. **Solusi + decoder (MO-3.1):** `mealops.solution.v1` (kendaraan → trip → node, tanpa dapur, node lewat `σ(j)` ke lokasi); `mealops.decode` menghitung jadwal (§1.4, §4.4, `a_j` mentah, berangkat secepat mungkin) tanpa menilai kelayakan. **Solomon (MO-2.3b):** `mealops.solomon`, tipe sendiri (bukan v1); `c = ⌈√(S²D)⌉` dengan jarak dan jam ×`S` (bawaan 10⁴); biaya BKS float dari rute; objektif BKS `(k, D)` leksikografis, gap hanya bila `k = k*`; data di `datasets/mealops/solomon/` (`raw/` di-commit, `SHA256SUMS`). **Kolaborasi (sejak v1.22):** pengguna fokus pada matematika, Claude menulis seluruh kode. _Mode M_ (matematika berat: konsep dan penurunan dituntun → contoh soal → 3–5 soal mekanik/konseptual/pemodelan untuk pengguna, jawaban tidak diberikan sebelum dicoba, petunjuk bertahap → umpan balik per langkah → spesifikasi + nilai harapan hitung tangan → kode Claude → verifikasi), _Mode K_ (konsep singkat → kode Claude → verifikasi), _verifikasi V_ (pengguna menjalankan tes, mencocokkan dengan hitung tangan, menjawab 1–2 pertanyaan tentang kode), _Tuntun_ (setup environment, proyek, deployment: jelaskan alasan dengan bahasa sederhana, beri langkah dan file lengkap), _Mandiri_ (frontend). Untuk Harga Pangan dan DengueSim, sesi M diganti M1/M2 BMT dan hitungan tangan M2 menjadi fixture (§6.3). Satu konsep + satu tugas per pesan, bahasa sederhana; komentar kode dalam Bahasa Indonesia; status roadmap ditandai ✅/⏳; `PROGRESS.md` diperbarui dan PR di-squash merge di akhir setiap thread; pengguna yang membuat commit. **Waktu (sejak 4 Jan 2027):** ±7 jam/minggu di akhir pekan (Sabtu 09.30–12.00 + 13.30–15.30, Minggu 09.30–12.00); sampai 3 Jan 2027 slot hari kerja masih boleh dipakai. **Roadmap (v1.25):** L0 ✅ → MealOps-1 (MO-1 … MO-8 ALNS + MO-WS; target awal Apr 2027, paling lambat 18 Apr) → Harga Pangan mengikuti BMT J1 (19 Apr – 10 Okt 2027, capstone PanganWatch v1) → DengueSim mengikuti BMT J2 (22 Nov 2027 – 7 Mei 2028) → L-Final → MealOps-2 (GA, multi-trip, produksi, holding, Monte Carlo; juga di minggu cadangan BMT) → pasca-MVP. Sisipan: L1 pipeline data PIHPS + arsip TMA (21–27 Des 2026, mode T) dan mini-lab WASM MuI (ML.1 27 Feb, ML.2 13 Mar, ML.3 10 Apr 2027). Satu sub-milestone (≤ 10 jam) per thread; berikutnya MO-3.2 (feasibility checker dengan laporan pelanggaran terstruktur, mode M), lalu L1.1 (21–27 Des). AI hanya LLM (dan model pembanding di PanganWatch): mengusulkan dan menjelaskan, solver dan validator yang memutuskan.
