@@ -208,3 +208,12 @@ Log handoff antar-thread. Satu entri per sub-milestone, ditambahkan saat thread 
 - Pertanyaan terbuka: tes Go skema solusi (MO-4.1); field batch (MO-13); cocokkan `instance` dengan nama instans (MO-3.2); push dari Claude butuh Claude GitHub App; tingkat kegagalan dan `S` vs `e_0` di trip kedua masih perlu dilatih (MO-3.2).
 - Berikutnya: MO-3.2 Feasibility checker.
 - Jam: estimasi 2 / aktual ~1,5
+
+## ✅ [Diskusi] Penyelarasan roadmap dengan Kurikulum v2 BMT — 2026-12-13
+
+- Selesai: `PROJECT_CONTEXT` v1.25 disusun dari `UPDATE_AML_PROJECT_CONTEXT.md` dan `RENCANA_TERPADU.md`. Waktu Lab ±7 jam/minggu di akhir pekan sejak 4 Jan 2027; siklus AML · BMT · MuI (§1.1); roadmap §7 disusun ulang (L1 pipeline data, MealOps-1/2, mini-lab MuI, P1–P7 mengikuti J1, DengueSim draf J2, P8–P9 pasca-MVP); timeline §8 dihitung ulang (±302 jam dengan buffer sampai L-Final).
+- Keputusan: A1 dan B1–B9 diterima; regime switching dan value iteration → pasca-MVP Harga Pangan; aturan M2 BMT = fixture AML (§6.3); banjir calon proyek ke-4.
+- File yang berubah: `PROJECT_CONTEXT.md`, `docs/PROGRESS.md`.
+- Pertanyaan terbuka: §9 nomor 11–14 (sisa kapasitas J1, banjir, MCMC DengueSim, penjadwalan ingest L1); estimasi jam L1, ML, dan P masih awal; `UPDATE_AML_PROJECT_CONTEXT.md` bisa dihapus dari Project knowledge.
+- Berikutnya: MO-3.2 Feasibility checker (M), lalu L1.1 Ingest PIHPS (21–27 Des).
+- Jam: estimasi — / aktual ~0,5
