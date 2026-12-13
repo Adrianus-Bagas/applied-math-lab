@@ -46,7 +46,7 @@ L(\mathbf x)=L(\hat{\mathbf x})+(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\maths
 \begin{bukti}[uraikan $L$ menjadi bentuk kuadrat $q$ dan pakai Mg 5-M1 Teorema 6.1]
 $L=(\mathbf y-A\mathbf x)^{\mathsf T}(\mathbf y-A\mathbf x)=\mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x-2(A^{\mathsf T}\mathbf y)^{\mathsf T}\mathbf x+\mathbf y^{\mathsf T}\mathbf y$
 $=2\bigl[\tfrac12\mathbf x^{\mathsf T}(A^{\mathsf T}A)\mathbf x-(A^{\mathsf T}\mathbf y)^{\mathsf T}\mathbf x\bigr]+\mathbf y^{\mathsf T}\mathbf y=2q(\mathbf x)+\text{konst.}$
-dengan matriks simetris $A^{\mathsf T}A$ dan vektor $A^{\mathsf T}\mathbf y$. Teorema 6.1: $\nabla q=A^{\mathsf T}A\mathbf x-A^{\mathsf T}\mathbf y$, $H_q=A^{\mathsf T}A$; kalikan 2. Identitas terakhir adalah rumus ``lengkapkan kuadrat'' Teorema 6.1 (dikali 2).
+dengan matriks simetris $A^{\mathsf T}A$ dan vektor $A^{\mathsf T}\mathbf y$. Mg 5-M1 Teorema 6.1: $\nabla q=A^{\mathsf T}A\mathbf x-A^{\mathsf T}\mathbf y$, $H_q=A^{\mathsf T}A$; kalikan 2. Identitas terakhir adalah rumus ``lengkapkan kuadrat'' Teorema 6.1 (dikali 2).
 Minimum global tanpa syarat DP: bila $\nabla L(\hat{\mathbf x})=\mathbf 0$, Mg 3-M1 Teorema 4.1 memberi $L(\mathbf x)=L(\hat{\mathbf x})+\lVert A(\mathbf x-\hat{\mathbf x})\rVert^2\ge L(\hat{\mathbf x})$ untuk semua $\mathbf x$. (Atau: $(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\mathsf T}A(\mathbf x-\hat{\mathbf x})=\lVert A(\mathbf x-\hat{\mathbf x})\rVert^2$, jadi kedua jalan bertemu di rumus yang sama.)
 \end{bukti}
 

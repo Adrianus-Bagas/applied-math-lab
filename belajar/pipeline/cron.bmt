@@ -12,3 +12,10 @@ J=/home/bmt/belajar-matematika-terapan/pipeline/jalan.sh
 # materi yang sudah terkirim dilewati (~/log/terkirim.tsv), jadi tidak ada email ganda.
 30 22 * * 0,3  $J _kirim
 30 23 * * 0,3  $J _kirim
+
+# (T-OTO) Pantau commit baru dari tugas terjadwal Claude: PDF draf → Drive BMT/draf + Telegram, kabar naskah,
+# draf video, tanggapan catatan. Menit 15/45 supaya tidak bertabrakan dengan _siapkan/_kirim (menit 0/30).
+15,45 * * * *  $J _pantau
+
+# (T-OTO) 12:30 UTC = 19:30 WIB: pengingat batas H-3, catatan terbuka, VO/QA tertunda, penyangga. Diam bila kosong.
+30 12 * * *    $J _pengingat

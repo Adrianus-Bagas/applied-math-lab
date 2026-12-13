@@ -13,14 +13,23 @@
 #   rencana                  (T05) kiriman email 3 minggu ke depan + kesiapan (tex, video di Drive, terkirim)
 #   kirim  <KODE>            (T05) kirim email materi SEKARANG (susulan/manual), dicatat terkirim
 #   uji-email [KODE]         (T05) email [UJI] (bawaan cek-cepat-P), tidak dicatat
+#   status                   (T-OTO) status siklus: draf / catatan / siap / terkirim + video, penyangga
+#   catatan <KODE|vid> <teks…> (T-OTO) simpan catatan materi/video -> umpan/catatan/, push; diproses tugas harian Claude ±21.40
+#   setuju  <KODE>           (T-OTO) setujui draf sebelum batas H-3 (opsional; diam = setuju)
+#   lapor   <teks…>          (T-OTO) laporan hasil belajar (mis. Cek Cepat) -> umpan/lapor/, push
+#   qa      <vid>            (T-OTO) draf video lolos QA -> qa = true di docs/jadwal.toml, push (final otomatis H-1)
 #   _pdf / _video / _final   tahap latar (dipanggil runner sendiri)
+#   _pantau                  (T-OTO) cron 30 menit: commit baru di materi/ -> PDF draf ke Drive BMT/draf + Telegram;
+#                            naskah.txt baru -> kabar bmt vo; <vid>.py berubah -> draf video ke Telegram
+#   _pengingat               (T-OTO) cron harian 19.30 WIB: batas H-3, catatan terbuka, VO/QA tertunda, penyangga
 #   _siapkan / _kirim        (T05) cron: H-1 19.00 WIB buat PDF + cek + render final video qa = true yang belum di Drive;
 #                            Senin & Kamis 05.30 WIB kirim (pipeline/cron.bmt)
 #
 # Semua argumen divalidasi (daftar putih). Job berat jalan di latar, satu per satu (flock).
 # Rahasia di /home/bmt/belajar-matematika-terapan/.env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
 #   SMTP_USER, SMTP_PASS (app password Gmail), EMAIL_KE (opsional), ELEVENLABS_API_KEY (T05b, kunci khusus BMT).
-#   Drive: remote rclone "gdrive" milik bmt. Push: deploy key TULIS, hanya dipakai kirim_cues (T05b).
+#   Drive: remote rclone "gdrive" milik bmt. Push: deploy key TULIS, dipakai kirim_cues (T05b) dan perintah umpan
+#   T-OTO (umpan/**, docs/jadwal.toml untuk qa). Semua urutan git tulis memakai kunci ~/.git.lock.
 set -euo pipefail
 umask 077
 export HOME=/home/bmt TZ=Asia/Jakarta
@@ -46,7 +55,35 @@ latar() {
   BMT_LOG="$log" setsid nohup "$0" "_$1" "$A1" "$A2" > "$log" 2>&1 < /dev/null &
   echo "Dimulai: $1 $A1 ${A2} — hasil dikirim ke Telegram (log $log)"
 }
-tarik() { git pull --ff-only -q; uv sync -q; }
+GITKUNCI="$HOME/.git.lock"
+# git pull (rebase: commit lokal VPS yang belum ter-push ikut dinaikkan lalu di-push); di bawah kunci git
+tarik_git() {
+  ( flock -w 120 8 || { echo "kunci git tertahan" >&2; exit 1; }
+    git pull --rebase -q || { git rebase --abort 2>/dev/null || true; exit 1; }
+    [[ -z "$(git rev-list '@{u}..HEAD' 2>/dev/null)" ]] || git push -q || true
+  ) 8>"$GITKUNCI"
+}
+tarik() { tarik_git; uv sync -q; }
+# komit_dorong "<pesan>" <berkas…>: commit berkas itu saja lalu push (deploy key tulis), di bawah kunci git
+komit_dorong() {
+  local m="$1"; shift
+  ( flock -w 120 8 || exit 1
+    git add -- "$@"
+    git diff --cached --quiet -- "$@" && { echo "tidak berubah"; exit 0; }
+    git -c user.name="BMT VPS" -c user.email="bmt-vps@users.noreply.github.com" commit -q -m "$m" -- "$@"
+    git pull --rebase -q || { git rebase --abort 2>/dev/null || true; exit 1; }
+    git push -q
+  ) 8>"$GITKUNCI"
+}
+# perintah umpan T-OTO: tools/status.py menulis berkas (baris terakhir keluaran = jalurnya), lalu commit + push
+umpan() {
+  local pesan="$1" out; shift
+  tarik_git || echo "⚠️ git pull gagal; memakai salinan lokal"
+  out=$(python3 tools/status.py "$@" 2>&1) || { echo "$out"; exit 2; }
+  sed '$d' <<<"$out"
+  if komit_dorong "$pesan" "$(tail -n1 <<<"$out")" >/dev/null 2>&1; then echo "✓ di repo ($(git rev-parse --short HEAD))"
+  else echo "⚠️ tersimpan di VPS, push gagal; dicoba lagi otomatis pada git pull berikutnya"; fi
+}
 kunci() { exec 9>"$KUNCI"; flock -n 9 || { tg_pesan "⏳ Ada job lain berjalan; $CMD $A1 dibatalkan."; exit 1; }; }
 # Email terjadwal menunggu job lain (render final ±20 menit) alih-alih batal.
 kunci_tunggu() { exec 9>"$KUNCI"; flock -w 2400 9 || { tg_pesan "❌ $CMD: kunci pipeline tertahan >40 menit."; exit 1; }; }
@@ -71,11 +108,8 @@ c = json.loads(git.read_text()) if git.exists() else {}
 c.update(json.loads(baru.read_text()))          # per scene: VO baru menimpa
 git.write_text(json.dumps(c, indent=1))
 PY
-  git add -- "$f" || return 1
-  git diff --cached --quiet -- "$f" && { echo "cues $v tidak berubah"; return 0; }
-  git -c user.name="BMT VPS" -c user.email="bmt-vps@users.noreply.github.com" \
-    commit -q -m "cues $v: VO ${A2:-semua} (bmt vo)" -- "$f" || return 1
-  git pull --rebase -q && git push -q && echo "cues $v di-push ($(git rev-parse --short HEAD))"
+  komit_dorong "cues $v: VO ${A2:-semua} (bmt vo)" "$f" || return 1
+  echo "cues $v di-push ($(git rev-parse --short HEAD))"
 }
 cek_naskah() {  # tahap vo: <vid>.py boleh belum ada, cukup naskah.txt
   [[ "$A1" =~ ^[a-z0-9_]{2,40}$ ]] || tolak "nama video tidak sah"
@@ -101,6 +135,16 @@ render_final() {
     || tg_pesan "Video $v tidak terkirim ke Telegram (>50 MB?); ada di Drive BMT/video."
   tg_pesan "✅ Final $v: $hasil · Drive BMT/video/$v.mp4 (tautan otomatis masuk email)"
   rm -rf "media/videos/$v" "vo/$v"
+}
+# draf video -ql semua scene (atau satu) -> Telegram; dipakai `bmt video` dan _pantau
+draf_video() {
+  local v="$1" sc="${2:-}"
+  tg_pesan "$v ${sc}
+$(laporan_cek "$v" "$sc")"
+  ambil_vo "$v" || tg_pesan "⚠️ VO $v tidak bisa diambil dari Drive; scene mode VO akan gagal (jalankan 'bmt vo $v')."
+  for f in $(tools/video.sh draf "$v" $sc); do tg_video "$f" "🎬 $v · $(basename "$f" .mp4) (draf -ql)"; done
+  rm -rf "vo/$v"
+  tg_pesan "✅ Draf $v selesai. Revisi → 'bmt catatan $v <S<n>: masukan>'. Lolos → 'bmt qa $v' (final otomatis H-1)."
 }
 cek_kode() {
   [[ "$A1" =~ ^[A-Za-z0-9-]{2,40}$ ]] || tolak "kode tidak sah"
@@ -128,6 +172,13 @@ case "$CMD" in
     echo "Cek Cepat:"; ls -1 cek-cepat/*.tex 2>/dev/null | xargs -rn1 basename | sed 's/\.tex$//; s/^/  /'
     echo "Video:"; for d in video/*/; do n=$(basename "$d"); [[ -f "$d/$n.py" ]] && echo "  $n: $(tools/video.sh scene "$n" | tr '\n' ' ')"; done ;;
   rencana) git pull --ff-only -q || true; kirim_py rencana ;;
+  status) tarik_git >/dev/null 2>&1 || echo "⚠️ git pull gagal; status dari salinan lokal"; python3 tools/status.py status ;;
+  catatan)
+    [[ "$A1" =~ ^[A-Za-z0-9_-]{2,40}$ ]] || tolak "kode/nama video tidak sah"; [[ $# -ge 3 ]] || tolak "pakai: catatan <KODE|vid> <teks>"
+    umpan "umpan: catatan $A1 (bmt catatan)" catat "$A1" "${@:3}" ;;
+  setuju) [[ "$A1" =~ ^[A-Za-z0-9-]{2,40}$ ]] || tolak "kode tidak sah"; umpan "umpan: setuju $A1 (bmt setuju)" setuju "$A1" ;;
+  lapor) [[ $# -ge 2 ]] || tolak "pakai: lapor <teks>"; umpan "umpan: laporan belajar (bmt lapor)" lapor "${@:2}" ;;
+  qa) [[ "$A1" =~ ^[a-z0-9_]{2,40}$ ]] || tolak "nama video tidak sah"; umpan "jadwal: qa = true untuk $A1 (bmt qa)" qa "$A1" ;;
   kirim) cek_kode; latar kirim_manual ;;
   uji-email) A1="${A1:-cek-cepat-P}"; cek_kode; A2=uji; latar kirim_manual ;;
 
@@ -141,12 +192,7 @@ case "$CMD" in
 $(laporan_cek "$A1" "$A2")" ;;
   _video)
     cek_vid; trap 'gagal $LINENO' ERR; kunci; tarik
-    tg_pesan "$A1 ${A2}
-$(laporan_cek "$A1" "$A2")"
-    ambil_vo "$A1" || tg_pesan "⚠️ VO $A1 tidak bisa diambil dari Drive; scene mode VO akan gagal (jalankan 'bmt vo $A1')."
-    for f in $(tools/video.sh draf "$A1" $A2); do tg_video "$f" "🎬 $A1 · $(basename "$f" .mp4) (draf -ql)"; done
-    rm -rf "vo/$A1"
-    tg_pesan "✅ Draf $A1 selesai. Revisi → minta Claude, lalu 'bmt video $A1 <Scene>'. Lolos → minta Claude menandai qa = true (final otomatis H-1) atau 'bmt final $A1'." ;;
+    draf_video "$A1" "$A2" ;;
   _vo)
     cek_naskah; trap 'gagal $LINENO' ERR; kunci; tarik
     export BMT_CUES=vo   # cues ke vo/<vid>/ dulu, lalu kirim_cues menggabungkannya ke git
@@ -196,5 +242,47 @@ Ulang satu scene: 'bmt vo $A1 S<n>'. Lolos → minta Claude menulis/menyesuaikan
       done
     fi
     exit "$rc" ;;
-  *) tolak "perintah: pdf <KODE> | vo <vid> [S<n>] | video <vid> [Scene] | cek <vid> [Scene] | final <vid> | daftar | rencana | kirim <KODE> | uji-email [KODE]" ;;
+  _pantau)
+    # cron tiap 30 menit: kabar draf dari commit baru (tugas terjadwal Claude). Job berat jalan → coba lagi nanti.
+    BMT_LOG="$LOG/pantau-$(date +%Y%m).log"; exec >> "$BMT_LOG" 2>&1
+    exec 9>"$KUNCI"; flock -n 9 || exit 0
+    SHA="$HOME/.pantau.sha"; lama=$(cat "$SHA" 2>/dev/null || true)
+    tarik || { echo "$(date '+%F %T') git pull/uv sync gagal"; exit 0; }
+    baru=$(git rev-parse HEAD)
+    [[ -n "$lama" ]] || { echo "$baru" > "$SHA"; echo "pantau mulai di $baru"; exit 0; }
+    [[ "$lama" != "$baru" ]] || exit 0
+    echo "== $(date '+%F %T') pantau $lama..$baru"
+    echo "$baru" > "$SHA"   # dicatat dulu: kegagalan dilaporkan sekali, tidak diulang tiap 30 menit
+    trap 'gagal $LINENO' ERR
+    git cat-file -e "$lama^{commit}" 2>/dev/null || { tg_pesan "⚠️ pantau: commit $lama tidak dikenal, dilewati"; exit 0; }
+    ubah=$(git diff --name-only "$lama" "$baru")
+    for k in $(grep -oP '^materi/\K[A-Za-z0-9-]+(?=/)|^cek-cepat/\K[A-Za-z0-9-]+(?=\.tex$)' <<<"$ubah" | sort -u); do
+      [[ -f "materi/$k/$k.tex" || -f "cek-cepat/$k.tex" ]] || continue
+      if hasil=$(tools/pdf.sh "$k" 2>&1); then
+        rclone copyto "keluaran/$k.pdf" "$DRIVE/draf/$k.pdf" -q || hasil="$hasil · ⚠️ Drive gagal"
+        tg_dok "keluaran/$k.pdf" "$(python3 tools/status.py keterangan "$k") · $(git log -1 --format=%h -- "materi/$k" "cek-cepat/$k.tex") · ${hasil#* }"
+      else
+        tg_pesan "❌ PDF draf $k gagal: $(tail -n 8 <<<"$hasil")"
+      fi
+    done
+    # tanggapan Claude atas catatan/laporan (umpan/selesai/*.md baru): bagian "## Tanggapan" ke Telegram
+    for f in $(git diff --name-only --diff-filter=A "$lama" "$baru" -- umpan/selesai/); do
+      [[ -f "$f" ]] && tg_pesan "✅ $(basename "$f" .md) diproses:
+$(awk '/^## Tanggapan/{t=1;next} t' "$f" | head -c 1500)"
+    done
+    for v in $(grep -oP '^video/\K[a-z0-9_]+(?=/naskah\.txt$)' <<<"$ubah" | sort -u); do
+      tg_pesan "$(python3 tools/status.py naskah "$v" 2>&1)"
+    done
+    for v in $(grep -P '^video/([a-z0-9_]+)/\1\.py$' <<<"$ubah" | cut -d/ -f2 | sort -u); do
+      [[ -f "video/$v/$v.py" ]] && draf_video "$v" ""
+    done
+    exit 0 ;;
+  _pengingat)
+    BMT_LOG="$LOG/kirim-$(date +%Y%m).log"; exec >> "$BMT_LOG" 2>&1
+    echo "== $(date '+%F %T') pengingat"
+    tarik_git || echo "git pull gagal; pakai salinan lokal"
+    out=$(python3 tools/status.py pengingat 2>&1) || true
+    echo "$out"
+    [[ -z "$out" ]] || tg_pesan "$out" ;;
+  *) tolak "perintah: pdf <KODE> | vo <vid> [S<n>] | video <vid> [Scene] | cek <vid> [Scene] | final <vid> | daftar | rencana | kirim <KODE> | uji-email [KODE] | status | catatan <KODE> <teks> | setuju <KODE> | lapor <teks> | qa <vid>" ;;
 esac

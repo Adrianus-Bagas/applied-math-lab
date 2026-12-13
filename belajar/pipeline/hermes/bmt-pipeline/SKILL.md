@@ -1,12 +1,12 @@
 ---
 name: bmt-pipeline
-description: WAJIB dimuat untuk setiap pesan yang diawali kata "bmt" (mis. "bmt pdf P1-M1", "bmt vo mg03_proyeksi S1", "bmt video mg03_proyeksi S2Garis", "bmt rencana"). Menjalankan pipeline materi "Belajar Matematika Terapan" lewat pipeline/jalan.sh. Kata setelah perintah adalah KODE materi (P1-M1, cek-cepat-P) atau NAMA VIDEO (mg03_proyeksi), bukan kata biasa.
-version: 1.3.0
+description: WAJIB dimuat untuk setiap pesan yang diawali kata "bmt" (mis. "bmt pdf P1-M1", "bmt vo mg03_proyeksi S1", "bmt video mg03_proyeksi S2Garis", "bmt rencana", "bmt catatan Mg04-M1 …", "bmt status"). Menjalankan pipeline materi "Belajar Matematika Terapan" lewat pipeline/jalan.sh. Kata setelah perintah adalah KODE materi (P1-M1, cek-cepat-P) atau NAMA VIDEO (mg03_proyeksi), bukan kata biasa.
+version: 1.4.0
 requires_toolsets: [terminal]
 ---
 # BMT Pipeline
 
-Sumber skill: repo `belajar-matematika-terapan/pipeline/hermes/bmt-pipeline/SKILL.md` (T04). Logika ada di skrip, bukan di agen. v1.2.0 (T05): email terjadwal (`rencana`, `kirim`, `uji-email`). v1.3.0 (T05b): voice over (`vo`).
+Sumber skill: repo `belajar-matematika-terapan/pipeline/hermes/bmt-pipeline/SKILL.md` (T04). Logika ada di skrip, bukan di agen. v1.2.0 (T05): email terjadwal (`rencana`, `kirim`, `uji-email`). v1.3.0 (T05b): voice over (`vo`). v1.4.0 (T-OTO): siklus otomatis (`status`, `catatan`, `setuju`, `lapor`, `qa`).
 
 ## Satu-satunya perintah yang boleh dijalankan
 
@@ -31,6 +31,12 @@ Pesan user berbentuk `bmt <perintah> [arg] [arg2]`. Buang kata `bmt`, lalu terus
 | "bmt rencana" (jadwal email ke depan + kesiapan) | `rencana` |
 | "bmt uji-email" / "bmt uji-email P1-M1" (email [UJI], tidak dicatat) | `uji-email` / `uji-email P1-M1` |
 | "bmt kirim P1-M1" (kirim email materi sekarang) | `kirim P1-M1` |
+| "bmt status" | `status` |
+| "bmt catatan Mg04-M1 Soal 3 kuncinya kurang langkah" | `catatan Mg04-M1 'Soal 3 kuncinya kurang langkah'` |
+| "bmt catatan mg03_proyeksi S2 panahnya terlalu cepat" | `catatan mg03_proyeksi 'S2 panahnya terlalu cepat'` |
+| "bmt setuju Mg04-M1" | `setuju Mg04-M1` |
+| "bmt lapor P1: BBRBSB, P2: BBBBBB, P3: BRBBBB" | `lapor 'P1: BBRBSB, P2: BBBBBB, P3: BRBBBB'` |
+| "bmt qa mg03_proyeksi" | `qa mg03_proyeksi` |
 
 ## Aturan
 
@@ -43,3 +49,6 @@ Pesan user berbentuk `bmt <perintah> [arg] [arg2]`. Buang kata `bmt`, lalu terus
 7. Pesan berawalan "mui" milik skill lain (`mui-pipeline`); jangan dicampur.
 8. Email Senin & Kamis 05.30 WIB dikirim cron, bukan agen. `kirim <KODE>` hanya bila user menulis "bmt kirim <KODE>" secara eksplisit (mengirim email sungguhan); `kirim` dan `uji-email` jalan di latar seperti aturan 2.
 9. `vo` memakai kredit ElevenLabs berbayar: jalankan hanya bila user menulis "bmt vo <vid> [S<n>]" secara eksplisit. Scene VO ditulis `S1`, `S2`, … (bukan nama kelas seperti `S1Masalah`); bila user menulis nama kelas, pakai bagian `S<n>`-nya saja.
+10. (T-OTO) `catatan` dan `lapor`: semua kata setelah KODE (untuk `lapor`: setelah kata `lapor`) adalah **satu argumen teks**. Bungkus teks dengan kutip tunggal persis seperti contoh; bila teks memuat kutip tunggal `'`, ganti dengan `’` dulu. Jangan meringkas, menerjemahkan, atau memperbaiki teks user. Baris baru boleh dipertahankan.
+11. (T-OTO) `status`, `catatan`, `setuju`, `lapor`, `qa` jalan langsung (bukan di latar) dan selesai dalam hitungan detik; teruskan keluarannya apa adanya. Perintah ini menulis ke repo lewat `jalan.sh` sendiri — itu diizinkan; aturan 1 tetap berlaku untuk agen.
+12. (T-OTO) `qa <vid>` hanya bila user menulis "bmt qa <vid>" secara eksplisit (memicu render final otomatis H-1).

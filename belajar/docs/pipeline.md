@@ -24,6 +24,12 @@ merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Emai
 | `bmt rencana` | kiriman email 3 minggu ke depan: tex ada?, video di Drive?, sudah terkirim? |
 | `bmt uji-email [KODE]` | email `[UJI]` sekarang (bawaan `cek-cepat-P`), tidak dicatat terkirim |
 | `bmt kirim <KODE>` | kirim email materi sekarang (susulan bila VPS mati saat jadwal), dicatat terkirim |
+| `bmt status` | (T-OTO) status siklus 4 minggu ke depan: draf / catatan / siap / terkirim, video (VO, animasi, QA), penyangga |
+| `bmt catatan <KODE> <teks>` | (T-OTO) masukan untuk materi → `umpan/catatan/`, push; tugas harian Claude memperbaiki ±21.40 → PDF draf/revisi ke Telegram + Drive |
+| `bmt catatan <vid> <teks>` | (T-OTO) masukan untuk video (sebut scene, mis. "S2 …") → tugas harian merevisi animasi → draf video ke Telegram |
+| `bmt setuju <KODE>` | (T-OTO) setujui draf lebih awal (opsional; tanpa ini: diam = setuju setelah H-3) |
+| `bmt lapor <teks>` | (T-OTO) laporan hasil belajar (Cek Cepat `P1: BBRBSB, …` atau bebas) → materi draf berikutnya disesuaikan |
+| `bmt qa <vid>` | (T-OTO) draf video lolos QA → `qa = true` di `jadwal.toml` (push) → final otomatis H-1 |
 
 ## Setup sekali (sebagai `adrianus`, ±20 menit)
 
@@ -166,6 +172,47 @@ sudo -u bmt -H bash -c 'cd ~/belajar-matematika-terapan && set -a && . ./.env &&
 ```
 
 Lalu dari Telegram: `bmt vo mg03_proyeksi S1` (±700 karakter) → dengarkan audio → cek commit "cues mg03_proyeksi" di GitHub.
+
+## Siklus produksi otomatis (T-OTO)
+
+Penulis = **tugas terjadwal Claude** (sesi cloud, push ke `main`); VPS hanya memantau dan mengabari. Instruksi tugas
+ada di repo supaya bisa diubah lewat commit: `docs/tugas/produksi.md` (Sabtu ±13.20 WIB; menulis ±2 minggu materi
+bila penyangga < 24 hari) dan `docs/tugas/harian.md` (±21.40 WIB; catatan, laporan, animasi mode VO; diam bila kosong).
+
+```
+produksi (Sabtu) ── .tex + jadwal + naskah ──▶ GitHub ──▶ VPS _pantau (tiap 30 mnt) ──▶ PDF draf → Drive BMT/draf + Telegram
+                                                                                     ──▶ naskah baru → "bmt vo <vid>"
+user: bmt catatan / lapor / setuju / qa ──▶ umpan/** di GitHub ──▶ harian (±21.40) ──▶ perbaikan ──▶ _pantau ──▶ Telegram
+user: bmt vo <vid> ──▶ cues.json ──▶ harian menulis animasi mode VO ──▶ _pantau ──▶ draf video ──▶ bmt qa <vid> ──▶ final H-1
+```
+
+- **Status tidak disimpan terpisah**; `tools/status.py` menghitungnya dari `jadwal.toml`, `.tex`, `umpan/`, `video/`
+  dan `~/log/terkirim.tsv`. `umpan/catatan/` = catatan terbuka; `umpan/selesai/` = sudah diproses (bagian
+  `## Tanggapan` dikirim `_pantau` ke Telegram); `umpan/setuju/`, `umpan/lapor/`.
+- **Gerbang diam = setuju, batas H-3** (Senin → Jumat, Kamis → Senin). Catatan yang belum selesai saat kirim →
+  email tetap terkirim dengan kalimat "revisi menyusul"; PDF revisi datang lewat `_pantau`.
+- **Pengingat 19.30 WIB** (`_pengingat`): batas H-3 besok, catatan terbuka menjelang batas, naskah menunggu `bmt vo`,
+  video menunggu QA, penyangga < 3 minggu, catatan terbuka > 2 hari (tugas harian bermasalah).
+- `tools/cek_tex.py <KODE>`: cek mutu sebelum push (kompilasi, overfull ≥ 1 pt, rujukan, nomor teorema = nomor CATAT).
+- Semua urutan git tulis di VPS (`kirim_cues`, perintah umpan, pull) memakai kunci `~/.git.lock`; pull memakai
+  rebase dan mendorong commit lokal yang tertinggal.
+
+### Setup sekali T-OTO (sebagai `adrianus`, ±5 menit)
+
+```bash
+sudo -u bmt -H git -C /home/bmt/belajar-matematika-terapan pull --ff-only
+sudo -u bmt -H rclone mkdir gdrive:BMT/draf
+sudo crontab -u bmt /home/bmt/belajar-matematika-terapan/pipeline/cron.bmt
+sudo crontab -u bmt -l | grep -E '_pantau|_pengingat'          # dua baris baru harus tampil
+sudo install -D -o hermes -g hermes -m 644 \
+  /home/bmt/belajar-matematika-terapan/pipeline/hermes/bmt-pipeline/SKILL.md \
+  /home/hermes/.hermes/skills/bmt/bmt-pipeline/SKILL.md
+sudo -iu hermes hermes gateway restart
+sudo -u bmt /home/bmt/belajar-matematika-terapan/pipeline/jalan.sh _pantau   # pertama kali: hanya mencatat posisi
+sudo -u bmt /home/bmt/belajar-matematika-terapan/pipeline/jalan.sh status | head -5
+```
+
+Lalu dari Telegram: `bmt status`.
 
 ## Catatan
 

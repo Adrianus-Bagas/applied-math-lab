@@ -74,6 +74,16 @@ def sumber_tex(kode: str) -> Path | None:
     return None
 
 
+def catatan_terbuka(kode: str) -> int:
+    """(T-OTO) jumlah catatan user untuk KODE yang belum selesai diproses (umpan/catatan/<KODE>__*.md)."""
+    d = AKAR / "umpan" / "catatan"
+    return len(list(d.glob(f"{kode}__*.md"))) if d.is_dir() else 0
+
+
+REVISI = ("Catatanmu untuk materi ini masih diproses. PDF ini versi terakhir; PDF revisi menyusul lewat "
+          "Telegram dan Drive (BMT/draf).")
+
+
 def isi_kurung(teks: str, perintah: str) -> str | None:
     i = teks.find("\\" + perintah + "{")
     if i < 0:
@@ -175,6 +185,9 @@ def susun(e: dict, pdf: Path, info_pdf: str, tautan: dict[str, str], uji: bool) 
     teks += [f"  {i}. {s}" for i, s in enumerate(langkah, 1)]
     if e.get("catatan"):
         teks += ["", e["catatan"].strip()]
+    revisi = not uji and catatan_terbuka(kode) > 0
+    if revisi:
+        teks += ["", REVISI]
     teks += ["", "Pertanyaan atau laporan hasil latihan: bawa ke Project \"Belajar Matematika Terapan\" di Claude.",
              "— dikirim otomatis oleh pipeline bmt"]
 
@@ -190,6 +203,7 @@ def susun(e: dict, pdf: Path, info_pdf: str, tautan: dict[str, str], uji: bool) 
 {f'<p><b>Video</b></p><ul>{bagian_video}</ul>' if ada else ''}
 <p><b>Alur</b></p><ol>{''.join(f'<li>{h(s)}</li>' for s in langkah)}</ol>
 {catatan}
+{f'<p><i>{h(REVISI)}</i></p>' if revisi else ''}
 <p style="font-size:12px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:8px">
 Pertanyaan atau laporan hasil latihan: bawa ke Project “Belajar Matematika Terapan” di Claude.<br>
 Dikirim otomatis oleh pipeline bmt.</p></div>"""
@@ -256,6 +270,9 @@ def cmd_siapkan(a) -> int:
             try:
                 _, info = buat_pdf(e["kode"])
                 laporan.append(f"📬 Besok 05.30: {e['kode']} — {judul(e)} · PDF ✓ {info}")
+                if catatan_terbuka(e["kode"]):
+                    laporan.append(f"   📝 {catatan_terbuka(e['kode'])} catatan belum selesai → email tetap terkirim"
+                                   " + 'revisi menyusul'")
             except Exception as x:  # noqa: BLE001
                 ok = False
                 laporan.append(f"❌ Besok {e['kode']}: {x}")
