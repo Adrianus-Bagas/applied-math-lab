@@ -59,8 +59,7 @@ python3 tools/status.py antrean
 Keputusan T-OTO: laporan **menyesuaikan materi yang belum terkirim**; materi yang statusnya sudah `siap`
 (lewat H-3 atau `umpan/setuju/<KODE>`) tidak diubah.
 
-1. Baca laporan. Format Cek Cepat: `P1: BBRBSB, P2: …` (B benar, R ragu, S salah, urut nomor soal) → petakan
-   setiap R/S ke topik soal itu di `cek-cepat/cek-cepat-P.tex`. Laporan bebas (mis. "latihan Mg03-M2 soal 5
+1. Baca laporan. (Cek Cepat tidak dipakai lagi sejak 13 Des 2026.) Laporan bebas (mis. "latihan Mg03-M2 soal 5
    salah, belum paham centering") → petakan ke topik yang disebut.
 2. Cari materi **berstatus draf** (`python3 tools/status.py status --hari 60`: baris `📄 draf`) yang memakai
    topik itu, paling dekat dulu. Untuk setiap topik lemah, pada **satu** materi draf yang paling dekat:

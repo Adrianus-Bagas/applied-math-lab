@@ -28,7 +28,7 @@ merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Emai
 | `bmt catatan <KODE> <teks>` | (T-OTO) masukan untuk materi → `umpan/catatan/`, push; tugas harian Claude memperbaiki ±21.40 → PDF draf/revisi ke Telegram + Drive |
 | `bmt catatan <vid> <teks>` | (T-OTO) masukan untuk video (sebut scene, mis. "S2 …") → tugas harian merevisi animasi → draf video ke Telegram |
 | `bmt setuju <KODE>` | (T-OTO) setujui draf lebih awal (opsional; tanpa ini: diam = setuju setelah H-3) |
-| `bmt lapor <teks>` | (T-OTO) laporan hasil belajar (Cek Cepat `P1: BBRBSB, …` atau bebas) → materi draf berikutnya disesuaikan |
+| `bmt lapor <teks>` | (T-OTO) laporan hasil belajar (teks bebas, mis. "latihan P2-M1 soal 4 salah") → materi draf berikutnya disesuaikan |
 | `bmt qa <vid>` | (T-OTO) draf video lolos QA → `qa = true` di `jadwal.toml` (push) → final otomatis H-1 |
 
 ## Setup sekali (sebagai `adrianus`, ±20 menit)

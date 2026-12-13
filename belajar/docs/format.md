@@ -29,9 +29,8 @@ Sumber keputusan: dokumen Project `claude/PROGRESS.md` (T00–T04) dan `claude/K
 
 ## Cek Cepat
 
-- Satu PDF per blok prasyarat (`cek-cepat/cek-cepat-P.tex`): bagian per minggu, 6 soal, 15 menit, tanpa catatan.
-- Penilaian sendiri B/R/S per soal. Semua B → baca ringkas (CATAT + L2–L3). Ada R atau S → pelajari penuh.
-- Hasil dilaporkan ke Claude: `P1: BBBRBB, P2: …, P3: …`.
+- **Tidak dipakai lagi** (keputusan user 13 Des 2026): minggu prasyarat P1–P3 langsung dipelajari penuh.
+- `cek-cepat/cek-cepat-P.tex` disimpan sebagai arsip; jangan dijadwalkan dan jangan dirujuk dari materi baru.
 
 ## Video Manim
 

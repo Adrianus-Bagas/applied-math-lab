@@ -13,23 +13,15 @@
 # Batch produksi (T06+) menambah entri di sini bersama .tex-nya. Pra-cek tiap Minggu & Rabu 19:00 WIB
 # memperingatkan entri 10 hari ke depan yang .tex-nya belum ada di repo.
 
-[[kirim]]
-tanggal = 2026-12-28
-kode = "cek-cepat-P"
-judul = "Cek Cepat minggu prasyarat P1–P3"
-catatan = """
-Kerjakan tiga bagian (P1, P2, P3), masing-masing 6 soal dalam 15 menit, tanpa catatan. \
-Nilai sendiri setiap soal dengan kunci di akhir PDF: B (benar), R (ragu), S (salah).
-
-Lapor ke Claude paling lambat Minggu 3 Jan 2027 dengan format: P1: BBBRBB, P2: ..., P3: ...
-Semua B → minggu itu cukup dibaca ringkas (kotak CATAT + latihan L2–L3). Ada R/S → pelajari penuh.
-P1-M1 tiba Senin 4 Jan 2027 pukul 05.30."""
+# Cek Cepat (semula 28 Des 2026) dihapus atas keputusan user 13 Des 2026: P1–P3 langsung dipelajari penuh.
+# Berkas cek-cepat/cek-cepat-P.tex tetap disimpan sebagai arsip (dan bawaan bmt uji-email).
 
 # ---- Blok P: minggu prasyarat (tanpa video) ----
 
 [[kirim]]
 tanggal = 2027-01-04
 kode = "P1-M1"
+catatan = "Minggu prasyarat dipelajari penuh (tanpa Cek Cepat): semua kotak CATAT dan latihan L1–L4."
 
 [[kirim]]
 tanggal = 2027-01-07
