@@ -99,7 +99,7 @@ def keadaan(e: dict, sudah: dict[str, str], hari: dt.date) -> str:
         return "⚠️ lewat, belum tercatat terkirim → bmt kirim " + k
     n = len(catatan_terbuka(k))
     if n:
-        return f"📝 {n} catatan terbuka (diproses tugas harian ±21.40)"
+        return f"📝 {n} catatan terbuka (diproses tugas harian Sen/Rab/Jum 05.23)"
     if disetujui(k):
         return "👍 disetujui"
     if hari > batas(e):
@@ -194,13 +194,13 @@ def cmd_catat(a) -> int:
     p.write_text(f"kode: {k}\nmasuk: {dt.datetime.now(WIB):%Y-%m-%d %H:%M} WIB\n"
                  + (f"kirim: {e['tanggal']}\n" if e else "") + f"\n{t}\n", encoding="utf-8")
     if video:
-        info = "revisi animasi oleh tugas harian ±21.40 WIB; draf video baru dikirim ke Telegram"
+        info = "revisi animasi oleh tugas harian (Sen/Rab/Jum 05.23 WIB); draf video baru dikirim ke Telegram"
     elif e and (k in sudah or e["tanggal"] <= kirim.hari_ini()):
         info = "materi sudah terkirim → PDF revisi menyusul lewat Telegram + Drive"
     elif e and kirim.hari_ini() > batas(e):
         info = f"lewat batas {tgl_pendek(batas(e))}; diusahakan sebelum kirim, bila belum selesai → revisi menyusul"
     else:
-        info = "diproses tugas harian ±21.40 WIB; draf baru dikirim ke Telegram"
+        info = "diproses tugas harian berikutnya (Sen/Rab/Jum 05.23 WIB); draf baru dikirim ke Telegram"
     print(f"📝 Catatan {k} disimpan: {info}")
     print(p.relative_to(AKAR))
     return 0
@@ -311,11 +311,11 @@ def cmd_pengingat(a) -> int:
     if ditulis and max(ditulis) < hari + dt.timedelta(days=21):
         out.append(f"⚠️ Penyangga tinggal {(max(ditulis) - hari).days} hari (materi tertulis sampai "
                    f"{tgl_pendek(max(ditulis))}); cek tugas terjadwal produksi")
-    batas_lama = dt.datetime.now(WIB) - dt.timedelta(days=2)
+    batas_lama = dt.datetime.now(WIB) - dt.timedelta(days=4)
     for p in catatan_terbuka():
         m = re.search(r"__(\d{8}-\d{6})\.md$", p.name)
         if m and dt.datetime.strptime(m.group(1), "%Y%m%d-%H%M%S").replace(tzinfo=WIB) < batas_lama:
-            out.append(f"⚠️ {p.name} terbuka > 2 hari: cek tugas terjadwal harian")
+            out.append(f"⚠️ {p.name} terbuka > 4 hari: cek tugas terjadwal harian")
     if out:
         print("🔔 Pengingat BMT\n" + "\n".join(dict.fromkeys(out)))
     return 0

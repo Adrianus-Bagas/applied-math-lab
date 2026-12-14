@@ -25,7 +25,7 @@ merender; Hermes hanya meneruskan perintah Telegram ke `pipeline/jalan.sh`. Emai
 | `bmt uji-email [KODE]` | email `[UJI]` sekarang (bawaan `cek-cepat-P`), tidak dicatat terkirim |
 | `bmt kirim <KODE>` | kirim email materi sekarang (susulan bila VPS mati saat jadwal), dicatat terkirim |
 | `bmt status` | (T-OTO) status siklus 4 minggu ke depan: draf / catatan / siap / terkirim, video (VO, animasi, QA), penyangga |
-| `bmt catatan <KODE> <teks>` | (T-OTO) masukan untuk materi → `umpan/catatan/`, push; tugas harian Claude memperbaiki ±21.40 → PDF draf/revisi ke Telegram + Drive |
+| `bmt catatan <KODE> <teks>` | (T-OTO) masukan untuk materi → `umpan/catatan/`, push; tugas harian Claude memperbaiki (Sen/Rab/Jum 05.23) → PDF draf/revisi ke Telegram + Drive |
 | `bmt catatan <vid> <teks>` | (T-OTO) masukan untuk video (sebut scene, mis. "S2 …") → tugas harian merevisi animasi → draf video ke Telegram |
 | `bmt setuju <KODE>` | (T-OTO) setujui draf lebih awal (opsional; tanpa ini: diam = setuju setelah H-3) |
 | `bmt lapor <teks>` | (T-OTO) laporan hasil belajar (teks bebas, mis. "latihan P2-M1 soal 4 salah") → materi draf berikutnya disesuaikan |
@@ -177,12 +177,12 @@ Lalu dari Telegram: `bmt vo mg03_proyeksi S1` (±700 karakter) → dengarkan aud
 
 Penulis = **tugas terjadwal Claude** (sesi cloud, push ke `main`); VPS hanya memantau dan mengabari. Instruksi tugas
 ada di repo supaya bisa diubah lewat commit: `docs/tugas/produksi.md` (Sabtu ±13.20 WIB; menulis ±2 minggu materi
-bila penyangga < 24 hari) dan `docs/tugas/harian.md` (±21.40 WIB; catatan, laporan, animasi mode VO; diam bila kosong).
+bila penyangga < 24 hari) dan `docs/tugas/harian.md` (Sen/Rab/Jum 05.23 WIB; catatan, laporan, animasi mode VO; diam bila kosong).
 
 ```
 produksi (Sabtu) ── .tex + jadwal + naskah ──▶ GitHub ──▶ VPS _pantau (tiap 30 mnt) ──▶ PDF draf → Drive BMT/draf + Telegram
                                                                                      ──▶ naskah baru → "bmt vo <vid>"
-user: bmt catatan / lapor / setuju / qa ──▶ umpan/** di GitHub ──▶ harian (±21.40) ──▶ perbaikan ──▶ _pantau ──▶ Telegram
+user: bmt catatan / lapor / setuju / qa ──▶ umpan/** di GitHub ──▶ harian (Sen/Rab/Jum) ──▶ perbaikan ──▶ _pantau ──▶ Telegram
 user: bmt vo <vid> ──▶ cues.json ──▶ harian menulis animasi mode VO ──▶ _pantau ──▶ draf video ──▶ bmt qa <vid> ──▶ final H-1
 ```
 
@@ -192,7 +192,7 @@ user: bmt vo <vid> ──▶ cues.json ──▶ harian menulis animasi mode VO 
 - **Gerbang diam = setuju, batas H-3** (Senin → Jumat, Kamis → Senin). Catatan yang belum selesai saat kirim →
   email tetap terkirim dengan kalimat "revisi menyusul"; PDF revisi datang lewat `_pantau`.
 - **Pengingat 19.30 WIB** (`_pengingat`): batas H-3 besok, catatan terbuka menjelang batas, naskah menunggu `bmt vo`,
-  video menunggu QA, penyangga < 3 minggu, catatan terbuka > 2 hari (tugas harian bermasalah).
+  video menunggu QA, penyangga < 3 minggu, catatan terbuka > 4 hari (tugas harian bermasalah).
 - `tools/cek_tex.py <KODE>`: cek mutu sebelum push (kompilasi, overfull ≥ 1 pt, rujukan, nomor teorema = nomor CATAT).
 - Semua urutan git tulis di VPS (`kirim_cues`, perintah umpan, pull) memakai kunci `~/.git.lock`; pull memakai
   rebase dan mendorong commit lokal yang tertinggal.

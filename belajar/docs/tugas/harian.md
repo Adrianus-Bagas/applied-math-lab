@@ -1,6 +1,6 @@
 # Tugas terjadwal harian BMT (T-OTO)
 
-Dijalankan setiap hari ±21.40 WIB oleh tugas terjadwal Claude (sesi cloud baru, tanpa ingatan). Tujuan: memproses
+Dijalankan Senin, Rabu, Jumat pukul 05.23 WIB oleh tugas terjadwal Claude (sesi cloud baru, tanpa ingatan). Tujuan: memproses
 masukan user dari Telegram supaya draf yang diperbaiki sudah ada di Telegram/Drive sebelum batas H-3.
 **Hemat:** bila antrean kosong, selesai dalam satu langkah tanpa commit.
 
