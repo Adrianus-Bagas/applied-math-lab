@@ -10,9 +10,11 @@ wheels/
 .venv
 
 # Aset & keluaran (arsip di Google Drive, T9a-D08)
-vo/
-keluaran/
-media/
-audio/
+/vo/
+/keluaran/
+/media/
+/audio/
+# Efek suara ElevenLabs: tidak boleh dibagikan sebagai berkas lepas (LAB-ADR-016 §7). Ada di VPS dan Drive.
+/sfx/
 .env
 *:Zone.Identifier

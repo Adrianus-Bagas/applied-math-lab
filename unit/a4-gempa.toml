@@ -1,0 +1,17 @@
+id = "a4-gempa"
+pilar = "kanal"
+bentuk = "episode"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Skala kekuatan gempa"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/gempa"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+
+[[video]]
+id = "a4-gempa-v1"
+nama = "gempa"

@@ -1,0 +1,17 @@
+id = "a2-cabai-shorts"
+pilar = "kanal"
+bentuk = "shorts"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Kenapa harga cabai melonjak? (Shorts)"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/cabai"
+prasyarat = []
+terkait = ["a2-cabai"]
+menggantikan = []
+status = "aktif"
+
+[[video]]
+id = "a2-cabai-shorts-v1"
+nama = "cabai/ShortsCabai"

@@ -1,0 +1,18 @@
+id = "k6-weton"
+pilar = "kanal"
+bentuk = "kilas-balik"
+jenis = "teori"
+konteks = "indonesia"
+judul = "Kenapa weton berulang tiap 35 hari?"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/weton"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-02-27
+
+[[video]]
+id = "k6-weton-v1"
+nama = "weton"
