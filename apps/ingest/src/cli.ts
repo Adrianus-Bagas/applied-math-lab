@@ -2,7 +2,7 @@ import type { Tugas } from "./tugas.js";
 import { tanggalSah } from "./waktu.js";
 
 export const BANTUAN = `pemakaian: lab-data <perintah>
-  ambil <sumber> [hari]                 ambil data terbaru (bawaan: hari ini saja)
+  ambil <sumber> [hari]                 ambil data terbaru (bawaan: pihps 4 hari, lainnya 1)
   isi-mundur <sumber> <dari> <sampai>   isi riwayat; aman diulang bila terputus
   olah-ulang <sumber> <dari> <sampai>   arsip → tabel tanpa jaringan (rentang = tanggal ambil)
   cek-lengkap                           gagal (kode 1) bila ada data yang bolong
@@ -26,7 +26,8 @@ export function bacaArgumen(argv: string[]): (t: Tugas) => Promise<void> {
   switch (perintah) {
     case "ambil": {
       harusJumlah(2, 3);
-      const hari = Number(a ?? 1);
+      if (a === undefined) return (t) => t.ambilTerbaru(sumber!);
+      const hari = Number(a);
       if (!Number.isInteger(hari) || hari < 1 || hari > 31) {
         throw new SalahPakai(`hari harus 1-31: ${a}`);
       }

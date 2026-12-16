@@ -8,6 +8,8 @@ Container sekali jalan yang mengarsipkan data harga pangan dan tinggi muka air (
 | `dsda`        | TMA pos pantau DKI Jakarta dan hulunya                     | Tiap jam, menit 17                          |
 | `petabencana` | Hanya memantau kapan API-nya berisi lagi                   | 07.40                                       |
 
+PIHPS sore hari belum lengkap: sebagian kota melapor belakangan. Karena itu pengambilan harian selalu mencakup 4 hari terakhir, dan `cek-lengkap` memeriksa hari kerja sebelumnya. Angka hari ini bersifat sementara.
+
 Urutan setiap tugas: ambil → **arsip mentah** (`/srv/lab-data/raw`) → parser → tabel. Arsip adalah sumber kebenaran; tabel selalu bisa dibangun ulang dengan `olah-ulang`. Arsip tidak boleh masuk git atau dibagikan (PIHPS dan DSDA tanpa lisensi). Bila sumber menjawab 401/403 atau halaman HTML, tugas berhenti dan tidak mencoba mengakalinya.
 
 ## Di laptop

@@ -34,6 +34,8 @@ export interface Sumber {
   nama: string;
   /** true = bisa diisi mundur dengan rentang tanggal. */
   berentang: boolean;
+  /** Jumlah hari (termasuk hari ini) yang diambil bila tidak disebut. */
+  hariBawaan: number;
   permintaan(r: Rentang): Permintaan[];
   /** Murni: tanpa jaringan, jam, atau database. */
   urai(mentah: Uint8Array, meta: Meta): HasilUrai;

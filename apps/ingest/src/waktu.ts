@@ -8,7 +8,6 @@ export function isoWib(t: Date): string {
 }
 
 export const tanggalWib = (t: Date): string => isoWib(t).slice(0, 10);
-export const jamWib = (t: Date): number => Number(isoWib(t).slice(11, 13));
 
 export function tanggalSah(s: string): boolean {
   const t = new Date(`${s}T00:00:00Z`);
@@ -28,6 +27,12 @@ export function geserHari(tanggal: string, n: number): string {
 export function hariKerja(tanggal: string): boolean {
   const h = new Date(`${tanggal}T00:00:00Z`).getUTCDay();
   return h >= 1 && h <= 5;
+}
+
+export function hariKerjaSebelum(tanggal: string): string {
+  let t = geserHari(tanggal, -1);
+  while (!hariKerja(t)) t = geserHari(t, -1);
+  return t;
 }
 
 /** Pecah rentang menjadi potongan per tahun kalender. */

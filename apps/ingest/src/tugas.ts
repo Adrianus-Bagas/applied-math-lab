@@ -53,10 +53,10 @@ export class Tugas {
   }
 
   /** Ambil `hari` hari terakhir (termasuk hari ini). */
-  async ambilTerbaru(nama: string, hari = 1): Promise<void> {
+  async ambilTerbaru(nama: string, hari?: number): Promise<void> {
     const sampai = tanggalWib(this.kini());
-    const dari = geserHari(sampai, 1 - hari);
     const s = cariSumber(nama);
+    const dari = geserHari(sampai, 1 - (hari ?? s.hariBawaan));
     await this.jalankan(s, s.permintaan({ dari, sampai }));
   }
 
