@@ -100,6 +100,33 @@ jobs:
               - .prettierignore
               - "apps/ingest/**"
               - "packages/db/**"
+            konten:
+              - *shared
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - .node-version
+              - "unit/**"
+              - "contracts/unit/**"
+              - "packages/unit/**"
+              - "belajar/**"
+              - "kanal/**"
+            media:
+              - *shared
+              - "media/**"
+
+      # Benar bila ada berkas di luar lajur Konten (LAB-ADR-016 §3). Langkah terpisah karena pola
+      # negasi hanya bekerja dengan `every`: berkas harus cocok dengan semua pola sekaligus.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: lajur
+        with:
+          predicate-quantifier: every
+          filters: |
+            kode:
+              - "**"
+              - "!unit/**"
+              - "!belajar/**"
+              - "!kanal/**"
 
       # Filter image: nama filter = nama image di GHCR. Isinya = semua yang disalin Dockerfile-nya.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -164,12 +191,17 @@ jobs:
           LANGS: ${{ steps.langs.outputs.changes }}
           IMAGES: ${{ steps.images.outputs.changes }}
           VPS: ${{ steps.vps.outputs.vps }}
+          KODE: ${{ steps.lajur.outputs.kode }}
         run: |
           # Semua image lab; tambahkan di sini setiap ada image baru.
           ALL='["hello-api","hello-worker","web","data-ingest"]'
           if [[ "$EVENT" == "workflow_dispatch" ]]; then
-            LANGS='["go","python","rust","web","ts"]'
+            LANGS='["go","python","rust","web","ts","konten","media"]'
             IMAGES="$ALL"
+          elif [[ "$KODE" != "true" ]]; then
+            # Hanya lajur Konten: filter `web` ikut cocok lewat **/*.md dan **/*.json, jadi dibatasi di sini.
+            LANGS='["konten"]'
+            IMAGES='[]'
           fi
           # Selisih himpunan: image yang tidak berubah → cukup di-tag ulang di main.
           UNCHANGED=$(jq -cn --argjson all "$ALL" --argjson ch "$IMAGES" '$all - $ch')
@@ -225,7 +257,7 @@ jobs:
         run: just wasm-tools
 
       # ---- Python (juga untuk Rust: PYO3_PYTHON menunjuk ke .venv) ----
-      - if: matrix.lang == 'rust' || matrix.lang == 'python'
+      - if: matrix.lang == 'rust' || matrix.lang == 'python' || matrix.lang == 'media'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
@@ -234,15 +266,28 @@ jobs:
         run: just setup-py
 
       # ---- Node ----
-      - if: matrix.lang == 'web' || matrix.lang == 'ts'
+      - if: matrix.lang == 'web' || matrix.lang == 'ts' || matrix.lang == 'konten'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - if: matrix.lang == 'web' || matrix.lang == 'ts'
+      - if: matrix.lang == 'web' || matrix.lang == 'ts' || matrix.lang == 'konten'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: pnpm
-      - if: matrix.lang == 'web' || matrix.lang == 'ts'
+      - if: matrix.lang == 'web' || matrix.lang == 'ts' || matrix.lang == 'konten'
         run: just setup-node
+
+      # ---- Media (tanpa Manim; render hanya di VPS) ----
+      - if: matrix.lang == 'media'
+        run: just setup-media
+
+      # ---- Konten: commit pembanding untuk aturan "id permanen tidak boleh hilang" ----
+      - if: matrix.lang == 'konten' && github.event_name != 'workflow_dispatch'
+        name: ambil commit pembanding
+        env:
+          DASAR: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git fetch --depth=1 origin "$DASAR"
+          echo "KONTEN_DASAR=$DASAR" >> "$GITHUB_ENV"
 
       - name: just ci-${{ matrix.lang }}
         run: just ci-${{ matrix.lang }}
@@ -382,15 +427,42 @@ jobs:
             echo "::endgroup::"
           done
 
+  # Commit yang tidak berasal dari PR tidak pernah di-deploy (LAB-ADR-016 §2).
+  asal-pr:
+    name: asal commit
+    needs: changes
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && needs.changes.outputs.deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      dari_pr: ${{ steps.asal.outputs.dari_pr }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: asal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hasil=$(.github/scripts/jaga-lajur.sh asal-pr "$GITHUB_SHA")
+          echo "commit dari PR: $hasil"
+          echo "dari_pr=$hasil" >> "$GITHUB_OUTPUT"
+
   # Deploy ke VPS lewat user `deploy` yang dikunci forced command lab-deploy (L0.8).
   # Sengaja tidak masuk ci-ok: ci-ok menggerbangi PR, sedangkan deploy hanya terjadi setelah merge.
   deploy:
     name: deploy (VPS)
-    needs: [changes, check, images, retag]
+    needs: [changes, check, images, retag, asal-pr]
     if: >-
       always()
       && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
       && needs.changes.outputs.deploy == 'true'
+      && needs.asal-pr.outputs.dari_pr == 'true'
       && !contains(needs.*.result, 'failure')
       && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-24.04
@@ -450,3 +522,20 @@ jobs:
           if [[ "$RESULTS" == *failure* || "$RESULTS" == *cancelled* ]]; then
             exit 1
           fi
+
+  # Push langsung (lajur Konten) tidak melewati ci-ok, jadi kegagalannya dilaporkan lewat issue.
+  lapor:
+    name: lapor kegagalan di main
+    needs: [changes, check]
+    if: failure() && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh issue create --repo "$GITHUB_REPOSITORY"
+          --title "CI gagal di main (${GITHUB_SHA::7})"
+          --body "@${GITHUB_REPOSITORY_OWNER} periksa ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

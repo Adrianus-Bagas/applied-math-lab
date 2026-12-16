@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unit.v1.schema.json",
+  "title": "Unit (LAB-ADR-016 §5)",
+  "description": "Struktur unit/<id>.toml. Aturan antarberkas (id unik, rujukan, id tidak hilang) ada di packages/unit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "pilar",
+    "bentuk",
+    "jenis",
+    "konteks",
+    "judul",
+    "audiens",
+    "level",
+    "prasyarat",
+    "terkait",
+    "menggantikan",
+    "status"
+  ],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "pilar": { "enum": ["belajar", "kanal", "lab"] },
+    "bentuk": {
+      "enum": [
+        "m1",
+        "m2",
+        "episode",
+        "shorts",
+        "kilas-balik",
+        "fitur",
+        "mini-lab"
+      ]
+    },
+    "jenis": { "enum": ["penerapan", "teori"] },
+    "konteks": { "enum": ["indonesia", "luar", "campuran"] },
+    "judul": { "type": "string", "minLength": 1 },
+    "audiens": { "enum": ["A01", "A02", "A03", "A04", "A05", "A06", "A07"] },
+    "level": { "enum": ["L0", "L1", "L2", "L3", "L4", "L5"] },
+    "sumber": {
+      "description": "Folder konten dari akar repo; kosong atau tidak ada untuk unit tanpa folder.",
+      "type": "string",
+      "pattern": "^$|^(belajar|kanal)(/[A-Za-z0-9_-]+)+$"
+    },
+    "prasyarat": { "$ref": "#/$defs/daftarId" },
+    "terkait": { "$ref": "#/$defs/daftarId" },
+    "menggantikan": { "$ref": "#/$defs/daftarId" },
+    "status": { "enum": ["aktif", "pensiun"] },
+    "tayang": { "$ref": "#/$defs/tanggal" },
+    "kirim": { "$ref": "#/$defs/tanggal" },
+    "tautan": { "type": "string", "pattern": "^/" },
+    "video": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "nama"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "nama": {
+            "description": "Nama di pipeline; <episode>/<KelasManim> untuk Shorts.",
+            "type": "string",
+            "pattern": "^[a-z0-9_]+(/[A-Za-z][A-Za-z0-9_]*)?$"
+          }
+        }
+      }
+    },
+    "latihan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "level", "review", "fixture"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "level": { "enum": ["L1", "L2", "L3", "L4", "L5"] },
+          "review": { "type": "boolean" },
+          "fixture": { "type": "boolean" }
+        }
+      }
+    },
+    "rujukan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["judul"],
+        "properties": {
+          "judul": { "type": "string", "minLength": 1 },
+          "penulis": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "if": { "properties": { "jenis": { "const": "penerapan" } } },
+  "then": {
+    "properties": { "konteks": { "enum": ["indonesia", "campuran"] } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "daftarId": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "tanggal": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+  }
+}
