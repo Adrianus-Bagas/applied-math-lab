@@ -1,0 +1,123 @@
+# LAB-ADR-016: Monorepo terpadu, lajur push, dan skema unit
+
+- **Status:** Diterima (U02, 2026-12-14); disesuaikan di U05 (§7)
+- **Konteks:** FOUNDATION v2 §5 (unit sebagai satuan bersama) dan §7 (jenis unit, asal konteks); `PROJECT_CONTEXT` §2–§3; LAB-ADR-008, 013, 014. Repo yang dilebur ke `applied-math-lab` (publik): `belajar-matematika-terapan` (`materi/`, `video/`, `tools/`, `pipeline/`, `umpan/`, `latex/`, `templat/`, `cek-cepat/`) dan `mui-anim` (`episodes/`, `mui/`, `tools/`, `pipeline/`, `sfx/`).
+- **Menggantikan:** pola `id` latihan di KURIKULUM-V2 §1 revisi 5.
+
+## 1. Struktur repo
+
+```text
+applied-math-lab/
+├── unit/<id>.toml        # registri unit terpusat: satu file = satu unit (§5)
+├── belajar/              # isi repo BMT, dipindah apa adanya (filter-repo --to-subdirectory-filter)
+├── kanal/                # isi mui-anim, dipindah apa adanya (kecuali sfx/, §7)
+├── media/                # toolkit animasi + VO bersama (U04): proyek uv sendiri, lockfile sendiri
+├── otomasi/              # runner VPS, skill Hermes, tugas terjadwal (U07–U08)
+└── apps/ services/ packages/ contracts/ datasets/ infrastructure/ docs/   # Lab (LAB-ADR-008)
+```
+
+- **Metadata terpusat**, bukan di samping konten. Folder konten lama tidak diganti nama (`belajar/materi/Mg03-M1`, `kanal/episodes/cabai`), sehingga perintah `bmt` dan `mui` tetap jalan; field `sumber` menunjuk foldernya. Unit Lab (fitur, mini-lab) tidak butuh folder konten sendiri.
+- **`media/` di luar uv workspace Lab**: Manim, LaTeX, dan ffmpeg berat; mypy strict Lab tidak dipaksakan pada kode animasi; `uv.lock` Lab tetap ramping. Lint ringan (ruff) + tes sendiri.
+- **Penataan bertahap:** migrasi memindahkan isi apa adanya; tooling lama (`tools/`, `pipeline/` tiap repo) dilebur ke `media/` (U04) dan `otomasi/` (U07–U08).
+
+## 2. Lajur push
+
+| Lajur         | Path                                                                                                                         | Alur                                                                                | Pelaku                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **Kode**      | `apps/`, `services/`, `packages/`, `contracts/`, `datasets/`, `infrastructure/`, `media/`, `otomasi/`, `.github/`, file root | branch → PR → `ci-ok` → squash merge (LAB-ADR-013)                                  | Commit oleh Bagas (`PROJECT_CONTEXT` §6.5)             |
+| **Konten**    | `unit/`, `belajar/`, `kanal/`                                                                                                | push langsung ke `main`                                                             | Claude (GitHub App) lewat daftar bypass ruleset `main` |
+| **Hasil VPS** | `cues.json` dan keluaran mesin lain                                                                                          | push ke branch `vps/hasil`; Claude memasukkannya ke `main` bersama commit kontennya | Deploy key VPS (tidak di daftar bypass)                |
+
+- **Penjaga lajur:** workflow `jaga-lajur` pada setiap push ke `main`. Commit yang tidak berasal dari PR dan menyentuh path di luar lajur Konten → job gagal + notifikasi. Ruleset `main` hanya punya satu aktor bypass (GitHub App Claude).
+- **Deploy hanya dari PR:** job `deploy` (LAB-ADR-014) diberi syarat tambahan: commit `main` harus terkait PR yang di-merge (API `GET /commits/{sha}/pulls`). Commit bypass tidak pernah men-deploy, walaupun salah menyentuh path kode.
+- **Alasan VPS tidak di-bypass:** Hermes di VPS menerima perintah dari Telegram. Akses tulis ke `main` repo publik yang terhubung pipeline deploy membuat satu injeksi perintah cukup untuk menjalankan kode di produksi.
+- **Branch `vps/hasil`:** izin bawaan `GITHUB_TOKEN` repo = read; environment `production` tetap dibatasi ke `main`, sehingga workflow yang terpicu dari branch ini tidak menyentuh secret produksi.
+- **Pembekuan:** sampai U05 (mui) dan U08 (BMT) selesai, repo lama tetap memakai alur lamanya.
+
+## 3. Filter CI dan deploy
+
+- Path lajur Konten masuk daftar "tidak memicu" di job `changes`: tidak ada build image, tidak ada deploy.
+- Pemeriksaan baru **`ci-konten`** (ringan, tanpa TeX/Manim): validasi `unit/*.toml` (§5.3). Masuk `ci-ok` untuk PR; pada push langsung dijalankan sebagai pemeriksaan pasca-push (gagal → notifikasi, seperti `jaga-lajur`).
+- PDF dan video tetap dirender di VPS (`bmt`, `mui`).
+- Apakah perubahan `unit/` memicu build portal (`/belajar`) diputuskan di U14.
+
+## 4. Data pribadi dan riwayat
+
+- **Tidak masuk repo publik:** `umpan/` (catatan dan laporan belajar), nilai `bmt nilai`, status episode, isi `.env`. Disimpan sebagai state VPS + salinan Drive. Pemindahan `umpan/` BMT dikerjakan di U08.
+- **Sebelum filter-repo** (U05, U08): pindai seluruh riwayat repo dengan `gitleaks` dan cari berkas `umpan/` lama; temuan dihapus dari riwayat (`git filter-repo --path ... --invert-paths`) sebelum digabung, karena riwayat ikut menjadi publik.
+- **Hak cipta:** modul BMT ikut publik saat U08. Bagian Rujukan dipasang sebelum U08; audit hak cipta platform tetap berlaku sebelum platform dibuka.
+
+## 5. Skema unit
+
+### 5.1 Definisi
+
+**Unit** = satu hal yang punya URL: materi (M1, M2), episode, Shorts, Kilas Balik, fitur Lab, mini-lab. **Anak unit** (video, latihan, fixture) punya `id` stabil sendiri tetapi tidak berdiri sebagai unit.
+
+### 5.2 Berkas `unit/<id>.toml`
+
+```toml
+id = "f1-mg03-m1"            # = nama berkas
+pilar = "belajar"            # belajar | kanal | lab
+bentuk = "m1"                # m1 | m2 | episode | shorts | kilas-balik | fitur | mini-lab
+jenis = "teori"              # penerapan | teori   (teori = teori, sejarah, tokoh, apresiasi; FOUNDATION §7)
+konteks = "luar"             # indonesia | luar | campuran
+judul = "Proyeksi ortogonal"
+audiens = "A04"              # satu segmen, FOUNDATION §8
+level = "L4"                 # satu level, FOUNDATION §8
+sumber = "belajar/materi/Mg03-M1"   # folder konten; kosong untuk unit tanpa folder
+prasyarat = ["f1-mg02-m1", "p2-m2"]
+terkait = ["a2-cabai"]       # rujukan lintas pilar (episode, fitur, mini-lab)
+menggantikan = []            # id lama bila unit ini hasil pecah/gabung
+status = "aktif"             # aktif | pensiun
+
+[[video]]
+id = "f1-mg03-m1-v1"
+nama = "mg03_proyeksi"       # nama video di pipeline
+
+[[latihan]]
+id = "f1-mg03-m1-l1-01"
+level = "L1"
+review = true                # masuk dek Anki
+fixture = false              # true = 🧪 (M2 → nilai harapan tes AML)
+
+[[rujukan]]
+judul = "..."
+penulis = "..."
+```
+
+Field opsional per bentuk: `tayang` (tanggal, kanal), `kirim` (tanggal, belajar), `tautan` (Lab: rute portal). Bahasa tidak menjadi field: semua unit berbahasa Indonesia.
+
+### 5.3 Aturan `id` dan validasi (`ci-konten`)
+
+1. **Pola:** `^[a-z0-9]+(-[a-z0-9]+)*$`; nama berkas = `id`.
+2. **Awalan per pilar:**
+   - Belajar: `p1-m1`, `f1-mg03-m1`, `j1-mg23-m2` (pola KURIKULUM-V2; kode lama `Mg03-M1` hanya dipakai di `sumber`).
+   - Kanal: kode playlist + slug: `a1-dbd`, `a2-cabai`, `k1-snow`, `k6-weton`; trailer `t0-trailer`.
+   - Lab: `lab-<proyek>` untuk produk (`lab-mealops`); `lab-<kode tanpa titik>-<slug>` untuk fitur dan mini-lab (`lab-ml1-siklus`, `lab-p21-gstar`).
+3. **Anak unit:** `<id unit>-v<n>` (video), `<id unit>-l<level>-<nn>` (latihan). Awalan `id` unit mencegah bentrok M1 dan M2 di minggu yang sama.
+4. **Stabil selamanya:** `id` unit dan anak tidak pernah diganti nama atau dihapus. Berkas unit tidak boleh dihapus; unit yang dipensiunkan diberi `status = "pensiun"`. Pecah/gabung → unit baru dengan `menggantikan`. CI membandingkan dengan `main` sebelumnya: `id` unit atau anak yang hilang = gagal.
+5. **Konteks:** `jenis = "penerapan"` ⇒ `konteks ≠ "luar"`.
+6. **Rujukan internal:** setiap `prasyarat`, `terkait`, `menggantikan` menunjuk `id` yang ada; `id` unik di seluruh repo (termasuk anak).
+7. **Nilai enum** `pilar`, `bentuk`, `jenis`, `konteks`, `status`, `audiens` (A01–A07), `level` (L0–L5) diperiksa.
+
+Struktur diperiksa dengan `contracts/unit/unit.v1.schema.json`; aturan antarberkas di `packages/unit` (§7).
+
+### 5.4 Fixture 🧪
+
+Latihan `fixture = true` → berkas di `datasets/<proyek>/fixtures/` (pola MealOps) yang mencatat `unit` dan `latihan` asalnya. Berkas fixture masuk lajur Kode (dipakai tes Lab) dan baru di-commit setelah hitungan tangan cocok dengan kunci (`bmt nilai` = `b`). Format rinci ditetapkan di U07.
+
+## 6. Konsekuensi dan tindak lanjut
+
+- **U07–U08:** `otomasi/`, `umpan/` keluar repo, unit BMT P1–Mg 5 dengan `id` latihan baru, Rujukan sebelum publik, format fixture.
+- **U14:** portal membaca `unit/` untuk `/belajar/<id>`.
+- **Risiko:** satu aktor bypass (Claude) bisa salah menyentuh kode di `main`; `jaga-lajur` mendeteksinya setelah terjadi dan syarat deploy-dari-PR menahan deploy commit itu. Perbaikan dilakukan lewat PR revert **sebelum PR lain di-merge**, karena deploy dari PR berikutnya membawa seluruh isi `main`.
+
+## 7. Penyesuaian U05 (2026-12-16)
+
+1. **Validator TypeScript, bukan Python:** paket `@lab/unit` (`packages/unit`). LAB-ADR-018 membatasi Python ke `media/`, dan portal (U14) memakai pembaca yang sama.
+2. **`kanal/sfx/` tidak ikut pindah** dan dihapus dari riwayat: efek suara ElevenLabs tidak boleh dibagikan sebagai berkas lepas. Salinannya di VPS dan Drive.
+3. **Merge commit sekali untuk PR riwayat** (`kanal/`), karena squash akan melebur seluruh riwayatnya. PR lain tetap squash.
+4. **Lint Lab tidak menyentuh konten:** ruff dan Prettier mengecualikan `kanal/` dan `belajar/`.
+5. **Notifikasi lewat issue.** Email kegagalan GitHub dikirim ke pelaku push, yaitu Claude, jadi kegagalan di `main` membuka issue yang menyebut pemilik repo.
+6. **`tayang` unit kanal harus sama dengan `kanal/docs/jadwal.yaml`** sampai U07 menetapkan satu sumber jadwal.
+7. **Shorts** adalah unit `<id episode>-shorts`; `nama` videonya `<episode>/<KelasManim>`.

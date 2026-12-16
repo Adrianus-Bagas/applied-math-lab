@@ -10,3 +10,4 @@ minimumReleaseAgeExclude:
 packages:
   - "apps/*"
   - "packages/db"
+  - "packages/unit"

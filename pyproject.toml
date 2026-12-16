@@ -19,6 +19,8 @@ members = [
 # ---------- ruff ----------
 [tool.ruff]
 line-length = 100
+# Konten pindahan (LAB-ADR-016): kode animasi memakai `from manim import *`
+extend-exclude = ["kanal", "belajar"]
 
 [tool.ruff.lint]
 select = [

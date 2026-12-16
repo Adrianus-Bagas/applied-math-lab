@@ -1,0 +1,38 @@
+# Push langsung ke main hanya boleh menyentuh unit/, belajar/, kanal/ (LAB-ADR-016 §2).
+# Pelanggaran sudah terlanjur di main; job ini memberi tahu, perbaikannya lewat PR revert.
+name: jaga-lajur
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  jaga-lajur:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write # pemberitahuan; email bawaan hanya sampai ke pelaku push
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: periksa lajur
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: .github/scripts/jaga-lajur.sh periksa "$BEFORE" "$GITHUB_SHA"
+
+      - name: buka issue
+        if: failure()
+        run: >-
+          gh issue create
+          --title "jaga-lajur gagal di main (${GITHUB_SHA::7})"
+          --body "@${GITHUB_REPOSITORY_OWNER} periksa ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

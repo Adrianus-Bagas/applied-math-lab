@@ -10,3 +10,6 @@ contracts/mealops/*.schema.json
 datasets/mealops/synthetic/
 # Ditulis drizzle-kit
 packages/db/migrations/*/meta/
+# Konten (LAB-ADR-016): sebagian ditulis mesin, dan jadwal.yaml kanal bukan YAML baku
+kanal/
+belajar/

@@ -10,7 +10,7 @@ default:
 # ---------- setup ----------
 
 # Pasang dependensi Python dan Node persis sesuai lockfile
-setup: setup-py setup-node
+setup: setup-py setup-node setup-media
 
 # Dependensi Python (juga wajib sebelum clippy: PYO3_PYTHON menunjuk ke .venv)
 setup-py:
@@ -41,7 +41,7 @@ fmt-misc:
 # ---------- lint (read-only, dipakai CI) ----------
 
 # Periksa format dan lint semua bahasa tanpa mengubah file
-lint: lint-rust lint-go lint-py lint-web lint-ts lint-misc
+lint: lint-rust lint-go lint-py lint-web lint-ts lint-konten lint-media lint-misc
 
 lint-rust:
     cargo fmt --all --check
@@ -83,7 +83,7 @@ py-ext:
     uv run maturin develop --uv -m packages/rust/lab-numerics-py/Cargo.toml
 
 # Jalankan semua test
-test: test-rust test-go test-py test-web test-ts
+test: test-rust test-go test-py test-web test-ts test-konten test-media
 
 test-rust:
     cargo test --workspace
@@ -120,7 +120,7 @@ wasm:
     mv {{ wasm_glue }}/lab_numerics_bg.wasm {{ wasm_bin }}/
 
 # ---------- CI per bahasa ----------
-# Gabungan kelima resep ci-* HARUS sama dengan `check`.
+# Gabungan semua resep ci-* HARUS sama dengan `check`.
 # Setiap job GitHub Actions memanggil tepat satu resep ini.
 
 ci-rust: lint-rust test-rust
@@ -133,13 +133,16 @@ ci-web: lint-web lint-misc test-web
 
 ci-ts: lint-ts lint-misc test-ts
 
-# toolkit media/ (proyek uv sendiri, LAB-ADR-016 §1); job CI menyusul di U05
+# unit/*.toml + paket pemeriksanya (LAB-ADR-016 §3)
+ci-konten: lint-konten lint-misc test-konten periksa-unit
+
+# toolkit media/ (proyek uv sendiri, LAB-ADR-016 §1)
 ci-media: lint-media test-media
 
 # ---------- gabungan ----------
 
 # Semua pemeriksaan yang juga dijalankan CI
-check: lint test
+check: lint test periksa-unit
 
 # ---------- Postgres dev ----------
 
@@ -211,6 +214,19 @@ stack-logs *services:
 # Instans sintetis MealOps: just gen 42  atau  just gen 42 --params p.json
 gen seed *args:
     uv run python -m mealops.generator --seed {{ seed }} {{ args }}
+
+# ---------- unit (U05) ----------
+
+lint-konten:
+    pnpm --filter @lab/unit typecheck
+
+test-konten:
+    pnpm --filter @lab/unit test
+
+# Periksa unit/*.toml; KONTEN_DASAR = SHA pembanding supaya id permanen tidak hilang
+periksa-unit:
+    pnpm --filter @lab/unit build
+    node packages/unit/dist/main.js --dasar "${KONTEN_DASAR:-}"
 
 # ---------- toolkit media/ (U04) ----------
 
