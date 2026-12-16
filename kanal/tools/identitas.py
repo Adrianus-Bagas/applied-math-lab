@@ -5,14 +5,14 @@
     Watermark  150×150, latar transparan                         -t -r 150,150
 
 Render semua + arsip ke gdrive:MUI/identitas (VPS, user mui):  tools/identitas.sh
-Manual:  uv run manim -qh -s -r 800,800 tools/identitas.py Logo
+Manual:  uv run --project ../media --extra render manim -qh -s -r 800,800 tools/identitas.py Logo
 
 Tanda kanal (T17-D02): huruf M berupa garis grafik, titik kuning di tiap sudut
-(M = Matematika, grafik = terapan). Palet dari mui/base.py — satu sumber warna.
+(M = Matematika, grafik = terapan). Palet dari media/src/media/animasi/kanal.py — satu sumber warna.
 """
 from manim import *
 
-from mui.base import BG, BIRU, KUNING, MUTED, TXT
+from media.animasi.kanal import BG, BIRU, KUNING, MUTED, TXT
 
 # Frame mengikuti rasio -r: tinggi 8 satuan, lebar menyesuaikan (1:1 → 8×8, banner → 14,2×8).
 config.frame_height = 8

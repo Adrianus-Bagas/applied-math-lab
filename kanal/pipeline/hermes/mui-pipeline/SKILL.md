@@ -1,17 +1,17 @@
 ---
 name: mui-pipeline
 description: WAJIB dimuat untuk setiap pesan yang diawali kata "mui" (mis. "mui status macet", "mui draf macet S3Model"). Menjalankan pipeline video "Matematika untuk Indonesia" lewat pipeline/jalan.sh. Kata setelah perintah adalah NAMA EPISODE (macet, cabai, weton, ...), bukan kata biasa.
-version: 1.5.0
+version: 1.6.0
 requires_toolsets: [terminal]
 ---
 # MUI Pipeline
 
-Sumber skill: repo `mui-anim/pipeline/hermes/mui-pipeline/SKILL.md` (T10c). Logika ada di skrip, bukan di agen.
+Sumber skill: repo `applied-math-lab/kanal/pipeline/hermes/mui-pipeline/SKILL.md` (T10c, U05). Logika ada di skrip, bukan di agen.
 
 ## Satu-satunya perintah yang boleh dijalankan
 
 ```
-sudo -u mui /home/mui/mui-anim/pipeline/jalan.sh <perintah> [ep] [arg]
+sudo -u mui /home/mui/applied-math-lab/kanal/pipeline/jalan.sh <perintah> [ep] [arg]
 ```
 
 Pesan user berbentuk `mui <perintah> [ep] [arg]`. Buang kata `mui`, lalu teruskan sisanya apa adanya ke `jalan.sh`.

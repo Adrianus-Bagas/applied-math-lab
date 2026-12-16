@@ -1,13 +1,13 @@
 """Rakit audio + cues Shorts dari potongan VO episode.
 
 Pakai:
-    uv run python gabung_shorts.py dbd S5Shorts SHbuka S5:6-17 SHtutup
+    uv run --project ../media python tools/gabung_shorts.py dbd S5Shorts SHbuka S5:6-17 SHtutup
 
-Setiap bagian = blok naskah yang sudah diproses jeda_vo.py (vo/<ep>/<blok>.wav + episodes/<ep>/cues.json).
+Setiap bagian = blok naskah yang sudah diproses `media jeda` (vo/<ep>/<blok>.wav + episodes/<ep>/cues.json).
 "S5:6-17" = kalimat 6 sampai 17 dari S5 (dipotong tepat di awal kalimat 6 dan awal kalimat 18,
 jadi jeda setelah kalimat 17 ikut terbawa).
 Keluaran: vo/<ep>/<nama>.wav dan cues[<nama>] = {kalimat, total, susunan}. "susunan" dipakai
-srt_naskah.py untuk menyusun teks subtitle Shorts.
+`media srt` untuk menyusun teks subtitle Shorts.
 """
 import json
 import re

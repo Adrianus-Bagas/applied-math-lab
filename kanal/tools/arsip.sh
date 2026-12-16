@@ -4,14 +4,19 @@
 #   tools/arsip.sh naik  <ep>   unggah vo/, keluaran/, naskah, gambar postingan -> gdrive:MUI/<ep>/
 #   tools/arsip.sh turun <ep>   ambil vo/<ep>/ dari Drive (untuk render di VPS)
 #   tools/arsip.sh vo    <ep>   (laptop, opsional) turun + gabung
-#   tools/arsip.sh gabung <ep>  gabungkan vo/<ep>/cues.json ke episodes/<ep>/cues.json (dipakai `mui vo` di VPS, T15b)
+#   tools/arsip.sh gabung <ep> [berkas]  gabungkan vo/<ep>/cues.json ke episodes/<ep>/cues.json, atau ke [berkas]
+#                               (dipakai `mui vo` di VPS, yang tidak boleh mengubah salinan kerja)
+#   tools/arsip.sh sfx          ambil efek suara dari gdrive:MUI/sfx (tidak di git, LAB-ADR-016 §7)
 #
 # Memakai `rclone copy` (bukan sync): hanya menambah/memperbarui, tidak pernah menghapus di tujuan.
 # Ganti remote: MUI_REMOTE=gdrive:MUI_uji tools/arsip.sh naik dbd
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-AKSI="${1:?pakai: arsip.sh naik|turun <ep>}"
+AKSI="${1:?pakai: arsip.sh naik|turun|vo|gabung <ep>, atau arsip.sh sfx}"
+if [[ "$AKSI" == sfx ]]; then
+  exec rclone copy "${MUI_REMOTE:-gdrive:MUI}/sfx" sfx --filter '+ *.mp3' --filter '- *' -v
+fi
 EP="${2:?pakai: arsip.sh naik|turun <ep>}"
 D="${MUI_REMOTE:-gdrive:MUI}/$EP"
 OPS=(--filter '- *:Zone.Identifier' --stats-one-line --stats 0 -v)
@@ -36,7 +41,7 @@ case "$AKSI" in
     [[ "$AKSI" == vo ]] && rclone copy "$D/vo" "vo/$EP" "${OPS[@]}"
     [[ -f "vo/$EP/cues.json" ]] || { echo "vo/$EP/cues.json tidak ada di Drive"; exit 1; }
     # per scene: nilai dari VO baru menimpa; kunci lain (mis. "susunan" Shorts) tetap
-    python3 - "vo/$EP/cues.json" "episodes/$EP/cues.json" <<'PY'
+    python3 - "vo/$EP/cues.json" "${3:-episodes/$EP/cues.json}" <<'PY'
 import json, sys
 from pathlib import Path
 baru, git = Path(sys.argv[1]), Path(sys.argv[2])

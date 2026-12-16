@@ -12,7 +12,7 @@ Keputusan strategis ada di dokumen Project; file ini menyalin aturan yang dipaka
 ## Naskah & VO
 - Suara Bilqis (`2VE0JIz5RaSILHCaAfav`), `eleven_v4`; tag hanya `[warmly]` & `[serious]`; 2 take/scene, satu flow per video.
 - Naskah layar ≠ naskah suara. Angka, pangkat, desimal, simbol ditulis sebagai kata; perkalian dengan koma; R ditulis `/ɛr/`; nama asing sulit cukup di layar.
-- Ejaan VO dipetakan ke ejaan baku di `tools/srt_naskah.py` (`GANTI`, `FRASA`).
+- Ejaan VO dipetakan ke ejaan baku di `media/src/media/srt.py` (`GANTI`, `FRASA`).
 
 ## Data & sumber
 - Angka tahunan ±3 tahun bila tersedia; bandingkan besaran yang sebanding; beda metode dicatat di layar & deskripsi.
@@ -23,4 +23,4 @@ Keputusan strategis ada di dokumen Project; file ini menyalin aturan yang dipaka
 - Data ilustrasi berlabel; label titik grafik di ruang kosong + garis penunjuk.
 - Keterangan yang berganti selama animasi panjang: `rate_func` cepat (±0,4 dtk). Ruang timing ≥ 0,3 dtk.
 - Shorts: frame 4,5 × 8 otomatis; hindari 20% bawah (`di_atas_zona_bawah()`).
-- Fungsi dipakai ≥ 2 episode → `mui/`.
+- Fungsi dipakai ≥ 2 episode → `media/src/media/animasi/` (lewat PR).

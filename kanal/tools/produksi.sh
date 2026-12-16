@@ -9,13 +9,14 @@
 #   tools/produksi.sh bakar gempa S3Energi
 #       → tanam subtitle (setelah .srt dikoreksi) ke video Shorts
 #
-# Hasil di keluaran/<modul>/. Butuh: uv, manim, ffmpeg (apt install ffmpeg).
+# Hasil di keluaran/<modul>/. Butuh: uv (Manim dari ../media), ffmpeg (apt install ffmpeg).
 set -euo pipefail
 
 MODE=${1:?mode: episode | shorts | bakar}
 MODUL=${2:?nama episode (folder episodes/<ep>)}
 SCENES=${3:?daftar scene (pisahkan spasi, dalam tanda kutip)}
 cd "$(dirname "$0")/.."   # akar repo: media/ & keluaran/ selalu di sini
+source tools/lingkungan.sh
 PY="episodes/$MODUL/$MODUL.py"
 OUT="keluaran/$MODUL"
 mkdir -p "$OUT"
@@ -23,7 +24,7 @@ mkdir -p "$OUT"
 # Sesuaikan jika argumen buat_srt.py berbeda (masukan: file video/audio, keluaran: .srt).
 # buat_srt.py hanya menerima 1 argumen; .srt dicari di samping file masukan atau di folder kerja.
 buat_srt() {
-  uv run python tools/buat_srt.py "$1"
+  uv run --project ../media --extra render --extra whisper python tools/buat_srt.py "$1"
   local nama; nama="$(basename "${1%.*}").srt"
   if [[ ! -f "$2" && -f "$nama" ]]; then mv "$nama" "$2"; fi
   [[ -f "$2" ]] || { echo "buat_srt: $2 tidak ditemukan — cek lokasi keluaran buat_srt.py"; exit 1; }
@@ -31,7 +32,7 @@ buat_srt() {
 
 case "$MODE" in
   episode)
-    uv run manim -qh "$PY" $SCENES
+    media_uv manim -qh "$PY" $SCENES
     SRC="media/videos/$MODUL/1080p60"
     : > "$OUT/daftar.txt"
     for s in $SCENES; do echo "file '$PWD/$SRC/$s.mp4'" >> "$OUT/daftar.txt"; done
@@ -40,7 +41,7 @@ case "$MODE" in
       -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k "$OUT/$MODUL.mp4"
     rm "$OUT/gabung.mp4"
     if [[ -f "episodes/$MODUL/naskah.txt" ]]; then
-      uv run python tools/srt_naskah.py "$MODUL" "$SCENES" "$OUT/$MODUL.srt"
+      media_uv media srt kanal "$MODUL" "$SCENES" "$OUT/$MODUL.srt"
     else
       buat_srt "$OUT/$MODUL.mp4" "$OUT/$MODUL.srt"
     fi
@@ -48,11 +49,11 @@ case "$MODE" in
     ;;
   shorts)
     S=$SCENES
-    uv run manim -qh -r 1080,1920 "$PY" "$S"
+    media_uv manim -qh -r 1080,1920 "$PY" "$S"
     ffmpeg -y -loglevel error -i "media/videos/$MODUL/1920p60/$S.mp4" -c:v copy \
       -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k "$OUT/${S}_shorts.mp4"
     if [[ -f "episodes/$MODUL/naskah.txt" ]]; then
-      uv run python tools/srt_naskah.py "$MODUL" "$S" "$OUT/${S}_shorts.srt" 1920p60
+      media_uv media srt kanal "$MODUL" "$S" "$OUT/${S}_shorts.srt" --res 1920p60
     else
       buat_srt "$OUT/${S}_shorts.mp4" "$OUT/${S}_shorts.srt"
     fi
