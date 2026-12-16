@@ -45,6 +45,7 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("scene", nargs="*", help="nama kelas atau KODE (kosong = semua)")
     s.add_argument("--portrait", action="store_true", help="timing dengan PORTRAIT=True (cabang if PORTRAIT)")
     s.add_argument("--layar", action="store_true", help="juga Manim --dry_run untuk cek tata letak")
+    s.add_argument("--batas-detik", type=float, default=600, help="batas waktu per scene untuk --layar (bawaan 600)")
 
     s = dasar("srt", "subtitle dari naskah + cues")
     s.add_argument("scenes", help='urutan scene dipisah spasi, mis. "S1Hook S2Rantai S9Pustaka"')
@@ -73,7 +74,7 @@ def jalankan(argv: list[str] | None = None) -> int:
             from .cek import layar
 
             print()
-            n += layar.cek(p, id_, a.scene)
+            n += layar.cek(p, id_, a.scene, a.batas_detik)
         return 1 if n else 0
     if a.perintah == "srt":
         srt.buat(p, id_, a.scenes.split(), a.keluar, a.res)

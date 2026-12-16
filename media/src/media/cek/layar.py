@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from collections.abc import Iterable
 
 from ..jalur import GalatMedia, Proyek
@@ -52,7 +53,15 @@ def ringkas(keluaran: str) -> list[str]:
     return baris
 
 
-def cek(p: Proyek, id_: str, pilih: Iterable[str] = ()) -> int:
+# Manim dijalankan lewat pembungkus ini: bila satu scene melewati batas waktu, faulthandler mencetak traceback
+# semua thread (letak macetnya) lalu keluar dengan kode ≠ 0, alih-alih menggantung tanpa kabar.
+PEMBUNGKUS = (
+    "import faulthandler, sys; faulthandler.dump_traceback_later(float(sys.argv[1]), exit=True); "
+    "sys.argv = ['manim', *sys.argv[2:]]; from manim.__main__ import main; main()"
+)
+
+
+def cek(p: Proyek, id_: str, pilih: Iterable[str] = (), batas_detik: float = 600) -> int:
     py = p.kode(id_)
     if not py.exists():
         raise GalatMedia(f"DITOLAK: {py} tidak ada")
@@ -61,13 +70,29 @@ def cek(p: Proyek, id_: str, pilih: Iterable[str] = ()) -> int:
     target = [
         s for s in semua if not pilih or s in pilih or (re.match(r"S\d+", s) and re.match(r"S\d+", s).group() in pilih)
     ]  # type: ignore[union-attr]
-    # suara mati: scene tetap membaca cues.json tetapi tidak memasang audio
-    env = {**os.environ, "MEDIA_SUARA": "0", "MUI_SUARA": "0", "BMT_SUARA": "0"}
+    # suara mati: scene tetap membaca cues.json tetapi tidak memasang audio.
+    # MEDIA_AKAR: scene di dalam Manim mencari cues/vo lewat media.jalur tanpa argumen; tanpa ini akarnya
+    # jatuh ke monorepo tempat paket media terpasang, bukan ke --akar yang sedang dicek.
+    env = {**os.environ, "MEDIA_SUARA": "0", "MUI_SUARA": "0", "BMT_SUARA": "0", "MEDIA_AKAR": str(p.akar)}
     masalah = 0
     for sc in target:
         portrait = ["-r", "1080,1920"] if sc.startswith("Shorts") else []
+        print(f"{sc}: ", end="", flush=True)  # nama scene tampil selagi Manim berjalan
+        mulai = time.monotonic()
         r = subprocess.run(
-            [sys.executable, "-m", "manim", "--dry_run", "-ql", "--progress_bar", "none", *portrait, str(py), sc],
+            [
+                sys.executable,
+                "-c",
+                PEMBUNGKUS,
+                str(batas_detik),
+                "--dry_run",
+                "-ql",
+                "--progress_bar",
+                "none",
+                *portrait,
+                str(py),
+                sc,
+            ],
             cwd=p.akar,
             env=env,
             capture_output=True,
@@ -75,10 +100,15 @@ def cek(p: Proyek, id_: str, pilih: Iterable[str] = ()) -> int:
             check=False,
         )
         keluar = r.stdout + r.stderr
+        lama = time.monotonic() - mulai
         baris = ringkas(keluar)
-        if r.returncode != 0:
-            baris.append("GAGAL menjalankan Manim: " + " | ".join(keluar.strip().splitlines()[-6:]))
-        print(f"{sc}: " + ("OK" if not baris else f"{len(baris)} peringatan"))
+        if "Timeout (" in keluar:  # pesan faulthandler
+            jejak = [b for b in keluar.splitlines() if b.strip().startswith("File ")][:12]
+            baris.append(f"MACET: lewat {batas_detik:.0f} dtk; letak terakhir:\n    " + "\n    ".join(jejak))
+        elif r.returncode != 0:
+            galat = [b for b in keluar.strip().splitlines() if "SyntaxWarning" not in b and "re.match(" not in b]
+            baris.append("GAGAL menjalankan Manim: " + " | ".join(galat[-6:]))
+        print(("OK" if not baris else f"{len(baris)} peringatan") + f" ({lama:.0f} dtk)")
         for b in baris:
             print("  " + b)
         masalah += len(baris)
