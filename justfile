@@ -121,6 +121,9 @@ ci-python: lint-py test-py
 
 ci-web: lint-web lint-misc test-web
 
+# toolkit media/ (proyek uv sendiri, LAB-ADR-016 §1); job CI menyusul di U05
+ci-media: lint-media test-media
+
 # ---------- gabungan ----------
 
 # Semua pemeriksaan yang juga dijalankan CI
@@ -188,3 +191,20 @@ stack-logs *services:
 # Instans sintetis MealOps: just gen 42  atau  just gen 42 --params p.json
 gen seed *args:
     uv run python -m mealops.generator --seed {{ seed }} {{ args }}
+
+# ---------- toolkit media/ (U04) ----------
+
+# Dependensi media/ tanpa Manim (cukup untuk tes dan cek timing)
+setup-media:
+    uv sync --project media --locked
+
+lint-media:
+    uv run --project media ruff format --check media
+    uv run --project media ruff check media
+
+test-media:
+    uv run --project media pytest media
+
+# Cek timing episode/video tanpa render: just media cek kanal cabai
+media *args:
+    uv run --project media media {{ args }}
