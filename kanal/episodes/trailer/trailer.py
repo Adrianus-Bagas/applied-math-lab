@@ -2,7 +2,7 @@
 
 Audio & timing : vo/trailer/S1.wav … S6.wav + episodes/trailer/cues.json (hasil jeda_vo.py trailer)
 Efek suara     : sfx/pop.mp3, sfx/whoosh.mp3, sfx/kartu.mp3 (opsional)
-Utilitas       : teks, kartu_tag, label_pojok, sumber, ikon & grafik diimpor dari cabai.py (harus satu folder)
+Utilitas       : teks, kartu_tag, label_pojok, sumber, ikon & grafik dari `from mui import *` (toolkit media/ di akar repo)
 Draf           : uv run manim -ql episodes/trailer/trailer.py S2Pagi
 Video          : tools/produksi.sh episode trailer "S1Hook S2Pagi S3Siang S4Malam S5Kanal S6Penutup S7Akhir"
 Thumbnail      : uv run manim -qh -s episodes/trailer/trailer.py Thumbnail
