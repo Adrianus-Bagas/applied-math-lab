@@ -48,7 +48,7 @@ Take manual (web/MCP) tetap bisa: taruh di `vo/<ep>/mentah/` lalu `media jeda ka
 
 | Pihak | Cara | Isi |
 |---|---|---|
-| Claude (sesi cloud, GitHub App) | langsung ke `main` (lajur Konten, LAB-ADR-016 §2) | naskah, `<ep>.py`, `postingan.py`, jadwal, `unit/`, `cues.json` dari `vps/hasil` |
+| Claude (sesi cloud, atas nama Bagas) | branch `konten/*` → PR → merge otomatis setelah `ci-ok` (LAB-ADR-016 §2) | naskah, `<ep>.py`, `postingan.py`, jadwal, `unit/`, `cues.json` dari `vps/hasil` |
 | VPS `mui` (deploy key tulis) | `kirim_cues` di `jalan.sh` → branch `vps/hasil` | hanya `kanal/episodes/<ep>/cues.json` |
 | Bagas (laptop) | PR | `kanal/pipeline/`, `kanal/tools/*.sh`, `media/`, dan semua kode Lab |
 

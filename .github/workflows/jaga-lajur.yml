@@ -1,4 +1,4 @@
-# Push langsung ke main hanya boleh menyentuh unit/, belajar/, kanal/ (LAB-ADR-016 §2).
+# Semua perubahan main harus lewat PR (LAB-ADR-016 §2). Lapis kedua bila ruleset dilewati atau nonaktif.
 # Pelanggaran sudah terlanjur di main; job ini memberi tahu, perbaikannya lewat PR revert.
 name: jaga-lajur
 
