@@ -42,6 +42,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # di PR, HEAD = merge commit uji dan HEAD^1 = main
+
+      # Branch konten/* di-merge otomatis, jadi isinya dibatasi (LAB-ADR-016 §2).
+      - name: jaga lajur konten
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'konten/')
+        run: .github/scripts/jaga-lajur.sh konten HEAD^1 HEAD
 
       # Filter bahasa: nama filter = akhiran resep `just ci-<nama>`.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -523,7 +529,7 @@ jobs:
             exit 1
           fi
 
-  # Push langsung (lajur Konten) tidak melewati ci-ok, jadi kegagalannya dilaporkan lewat issue.
+  # Email kegagalan di main hanya sampai ke pelaku push; issue sampai ke pemilik repo.
   lapor:
     name: lapor kegagalan di main
     needs: [changes, check]

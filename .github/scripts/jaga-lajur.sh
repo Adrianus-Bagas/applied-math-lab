@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Penjaga lajur push ke main (LAB-ADR-016 §2).
+# Penjaga lajur perubahan main (LAB-ADR-016 §2).
 #
 #   jaga-lajur.sh asal-pr <sha>            cetak "true" bila commit berasal dari PR yang di-merge ke main
-#   jaga-lajur.sh periksa <before> <sha>   gagal bila ada commit tanpa PR yang keluar dari lajur Konten
+#   jaga-lajur.sh periksa <before> <sha>   gagal bila ada commit yang masuk tanpa PR
+#   jaga-lajur.sh konten <dasar> <sha>     gagal bila perubahan keluar dari lajur Konten
 #
-# Butuh GH_TOKEN (pull-requests: read) dan GITHUB_REPOSITORY; `periksa` butuh riwayat git lengkap.
+# asal-pr dan periksa butuh GH_TOKEN (pull-requests: read) dan GITHUB_REPOSITORY.
 set -euo pipefail
 
-readonly LAJUR_KONTEN='^(unit|belajar|kanal)/'
+readonly POLA_KONTEN='^(unit|belajar|kanal)/'
+# Dijalankan VPS atau mengatur repo, jadi tetap lewat PR yang ditinjau.
+readonly POLA_RUNNER='^(kanal|belajar)/((pipeline|tools)/|(.*/)?\.gitignore$|.*\.sh$)'
 
 asal_pr() {
   local jumlah
@@ -24,34 +27,43 @@ asal_pr() {
   echo false
 }
 
+# Semua perubahan main lewat PR; commit tanpa PR berarti ruleset dilewati atau nonaktif.
 periksa() {
-  local sebelum="$1" sesudah="$2" commit luar dari_pr gagal=0
+  local sebelum="$1" sesudah="$2" commit gagal=0
   # --first-parent: riwayat yang dibawa merge commit dinilai lewat merge commit-nya.
-  # quotePath=false: nama berkas non-ASCII tidak diberi tanda kutip, jadi pola tetap cocok.
   for commit in $(git rev-list --reverse --first-parent "${sebelum}..${sesudah}"); do
-    luar=$(git -c core.quotePath=false diff --no-renames --name-only "${commit}^1" "$commit" |
-      grep -Ev "$LAJUR_KONTEN" || true)
-    if [[ -z "$luar" ]]; then
-      echo "OK ${commit:0:7}: hanya lajur Konten"
-      continue
-    fi
-    dari_pr=$(asal_pr "$commit")
-    if [[ "$dari_pr" == true ]]; then
+    if [[ "$(asal_pr "$commit")" == true ]]; then
       echo "OK ${commit:0:7}: lewat PR"
     else
-      echo "GAGAL ${commit:0:7}: tanpa PR, menyentuh:"
-      sed 's/^/  /' <<<"$luar"
+      echo "GAGAL ${commit:0:7}: masuk main tanpa PR"
       gagal=1
     fi
   done
   return "$gagal"
 }
 
+# PR dari branch konten/* di-merge otomatis tanpa ditinjau, jadi isinya dibatasi.
+konten() {
+  local berkas luar=()
+  # -z: nama berkas apa adanya. --no-renames: memindahkan kode ke folder konten tetap terlihat.
+  while IFS= read -r -d '' berkas; do
+    if [[ "$berkas" == kanal/tools/postingan.py ]]; then continue; fi
+    if [[ ! "$berkas" =~ $POLA_KONTEN || "$berkas" =~ $POLA_RUNNER ]]; then luar+=("$berkas"); fi
+  done < <(git diff -z --no-renames --name-only "$1" "$2")
+  if ((${#luar[@]} > 0)); then
+    echo "GAGAL: branch konten/* hanya boleh menyentuh konten. Pakai branch lain untuk:"
+    printf '  %s\n' "${luar[@]}"
+    return 1
+  fi
+  echo "OK: hanya konten"
+}
+
 case "${1:-}" in
 asal-pr) asal_pr "${2:?sha}" ;;
 periksa) periksa "${2:?before}" "${3:?sha}" ;;
+konten) konten "${2:?dasar}" "${3:?sha}" ;;
 *)
-  echo "pakai: $0 asal-pr <sha> | periksa <before> <sha>" >&2
+  echo "pakai: $0 asal-pr <sha> | periksa <before> <sha> | konten <dasar> <sha>" >&2
   exit 2
   ;;
 esac

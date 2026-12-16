@@ -22,22 +22,22 @@ applied-math-lab/
 
 ## 2. Lajur push
 
-| Lajur         | Path                                                                                                                         | Alur                                                                                | Pelaku                                                 |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| **Kode**      | `apps/`, `services/`, `packages/`, `contracts/`, `datasets/`, `infrastructure/`, `media/`, `otomasi/`, `.github/`, file root | branch → PR → `ci-ok` → squash merge (LAB-ADR-013)                                  | Commit oleh Bagas (`PROJECT_CONTEXT` §6.5)             |
-| **Konten**    | `unit/`, `belajar/`, `kanal/`                                                                                                | push langsung ke `main`                                                             | Claude (GitHub App) lewat daftar bypass ruleset `main` |
-| **Hasil VPS** | `cues.json` dan keluaran mesin lain                                                                                          | push ke branch `vps/hasil`; Claude memasukkannya ke `main` bersama commit kontennya | Deploy key VPS (tidak di daftar bypass)                |
+| Lajur         | Path                                                                                                                         | Alur                                                                                | Pelaku                                              |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **Kode**      | `apps/`, `services/`, `packages/`, `contracts/`, `datasets/`, `infrastructure/`, `media/`, `otomasi/`, `.github/`, file root | branch → PR → `ci-ok` → squash merge (LAB-ADR-013)                                  | Commit oleh Bagas (`PROJECT_CONTEXT` §6.5)          |
+| **Konten**    | `unit/`, `belajar/`, `kanal/` kecuali runner (`pipeline/`, `tools/`, `*.sh`); `kanal/tools/postingan.py` termasuk konten     | branch `konten/*` → PR → merge otomatis setelah `ci-ok`                             | Claude, atas nama Bagas                             |
+| **Hasil VPS** | `cues.json` dan keluaran mesin lain                                                                                          | push ke branch `vps/hasil`; Claude memasukkannya ke `main` bersama commit kontennya | Deploy key VPS (hanya bisa ke branch selain `main`) |
 
-- **Penjaga lajur:** workflow `jaga-lajur` pada setiap push ke `main`. Commit yang tidak berasal dari PR dan menyentuh path di luar lajur Konten → job gagal + notifikasi. Ruleset `main` hanya punya satu aktor bypass (GitHub App Claude).
-- **Deploy hanya dari PR:** job `deploy` (LAB-ADR-014) diberi syarat tambahan: commit `main` harus terkait PR yang di-merge (API `GET /commits/{sha}/pulls`). Commit bypass tidak pernah men-deploy, walaupun salah menyentuh path kode.
-- **Alasan VPS tidak di-bypass:** Hermes di VPS menerima perintah dari Telegram. Akses tulis ke `main` repo publik yang terhubung pipeline deploy membuat satu injeksi perintah cukup untuk menjalankan kode di produksi.
+- **Penjaga lajur:** job `changes` menolak PR `konten/*` yang keluar dari lajur Konten. Workflow `jaga-lajur` pada setiap push ke `main` gagal dan membuka issue bila ada commit tanpa PR. Ruleset `main` tanpa aktor bypass.
+- **Deploy hanya dari PR:** job `deploy` (LAB-ADR-014) diberi syarat tambahan: commit `main` harus terkait PR yang di-merge (API `GET /commits/{sha}/pulls`).
+- **Alasan VPS tidak menulis ke `main`:** Hermes di VPS menerima perintah dari Telegram. Akses tulis ke `main` repo publik yang terhubung pipeline deploy membuat satu injeksi perintah cukup untuk menjalankan kode di produksi.
 - **Branch `vps/hasil`:** izin bawaan `GITHUB_TOKEN` repo = read; environment `production` tetap dibatasi ke `main`, sehingga workflow yang terpicu dari branch ini tidak menyentuh secret produksi.
 - **Pembekuan:** sampai U05 (mui) dan U08 (BMT) selesai, repo lama tetap memakai alur lamanya.
 
 ## 3. Filter CI dan deploy
 
 - Path lajur Konten masuk daftar "tidak memicu" di job `changes`: tidak ada build image, tidak ada deploy.
-- Pemeriksaan baru **`ci-konten`** (ringan, tanpa TeX/Manim): validasi `unit/*.toml` (§5.3). Masuk `ci-ok` untuk PR; pada push langsung dijalankan sebagai pemeriksaan pasca-push (gagal → notifikasi, seperti `jaga-lajur`).
+- Pemeriksaan baru **`ci-konten`** (ringan, tanpa TeX/Manim): validasi `unit/*.toml` (§5.3), bagian dari `ci-ok`.
 - PDF dan video tetap dirender di VPS (`bmt`, `mui`).
 - Apakah perubahan `unit/` memicu build portal (`/belajar`) diputuskan di U14.
 
@@ -110,7 +110,7 @@ Latihan `fixture = true` → berkas di `datasets/<proyek>/fixtures/` (pola MealO
 
 - **U07–U08:** `otomasi/`, `umpan/` keluar repo, unit BMT P1–Mg 5 dengan `id` latihan baru, Rujukan sebelum publik, format fixture.
 - **U14:** portal membaca `unit/` untuk `/belajar/<id>`.
-- **Risiko:** satu aktor bypass (Claude) bisa salah menyentuh kode di `main`; `jaga-lajur` mendeteksinya setelah terjadi dan syarat deploy-dari-PR menahan deploy commit itu. Perbaikan dilakukan lewat PR revert **sebelum PR lain di-merge**, karena deploy dari PR berikutnya membawa seluruh isi `main`.
+- **Risiko:** PR `konten/*` masuk tanpa ditinjau, dan `episodes/<ep>/<ep>.py` dijalankan Manim di VPS sebagai user `mui`. Batasnya: hanya sesi Claude dan Bagas yang punya akses tulis, user `mui` tanpa sudo, dan QA draf sebelum final.
 
 ## 7. Penyesuaian U05 (2026-12-16)
 
@@ -118,6 +118,7 @@ Latihan `fixture = true` → berkas di `datasets/<proyek>/fixtures/` (pola MealO
 2. **`kanal/sfx/` tidak ikut pindah** dan dihapus dari riwayat: efek suara ElevenLabs tidak boleh dibagikan sebagai berkas lepas. Salinannya di VPS dan Drive.
 3. **Merge commit sekali untuk PR riwayat** (`kanal/`), karena squash akan melebur seluruh riwayatnya. PR lain tetap squash.
 4. **Lint Lab tidak menyentuh konten:** ruff dan Prettier mengecualikan `kanal/` dan `belajar/`.
-5. **Notifikasi lewat issue.** Email kegagalan GitHub dikirim ke pelaku push, yaitu Claude, jadi kegagalan di `main` membuka issue yang menyebut pemilik repo.
+5. **Notifikasi lewat issue.** Email kegagalan GitHub mudah terlewat dan hanya sampai ke pelaku push, jadi kegagalan di `main` membuka issue yang menyebut pemilik repo.
 6. **`tayang` unit kanal harus sama dengan `kanal/docs/jadwal.yaml`** sampai U07 menetapkan satu sumber jadwal.
 7. **Shorts** adalah unit `<id episode>-shorts`; `nama` videonya `<episode>/<KelasManim>`.
+8. **Tanpa bypass ruleset.** Rencana awal memberi GitHub App Claude hak push langsung ke `main`. Push dari sesi Claude ternyata tercatat atas nama pemilik repo, bukan App, sehingga bypass-nya harus diberikan ke pemilik repo dan berlaku untuk semua push. Lajur Konten diganti menjadi PR dengan merge otomatis; `id` unit kini diperiksa sebelum masuk `main`.
