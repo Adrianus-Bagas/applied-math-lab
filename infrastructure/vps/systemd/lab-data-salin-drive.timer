@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal lab-data salin-drive
+
+[Timer]
+OnCalendar=23:30 Asia/Jakarta
+Persistent=true
+Unit=lab-data@salin-drive.service
+
+[Install]
+WantedBy=timers.target

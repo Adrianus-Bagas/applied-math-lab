@@ -1,0 +1,415 @@
+{
+  "id": "0dea1b10-671f-45f0-ba36-3e1cce42de8f",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.harga_harian": {
+      "name": "harga_harian",
+      "schema": "",
+      "columns": {
+        "sumber": {
+          "name": "sumber",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tanggal": {
+          "name": "tanggal",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wilayah_kode": {
+          "name": "wilayah_kode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "komoditas": {
+          "name": "komoditas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tingkat": {
+          "name": "tingkat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga": {
+          "name": "harga",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "satuan": {
+          "name": "satuan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "diambil_pada": {
+          "name": "diambil_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "arsip": {
+          "name": "arsip",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "harga_harian_tanggal_idx": {
+          "name": "harga_harian_tanggal_idx",
+          "columns": [
+            {
+              "expression": "sumber",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tanggal",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "harga_harian_wilayah_kode_wilayah_kode_fk": {
+          "name": "harga_harian_wilayah_kode_wilayah_kode_fk",
+          "tableFrom": "harga_harian",
+          "tableTo": "wilayah",
+          "columnsFrom": ["wilayah_kode"],
+          "columnsTo": ["kode"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "harga_harian_komoditas_komoditas_kode_fk": {
+          "name": "harga_harian_komoditas_komoditas_kode_fk",
+          "tableFrom": "harga_harian",
+          "tableTo": "komoditas",
+          "columnsFrom": ["komoditas"],
+          "columnsTo": ["kode"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "harga_harian_sumber_wilayah_kode_komoditas_tingkat_tanggal_pk": {
+          "name": "harga_harian_sumber_wilayah_kode_komoditas_tingkat_tanggal_pk",
+          "columns": [
+            "sumber",
+            "wilayah_kode",
+            "komoditas",
+            "tingkat",
+            "tanggal"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.komoditas": {
+      "name": "komoditas",
+      "schema": "",
+      "columns": {
+        "kode": {
+          "name": "kode",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "satuan": {
+          "name": "satuan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pengambilan": {
+      "name": "pengambilan",
+      "schema": "",
+      "columns": {
+        "arsip": {
+          "name": "arsip",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "sumber": {
+          "name": "sumber",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kunci": {
+          "name": "kunci",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "diambil_pada": {
+          "name": "diambil_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "baris": {
+          "name": "baris",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ditolak": {
+          "name": "ditolak",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "pengambilan_sumber_idx": {
+          "name": "pengambilan_sumber_idx",
+          "columns": [
+            {
+              "expression": "sumber",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "diambil_pada",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pos_tma": {
+      "name": "pos_tma",
+      "schema": "",
+      "columns": {
+        "sumber": {
+          "name": "sumber",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pos_id": {
+          "name": "pos_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aliran": {
+          "name": "aliran",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lintang": {
+          "name": "lintang",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bujur": {
+          "name": "bujur",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "siaga1_cm": {
+          "name": "siaga1_cm",
+          "type": "numeric(7, 1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "siaga2_cm": {
+          "name": "siaga2_cm",
+          "type": "numeric(7, 1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "siaga3_cm": {
+          "name": "siaga3_cm",
+          "type": "numeric(7, 1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diambil_pada": {
+          "name": "diambil_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "pos_tma_sumber_pos_id_pk": {
+          "name": "pos_tma_sumber_pos_id_pk",
+          "columns": ["sumber", "pos_id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tma": {
+      "name": "tma",
+      "schema": "",
+      "columns": {
+        "sumber": {
+          "name": "sumber",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pos_id": {
+          "name": "pos_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "waktu": {
+          "name": "waktu",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tinggi_cm": {
+          "name": "tinggi_cm",
+          "type": "numeric(7, 1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diambil_pada": {
+          "name": "diambil_pada",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "arsip": {
+          "name": "arsip",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "tma_sumber_pos_id_waktu_pk": {
+          "name": "tma_sumber_pos_id_waktu_pk",
+          "columns": ["sumber", "pos_id", "waktu"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.wilayah": {
+      "name": "wilayah",
+      "schema": "",
+      "columns": {
+        "kode": {
+          "name": "kode",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lintang": {
+          "name": "lintang",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bujur": {
+          "name": "bujur",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

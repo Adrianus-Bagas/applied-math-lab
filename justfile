@@ -41,7 +41,7 @@ fmt-misc:
 # ---------- lint (read-only, dipakai CI) ----------
 
 # Periksa format dan lint semua bahasa tanpa mengubah file
-lint: lint-rust lint-go lint-py lint-web lint-misc
+lint: lint-rust lint-go lint-py lint-web lint-ts lint-misc
 
 lint-rust:
     cargo fmt --all --check
@@ -65,6 +65,13 @@ lint-web: wasm
     pnpm --filter web lint
     pnpm --filter web typecheck
 
+# Paket TypeScript Lab selain portal; ingest membaca tipe @lab/db dari dist-nya
+build-ts:
+    pnpm --filter ingest... build
+
+lint-ts: build-ts
+    pnpm --filter ingest... typecheck
+
 # Prettier untuk Markdown, JSON, YAML, dan TS di seluruh repo
 lint-misc:
     pnpm format:check
@@ -76,7 +83,7 @@ py-ext:
     uv run maturin develop --uv -m packages/rust/lab-numerics-py/Cargo.toml
 
 # Jalankan semua test
-test: test-rust test-go test-py test-web
+test: test-rust test-go test-py test-web test-ts
 
 test-rust:
     cargo test --workspace
@@ -89,6 +96,9 @@ test-py: py-ext
 
 test-web: wasm
     pnpm --filter web test
+
+test-ts: build-ts
+    pnpm --filter ingest... test
 
 # ---------- WASM (L0.11) ----------
 
@@ -110,7 +120,7 @@ wasm:
     mv {{ wasm_glue }}/lab_numerics_bg.wasm {{ wasm_bin }}/
 
 # ---------- CI per bahasa ----------
-# Gabungan keempat resep ci-* HARUS sama dengan `check`.
+# Gabungan kelima resep ci-* HARUS sama dengan `check`.
 # Setiap job GitHub Actions memanggil tepat satu resep ini.
 
 ci-rust: lint-rust test-rust
@@ -120,6 +130,8 @@ ci-go: lint-go test-go
 ci-python: lint-py test-py
 
 ci-web: lint-web lint-misc test-web
+
+ci-ts: lint-ts lint-misc test-ts
 
 # toolkit media/ (proyek uv sendiri, LAB-ADR-016 §1); job CI menyusul di U05
 ci-media: lint-media test-media
@@ -153,6 +165,14 @@ db-psql:
 [positional-arguments]
 jobq *args:
     go run ./packages/go/jobqueue/cmd/jobqueuectl "$@"
+
+# ---------- ingest L1 (U03b) ----------
+
+# CLI ingest di laptop, misalnya: just lab-data ambil dsda (butuh `just db-up`)
+[positional-arguments]
+lab-data *args: build-ts
+    {{ compose_dev }} exec postgres psql -U lab -d lab_dev -tAc "select 1 from pg_database where datname='lab_data'" | grep -q 1 || {{ compose_dev }} exec postgres createdb -U lab lab_data
+    LAB_DATA_DIR="$PWD/.lab-data" LAB_DATA_DATABASE_URL=postgres://lab:lab@127.0.0.1:5432/lab_data node apps/ingest/dist/main.js "$@"
 
 # ---------- walking skeleton dev ----------
 

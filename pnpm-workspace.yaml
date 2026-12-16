@@ -1,6 +1,12 @@
 allowBuilds:
+  esbuild: true
   sharp: false
   unrs-resolver: false
 
+minimumReleaseAgeExclude:
+  - "@nestjs/common@12.7.1"
+  - "@nestjs/core@12.7.1"
+
 packages:
   - "apps/*"
+  - "packages/db"

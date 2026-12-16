@@ -49,3 +49,6 @@ apps/web/src/wasm/
 apps/web/public/wasm/
 
 datasets/mealops/synthetic/
+
+# Arsip mentah ingest saat dev (PIHPS tanpa lisensi: jangan pernah di-commit)
+/.lab-data/

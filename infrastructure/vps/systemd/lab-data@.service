@@ -1,0 +1,13 @@
+# Satu tugas ingest L1; %i = nama tugas di lab-data-tugas.sh.
+[Unit]
+Description=Lab data: %i
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+OnFailure=lab-data-lapor@%i.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/lab-data/salin.env
+ExecStart=/usr/local/bin/lab-data-tugas %i
+TimeoutStartSec=30min

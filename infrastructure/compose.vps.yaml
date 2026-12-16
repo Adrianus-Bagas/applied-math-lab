@@ -74,6 +74,25 @@ services:
     mem_limit: 768m
     restart: unless-stopped # wajib untuk worker crash-only (LAB-ADR-010)
 
+  # Ingest data L1: container sekali jalan, dipanggil timer systemd (infrastructure/vps/systemd).
+  # Profil "ingest" membuat `docker compose up` saat deploy melewatinya.
+  data-ingest:
+    image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/data-ingest:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
+    profiles: [ingest]
+    environment:
+      LAB_DATA_DATABASE_URL: postgres://lab:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}@postgres:5432/lab_data
+      LAB_DATA_DIR: /srv/lab-data/raw
+    volumes:
+      - type: bind
+        source: /srv/lab-data/raw
+        target: /srv/lab-data/raw
+        bind:
+          create_host_path: false # folder hilang = gagal, bukan dibuat diam-diam milik root
+    init: true
+    cgroup_parent: lab-workers.slice
+    mem_limit: 384m
+    restart: "no"
+
   web:
     image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/web:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
     cpus: 0.5
