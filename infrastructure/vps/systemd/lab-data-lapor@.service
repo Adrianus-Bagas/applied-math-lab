@@ -1,0 +1,9 @@
+# Dipanggil OnFailure lab-data@%i: kirim potongan log ke Telegram.
+[Unit]
+Description=Lapor kegagalan lab-data %i
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/lab-data/telegram.env
+StateDirectory=lab-data
+ExecStart=/usr/local/bin/lab-data-lapor %i

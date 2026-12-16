@@ -91,6 +91,15 @@ jobs:
               - "**/*.md"
               - "**/*.json"
               - "**/*.{yml,yaml}"
+            ts:
+              - *shared
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - .node-version
+              - .prettierignore
+              - "apps/ingest/**"
+              - "packages/db/**"
 
       # Filter image: nama filter = nama image di GHCR. Isinya = semua yang disalin Dockerfile-nya.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -128,6 +137,13 @@ jobs:
               - Cargo.lock
               - rust-toolchain.toml
               - "packages/rust/**"
+            data-ingest:
+              - *dockershared
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - "apps/ingest/**"
+              - "packages/db/**"
 
       # Filter VPS: file yang diunduh lab-deploy dari commit yang di-deploy.
       # lab-deploy.sh sendiri TIDAK di sini: skrip itu dipasang manual oleh admin (milik root),
@@ -150,9 +166,9 @@ jobs:
           VPS: ${{ steps.vps.outputs.vps }}
         run: |
           # Semua image lab; tambahkan di sini setiap ada image baru.
-          ALL='["hello-api","hello-worker","web"]'
+          ALL='["hello-api","hello-worker","web","data-ingest"]'
           if [[ "$EVENT" == "workflow_dispatch" ]]; then
-            LANGS='["go","python","rust","web"]'
+            LANGS='["go","python","rust","web","ts"]'
             IMAGES="$ALL"
           fi
           # Selisih himpunan: image yang tidak berubah → cukup di-tag ulang di main.
@@ -218,14 +234,14 @@ jobs:
         run: just setup-py
 
       # ---- Node ----
-      - if: matrix.lang == 'web'
+      - if: matrix.lang == 'web' || matrix.lang == 'ts'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - if: matrix.lang == 'web'
+      - if: matrix.lang == 'web' || matrix.lang == 'ts'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: pnpm
-      - if: matrix.lang == 'web'
+      - if: matrix.lang == 'web' || matrix.lang == 'ts'
         run: just setup-node
 
       - name: just ci-${{ matrix.lang }}
@@ -266,6 +282,7 @@ jobs:
             hello-api)    dockerfile=services/hello/api/Dockerfile ;;
             hello-worker) dockerfile=services/hello/worker/Dockerfile ;;
             web)          dockerfile=apps/web/Dockerfile ;;
+            data-ingest)  dockerfile=apps/ingest/Dockerfile ;;
             *) echo "image tidak dikenal: $IMAGE" >&2; exit 1 ;;
           esac
           {
@@ -317,6 +334,18 @@ jobs:
             echo "versi di binary tidak sama dengan $VERSION" >&2
             exit 1
           fi
+
+      # Tanpa argumen CLI mencetak bantuan dan keluar 2; bukti image bisa memuat semua modulnya.
+      - name: smoke test data-ingest
+        if: matrix.image == 'data-ingest'
+        run: |
+          kode=0
+          docker run --rm "$IMAGE_REF:$VERSION" || kode=$?
+          if [[ "$kode" != 2 ]]; then
+            echo "kode keluar $kode, seharusnya 2" >&2
+            exit 1
+          fi
+
   # Di main, image yang TIDAK berubah diberi tag sha-<7> yang menunjuk ke image `main` yang sama,
   # sehingga setiap commit main punya tiga tag lengkap untuk IMAGE_TAG di VPS (L0.8).
   retag:

@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal lab-data petabencana
+
+[Timer]
+OnCalendar=07:40 Asia/Jakarta
+Persistent=true
+Unit=lab-data@petabencana.service
+
+[Install]
+WantedBy=timers.target

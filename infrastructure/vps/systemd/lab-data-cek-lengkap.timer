@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal lab-data cek-lengkap
+
+[Timer]
+OnCalendar=18:00 Asia/Jakarta
+Persistent=true
+Unit=lab-data@cek-lengkap.service
+
+[Install]
+WantedBy=timers.target

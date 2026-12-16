@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal lab-data tma-jam
+
+[Timer]
+OnCalendar=*:17
+Persistent=true
+Unit=lab-data@tma-jam.service
+
+[Install]
+WantedBy=timers.target

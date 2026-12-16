@@ -1,0 +1,46 @@
+import { setTimeout as tidur } from "node:timers/promises";
+
+const USER_AGENT =
+  "applied-math-lab-ingest/0.1 (+https://github.com/Adrianus-Bagas/applied-math-lab)";
+
+/** Sumber menolak kita: berhenti, jangan dicoba lagi dan jangan diakali (L1-DESAIN §4). */
+export class DitolakSumber extends Error {}
+
+export interface OpsiAmbil {
+  percobaan?: number;
+  backoffMs?: number;
+  batasWaktuMs?: number;
+}
+
+/** GET yang hanya menerima JSON; galat sementara dicoba ulang dengan backoff 2^k. */
+export async function ambilJson(
+  url: string,
+  { percobaan = 3, backoffMs = 10_000, batasWaktuMs = 90_000 }: OpsiAmbil = {},
+): Promise<Uint8Array> {
+  for (let ke = 1; ; ke++) {
+    try {
+      const r = await fetch(url, {
+        headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+        signal: AbortSignal.timeout(batasWaktuMs),
+      });
+      if ([401, 403, 451].includes(r.status)) {
+        throw new DitolakSumber(`HTTP ${r.status} dari ${url}`);
+      }
+      if (!r.ok) throw new Error(`HTTP ${r.status} dari ${url}`);
+      const isi = new Uint8Array(await r.arrayBuffer());
+      const teks = new TextDecoder().decode(isi);
+      try {
+        JSON.parse(teks);
+      } catch {
+        // 200 berisi HTML biasanya halaman CAPTCHA atau pemeliharaan.
+        throw new DitolakSumber(
+          `respons bukan JSON dari ${url}: ${teks.slice(0, 120)}`,
+        );
+      }
+      return isi;
+    } catch (galat) {
+      if (galat instanceof DitolakSumber || ke >= percobaan) throw galat;
+      await tidur(backoffMs * 2 ** (ke - 1));
+    }
+  }
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal lab-data pihps-revisi
+
+[Timer]
+OnCalendar=Sun 10:00 Asia/Jakarta
+Persistent=true
+Unit=lab-data@pihps-revisi.service
+
+[Install]
+WantedBy=timers.target
