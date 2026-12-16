@@ -25,6 +25,7 @@ const cm = (mm: number) => (mm / 10).toFixed(1);
 export const dsda: Sumber = {
   nama: "dsda",
   berentang: false,
+  hariBawaan: 1,
   permintaan: () => [{ kunci: "tma", url: URL_TMA, param: {} }],
 
   urai(mentah, meta) {

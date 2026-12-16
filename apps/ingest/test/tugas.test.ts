@@ -159,7 +159,20 @@ test("cek-lengkap: lengkap, lalu bolong, membeku, dan kosong", async () => {
 
   const bersih = json(JSON.parse(contoh("dsda").toString()).slice(0, 2));
   await tugas({ ambil: async () => bersih }).ambilTerbaru("dsda");
-  await tugas({ ambil: pihpsPalsu("50,000") }).ambilTerbaru("pihps");
+  // Selasa lengkap, Rabu (hari ini) baru "-": keadaan normal pukul 18.00.
+  const sore = async () =>
+    json({
+      data: [
+        {
+          no: 1,
+          name: "Cabai Rawit Merah",
+          level: 2,
+          "15/12/2026": "50,000",
+          "16/12/2026": "-",
+        },
+      ],
+    });
+  await tugas({ ambil: sore }).ambilTerbaru("pihps");
   kini = new Date("2026-12-16T11:00:00Z"); // 18.00 WIB, 2,5 jam setelah ambil
   await tugas({}).cekLengkap();
 
@@ -170,9 +183,21 @@ test("cek-lengkap: lengkap, lalu bolong, membeku, dan kosong", async () => {
       () => "",
       (g: Error) => g.message,
     );
-  expect(galat).toContain("PIHPS 2026-12-17 kosong untuk wilayah");
+  expect(galat).toContain("PIHPS 2026-12-16 kosong untuk wilayah");
   expect(galat).toContain("bolong 24.0 jam");
   expect(galat).toContain("membeku");
+});
+
+test("ambil pihps bawaan mencakup 4 hari, jadi Senin menjangkau Jumat", async () => {
+  kini = new Date("2026-12-21T08:30:00Z"); // Senin
+  const dari = new Set<string | null>();
+  await tugas({
+    ambil: async (url) => {
+      dari.add(new URL(url).searchParams.get("start_date"));
+      return pihpsPalsu("50,000")(url);
+    },
+  }).ambilTerbaru("pihps");
+  expect([...dari]).toEqual(["2026-12-18"]);
 });
 
 test("jedaTerpanjang", () => {

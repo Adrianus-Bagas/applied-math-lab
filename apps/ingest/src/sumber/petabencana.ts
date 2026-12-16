@@ -10,6 +10,7 @@ const Respons = z.object({
 export const petabencana: Sumber = {
   nama: "petabencana",
   berentang: false,
+  hariBawaan: 1,
   permintaan: () => [
     {
       kunci: "floodgauges",

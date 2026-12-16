@@ -36,6 +36,9 @@ const HARGA = /^[1-9]\d{0,2}(,\d{3})*$/;
 export const pihps: Sumber = {
   nama: "pihps",
   berentang: true,
+  // Sebagian kota baru melapor setelah pengambilan sore (16 Des 2026: 5 dari 9 kota Jatim), dan
+  // rata-rata provinsi ikut berubah. 4 hari: pengambilan Senin masih menjangkau Jumat.
+  hariBawaan: 4,
 
   permintaan({ dari, sampai }) {
     return Object.entries(DAERAH).map(([wilayah, [provinsi, kota]]) => ({

@@ -16,7 +16,7 @@ import {
   sum,
 } from "drizzle-orm";
 import { WILAYAH_PIHPS } from "./sumber/pihps.js";
-import { hariKerja, jamWib, tanggalWib } from "./waktu.js";
+import { hariKerja, hariKerjaSebelum, tanggalWib } from "./waktu.js";
 
 const JAM = 3_600_000;
 const BOLONG_MAKS = 3 * JAM;
@@ -38,14 +38,16 @@ export async function cekLengkap(db: LabDataDb, kini: Date): Promise<string[]> {
   const hariIni = tanggalWib(kini);
   const sejak = new Date(kini.getTime() - 24 * JAM);
 
-  if (hariKerja(hariIni) && jamWib(kini) >= 16) {
+  // Yang dicek hari kerja SEBELUMNYA: data hari yang sama wajar belum lengkap sampai malam.
+  if (hariKerja(hariIni)) {
+    const tanggal = hariKerjaSebelum(hariIni);
     const ada = await db
       .select({ wilayah: hargaHarian.wilayahKode })
       .from(hargaHarian)
       .where(
         and(
           eq(hargaHarian.sumber, "pihps"),
-          eq(hargaHarian.tanggal, hariIni),
+          eq(hargaHarian.tanggal, tanggal),
           isNotNull(hargaHarian.harga),
         ),
       )
@@ -54,7 +56,7 @@ export async function cekLengkap(db: LabDataDb, kini: Date): Promise<string[]> {
     const kurang = WILAYAH_PIHPS.filter((w) => !punya.has(w));
     if (kurang.length > 0) {
       masalah.push(
-        `PIHPS ${hariIni} kosong untuk wilayah ${kurang.join(", ")}`,
+        `PIHPS ${tanggal} kosong untuk wilayah ${kurang.join(", ")}`,
       );
     }
   }

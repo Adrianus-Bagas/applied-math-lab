@@ -3,7 +3,13 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { bacaArgumen, SalahPakai } from "../src/cli.js";
 import { ambilJson, DitolakSumber } from "../src/http.js";
-import { geserHari, hariKerja, perTahun, tanggalWib } from "../src/waktu.js";
+import {
+  geserHari,
+  hariKerja,
+  hariKerjaSebelum,
+  perTahun,
+  tanggalWib,
+} from "../src/waktu.js";
 
 let hitung = 0;
 let ua = "";
@@ -57,6 +63,7 @@ test("waktu", () => {
     true,
     false,
   ]);
+  expect(hariKerjaSebelum("2026-12-21")).toBe("2026-12-18");
   expect(perTahun("2024-06-01", "2026-02-03")).toEqual([
     ["2024-06-01", "2024-12-31"],
     ["2025-01-01", "2025-12-31"],
