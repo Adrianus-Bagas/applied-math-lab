@@ -1,0 +1,17 @@
+id = "a6-macet-shorts"
+pilar = "kanal"
+bentuk = "shorts"
+jenis = "penerapan"
+konteks = "campuran"
+judul = "Kenapa macet bisa muncul tanpa sebab? (Shorts)"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/macet"
+prasyarat = []
+terkait = ["a6-macet"]
+menggantikan = []
+status = "aktif"
+
+[[video]]
+id = "a6-macet-shorts-v1"
+nama = "macet/ShortsMacet"

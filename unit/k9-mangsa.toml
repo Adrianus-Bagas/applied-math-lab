@@ -1,0 +1,18 @@
+id = "k9-mangsa"
+pilar = "kanal"
+bentuk = "kilas-balik"
+jenis = "teori"
+konteks = "indonesia"
+judul = "Pranata mangsa: kenapa mangsa tidak sama panjang?"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/mangsa"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-04-24
+
+[[video]]
+id = "k9-mangsa-v1"
+nama = "mangsa"

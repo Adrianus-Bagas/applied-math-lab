@@ -1,0 +1,18 @@
+id = "k1-snow"
+pilar = "kanal"
+bentuk = "kilas-balik"
+jenis = "teori"
+konteks = "luar"
+judul = "John Snow dan peta kolera 1854"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/snow"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-01-23
+
+[[video]]
+id = "k1-snow-v1"
+nama = "snow"

@@ -1,0 +1,18 @@
+id = "a1-dbd"
+pilar = "kanal"
+bentuk = "episode"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Kenapa DBD melonjak saat musim hujan?"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/dbd"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-01-09
+
+[[video]]
+id = "a1-dbd-v1"
+nama = "dbd"

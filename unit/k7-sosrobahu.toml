@@ -1,0 +1,18 @@
+id = "k7-sosrobahu"
+pilar = "kanal"
+bentuk = "kilas-balik"
+jenis = "teori"
+konteks = "indonesia"
+judul = "Sosrobahu: memutar 440 ton tanpa menutup jalan"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/sosrobahu"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-03-27
+
+[[video]]
+id = "k7-sosrobahu-v1"
+nama = "sosrobahu"

@@ -1,0 +1,18 @@
+id = "a2-cabai"
+pilar = "kanal"
+bentuk = "episode"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Kenapa harga cabai melonjak?"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/cabai"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-02-13
+
+[[video]]
+id = "a2-cabai-v1"
+nama = "cabai"

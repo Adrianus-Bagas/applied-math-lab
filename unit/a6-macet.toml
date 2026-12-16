@@ -1,0 +1,18 @@
+id = "a6-macet"
+pilar = "kanal"
+bentuk = "episode"
+jenis = "penerapan"
+konteks = "campuran"
+judul = "Kenapa macet bisa muncul tanpa sebab?"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/macet"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-03-13
+
+[[video]]
+id = "a6-macet-v1"
+nama = "macet"

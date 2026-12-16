@@ -1,0 +1,17 @@
+id = "a5-cicilan-shorts"
+pilar = "kanal"
+bentuk = "shorts"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Bunga lebih kecil, cicilan lebih mahal? (Shorts)"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/cicilan"
+prasyarat = []
+terkait = ["a5-cicilan"]
+menggantikan = []
+status = "aktif"
+
+[[video]]
+id = "a5-cicilan-shorts-v1"
+nama = "cicilan/ShortsCicilan"

@@ -1,0 +1,18 @@
+id = "a5-cicilan"
+pilar = "kanal"
+bentuk = "episode"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Bunga lebih kecil, cicilan lebih mahal?"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/cicilan"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-04-10
+
+[[video]]
+id = "a5-cicilan-v1"
+nama = "cicilan"

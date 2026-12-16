@@ -1,0 +1,24 @@
+# Naskah VO — Video Pembukaan "Sehari Bersama Matematika" (sumber tunggal untuk jeda_vo.py)
+# Teks = persis yang dikirim ke ElevenLabs. [+x] = jeda khusus setelah kalimat.
+# Status: DRAF v0.2 (6 Des 2026). ±300 kata → ±2:05.
+# v0.2: S5 kalimat penutup diganti (versi lama terdengar meremehkan); Kilas Balik + "dari penjuru dunia sampai Nusantara".
+# Semua fakta diambil dari naskah final T5/T6/T7 yang sudah terverifikasi (lihat T8_TRAILER.md §2). Tidak ada klaim baru.
+# Tag: hanya [warmly] di kalimat penutup (standar VO).
+
+## S1
+Kenapa demam berdarah melonjak setiap musim hujan? [+0.4] Kenapa harga cabai bisa naik tajam hanya dalam sebulan? [+0.4] Dan bagaimana seorang dokter melacak sumber wabah, sebelum kumannya dikenal? [+0.6] Tiga pertanyaan, satu jawaban yang sama. [+0.4] Ada matematikanya. [+1.0]
+
+## S2
+Mulai dari pagi yang basah. [+0.3] Musim hujan berarti genangan, dan genangan berarti nyamuk. Tahun dua ribu dua puluh empat, Kementerian Kesehatan mencatat hampir dua ratus lima puluh ribu kasus demam berdarah. [+0.5] Para ahli meringkas penularannya dengan satu angka, er: rata-rata berapa orang yang tertular dari satu orang sakit. [+0.4] Kalau er lebih dari satu, kasus terus berlipat. Kalau kurang dari satu, wabah padam. [+0.5] Satu angka, satu ambang batas. [+1.0]
+
+## S3
+Siang hari, di pasar. [+0.3] Februari dua ribu dua puluh enam, harga cabai rawit naik hampir tujuh belas persen dalam sekitar sebulan. Di musim lain, harganya bisa anjlok sampai petani tidak untung. [+0.5] Kuncinya ada pada waktu. Cabai butuh sekitar tiga bulan sampai panen. Petani menanam dengan berpegang pada harga hari ini, untuk dijual dengan harga yang belum diketahui. [+0.4] Panen hari ini ditentukan oleh harga kemarin, dan harga pun berayun seperti jaring laba-laba. [+1.0]
+
+## S4
+Malam hari, kita mundur ke London, tahun seribu delapan ratus lima puluh empat. [+0.4] Kolera merenggut ratusan warga Soho, dan belum ada yang tahu kumannya. [+0.4] Seorang dokter, John Snow, mencatat alamat setiap korban, lalu menggambarnya di peta. Sebagian besar kematian berkumpul di sekitar satu pompa air. [+0.4] Dengan mencatat dan membandingkan secara adil, ia menemukan jejak sumbernya: air yang tercemar. [+1.0]
+
+## S5
+Inilah Matematika untuk Indonesia. [+0.5] Di serial Ada Matematikanya, kita membedah fenomena di sekitar kita, dari wabah sampai harga pangan. Di Kilas Balik Matematika, kita menelusuri kisah di balik ide-ide matematika, dari penjuru dunia sampai Nusantara. [+0.5] Kita mulai dari intuisi, baru rumus seperlunya. Setiap model punya batas, dan batas itu selalu kita sebut. Semua sumber ada di deskripsi. [+0.5] Kalau matematika pernah terasa sulit, atau bahkan menakutkan, kamu tidak sendiri. Di sini, kita berangkat dari pertanyaan yang kita alami sehari-hari, lalu memahaminya bersama, selangkah demi selangkah. [+1.0]
+
+## S6
+Episode pertamanya sudah menunggu. [+0.6] [warmly] Ingat, matematika ada di mana-mana. [+1.5]

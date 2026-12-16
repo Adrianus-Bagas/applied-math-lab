@@ -1,0 +1,17 @@
+id = "a1-dbd-shorts"
+pilar = "kanal"
+bentuk = "shorts"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Kenapa DBD melonjak saat musim hujan? (Shorts)"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/dbd"
+prasyarat = []
+terkait = ["a1-dbd"]
+menggantikan = []
+status = "aktif"
+
+[[video]]
+id = "a1-dbd-shorts-v1"
+nama = "dbd/S5Shorts"

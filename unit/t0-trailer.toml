@@ -1,0 +1,18 @@
+id = "t0-trailer"
+pilar = "kanal"
+bentuk = "episode"
+jenis = "teori"
+konteks = "campuran"
+judul = "Sehari Bersama Matematika"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/trailer"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-01-09
+
+[[video]]
+id = "t0-trailer-v1"
+nama = "trailer"
