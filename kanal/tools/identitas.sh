@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Render aset identitas kanal (T17) lalu arsipkan ke Drive. Jalankan di VPS sebagai mui:
-#   sudo -iu mui bash -c 'cd /home/mui/mui-anim && git pull -q && tools/identitas.sh'
+#   sudo -iu mui bash -c 'cd /home/mui/applied-math-lab/kanal && git pull -q && tools/identitas.sh'
 # Hasil: media/images/identitas/{Logo,Banner,Watermark}_ManimCE_v*.png -> gdrive:MUI/identitas/
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source tools/lingkungan.sh
 
-R=(uv run manim -qh -s --progress_bar none tools/identitas.py)
+R=(media_uv manim -qh -s --progress_bar none tools/identitas.py)
 "${R[@]}" -r 800,800 Logo
 "${R[@]}" -r 2560,1440 Banner
 "${R[@]}" -t -r 150,150 Watermark

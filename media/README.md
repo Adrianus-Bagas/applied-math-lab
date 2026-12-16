@@ -55,11 +55,14 @@ berlaku.
 - `just test-media` (tes tanpa Manim; tes ber-`ffmpeg` dilewati bila ffmpeg tidak ada).
 - Regresi pada data nyata (14 Des 2026): `cek timing` lama vs baru pada 9 episode kanal (16:9 dan 9:16)
   - `mg03_proyeksi` identik; `.srt` lama vs baru pada 9 episode identik byte per byte.
-- Belum diuji: render Manim sungguhan (extra `[render]`), hanya bisa di VPS.
+- U05 (16 Des 2026): gambar akhir 10 scene (dari 9 episode, 480p), logo, dan satu postingan identik
+  piksel dengan `kanal/mui/` lama; `.srt` cabai dan snow identik.
 
 ## Belum di sini
 
 Render/gabung/loudnorm (`produksi.sh`, `video.sh`), arsip Drive, jadwal → `otomasi/` (U07–U08). Alat khusus
-kanal (`postingan.py`, `identitas.py`, `gabung_shorts.py`, `cek_latar.py`) tetap di `kanal/`. Saat migrasi
-(U05, U08) folder lama `kanal/mui/` dan `belajar/video/bmt_anim/` dihapus supaya shim yang dipakai, dan
-`.gitignore` memakai pola berakar (`/kanal/media/`, bukan `media/`) agar folder ini tidak ikut terabaikan.
+kanal (`postingan.py`, `identitas.py`, `gabung_shorts.py`, `cek_latar.py`) tetap di `kanal/tools/`.
+
+`kanal/` memakai toolkit ini sejak U05: `kanal/mui/` dihapus dan `from mui import *` mengarah ke shim di sini.
+Folder `belajar/video/bmt_anim/` menyusul di U08. `.gitignore` di `kanal/` dan `belajar/` memakai pola berakar
+(`/media/`, bukan `media/`) supaya folder ini tidak ikut terabaikan.
