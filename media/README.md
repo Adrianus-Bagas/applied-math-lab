@@ -6,19 +6,19 @@ workspace Lab: Manim, LaTeX, dan ffmpeg tidak masuk `uv.lock` Lab, dan mypy stri
 
 ## Isi
 
-| Modul | Butuh Manim | Asal |
-| --- | --- | --- |
-| `media.jalur` — profil `kanal` / `belajar`, lokasi berkas | tidak | `mui/jalur.py`, `tools/jalur.py` BMT |
-| `media.naskah` — parser `## S<n>` + `[+x]` (satu sumber) | tidak | `jeda_vo.baca_naskah`, `vo_api.teks_scene` |
-| `media.waktu` — rekurensi max-plus `t ← max(t, c_i)`, konstanta `RT_*` | tidak | baru (dipakai animasi + cek) |
-| `media.vo.api` — rekam ElevenLabs `/with-timestamps` | tidak | `tools/vo_api.py` |
-| `media.vo.jeda` — jeda antar-kalimat + `cues.json` | tidak (Whisper opsional) | `tools/jeda_vo.py` |
-| `media.cek.timing` — cek waktu animasi vs VO lewat AST | tidak | `tools/cek_timing.py` (dua versi disatukan) |
-| `media.srt` — subtitle dari naskah + cues | tidak | `tools/srt_naskah.py` mui |
-| `media.cek.layar` — Manim `--dry_run`, kumpulkan PERINGATAN | ya | `cek_timing --layar` mui, `tools/cek_layar.py` BMT |
-| `media.animasi.kanal` — `SceneVO`, `SceneDiam`, komponen, ikon, ekonomi | ya | `mui/` |
-| `media.animasi.belajar` — `SceneBMT`, `SceneBMT3D`, pita judul/keterangan | ya | `video/bmt_anim` |
-| `mui`, `bmt_anim` — shim nama lama | ya | — |
+| Modul                                                                     | Butuh Manim              | Asal                                               |
+| ------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------- |
+| `media.jalur` — profil `kanal` / `belajar`, lokasi berkas                 | tidak                    | `mui/jalur.py`, `tools/jalur.py` BMT               |
+| `media.naskah` — parser `## S<n>` + `[+x]` (satu sumber)                  | tidak                    | `jeda_vo.baca_naskah`, `vo_api.teks_scene`         |
+| `media.waktu` — rekurensi max-plus `t ← max(t, c_i)`, konstanta `RT_*`    | tidak                    | baru (dipakai animasi + cek)                       |
+| `media.vo.api` — rekam ElevenLabs `/with-timestamps`                      | tidak                    | `tools/vo_api.py`                                  |
+| `media.vo.jeda` — jeda antar-kalimat + `cues.json`                        | tidak (Whisper opsional) | `tools/jeda_vo.py`                                 |
+| `media.cek.timing` — cek waktu animasi vs VO lewat AST                    | tidak                    | `tools/cek_timing.py` (dua versi disatukan)        |
+| `media.srt` — subtitle dari naskah + cues                                 | tidak                    | `tools/srt_naskah.py` mui                          |
+| `media.cek.layar` — Manim `--dry_run`, kumpulkan PERINGATAN               | ya                       | `cek_timing --layar` mui, `tools/cek_layar.py` BMT |
+| `media.animasi.kanal` — `SceneVO`, `SceneDiam`, komponen, ikon, ekonomi   | ya                       | `mui/`                                             |
+| `media.animasi.belajar` — `SceneBMT`, `SceneBMT3D`, pita judul/keterangan | ya                       | `video/bmt_anim`                                   |
+| `mui`, `bmt_anim` — shim nama lama                                        | ya                       | —                                                  |
 
 Satu inti untuk kedua gaya scene: `media.animasi.adegan.AdeganVO` (hitung waktu di `play()`, `ke()`,
 `cek_layar()`); `media.cek.timing` mensimulasikan aturan yang sama tanpa Manim.
@@ -54,7 +54,7 @@ berlaku.
 
 - `just test-media` (tes tanpa Manim; tes ber-`ffmpeg` dilewati bila ffmpeg tidak ada).
 - Regresi pada data nyata (14 Des 2026): `cek timing` lama vs baru pada 9 episode kanal (16:9 dan 9:16)
-  + `mg03_proyeksi` identik; `.srt` lama vs baru pada 9 episode identik byte per byte.
+  - `mg03_proyeksi` identik; `.srt` lama vs baru pada 9 episode identik byte per byte.
 - Belum diuji: render Manim sungguhan (extra `[render]`), hanya bisa di VPS.
 
 ## Belum di sini
