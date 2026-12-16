@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -61,7 +62,42 @@ PEMBUNGKUS = (
 )
 
 
-def cek(p: Proyek, id_: str, pilih: Iterable[str] = (), batas_detik: float = 600) -> int:
+def _batasi(memori_gb: float):
+    """Dijalankan di proses anak sebelum Manim: prioritas CPU terendah + batas memori virtual, supaya cek
+    tata letak tidak pernah merebut VPS dari layanan lain (VPS produksi, LAB-ADR-018 §4)."""
+
+    def pasang():  # pragma: no cover - berjalan di proses anak
+        import resource
+
+        os.nice(19)
+        batas = int(memori_gb * 1024**3)
+        resource.setrlimit(resource.RLIMIT_AS, (batas, batas))
+
+    return pasang
+
+
+def _jalankan(cmd: list[str], cwd, env, memori_gb: float) -> subprocess.CompletedProcess:
+    """Manim di grup proses sendiri; Ctrl+C mematikan seluruh grup (bukan hanya proses induk)."""
+    proc = subprocess.Popen(
+        cmd,
+        cwd=cwd,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+        preexec_fn=_batasi(memori_gb),
+    )
+    try:
+        out, err = proc.communicate()
+    except KeyboardInterrupt:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
+        raise
+    return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+
+
+def cek(p: Proyek, id_: str, pilih: Iterable[str] = (), batas_detik: float = 300, memori_gb: float = 2.0) -> int:
     py = p.kode(id_)
     if not py.exists():
         raise GalatMedia(f"DITOLAK: {py} tidak ada")
@@ -79,32 +115,16 @@ def cek(p: Proyek, id_: str, pilih: Iterable[str] = (), batas_detik: float = 600
         portrait = ["-r", "1080,1920"] if sc.startswith("Shorts") else []
         print(f"{sc}: ", end="", flush=True)  # nama scene tampil selagi Manim berjalan
         mulai = time.monotonic()
-        r = subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                PEMBUNGKUS,
-                str(batas_detik),
-                "--dry_run",
-                "-ql",
-                "--progress_bar",
-                "none",
-                *portrait,
-                str(py),
-                sc,
-            ],
-            cwd=p.akar,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        cmd = [sys.executable, "-c", PEMBUNGKUS, str(batas_detik), "--dry_run", "-ql", "--progress_bar", "none"]
+        r = _jalankan([*cmd, *portrait, str(py), sc], p.akar, env, memori_gb)
         keluar = r.stdout + r.stderr
         lama = time.monotonic() - mulai
         baris = ringkas(keluar)
         if "Timeout (" in keluar:  # pesan faulthandler
             jejak = [b for b in keluar.splitlines() if b.strip().startswith("File ")][:12]
             baris.append(f"MACET: lewat {batas_detik:.0f} dtk; letak terakhir:\n    " + "\n    ".join(jejak))
+        elif "MemoryError" in keluar or "Cannot allocate memory" in keluar:
+            baris.append(f"GAGAL: melewati batas memori {memori_gb:g} GB (naikkan dengan --batas-memori-gb)")
         elif r.returncode != 0:
             galat = [b for b in keluar.strip().splitlines() if "SyntaxWarning" not in b and "re.match(" not in b]
             baris.append("GAGAL menjalankan Manim: " + " | ".join(galat[-6:]))
