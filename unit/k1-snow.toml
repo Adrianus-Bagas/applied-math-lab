@@ -12,6 +12,7 @@ terkait = []
 menggantikan = []
 status = "aktif"
 tayang = 2027-01-23
+posting = 2027-01-30
 
 [[video]]
 id = "k1-snow-v1"

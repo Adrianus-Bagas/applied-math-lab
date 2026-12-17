@@ -12,6 +12,9 @@ terkait = []
 menggantikan = []
 status = "aktif"
 tayang = 2027-02-13
+posting = 2027-02-20
+tenggat = 2027-02-06
+catatan = "berkas final siap (17 Des), jadwalkan di Studio; deskripsi: data BPS Ramadan 2026"
 
 [[video]]
 id = "a2-cabai-v1"

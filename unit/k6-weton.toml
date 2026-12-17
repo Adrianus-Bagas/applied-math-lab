@@ -12,6 +12,7 @@ terkait = []
 menggantikan = []
 status = "aktif"
 tayang = 2027-02-27
+posting = 2027-03-06
 
 [[video]]
 id = "k6-weton-v1"

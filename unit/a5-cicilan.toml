@@ -12,6 +12,8 @@ terkait = []
 menggantikan = []
 status = "aktif"
 tayang = 2027-04-10
+posting = 2027-04-17
+catatan = "cek batas bunga OJK sebelum unggah; Shorts"
 
 [[video]]
 id = "a5-cicilan-v1"

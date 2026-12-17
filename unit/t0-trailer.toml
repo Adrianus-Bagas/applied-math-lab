@@ -12,6 +12,7 @@ terkait = []
 menggantikan = []
 status = "aktif"
 tayang = 2027-01-09
+catatan = "QA trailer final + thumbnail; verifikasi YouTube Studio (Posts); cek handle"
 
 [[video]]
 id = "t0-trailer-v1"

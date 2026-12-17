@@ -92,6 +92,7 @@ jobs:
               - "unit/**"
               - "contracts/unit/**"
               - "packages/unit/**"
+              - "otomasi/**"
               - "belajar/**"
               - "kanal/**"
             media:

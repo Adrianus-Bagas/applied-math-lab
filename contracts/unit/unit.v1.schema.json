@@ -49,6 +49,19 @@
     "status": { "enum": ["aktif", "pensiun"] },
     "tayang": { "$ref": "#/$defs/tanggal" },
     "kirim": { "$ref": "#/$defs/tanggal" },
+    "posting": {
+      "description": "Tanggal postingan jawaban refleksi (kanal).",
+      "$ref": "#/$defs/tanggal"
+    },
+    "tenggat": {
+      "description": "Tenggat produksi.",
+      "$ref": "#/$defs/tanggal"
+    },
+    "catatan": {
+      "description": "Catatan produksi satu baris; ikut publik.",
+      "type": "string",
+      "pattern": "^[^\\r\\n]+$"
+    },
     "tautan": { "type": "string", "pattern": "^/" },
     "video": {
       "type": "array",

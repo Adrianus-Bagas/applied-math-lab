@@ -17,6 +17,9 @@ export interface Unit {
   /** Tanggal ISO (YYYY-MM-DD). */
   tayang?: string;
   kirim?: string;
+  posting?: string;
+  tenggat?: string;
+  catatan?: string;
   tautan?: string;
   video?: { id: string; nama: string }[];
   latihan?: { id: string; level: string; review: boolean; fixture: boolean }[];
