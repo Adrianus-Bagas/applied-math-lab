@@ -87,13 +87,13 @@ jobs:
               - "datasets/**"
             web:
               - *shared
-              - *rustpaths
               - package.json
               - pnpm-lock.yaml
               - pnpm-workspace.yaml
               - .node-version
               - .prettierignore
               - "apps/web/**"
+              - "packages/matematika/**"
               - "**/*.md"
               - "**/*.json"
               - "**/*.{yml,yaml}"
@@ -171,10 +171,7 @@ jobs:
               - pnpm-workspace.yaml
               - .node-version
               - "apps/web/**"
-              - Cargo.toml
-              - Cargo.lock
-              - rust-toolchain.toml
-              - "packages/rust/**"
+              - "packages/matematika/**"
             data-ingest:
               - *dockershared
               - package.json
@@ -277,14 +274,10 @@ jobs:
       - if: matrix.lang == 'rust' || matrix.lang == 'python'
         name: pasang toolchain Rust dari rust-toolchain.toml
         run: rustup toolchain install
-      - if: matrix.lang == 'rust' || matrix.lang == 'python' || matrix.lang == 'web'
+      - if: matrix.lang == 'rust' || matrix.lang == 'python'
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.lang }}
-      # ---- WASM (untuk web: glue dan .wasm dibangun sebelum lint/test) ----
-      - if: matrix.lang == 'web'
-        name: pasang wasm-bindgen-cli
-        run: just wasm-tools
 
       # ---- Python (juga untuk Rust: PYO3_PYTHON menunjuk ke .venv) ----
       - if: matrix.lang == 'rust' || matrix.lang == 'python' || matrix.lang == 'media'
@@ -531,19 +524,31 @@ jobs:
       - name: deploy ${{ github.sha }}
         env:
           VPS_HOST: ${{ vars.VPS_HOST }}
-        run: >-
-          ssh -i ~/.ssh/deploy_key
-          -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes
-          "deploy@${VPS_HOST}" "deploy ${GITHUB_SHA}"
+        run: |
+          # Sebagian runner tidak bisa menjangkau port 22 VPS (timeout). Kode 255 = galat SSH
+          # sendiri, jadi dicoba ulang; kode lain berasal dari lab-deploy dan langsung gagal.
+          # Mengulang aman: lab-deploy idempoten dan memegang kunci.
+          for coba in 1 2 3 4 5 6; do
+            kode=0
+            ssh -i ~/.ssh/deploy_key \
+              -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+              -o ConnectTimeout=20 -o ServerAliveInterval=15 \
+              "deploy@${VPS_HOST}" "deploy ${GITHUB_SHA}" || kode=$?
+            [[ "$kode" == 255 ]] || exit "$kode"
+            echo "percobaan $coba: SSH gagal"
+            sleep 20
+          done
+          exit 255
 
-      # Verifikasi dari sisi pengunjung: DNS, TLS, Caddy, dan Next.js.
+      # Verifikasi dari sisi pengunjung: DNS, TLS, Caddy, API, database, dan portal.
       - name: smoke test publik
         env:
-          URL: https://applied-math-lab.portfolio-bagas.tech
+          DOMAIN: applied-math-lab.portfolio-bagas.tech
         run: |
-          for path in / /hello /wasm-demo /wasm/lab_numerics_bg.wasm; do
-            curl -fsS --retry 5 --retry-delay 3 --retry-all-errors -o /dev/null "$URL$path"
-            echo "OK $URL$path"
+          for url in "https://api.$DOMAIN/readyz" "https://$DOMAIN/" "https://$DOMAIN/hello"; do
+            # Sertifikat api. diterbitkan saat Caddy pertama kali melihat domainnya.
+            curl -fsS --retry 10 --retry-delay 6 --retry-all-errors -o /dev/null "$url"
+            echo "OK $url"
           done
 
   # Satu-satunya check yang dijadikan "required" di branch protection.
@@ -566,7 +571,7 @@ jobs:
   # Email kegagalan di main hanya sampai ke pelaku push; issue sampai ke pemilik repo.
   lapor:
     name: lapor kegagalan di main
-    needs: [changes, check]
+    needs: [changes, check, images, retag, asal-pr, deploy]
     if: failure() && github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 2

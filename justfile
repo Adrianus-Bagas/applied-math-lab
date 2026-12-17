@@ -61,7 +61,11 @@ lint-py:
 schema:
     uv run python -m mealops.schema
 
-lint-web: wasm
+# Portal membaca tipe @lab/matematika dari dist-nya
+build-web-deps:
+    pnpm --filter "web^..." build
+
+lint-web: build-web-deps
     pnpm --filter web lint
     pnpm --filter web typecheck
 
@@ -97,31 +101,16 @@ test-go:
 test-py: py-ext
     uv run pytest
 
-test-web: wasm
+test-web: build-web-deps
     pnpm --filter web test
+
+# Situs statis di apps/web/out, sama dengan yang dikirim ke GitHub Pages
+build-web: build-web-deps
+    LAB_EXPORT=1 pnpm --filter web build
 
 # Butuh Docker (Postgres sekali pakai) atau LAB_TES_PG_URL
 test-ts: build-ts
     pnpm {{ ts }} test
-
-# ---------- WASM (L0.11) ----------
-
-# Harus sama persis dengan wasm-bindgen di Cargo.toml.
-wasm_bindgen_version := "0.2.130"
-wasm_glue := "apps/web/src/wasm/lab-numerics"
-wasm_bin := "apps/web/public/wasm"
-
-# Pasang wasm-bindgen-cli dengan versi yang dipin
-wasm-tools:
-    cargo install wasm-bindgen-cli --version {{ wasm_bindgen_version }} --locked
-
-# Bangun lab-numerics-wasm: glue JS/TS ke src/wasm, biner .wasm ke public/wasm
-wasm:
-    cargo build -p lab-numerics-wasm --target wasm32-unknown-unknown --profile wasm-release
-    rm -rf {{ wasm_glue }}
-    wasm-bindgen target/wasm32-unknown-unknown/wasm-release/lab_numerics_wasm.wasm --target web --omit-default-module-path --out-dir {{ wasm_glue }} --out-name lab_numerics
-    mkdir -p {{ wasm_bin }}
-    mv {{ wasm_glue }}/lab_numerics_bg.wasm {{ wasm_bin }}/
 
 # ---------- CI per bahasa ----------
 # Gabungan semua resep ci-* HARUS sama dengan `check`.
@@ -205,15 +194,15 @@ worker-hello:
 api-hello:
     go run ./services/hello/api
 
-# Jalankan lab portal di :3000 (rewrite /api/hello → hello-api :8080)
-dev-web: wasm
+# Portal di :3000, memanggil API di :8080 (`just api` + `just worker`)
+dev-web: build-web-deps
     pnpm --filter web dev
 
 # ---------- Stack Docker lokal (L0.6) ----------
 
 compose := "docker compose -f infrastructure/compose.yaml"
 
-# Bangun semua image lalu jalankan seluruh stack di :8000
+# Bangun image api + worker lalu jalankan stack, API di :8080
 stack-up:
     {{ compose }} up -d --build
 
@@ -225,7 +214,7 @@ stack-down:
 stack-ps:
     {{ compose }} ps -a
 
-# Ikuti log, misalnya: just stack-logs hello-worker
+# Ikuti log, misalnya: just stack-logs worker
 stack-logs *services:
     {{ compose }} logs -f {{ services }}
 

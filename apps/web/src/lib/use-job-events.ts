@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { apiUrl } from "./api-url";
 import { isTerminal, type Job } from "./hello-api";
 
 export type Connection = "connecting" | "open" | "reconnecting" | "closed";
@@ -22,7 +23,7 @@ export function useJobEvents(id: string): {
 
   useEffect(() => {
     const es = new EventSource(
-      `/api/hello/jobs/${encodeURIComponent(id)}/events`,
+      apiUrl(`/hello/jobs/${encodeURIComponent(id)}/events`),
     );
     es.onopen = () => setConnection("open");
     es.addEventListener("job", (e: MessageEvent<string>) => {

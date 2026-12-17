@@ -12,7 +12,6 @@ Arsitektur: Next.js → Go API → antrean job PostgreSQL → Python worker → 
 - uv (Python 3.13, dipin di `.python-version`)
 - Node 26 (dipin di `.node-version`) dan pnpm
 - just
-- wasm-bindgen-cli (dipasang dengan `just wasm-tools`; dibutuhkan `just check` dan `just dev-web`)
 
 ## Perintah
 

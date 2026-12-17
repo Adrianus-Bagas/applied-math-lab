@@ -90,8 +90,13 @@ do_deploy() {
 	#    Versi yang tertanam di binary tidak dibandingkan dengan tag: image yang
 	#    tidak berubah hanya di-retag di CI, jadi binary-nya membawa SHA commit
 	#    yang terakhir membangunnya, bukan SHA commit yang di-deploy.
-	local svc cid ref running_id expected_id
-	for svc in hello-api hello-worker web; do
+	#    Daftar service diambil dari Compose: semua yang memakai image lab dan terus berjalan
+	#    (bukan `migrate`, dan bukan profil `ingest`).
+	local svc cid ref running_id expected_id services
+	services="$(docker compose config --format json | jq -r --arg tag ":${tag}" \
+		'.services | to_entries[] | select((.value.image | endswith($tag)) and .value.restart != "no") | .key')"
+	[[ -n "$services" ]] || die "tidak ada service lab di compose.vps.yaml"
+	for svc in $services; do
 		cid="$(docker compose ps -q "$svc")"
 		[[ -n "$cid" ]] || die "container ${svc} tidak ditemukan"
 		ref="$(docker inspect --format '{{.Config.Image}}' "$cid")"
@@ -100,8 +105,7 @@ do_deploy() {
 		expected_id="$(docker image inspect --format '{{.Id}}' "$ref")"
 		[[ "$running_id" == "$expected_id" ]] || die "${svc} menjalankan image usang untuk ${ref}"
 	done
-	# Versi tertanam dicatat sebagai informasi; sekaligus membuktikan binary bisa dijalankan.
-	log "build hello-api: $(docker compose exec -T hello-api /usr/local/bin/hello-api version)"
+	log "terverifikasi: ${services//$'\n'/ }"
 
 	# 7. Buang image yang tidak dipakai container dan berumur > 7 hari (§4.4).
 	#    Rollback ke versi lama tetap bisa: image ditarik ulang dari GHCR.

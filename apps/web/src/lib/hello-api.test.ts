@@ -5,6 +5,7 @@ import {
   HelloApiError,
   isTerminal,
   progressStage,
+  readSummary,
 } from "./hello-api";
 
 describe("createHelloJob", () => {
@@ -60,6 +61,21 @@ describe("progressStage", () => {
   ])("null untuk $name", ({ input }) => {
     expect(progressStage(input)).toBeNull();
   });
+});
+
+describe("readSummary", () => {
+  it("mengambil mean dan variance", () => {
+    expect(readSummary({ n: 2, mean: 0.5, variance: 1 })).toEqual({
+      mean: 0.5,
+      variance: 1,
+    });
+  });
+  it.each([null, undefined, {}, { mean: 1 }, { mean: "1", variance: 1 }])(
+    "null untuk %j",
+    (input) => {
+      expect(readSummary(input)).toBeNull();
+    },
+  );
 });
 
 describe("isTerminal", () => {
