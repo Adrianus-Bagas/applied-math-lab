@@ -1,0 +1,68 @@
+id = "f1-mg02-m1"
+pilar = "belajar"
+bentuk = "m1"
+jenis = "teori"
+konteks = "campuran"
+judul = "Sistem persamaan linear: eliminasi Gauss, invers, determinan, rank"
+audiens = "A04"
+level = "L4"
+sumber = "belajar/materi/Mg02-M1"
+prasyarat = ["p1-m1", "f1-mg01-m1"]
+terkait = []
+menggantikan = []
+status = "aktif"
+kirim = 2027-02-01
+
+[[latihan]]
+id = "f1-mg02-m1-l1-01"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "f1-mg02-m1-l1-02"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "f1-mg02-m1-l2-03"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "f1-mg02-m1-l2-04"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "f1-mg02-m1-l3-05"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "f1-mg02-m1-l3-06"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "f1-mg02-m1-l2-07"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "f1-mg02-m1-l4-08"
+level = "L4"
+review = false
+fixture = false
+
+[[latihan]]
+id = "f1-mg02-m1-l4-09"
+level = "L4"
+review = false
+fixture = false

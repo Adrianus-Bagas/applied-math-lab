@@ -13,6 +13,7 @@ minimumReleaseAgeExclude:
 
 packages:
   - "apps/*"
+  - "otomasi"
   - "packages/db"
   - "packages/jobqueue"
   - "packages/matematika"

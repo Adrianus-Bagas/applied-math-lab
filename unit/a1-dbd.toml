@@ -12,6 +12,8 @@ terkait = []
 menggantikan = []
 status = "aktif"
 tayang = 2027-01-09
+posting = 2027-01-16
+catatan = "jangan mui final dbd (Shorts lama dipakai)"
 
 [[video]]
 id = "a1-dbd-v1"

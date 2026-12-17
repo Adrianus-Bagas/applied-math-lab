@@ -12,6 +12,8 @@ terkait = []
 menggantikan = []
 status = "aktif"
 tayang = 2027-03-27
+posting = 2027-04-03
+catatan = "render PostSosrobahu + arsip; cocokkan detik bab"
 
 [[video]]
 id = "k7-sosrobahu-v1"

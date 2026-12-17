@@ -1,3 +1,4 @@
+import type { Schedule } from "./schedule.js";
 import { ownedIds, type Unit } from "./types.js";
 
 /** Akses ke isi repo; dipisah supaya aturan bisa diuji tanpa menyentuh disk. */
@@ -24,7 +25,7 @@ const BENTUK: Record<Unit["pilar"], Unit["bentuk"][]> = {
 function validateOne(
   unit: Unit,
   repo: Repo,
-  jadwal: Map<string, string> | undefined,
+  jadwal: Map<string, Schedule> | undefined,
 ): string[] {
   const galat: string[] = [];
   const { id, pilar } = unit;
@@ -52,6 +53,14 @@ function validateOne(
     }
   }
 
+  // Tanggal ISO terurut sama dengan urutan teksnya.
+  const { tayang, posting, tenggat } = unit;
+  if (posting && !(tayang && posting >= tayang))
+    galat.push(`posting ${posting} harus pada atau sesudah tayang`);
+  const terbit = tayang ?? unit.kirim;
+  if (tenggat && terbit && tenggat > terbit)
+    galat.push(`tenggat ${tenggat} melewati tanggal terbit ${terbit}`);
+
   const { sumber } = unit;
   if (!sumber) {
     if (pilar !== "lab") galat.push(`sumber wajib untuk pilar ${pilar}`);
@@ -59,6 +68,8 @@ function validateOne(
   }
   if (!sumber.startsWith(`${pilar}/`))
     galat.push(`sumber harus di dalam ${pilar}/`);
+  // Unit belajar didaftarkan sebelum modulnya pindah; aturan folder aktif begitu belajar/ ada (U08c).
+  if (pilar === "belajar" && !repo.hasFolder("belajar")) return galat;
   if (!repo.hasFolder(sumber)) {
     galat.push(`folder sumber tidak ada: ${sumber}`);
     return galat;
@@ -78,14 +89,15 @@ function validateOne(
         galat.push(`kelas Shorts tidak ditemukan: ${nama}`);
       }
     }
-  } else if (
-    jadwal &&
-    unit.status === "aktif" &&
-    jadwal.get(ep) !== unit.tayang
-  ) {
-    galat.push(
-      `tayang ${unit.tayang ?? "(kosong)"} berbeda dengan jadwal.yaml: ${jadwal.get(ep) ?? "(tidak ada)"}`,
-    );
+  } else if (jadwal && unit.status === "aktif") {
+    for (const kunci of ["tayang", "posting", "tenggat", "catatan"] as const) {
+      const lama = jadwal.get(ep)?.[kunci];
+      if (lama !== unit[kunci]) {
+        galat.push(
+          `${kunci} ${unit[kunci] ?? "(kosong)"} berbeda dengan jadwal.yaml: ${lama ?? "(tidak ada)"}`,
+        );
+      }
+    }
   }
   return galat;
 }
@@ -98,7 +110,7 @@ function validateOne(
 export function validateUnits(
   daftar: { berkas: string; unit: Unit }[],
   repo: Repo,
-  opsi: { jadwal?: Map<string, string>; idLama?: string[] } = {},
+  opsi: { jadwal?: Map<string, Schedule>; idLama?: string[] } = {},
 ): string[] {
   const galat: string[] = [];
   const pemilik = new Map<string, string>();

@@ -12,6 +12,8 @@ terkait = []
 menggantikan = []
 status = "aktif"
 tayang = 2027-04-24
+posting = 2027-05-01
+catatan = "cocokkan detik bab"
 
 [[video]]
 id = "k9-mangsa-v1"

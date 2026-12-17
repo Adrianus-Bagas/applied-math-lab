@@ -75,7 +75,7 @@ ci-web: lint-web lint-misc test-web
 
 ci-ts: lint-ts lint-misc test-ts
 
-# unit/*.toml + paket pemeriksanya (LAB-ADR-016 §3)
+# unit/*.toml, paket pemeriksanya, dan otomasi/ (LAB-ADR-016 §3)
 ci-konten: lint-konten lint-misc test-konten periksa-unit
 
 # services/mealops/py
@@ -182,13 +182,17 @@ schema:
 gen seed *args:
     {{ mealops }} python -m mealops.generator --seed {{ seed }} {{ args }}
 
-# ---------- unit (U05) ----------
+# ---------- unit (U05) dan otomasi (U08) ----------
 
-lint-konten:
-    pnpm --filter @lab/unit typecheck
+# otomasi/ membaca tipe @lab/unit dari dist-nya
+build-konten:
+    pnpm --filter "@lab/otomasi..." build
 
-test-konten:
-    pnpm --filter @lab/unit test
+lint-konten: build-konten
+    pnpm --filter "@lab/otomasi..." typecheck
+
+test-konten: build-konten
+    pnpm --filter "@lab/otomasi..." test
 
 # Periksa unit/*.toml; KONTEN_DASAR = SHA pembanding supaya id permanen tidak hilang
 periksa-unit:

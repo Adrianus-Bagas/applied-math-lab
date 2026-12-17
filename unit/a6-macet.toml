@@ -12,6 +12,8 @@ terkait = []
 menggantikan = []
 status = "aktif"
 tayang = 2027-03-13
+posting = 2027-03-20
+catatan = "isi tautan mini-lab bila siap"
 
 [[video]]
 id = "a6-macet-v1"
