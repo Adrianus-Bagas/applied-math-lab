@@ -4,9 +4,13 @@ import { ensureSoundEffects, pullVoice } from "../drive.js";
 import { assertCuesMerged, readVoices, syncMedia } from "../media-tool.js";
 import { episodeName } from "../units.js";
 
-/** Tarik `main` terbaru. Gagal bila salinan kerja berubah, supaya tidak ada yang tertimpa diam-diam. */
+/**
+ * Tarik `main` terbaru. Gagal bila salinan kerja berubah, supaya tidak ada yang tertimpa diam-diam.
+ * Kunci: perintah Telegram, antrean, dan timer bisa menarik pada saat yang sama.
+ */
 export function pullRepository(k: Context): void {
-  k.run("git", ["pull", "--ff-only", "-q"], { cwd: k.config.akar });
+  const tarik = "-w 120 .git/otomasi.lock git pull --ff-only -q";
+  k.run("flock", tarik.split(" "), { cwd: k.config.akar });
 }
 
 /** Siapkan semua masukan render: lingkungan Python, efek suara, dan VO dari Drive. */

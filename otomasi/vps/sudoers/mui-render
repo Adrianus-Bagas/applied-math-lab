@@ -1,0 +1,2 @@
+# `mui` hanya boleh menyalakan service render, tanpa argumen lain (OTOMASI_V3 §5).
+mui ALL=(root) NOPASSWD: /usr/bin/systemctl start mui-render.service

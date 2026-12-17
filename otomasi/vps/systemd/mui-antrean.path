@@ -1,0 +1,8 @@
+[Unit]
+Description=MUI: ada job di antrean
+
+[Path]
+DirectoryNotEmpty=/home/mui/antrean-v3/siap
+
+[Install]
+WantedBy=paths.target

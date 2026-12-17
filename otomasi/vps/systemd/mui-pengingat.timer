@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal MUI: pengingat
+
+[Timer]
+OnCalendar=Mon 07:13 Asia/Jakarta
+Persistent=true
+Unit=mui-tugas@pengingat.service
+
+[Install]
+WantedBy=timers.target

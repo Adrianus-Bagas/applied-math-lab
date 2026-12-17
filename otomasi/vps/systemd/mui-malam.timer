@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal MUI: malam
+
+[Timer]
+OnCalendar=23:07 Asia/Jakarta
+Persistent=true
+Unit=mui-tugas@malam.service
+
+[Install]
+WantedBy=timers.target
