@@ -1,5 +1,5 @@
-# Stack lokal semua lapisan: Caddy → web + hello-api → Postgres ← hello-worker.
-# Dijalankan lewat `just stack-up`. Compose VPS (L0.8) memakai image GHCR.
+# Stack lokal dalam container: api (:8080) → Postgres ← worker, dijalankan `just stack-up`.
+# Portal statis tidak ikut; jalankan `just dev-web`. Compose VPS memakai image GHCR.
 name: lab-local
 
 x-db-url: &db-url postgres://lab:lab@postgres:5432/lab_hello?sslmode=disable
@@ -11,9 +11,9 @@ x-logging: &logging
     max-size: "10m"
     max-file: "3"
 
-x-hello-api-build: &hello-api-build
+x-api-build: &api-build
   context: ..
-  dockerfile: services/hello/api/Dockerfile
+  dockerfile: apps/api/Dockerfile
 
 services:
   postgres:
@@ -34,11 +34,11 @@ services:
     restart: unless-stopped
     logging: *logging
 
-  # Sekali jalan: menerapkan migrasi jobqueue lalu keluar dengan kode 0.
+  # Sekali jalan: menerapkan migrasi Drizzle lalu keluar dengan kode 0.
   migrate:
-    image: applied-math-lab/hello-api:local
-    build: *hello-api-build
-    entrypoint: ["/usr/local/bin/jobqueuectl", "migrate"]
+    image: applied-math-lab/api:local
+    build: *api-build
+    command: ["dist/migrasi.js"]
     environment:
       DATABASE_URL: *db-url
     depends_on:
@@ -47,62 +47,38 @@ services:
     restart: "no"
     logging: *logging
 
-  hello-api:
-    image: applied-math-lab/hello-api:local
-    build: *hello-api-build
+  api:
+    image: applied-math-lab/api:local
+    build: *api-build
     environment:
       DATABASE_URL: *db-url
-      HELLO_API_ADDR: ":8080"
-      GOMEMLIMIT: 100MiB # di bawah batas container 128 MB (§4.2)
+      LAB_WEB_ORIGINS: http://localhost:3000
+    ports:
+      - "127.0.0.1:8080:8080" # hanya loopback
     depends_on:
       migrate:
         condition: service_completed_successfully
-    cpus: 0.25
-    mem_limit: 128m
+    init: true
+    cpus: 0.5
+    mem_limit: 384m
     restart: unless-stopped
     logging: *logging
 
-  hello-worker:
-    image: applied-math-lab/hello-worker:local
+  worker:
+    image: applied-math-lab/worker:local
     build:
       context: ..
-      dockerfile: services/hello/worker/Dockerfile
+      dockerfile: apps/worker/Dockerfile
     environment:
       DATABASE_URL: *db-url
     depends_on:
       migrate:
         condition: service_completed_successfully
-    init: true # tini sebagai PID 1: meneruskan sinyal, membersihkan proses zombie
+    init: true
     stop_grace_period: 30s
     cpus: 1.0
-    mem_limit: 768m
-    restart: unless-stopped # wajib untuk worker crash-only (LAB-ADR-010)
-    logging: *logging
-
-  web:
-    image: applied-math-lab/web:local
-    build:
-      context: ..
-      dockerfile: apps/web/Dockerfile
-    cpus: 0.5
-    mem_limit: 512m
-    restart: unless-stopped
-    logging: *logging
-
-  caddy:
-    image: caddy:2
-    ports:
-      - "127.0.0.1:8000:8000" # hanya loopback
-    volumes:
-      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
-    depends_on:
-      hello-api:
-        condition: service_healthy
-      web:
-        condition: service_started
-    cpus: 0.25
-    mem_limit: 128m
-    restart: unless-stopped
+    mem_limit: 1536m
+    restart: unless-stopped # wajib: worker crash-only (LAB-ADR-010)
     logging: *logging
 
 volumes:

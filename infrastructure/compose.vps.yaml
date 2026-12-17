@@ -36,16 +36,48 @@ services:
     restart: unless-stopped
     # Sengaja TANPA ports: Postgres hanya bisa dijangkau dari jaringan internal Compose.
 
-  # Sekali jalan: menerapkan migrasi jobqueue lalu keluar dengan kode 0.
+  # Sekali jalan: menerapkan migrasi Drizzle lalu keluar dengan kode 0. Baseline-nya identik
+  # dengan skema goose lama, jadi hello-api dan hello-worker tetap bisa berjalan di atasnya.
   migrate:
-    image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/hello-api:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
-    entrypoint: ["/usr/local/bin/jobqueuectl", "migrate"]
+    image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/api:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
+    command: ["dist/migrasi.js"]
     environment:
       DATABASE_URL: *db-url
     depends_on:
       postgres:
         condition: service_healthy
     restart: "no"
+
+  # API Lab di api.<LAB_DOMAIN> (LAB-ADR-018).
+  api:
+    image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/api:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
+    environment:
+      DATABASE_URL: *db-url
+      LAB_WEB_ORIGINS: https://${LAB_DOMAIN:?LAB_DOMAIN wajib diisi di .env}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    init: true
+    cpus: 0.5
+    mem_limit: 384m # di atas --max-old-space-size=256
+    restart: unless-stopped
+
+  # Worker komputasi: satu job sekaligus, dihitung di thread terpisah.
+  worker:
+    image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/worker:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
+    environment:
+      DATABASE_URL: *db-url
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    init: true
+    cgroup_parent: lab-workers.slice # anggaran CPU gabungan semua worker = 1 vCPU (LAB-ADR-014)
+    stop_grace_period: 30s
+    cpus: 1.0
+    mem_limit: 1536m # heap 1024 MB + Float64Array di luar heap
+    restart: unless-stopped # wajib: worker crash-only (LAB-ADR-010)
+
+  # ---- Stack lama (Go + Python + portal di VPS): dihapus di U17c setelah DNS portal pindah ----
 
   hello-api:
     image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/hello-api:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
@@ -60,8 +92,12 @@ services:
     mem_limit: 128m
     restart: unless-stopped
 
+  # Dibuat diam: bila ikut mengambil job, sebagian hasil datang dari PRNG NumPy dan berbeda dari
+  # hitungan browser. Container-nya tetap ada karena lab-deploy lama di VPS memeriksanya.
   hello-worker:
     image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/hello-worker:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
+    entrypoint: ["sleep", "infinity"]
+    command: []
     environment:
       DATABASE_URL: *db-url
     depends_on:
@@ -115,6 +151,8 @@ services:
       - caddy_data:/data # sertifikat + kunci akun ACME; hilang = kena rate limit Let's Encrypt
       - caddy_config:/config
     depends_on:
+      api:
+        condition: service_healthy
       hello-api:
         condition: service_healthy
       web:

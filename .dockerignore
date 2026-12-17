@@ -29,10 +29,6 @@
 datasets
 experiments
 
-# Hasil `just wasm` di laptop: image membangun WASM sendiri
-apps/web/src/wasm
-apps/web/public/wasm
-
 # Hasil `tsc` di laptop: image membangun sendiri
 apps/*/dist
 packages/*/dist

@@ -1,5 +1,6 @@
-// Kontrak hello-api, ditulis tangan. OpenAPI + openapi-typescript menyusul
-// di API domain pertama; bentuk ini harus sama dengan jobView di Go.
+// Kontrak modul hello di apps/api, ditulis tangan. OpenAPI menyusul di API domain pertama;
+// bentuk Job harus sama dengan KOLOM di apps/api/src/jobqueue/job.service.ts.
+import { apiUrl } from "./api-url";
 
 export type JobStatus =
   "queued" | "running" | "succeeded" | "failed" | "cancelled";
@@ -53,32 +54,38 @@ export function progressStage(progress: unknown): string | null {
   return null;
 }
 
-export function renderResult(result: unknown): string | null {
+export interface Summary {
+  mean: number;
+  variance: number;
+}
+
+/** Mengambil ringkasan dari result job; null bila belum ada atau bentuknya tidak dikenal. */
+export function readSummary(result: unknown): Summary | null {
   if (
     typeof result === "object" &&
     result !== null &&
     "mean" in result &&
     "variance" in result
   ) {
-    const { mean, variance } = result as { mean: unknown; variance: unknown };
-    return typeof mean === "number" && typeof variance === "number"
-      ? `Mean: ${mean}, Variance: ${variance}`
-      : "";
+    const { mean, variance } = result;
+    if (typeof mean === "number" && typeof variance === "number") {
+      return { mean, variance };
+    }
   }
   return null;
 }
 
-/** Mengajukan job lab.stats.summary; payload divalidasi skema di Go (422 bila melanggar). */
+/** Mengajukan job lab.stats.summary; payload divalidasi skema di API (422 bila melanggar). */
 export async function createHelloJob(
   payload: unknown,
 ): Promise<{ id: string }> {
-  const res = await fetch("/api/hello/jobs", {
+  const res = await fetch(apiUrl("/hello/jobs"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 
-  // Body belum tentu JSON: saat Go mati, proxy Next.js membalas 502 berupa teks.
+  // Body belum tentu JSON: saat API mati, Caddy membalas 502 tanpa JSON.
   // Membaca teks dulu mencegah res.json() melempar SyntaxError yang menyesatkan.
   const text = await res.text();
   let body: unknown = null;

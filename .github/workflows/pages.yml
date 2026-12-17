@@ -1,0 +1,79 @@
+# Portal Lab ke GitHub Pages (LAB-ADR-017 §3). Lint dan test sudah dijaga ci-ok sebelum merge.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pages.yml
+      - .node-version
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - "apps/web/**"
+      - "packages/matematika/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deploy berurutan; yang sedang berjalan tidak dibatalkan di tengah jalan.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  JUST_VERSION: "1.59.0"
+
+jobs:
+  build:
+    name: bangun situs statis
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Commit yang tidak berasal dari PR tidak pernah di-deploy (LAB-ADR-016 §2).
+      - name: pastikan commit berasal dari PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: '[[ "$(.github/scripts/jaga-lajur.sh asal-pr "$GITHUB_SHA")" == true ]]'
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: ${{ env.JUST_VERSION }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter web...
+      - run: just build-web
+
+      # Gagal di sini bila Settings → Pages → Source belum "GitHub Actions".
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: apps/web/out
+
+  deploy:
+    name: deploy (Pages)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
