@@ -128,3 +128,4 @@ Latihan `fixture = true` → berkas di `datasets/<proyek>/fixtures/` (pola MealO
 1. **Data pribadi** (umpan, nilai, keputusan, catatan terkirim) disimpan di repo privat `mui-catatan`, bukan hanya VPS + Drive, supaya tugas Claude di cloud bisa membacanya. Bentuknya: `otomasi/README.md`.
 2. **Field jadwal opsional di unit:** `posting` (jawaban refleksi), `tenggat` (produksi), `catatan` (satu baris, ikut publik). Menuju satu sumber jadwal: `kanal/docs/jadwal.yaml` dihapus di U08b saat runner kanal beralih. Sampai saat itu `ci-konten` menolak unit kanal aktif yang jadwalnya berbeda dengan berkas itu (menggantikan §7 no. 6).
 3. **Unit belajar boleh mendahului modulnya.** Folder `sumber` pilar belajar baru diperiksa setelah `belajar/` ada di repo (U08c).
+4. **Nomor latihan** (`nn` di `<id unit>-l<level>-<nn>`) = nomor soal di modul, bukan urutan per level, supaya id bisa dibaca langsung dari PDF.

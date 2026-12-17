@@ -1,0 +1,68 @@
+id = "f1-mg05-m2"
+pilar = "belajar"
+bentuk = "m2"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Persamaan normal lewat jalan kalkulus: gradien rugi kuadrat terkecil"
+audiens = "A04"
+level = "L4"
+sumber = "belajar/materi/Mg05-M2"
+prasyarat = ["f1-mg03-m1", "f1-mg03-m2", "f1-mg04-m1", "f1-mg05-m1"]
+terkait = []
+menggantikan = []
+status = "aktif"
+kirim = 2027-02-25
+
+[[latihan]]
+id = "f1-mg05-m2-l1-01"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "f1-mg05-m2-l1-02"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "f1-mg05-m2-l2-03"
+level = "L2"
+review = false
+fixture = false
+
+[[latihan]]
+id = "f1-mg05-m2-l2-04"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "f1-mg05-m2-l3-05"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "f1-mg05-m2-l3-06"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "f1-mg05-m2-l4-07"
+level = "L4"
+review = false
+fixture = false
+
+[[latihan]]
+id = "f1-mg05-m2-l4-08"
+level = "L4"
+review = false
+fixture = false
+
+[[latihan]]
+id = "f1-mg05-m2-l3-09"
+level = "L3"
+review = false
+fixture = false

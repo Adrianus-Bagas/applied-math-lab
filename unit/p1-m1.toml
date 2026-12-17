@@ -1,0 +1,74 @@
+id = "p1-m1"
+pilar = "belajar"
+bentuk = "m1"
+jenis = "teori"
+konteks = "campuran"
+judul = "Bahasa matematika: himpunan, fungsi, logika, bukti, dan notasi Σ"
+audiens = "A04"
+level = "L4"
+sumber = "belajar/materi/P1-M1"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+kirim = 2027-01-04
+
+[[latihan]]
+id = "p1-m1-l1-01"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p1-m1-l1-02"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p1-m1-l2-03"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p1-m1-l2-04"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p1-m1-l2-05"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p1-m1-l3-06"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p1-m1-l3-07"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p1-m1-l3-08"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p1-m1-l4-09"
+level = "L4"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p1-m1-l4-10"
+level = "L4"
+review = false
+fixture = false

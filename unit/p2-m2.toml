@@ -1,0 +1,68 @@
+id = "p2-m2"
+pilar = "belajar"
+bentuk = "m2"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Persen vs log-return, inflasi majemuk, rata-rata sebagai minimizer"
+audiens = "A04"
+level = "L4"
+sumber = "belajar/materi/P2-M2"
+prasyarat = ["p1-m2", "p2-m1"]
+terkait = []
+menggantikan = []
+status = "aktif"
+kirim = 2027-01-14
+
+[[latihan]]
+id = "p2-m2-l1-01"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p2-m2-l1-02"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p2-m2-l2-03"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p2-m2-l2-04"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p2-m2-l3-05"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p2-m2-l3-06"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p2-m2-l2-07"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p2-m2-l4-08"
+level = "L4"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p2-m2-l4-09"
+level = "L4"
+review = false
+fixture = false

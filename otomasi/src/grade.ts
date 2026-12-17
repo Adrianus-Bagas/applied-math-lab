@@ -1,11 +1,25 @@
+import type { Unit } from "@lab/unit";
 import { loadGrades, saveGrades } from "./grade-store.js";
-import { computeScore, formatScore, parseGrades } from "./score.js";
+import { computeScore, formatScore, type Grade, parseGrades } from "./score.js";
 import { findUnit } from "./units.js";
 
 /**
- * Catat nilai satu unit (`p1-m1 bbsxb-?`) atau satu latihan yang dikerjakan ulang
- * (`p1-m1-l3-01 b`), lalu kembalikan ringkasan skor unitnya.
+ * Baca satu masukan nilai: seluruh unit (`p1-m1 bbsxb-?`) atau satu latihan (`p1-m1-l3-06 b`).
+ *
+ * Keyboard HP sering mengubah huruf pertama menjadi kapital dan `--` menjadi tanda pisah; keduanya
+ * dikembalikan dulu.
  */
+export function parseEntry(
+  akar: string,
+  id: string,
+  kode: string,
+): { unit: Unit; nilai: Record<string, Grade> } {
+  const bersih = kode.toLowerCase().replaceAll("—", "--").replaceAll("–", "-");
+  const { unit, latihan } = findUnit(akar, id.toLowerCase());
+  return { unit, nilai: Object.fromEntries(parseGrades(latihan, bersih)) };
+}
+
+/** Catat nilai, lalu kembalikan ringkasan skor unitnya. */
 export function recordGrades(
   akar: string,
   catatan: string,
@@ -13,19 +27,15 @@ export function recordGrades(
   kode: string,
   waktu: Date = new Date(),
 ): string {
-  const unit = findUnit(akar, id);
-  const semua = unit.latihan ?? [];
-  const dinilai = id === unit.id ? semua : semua.filter((l) => l.id === id);
-  if (dinilai.length === 0) throw new Error(`tidak ada latihan untuk ${id}`);
-  const hasil = Object.fromEntries(parseGrades(dinilai, kode));
+  const { unit, nilai } = parseEntry(akar, id, kode);
   saveGrades(catatan, {
     versi: 1,
     unit: unit.id,
     waktu: waktu.toISOString(),
-    hasil,
+    hasil: nilai,
   });
   return formatScore(
     unit.id,
-    computeScore(semua, loadGrades(catatan, unit.id)),
+    computeScore(unit.latihan ?? [], loadGrades(catatan, unit.id)),
   );
 }

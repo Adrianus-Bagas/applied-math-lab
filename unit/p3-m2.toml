@@ -1,0 +1,74 @@
+id = "p3-m2"
+pilar = "belajar"
+bentuk = "m2"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Peluang sebagai luas, persen ≈ log-return, dan kombinatorika"
+audiens = "A04"
+level = "L4"
+sumber = "belajar/materi/P3-M2"
+prasyarat = ["p2-m2", "p3-m1"]
+terkait = []
+menggantikan = []
+status = "aktif"
+kirim = 2027-01-21
+
+[[latihan]]
+id = "p3-m2-l1-01"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p3-m2-l1-02"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p3-m2-l1-03"
+level = "L1"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p3-m2-l2-04"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p3-m2-l2-05"
+level = "L2"
+review = true
+fixture = false
+
+[[latihan]]
+id = "p3-m2-l3-06"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p3-m2-l3-07"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p3-m2-l3-08"
+level = "L3"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p3-m2-l4-09"
+level = "L4"
+review = false
+fixture = false
+
+[[latihan]]
+id = "p3-m2-l4-10"
+level = "L4"
+review = false
+fixture = false
