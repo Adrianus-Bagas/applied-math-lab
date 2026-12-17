@@ -5,9 +5,8 @@ Episode dan pipeline produksi kanal YouTube (asal: repo mui-anim, digabung di U0
 ## Struktur
 
 ```
-docs/           aturan.md (aturan produksi), pipeline.md (VPS + Hermes + Telegram), jadwal.yaml
-pipeline/       jalan.sh (runner VPS) + hermes/ (skill & SOUL)
-tools/          produksi.sh, arsip.sh, postingan, identitas, gabung_shorts, buat_srt, cek_latar, jadwal
+docs/           aturan.md (aturan produksi), pipeline.md (alur dari naskah sampai tayang)
+tools/          produksi.sh, arsip.sh, postingan, identitas, gabung_shorts, buat_srt, cek_latar
 episodes/<ep>/  <ep>.py, naskah.txt, cues.json, aset/          (di git)
 sfx/            efek suara                                       (Drive + VPS, di-.gitignore)
 vo/<ep>/        mentah/ (take terpilih) + *.wav hasil media jeda (Drive, di-.gitignore)

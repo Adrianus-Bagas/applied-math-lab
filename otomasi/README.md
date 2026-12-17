@@ -1,6 +1,6 @@
 # otomasi
 
-Runner VPS untuk Belajar dan Kanal (rancangan: U07, OTOMASI_V3). Perintahnya datang dari Telegram lewat Hermes. Runner lama `kanal/pipeline/jalan.sh` masih yang aktif di VPS sampai peralihan U08b selesai; email dan rekam VO otomatis Belajar menyusul di U08c.
+Runner VPS untuk Belajar dan Kanal (rancangan: U07, OTOMASI_V3). Perintahnya datang dari Telegram lewat Hermes. Email dan rekam VO otomatis Belajar menyusul di U08c; sampai itu perintah `bmt` memakai pipeline BMT.
 
 ## Perintah
 
@@ -63,6 +63,13 @@ Rahasia (`TELEGRAM_*`, `ELEVENLABS_API_KEY`) tidak diwariskan ke proses anak, ke
 | `mui-malam.timer`, `-segarkan.timer`, `-pengingat.timer` | 23.07 · tiap 30 menit · Senin 07.13 (WIB)                                                          |
 
 `pasang.sh` dijalankan dari clone milik admin, bukan dari `/home/mui`: isi folder itu bisa diubah user `mui`, sedangkan skripnya berjalan sebagai root. Perubahan di `vps/systemd/`, `vps/sudoers/`, atau `mui-render.sh` baru berlaku setelah `pasang.sh` dijalankan lagi. Unit yang gagal dilaporkan lewat `lab-data-lapor@` (L1).
+
+Skill Hermes ada di `hermes/`. Setelah diubah, pasang dari clone admin:
+
+```bash
+sudo install -D -o hermes -g hermes -m 644 otomasi/hermes/mui-otomasi/SKILL.md /home/hermes/.hermes/skills/mui/mui-otomasi/SKILL.md
+sudo -iu hermes hermes gateway restart
+```
 
 ```bash
 journalctl -u mui-antrean -u mui-render -e     # log runner

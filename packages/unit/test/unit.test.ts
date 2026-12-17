@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { createReader } from "../src/reader.js";
-import { readSchedule } from "../src/schedule.js";
 import { type Repo, validateUnits } from "../src/validate.js";
 import { ownedIds, type Unit } from "../src/types.js";
 
@@ -42,13 +41,11 @@ const repo: Repo = {
   read: (j) =>
     j.endsWith("cabai.py") ? "class ShortsCabai(CabaiVO):\n" : undefined,
 };
-const jadwal = new Map([["cabai", { tayang: "2027-02-13" }]]);
-/** Periksa beberapa unit dengan nama berkas yang benar dan jadwal contoh. */
+/** Periksa beberapa unit dengan nama berkas yang benar. */
 const validateAll = (...u: Unit[]) =>
   validateUnits(
     u.map((x) => ({ berkas: `${x.id}.toml`, unit: x })),
     repo,
-    { jadwal },
   );
 
 describe("struktur", () => {
@@ -145,8 +142,6 @@ describe("aturan antarberkas", () => {
       "folder sumber",
     ],
     ["sumber kosong", { sumber: "" }, "sumber wajib"],
-    ["tayang berbeda", { tayang: "2027-02-14" }, "jadwal.yaml"],
-    ["posting tidak ada di jadwal", { posting: "2027-02-20" }, "jadwal.yaml"],
     ["posting sebelum tayang", { posting: "2027-02-12" }, "sesudah tayang"],
     ["tenggat lewat tayang", { tenggat: "2027-02-14" }, "melewati"],
   ])("menolak %s", (_, ubah, petunjuk) => {
@@ -166,43 +161,16 @@ describe("aturan antarberkas", () => {
   });
 
   it("menolak id unit atau anak yang hilang", () => {
-    const opsi = {
-      jadwal,
-      idLama: [...ownedIds(buildUnit()), "a2-cabai-v2", "a1-dbd"],
-    };
+    const idLama = [...ownedIds(buildUnit()), "a2-cabai-v2", "a1-dbd"];
     expect(
       validateUnits(
         [{ berkas: "a2-cabai.toml", unit: buildUnit() }],
         repo,
-        opsi,
+        idLama,
       ),
     ).toEqual([
       expect.stringContaining("a2-cabai-v2"),
       expect.stringContaining("a1-dbd"),
     ]);
   });
-});
-
-it("membaca jadwal yang bukan YAML baku", () => {
-  const teks = `# catatan
-- ep: cabai
-  tayang: 2027-02-13
-  post: 2027-02-20
-  target: 2027-02-06
-  catatan: Shorts belum final -> mui final cabai; deskripsi: data BPS
-- ep: "tka"
-  tayang: 2027-05-08
-`;
-  expect([...readSchedule(teks)]).toEqual([
-    [
-      "cabai",
-      {
-        tayang: "2027-02-13",
-        posting: "2027-02-20",
-        tenggat: "2027-02-06",
-        catatan: "Shorts belum final -> mui final cabai; deskripsi: data BPS",
-      },
-    ],
-    ["tka", { tayang: "2027-05-08" }],
-  ]);
 });

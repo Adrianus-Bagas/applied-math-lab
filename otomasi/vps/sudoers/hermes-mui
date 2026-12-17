@@ -1,0 +1,3 @@
+# Hermes hanya boleh memanggil runner; semua argumen divalidasi di otomasi/src. Perintah internal ditolak
+# karena sudo membuang MUI_SISTEM.
+hermes ALL=(mui) NOPASSWD: /home/mui/applied-math-lab/otomasi/vps/mui.sh

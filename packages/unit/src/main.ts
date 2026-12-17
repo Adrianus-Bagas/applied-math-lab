@@ -7,7 +7,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createReader } from "./reader.js";
-import { readSchedule } from "./schedule.js";
 import { type Repo, validateUnits } from "./validate.js";
 import { ownedIds, type Unit } from "./types.js";
 
@@ -43,15 +42,9 @@ for (const berkas of isi) {
   galat.push(...hasil.galat.map((g) => `${berkas}: ${g}`));
 }
 
-const teksJadwal = repo.read("kanal/docs/jadwal.yaml");
 // Berkas yang strukturnya rusak belum punya id; perbaiki dulu sebelum aturan antarberkas.
 if (galat.length === 0) {
-  galat.push(
-    ...validateUnits(daftar, repo, {
-      ...(teksJadwal === undefined ? {} : { jadwal: readSchedule(teksJadwal) }),
-      idLama: dasar ? idsAt(dasar) : [],
-    }),
-  );
+  galat.push(...validateUnits(daftar, repo, dasar ? idsAt(dasar) : []));
 }
 
 if (galat.length > 0) {
