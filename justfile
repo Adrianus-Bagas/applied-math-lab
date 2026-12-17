@@ -121,7 +121,7 @@ lab-data *args: build-ts
 
 # Terapkan migrasi antrean ke DB dev (butuh `just db-up`)
 migrasi: build-ts
-    node apps/api/dist/migrasi.js
+    node apps/api/dist/migrate.js
 
 # API Lab di :8080
 api: build-ts

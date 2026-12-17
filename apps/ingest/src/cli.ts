@@ -1,5 +1,5 @@
-import type { Tugas } from "./tugas.js";
-import { tanggalSah } from "./waktu.js";
+import type { Tasks } from "./tasks.js";
+import { isValidDate } from "./time.js";
 
 export const BANTUAN = `pemakaian: lab-data <perintah>
   ambil <sumber> [hari]                 ambil data terbaru (bawaan: pihps 4 hari, lainnya 1)
@@ -8,43 +8,46 @@ export const BANTUAN = `pemakaian: lab-data <perintah>
   cek-lengkap                           gagal (kode 1) bila ada data yang bolong
 sumber: pihps | dsda | petabencana; tanggal: YYYY-MM-DD (WIB)`;
 
-export class SalahPakai extends Error {}
+/** Argumen CLI salah; proses keluar dengan kode 2. */
+export class UsageError extends Error {}
 
 /** Terjemahkan argumen menjadi pekerjaan; salah pakai ketahuan sebelum apa pun dijalankan. */
-export function bacaArgumen(argv: string[]): (t: Tugas) => Promise<void> {
+export function parseArguments(argv: string[]): (t: Tasks) => Promise<void> {
   const [perintah, sumber, a, b] = argv;
-  const harusJumlah = (min: number, maks = min) => {
-    if (argv.length < min || argv.length > maks) throw new SalahPakai(BANTUAN);
+  /** Tolak jumlah argumen di luar [min, maks]. */
+  const requireCount = (min: number, maks = min) => {
+    if (argv.length < min || argv.length > maks) throw new UsageError(BANTUAN);
   };
-  const rentang = () => {
-    harusJumlah(4);
-    if (!a || !b || !tanggalSah(a) || !tanggalSah(b) || a > b) {
-      throw new SalahPakai(`rentang tidak sah: ${a} ${b}\n${BANTUAN}`);
+  /** Baca `<dari> <sampai>` dan pastikan keduanya tanggal sah yang berurutan. */
+  const parseRange = () => {
+    requireCount(4);
+    if (!a || !b || !isValidDate(a) || !isValidDate(b) || a > b) {
+      throw new UsageError(`rentang tidak sah: ${a} ${b}\n${BANTUAN}`);
     }
     return { dari: a, sampai: b };
   };
   switch (perintah) {
     case "ambil": {
-      harusJumlah(2, 3);
-      if (a === undefined) return (t) => t.ambilTerbaru(sumber!);
+      requireCount(2, 3);
+      if (a === undefined) return (t) => t.fetchLatest(sumber!);
       const hari = Number(a);
       if (!Number.isInteger(hari) || hari < 1 || hari > 31) {
-        throw new SalahPakai(`hari harus 1-31: ${a}`);
+        throw new UsageError(`hari harus 1-31: ${a}`);
       }
-      return (t) => t.ambilTerbaru(sumber!, hari);
+      return (t) => t.fetchLatest(sumber!, hari);
     }
     case "isi-mundur": {
-      const r = rentang();
-      return (t) => t.isiMundur(sumber!, r);
+      const r = parseRange();
+      return (t) => t.backfill(sumber!, r);
     }
     case "olah-ulang": {
-      const r = rentang();
-      return (t) => t.olahUlang(sumber!, r);
+      const r = parseRange();
+      return (t) => t.reprocess(sumber!, r);
     }
     case "cek-lengkap":
-      harusJumlah(1);
-      return (t) => t.cekLengkap();
+      requireCount(1);
+      return (t) => t.checkCompleteness();
     default:
-      throw new SalahPakai(BANTUAN);
+      throw new UsageError(BANTUAN);
   }
 }

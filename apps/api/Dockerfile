@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # API Lab (LAB-ADR-018); konteks = root repo. Image yang sama menjalankan migrasi:
-#   docker run … dist/migrasi.js
+#   docker run … dist/migrate.js
 ARG NODE_IMAGE=node:26-trixie-slim
 
 FROM ${NODE_IMAGE} AS build

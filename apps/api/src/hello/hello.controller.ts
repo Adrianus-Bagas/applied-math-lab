@@ -20,16 +20,17 @@ const KIND = "lab.stats.summary";
 export class HelloController {
   constructor(@Inject(JobService) private readonly job: JobService) {}
 
+  /** Ajukan job; 202 dengan `Location` ke rute hasilnya. */
   @Post()
   @HttpCode(202)
-  async ajukan(
+  async submit(
     @Body() payload: unknown,
     @Res({ passthrough: true }) res: Response,
   ) {
     if (payload === undefined) {
       throw new BadRequestException("body harus JSON (application/json)");
     }
-    const id = await this.job.ajukan({
+    const id = await this.job.submit({
       kind: KIND,
       schemaVersion: 1,
       payload,
@@ -38,13 +39,15 @@ export class HelloController {
     return { id, status: "queued" };
   }
 
+  /** Keadaan terkini satu job. */
   @Get(":id")
-  baca(@Param("id") id: string) {
-    return this.job.baca(id, KIND);
+  read(@Param("id") id: string) {
+    return this.job.read(id, KIND);
   }
 
+  /** SSE: snapshot job setiap kali berubah. */
   @Sse(":id/events")
-  alirkan(@Param("id") id: string) {
-    return this.job.alirkan(id, KIND);
+  stream(@Param("id") id: string) {
+    return this.job.stream(id, KIND);
   }
 }

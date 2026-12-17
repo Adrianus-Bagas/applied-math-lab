@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buatPembaca } from "../src/baca.js";
-import { bacaJadwal } from "../src/jadwal.js";
-import { periksa, type Repo } from "../src/periksa.js";
-import { idMilik, type Unit } from "../src/tipe.js";
+import { createReader } from "../src/reader.js";
+import { readSchedule } from "../src/schedule.js";
+import { type Repo, validateUnits } from "../src/validate.js";
+import { ownedIds, type Unit } from "../src/types.js";
 
-const baca = buatPembaca(
+const readUnit = createReader(
   new URL("../../../contracts/unit/unit.v1.schema.json", import.meta.url),
 );
 
@@ -29,21 +29,23 @@ id = "a2-cabai-v1"
 nama = "cabai"
 `;
 
-function unit(ubah: Partial<Unit> = {}): Unit {
-  const { unit: u, galat } = baca(CABAI);
+/** Unit sah dari contoh CABAI; `ubah` menimpa sebagian field. */
+function buildUnit(ubah: Partial<Unit> = {}): Unit {
+  const { unit: u, galat } = readUnit(CABAI);
   if (!u) throw new Error(galat.join("; "));
   return { ...u, ...ubah };
 }
 
 const repo: Repo = {
-  adaFolder: (j) =>
+  hasFolder: (j) =>
     ["kanal/episodes/cabai", "belajar/materi/Mg03-M1"].includes(j),
-  baca: (j) =>
+  read: (j) =>
     j.endsWith("cabai.py") ? "class ShortsCabai(CabaiVO):\n" : undefined,
 };
 const jadwal = new Map([["cabai", "2027-02-13"]]);
-const cek = (...u: Unit[]) =>
-  periksa(
+/** Periksa beberapa unit dengan nama berkas yang benar dan jadwal contoh. */
+const validateAll = (...u: Unit[]) =>
+  validateUnits(
     u.map((x) => ({ berkas: `${x.id}.toml`, unit: x })),
     repo,
     { jadwal },
@@ -51,8 +53,8 @@ const cek = (...u: Unit[]) =>
 
 describe("struktur", () => {
   it("menerima contoh yang sah dan mengubah tanggal menjadi ISO", () => {
-    expect(baca(CABAI).galat).toEqual([]);
-    expect(unit().tayang).toBe("2027-02-13");
+    expect(readUnit(CABAI).galat).toEqual([]);
+    expect(buildUnit().tayang).toBe("2027-02-13");
   });
 
   it.each([
@@ -71,7 +73,7 @@ describe("struktur", () => {
     ["kunci wajib hilang", CABAI.replace('level = "L0"\n', ""), "level"],
     ["TOML rusak", "id = ", "TOML"],
   ])("menolak %s", (_, teks, petunjuk) => {
-    const { unit: u, galat } = baca(teks);
+    const { unit: u, galat } = readUnit(teks);
     expect(u).toBeUndefined();
     expect(galat.join("\n")).toContain(petunjuk);
   });
@@ -79,20 +81,20 @@ describe("struktur", () => {
 
 describe("aturan antarberkas", () => {
   it("meloloskan episode dan Shorts-nya", () => {
-    const shorts = unit({
+    const shorts = buildUnit({
       id: "a2-cabai-shorts",
       bentuk: "shorts",
       terkait: ["a2-cabai"],
       video: [{ id: "a2-cabai-shorts-v1", nama: "cabai/ShortsCabai" }],
     });
     delete shorts.tayang;
-    expect(cek(unit(), shorts)).toEqual([]);
+    expect(validateAll(buildUnit(), shorts)).toEqual([]);
     shorts.video = [{ id: "a2-cabai-shorts-v1", nama: "cabai/ShortsLain" }];
-    expect(cek(unit(), shorts).join()).toContain("kelas Shorts");
+    expect(validateAll(buildUnit(), shorts).join()).toContain("kelas Shorts");
   });
 
   it("meloloskan materi belajar dengan latihan", () => {
-    const m1 = unit({
+    const m1 = buildUnit({
       id: "f1-mg03-m1",
       pilar: "belajar",
       bentuk: "m1",
@@ -102,11 +104,11 @@ describe("aturan antarberkas", () => {
         { id: "f1-mg03-m1-l1-01", level: "L1", review: true, fixture: false },
       ],
     });
-    expect(cek(m1)).toEqual([]);
+    expect(validateAll(m1)).toEqual([]);
     m1.latihan = [
       { id: "f1-mg03-l1-01", level: "L1", review: true, fixture: false },
     ];
-    expect(cek(m1).join()).toContain("id latihan");
+    expect(validateAll(m1).join()).toContain("id latihan");
   });
 
   it.each<[string, Partial<Unit>, string]>([
@@ -126,14 +128,14 @@ describe("aturan antarberkas", () => {
     ["sumber kosong", { sumber: "" }, "sumber wajib"],
     ["tayang berbeda", { tayang: "2027-02-14" }, "jadwal.yaml"],
   ])("menolak %s", (_, ubah, petunjuk) => {
-    expect(cek(unit(ubah)).join("\n")).toContain(petunjuk);
+    expect(validateAll(buildUnit(ubah)).join("\n")).toContain(petunjuk);
   });
 
   it("menolak nama berkas yang berbeda dan id ganda", () => {
-    const galat = periksa(
+    const galat = validateUnits(
       [
-        { berkas: "a2-cabai.toml", unit: unit() },
-        { berkas: "lain.toml", unit: unit() },
+        { berkas: "a2-cabai.toml", unit: buildUnit() },
+        { berkas: "lain.toml", unit: buildUnit() },
       ],
       repo,
     ).join("\n");
@@ -144,10 +146,14 @@ describe("aturan antarberkas", () => {
   it("menolak id unit atau anak yang hilang", () => {
     const opsi = {
       jadwal,
-      idLama: [...idMilik(unit()), "a2-cabai-v2", "a1-dbd"],
+      idLama: [...ownedIds(buildUnit()), "a2-cabai-v2", "a1-dbd"],
     };
     expect(
-      periksa([{ berkas: "a2-cabai.toml", unit: unit() }], repo, opsi),
+      validateUnits(
+        [{ berkas: "a2-cabai.toml", unit: buildUnit() }],
+        repo,
+        opsi,
+      ),
     ).toEqual([
       expect.stringContaining("a2-cabai-v2"),
       expect.stringContaining("a1-dbd"),
@@ -163,7 +169,7 @@ it("membaca jadwal yang bukan YAML baku", () => {
 - ep: "tka"
   tayang: 2027-05-08
 `;
-  expect([...bacaJadwal(teks)]).toEqual([
+  expect([...readSchedule(teks)]).toEqual([
     ["cabai", "2027-02-13"],
     ["tka", "2027-05-08"],
   ]);

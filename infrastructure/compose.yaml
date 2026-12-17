@@ -38,7 +38,7 @@ services:
   migrate:
     image: applied-math-lab/api:local
     build: *api-build
-    command: ["dist/migrasi.js"]
+    command: ["dist/migrate.js"]
     environment:
       DATABASE_URL: *db-url
     depends_on:

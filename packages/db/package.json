@@ -12,9 +12,9 @@
       "types": "./dist/lab-data/index.d.ts",
       "default": "./dist/lab-data/index.js"
     },
-    "./uji": {
-      "types": "./dist/uji/pg.d.ts",
-      "default": "./dist/uji/pg.js"
+    "./testing": {
+      "types": "./dist/testing/pg.d.ts",
+      "default": "./dist/testing/pg.js"
     }
   },
   "files": [
