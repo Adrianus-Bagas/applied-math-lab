@@ -65,12 +65,15 @@ lint-web: wasm
     pnpm --filter web lint
     pnpm --filter web typecheck
 
-# Paket TypeScript Lab selain portal; ingest membaca tipe @lab/db dari dist-nya
+# Aplikasi TypeScript Lab selain portal, beserta paket @lab/* yang dipakainya
+ts := "--filter ingest... --filter api... --filter worker..."
+
+# Paket saling membaca tipe dari dist, jadi build mendahului typecheck dan test
 build-ts:
-    pnpm --filter ingest... build
+    pnpm {{ ts }} build
 
 lint-ts: build-ts
-    pnpm --filter ingest... typecheck
+    pnpm {{ ts }} typecheck
 
 # Prettier untuk Markdown, JSON, YAML, dan TS di seluruh repo
 lint-misc:
@@ -97,8 +100,9 @@ test-py: py-ext
 test-web: wasm
     pnpm --filter web test
 
+# Butuh Docker (Postgres sekali pakai) atau LAB_TES_PG_URL
 test-ts: build-ts
-    pnpm --filter ingest... test
+    pnpm {{ ts }} test
 
 # ---------- WASM (L0.11) ----------
 
@@ -177,7 +181,21 @@ lab-data *args: build-ts
     {{ compose_dev }} exec postgres psql -U lab -d lab_dev -tAc "select 1 from pg_database where datname='lab_data'" | grep -q 1 || {{ compose_dev }} exec postgres createdb -U lab lab_data
     LAB_DATA_DIR="$PWD/.lab-data" LAB_DATA_DATABASE_URL=postgres://lab:lab@127.0.0.1:5432/lab_data node apps/ingest/dist/main.js "$@"
 
-# ---------- walking skeleton dev ----------
+# ---------- API + worker TypeScript (U17) ----------
+
+# Terapkan migrasi antrean ke DB dev (butuh `just db-up`)
+migrasi: build-ts
+    node apps/api/dist/migrasi.js
+
+# API Lab di :8080
+api: build-ts
+    node apps/api/dist/main.js
+
+# Worker komputasi (Ctrl+C: menunggu job berjalan selesai)
+worker: build-ts
+    node --max-old-space-size=1024 apps/worker/dist/main.js
+
+# ---------- walking skeleton dev (Go + Python, dihapus di akhir U17) ----------
 
 # Jalankan worker hello (Ctrl+C untuk berhenti rapi)
 worker-hello:

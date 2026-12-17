@@ -104,8 +104,13 @@ jobs:
               - pnpm-workspace.yaml
               - .node-version
               - .prettierignore
+              - "apps/api/**"
               - "apps/ingest/**"
+              - "apps/worker/**"
+              - "contracts/jobs/**"
               - "packages/db/**"
+              - "packages/jobqueue/**"
+              - "packages/matematika/**"
             konten:
               - *shared
               - package.json
@@ -177,6 +182,25 @@ jobs:
               - pnpm-workspace.yaml
               - "apps/ingest/**"
               - "packages/db/**"
+            api:
+              - *dockershared
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - "contracts/jobs/**"
+              - "apps/api/**"
+              - "packages/db/**"
+              - "packages/jobqueue/**"
+            worker:
+              - *dockershared
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - "contracts/jobs/**"
+              - "apps/worker/**"
+              - "packages/db/**"
+              - "packages/jobqueue/**"
+              - "packages/matematika/**"
 
       # Filter VPS: file yang diunduh lab-deploy dari commit yang di-deploy.
       # lab-deploy.sh sendiri TIDAK di sini: skrip itu dipasang manual oleh admin (milik root),
@@ -200,7 +224,7 @@ jobs:
           KODE: ${{ steps.lajur.outputs.kode }}
         run: |
           # Semua image lab; tambahkan di sini setiap ada image baru.
-          ALL='["hello-api","hello-worker","web","data-ingest"]'
+          ALL='["hello-api","hello-worker","web","data-ingest","api","worker"]'
           if [[ "$EVENT" == "workflow_dispatch" ]]; then
             LANGS='["go","python","rust","web","ts","konten","media"]'
             IMAGES="$ALL"
@@ -334,6 +358,8 @@ jobs:
             hello-worker) dockerfile=services/hello/worker/Dockerfile ;;
             web)          dockerfile=apps/web/Dockerfile ;;
             data-ingest)  dockerfile=apps/ingest/Dockerfile ;;
+            api)          dockerfile=apps/api/Dockerfile ;;
+            worker)       dockerfile=apps/worker/Dockerfile ;;
             *) echo "image tidak dikenal: $IMAGE" >&2; exit 1 ;;
           esac
           {
@@ -385,6 +411,14 @@ jobs:
             echo "versi di binary tidak sama dengan $VERSION" >&2
             exit 1
           fi
+
+      # Subperintah `versi` berjalan setelah semua modul dimuat: bukti isi image lengkap.
+      - name: smoke test api dan worker
+        if: matrix.image == 'api' || matrix.image == 'worker'
+        run: |
+          got=$(docker run --rm "$IMAGE_REF:$VERSION" dist/main.js versi)
+          echo "$got"
+          [[ "$got" == "$VERSION" ]]
 
       # Tanpa argumen CLI mencetak bantuan dan keluar 2; bukti image bisa memuat semua modulnya.
       - name: smoke test data-ingest
