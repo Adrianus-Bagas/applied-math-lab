@@ -8,6 +8,9 @@ umask 077
 # sudo dari Hermes tidak membawa lingkungan yang benar untuk `mui`.
 export HOME=/home/mui PATH=/home/mui/.local/bin:/usr/local/bin:/usr/bin:/bin
 export MUI_VENV=/srv/mui-render/venv UV_PYTHON_INSTALL_DIR=/srv/mui-render/python
+# Tanpa ini uv memakai Python pertama di PATH, yaitu ~/.local/bin milik `mui`, yang tidak bisa dibuka
+# `mui-render` karena /home tertutup baginya.
+export UV_PYTHON_PREFERENCE=only-managed
 REPO="$HOME/applied-math-lab"
 cd "$REPO"
 
