@@ -15,7 +15,8 @@ id mui-render >/dev/null 2>&1 ||
   useradd --system --user-group --no-create-home --home-dir /srv/mui-render/rumah --shell /usr/sbin/nologin mui-render
 usermod -aG mui-render mui
 
-install -d -m 755 /srv/mui-render
+# Milik `mui`: uv mengganti folder venv seutuhnya saat versi Python berubah, jadi butuh izin di induknya.
+install -d -m 755 -o mui -g mui /srv/mui-render
 install -d -m 755 -o mui -g mui /srv/mui-render/venv /srv/mui-render/python
 install -d -m 2770 -o mui -g mui-render /srv/mui-render/kerja
 install -d -m 700 -o mui-render -g mui-render /srv/mui-render/rumah
