@@ -1,5 +1,5 @@
-import { type LabDb, labJobs, type StatusJob } from "@lab/db/lab";
-import { type JobBaru, type Kontrak, masukkan } from "@lab/jobqueue";
+import { type JobStatus, type LabDb, labJobs } from "@lab/db/lab";
+import { type Contracts, enqueue, type NewJob } from "@lab/jobqueue";
 import {
   BadRequestException,
   type MessageEvent,
@@ -7,10 +7,10 @@ import {
 } from "@nestjs/common";
 import { and, eq } from "drizzle-orm";
 import { Observable } from "rxjs";
-import type { PendengarProgres } from "./pendengar.js";
+import type { ProgressListener } from "./progress-listener.js";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const TERMINAL: ReadonlySet<StatusJob> = new Set([
+const TERMINAL: ReadonlySet<JobStatus> = new Set([
   "succeeded",
   "failed",
   "cancelled",
@@ -35,16 +35,18 @@ const KOLOM = {
 export class JobService {
   constructor(
     private readonly db: LabDb,
-    private readonly kontrak: Kontrak,
-    private readonly pendengar: PendengarProgres,
+    private readonly kontrak: Contracts,
+    private readonly pendengar: ProgressListener,
     private readonly detakMs = 15_000,
   ) {}
 
-  ajukan(job: JobBaru): Promise<string> {
-    return this.db.transaction((tx) => masukkan(tx, this.kontrak, job));
+  /** Validasi lalu masukkan job ke antrean; mengembalikan id. */
+  submit(job: NewJob): Promise<string> {
+    return this.db.transaction((tx) => enqueue(tx, this.kontrak, job));
   }
 
-  async baca(id: string, kind: string) {
+  /** Satu job milik `kind`; 400 bila id bukan UUID, 404 bila tidak ada. */
+  async read(id: string, kind: string) {
     if (!UUID.test(id)) throw new BadRequestException("id job bukan UUID");
     const [job] = await this.db
       .select(KOLOM)
@@ -58,15 +60,16 @@ export class JobService {
    * Stream snapshot lengkap sampai status terminal. Karena setiap event berisi keadaan utuh,
    * klien yang menyambung ulang tidak butuh putar ulang event lama.
    */
-  async alirkan(id: string, kind: string): Promise<Observable<MessageEvent>> {
-    await this.baca(id, kind); // 400/404 dijawab sebelum stream dimulai
+  async stream(id: string, kind: string): Promise<Observable<MessageEvent>> {
+    await this.read(id, kind); // 400/404 dijawab sebelum stream dimulai
 
     return new Observable<MessageEvent>((klien) => {
       let terakhir = "";
       let membaca = false;
       let perluUlang = false;
 
-      const kirimTerbaru = async (karenaDetak = false) => {
+      /** Baca job lalu kirim bila isinya berubah; `karenaDetak` = kirim ping bila tidak berubah. */
+      const sendLatest = async (karenaDetak = false) => {
         // Perubahan beruntun digabung: satu pembacaan lagi sudah memuat yang terbaru.
         if (membaca) {
           perluUlang = true;
@@ -76,7 +79,7 @@ export class JobService {
         try {
           do {
             perluUlang = false;
-            const job = await this.baca(id, kind);
+            const job = await this.read(id, kind);
             if (klien.closed) return;
             const data = JSON.stringify(job);
             if (data !== terakhir) {
@@ -96,15 +99,15 @@ export class JobService {
 
       // Berlangganan SEBELUM membaca snapshot awal; urutan sebaliknya bisa melewatkan
       // perubahan yang terjadi di antara keduanya.
-      const lepas = this.pendengar.langganan(id, {
-        berubah: () => void kirimTerbaru(),
-        berhenti: () => klien.complete(),
+      const unsubscribe = this.pendengar.subscribe(id, {
+        onChange: () => void sendLatest(),
+        onStop: () => klien.complete(),
       });
       // Menjaga koneksi diam tetap hidup, sekaligus cadangan bila NOTIFY terlewat.
-      const detak = setInterval(() => void kirimTerbaru(true), this.detakMs);
-      void kirimTerbaru();
+      const detak = setInterval(() => void sendLatest(true), this.detakMs);
+      void sendLatest();
       return () => {
-        lepas();
+        unsubscribe();
         clearInterval(detak);
       };
     });

@@ -39,7 +39,7 @@ services:
   # Sekali jalan: menerapkan migrasi Drizzle lalu keluar dengan kode 0.
   migrate:
     image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/api:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
-    command: ["dist/migrasi.js"]
+    command: ["dist/migrate.js"]
     environment:
       DATABASE_URL: *db-url
     depends_on:

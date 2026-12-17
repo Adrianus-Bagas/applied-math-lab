@@ -1,2 +1,2 @@
-export * from "./acak.js";
-export * from "./statistik.js";
+export * from "./random.js";
+export * from "./statistics.js";

@@ -20,7 +20,7 @@ just lab-data ambil dsda
 just ci-ts
 ```
 
-Mengubah skema: edit `packages/db/src/lab-data/skema.ts`, lalu `pnpm --filter @lab/db generate --name <nama>`. Migrasi diterapkan otomatis saat tugas berikutnya jalan.
+Mengubah skema: edit `packages/db/src/lab-data/schema.ts`, lalu `pnpm --filter @lab/db generate --name <nama>`. Migrasi diterapkan otomatis saat tugas berikutnya jalan.
 
 ## Pemasangan di VPS (sekali)
 

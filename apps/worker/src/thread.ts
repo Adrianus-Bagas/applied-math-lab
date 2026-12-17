@@ -1,51 +1,52 @@
 import { parentPort, workerData } from "node:worker_threads";
-import { GalatPermanen, type Penangan } from "./pekerjaan/tipe.js";
+import { type JobHandler, PermanentError } from "./jobs/types.js";
 
 /** Pesan dari thread komputasi ke pengendali. */
-export type Pesan =
+export type ThreadMessage =
   | { jenis: "progres"; data: Record<string, unknown> }
   | { jenis: "hasil"; data: Record<string, unknown> }
   | { jenis: "galat"; nama: string; pesan: string; permanen: boolean };
 
-export interface DataThread {
+export interface ThreadData {
   kind: string;
   payload: unknown;
 }
 
 /** JSON mengubah NaN dan Infinity menjadi null tanpa peringatan; di sini ditolak. */
-function pastikanBerhingga(nilai: unknown, jalur = "hasil"): void {
+function assertFinite(nilai: unknown, jalur = "hasil"): void {
   if (typeof nilai === "number" && !Number.isFinite(nilai)) {
-    throw new GalatPermanen(`${jalur} tidak berhingga: ${nilai}`);
+    throw new PermanentError(`${jalur} tidak berhingga: ${nilai}`);
   }
   if (typeof nilai === "object" && nilai !== null) {
     for (const [k, v] of Object.entries(nilai)) {
-      pastikanBerhingga(v, `${jalur}.${k}`);
+      assertFinite(v, `${jalur}.${k}`);
     }
   }
 }
 
 /** Isi thread komputasi: jalankan satu job, kirim hasil atau galatnya, lalu selesai. */
-export async function jalankanThread(
-  pekerjaan: Record<string, Penangan>,
+export async function runThread(
+  pekerjaan: Record<string, JobHandler>,
 ): Promise<void> {
-  const { kind, payload } = workerData as DataThread;
-  const kirim = (p: Pesan) => parentPort!.postMessage(p);
+  const { kind, payload } = workerData as ThreadData;
+  /** Kirim pesan ke pengendali di thread utama. */
+  const send = (p: ThreadMessage) => parentPort!.postMessage(p);
   try {
-    const penangan = pekerjaan[kind];
-    if (!penangan) throw new GalatPermanen(`tidak ada penangan untuk ${kind}`);
-    const data = await penangan({
+    const handler = pekerjaan[kind];
+    if (!handler) throw new PermanentError(`tidak ada penangan untuk ${kind}`);
+    const data = await handler({
       payload,
-      progres: (d) => kirim({ jenis: "progres", data: d }),
+      reportProgress: (d) => send({ jenis: "progres", data: d }),
     });
-    pastikanBerhingga(data);
-    kirim({ jenis: "hasil", data });
+    assertFinite(data);
+    send({ jenis: "hasil", data });
   } catch (galat) {
     const e = galat instanceof Error ? galat : new Error(String(galat));
-    kirim({
+    send({
       jenis: "galat",
       nama: e.name,
       pesan: e.message,
-      permanen: e instanceof GalatPermanen,
+      permanen: e instanceof PermanentError,
     });
   }
 }

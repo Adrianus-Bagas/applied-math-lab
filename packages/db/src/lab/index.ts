@@ -1,2 +1,2 @@
-export * from "./klien.js";
-export * from "./skema.js";
+export * from "./client.js";
+export * from "./schema.js";

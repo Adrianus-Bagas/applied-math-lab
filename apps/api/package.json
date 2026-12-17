@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "start": "node dist/main.js",
-    "migrasi": "node dist/migrasi.js"
+    "migrasi": "node dist/migrate.js"
   },
   "dependencies": {
     "@lab/db": "workspace:*",

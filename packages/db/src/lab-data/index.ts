@@ -1,3 +1,3 @@
-export * from "./klien.js";
-export * from "./rujukan.js";
-export * from "./skema.js";
+export * from "./client.js";
+export * from "./reference-data.js";
+export * from "./schema.js";

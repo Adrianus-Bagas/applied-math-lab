@@ -27,4 +27,4 @@ id=$(curl -s localhost:8080/hello/jobs -H 'content-type: application/json' -d '{
 curl -N localhost:8080/hello/jobs/$id/events
 ```
 
-Migrasi (`dist/migrasi.js`) adalah langkah terpisah sebelum api dan worker dimulai.
+Migrasi (`dist/migrate.js`) adalah langkah terpisah sebelum api dan worker dimulai.

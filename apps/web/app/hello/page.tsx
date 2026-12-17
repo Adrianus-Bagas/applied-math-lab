@@ -24,6 +24,7 @@ export default function HelloPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  /** Ajukan job contoh dan simpan id-nya, atau tampilkan pesan galat. */
   const submitJob = async () => {
     setIsSubmitting(true);
     setError("");
