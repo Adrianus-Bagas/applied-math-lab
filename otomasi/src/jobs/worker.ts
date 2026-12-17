@@ -1,0 +1,38 @@
+import type { Context } from "../context.js";
+import { describeJob, type Job, type JobQueue } from "../queue.js";
+import { findEpisode } from "../units.js";
+import { pullRepository } from "./common.js";
+import { renderDraft } from "./draft.js";
+import { renderFinal } from "./final.js";
+import { recordVoiceover } from "./voiceover.js";
+
+/** Kerjakan satu job dengan repo terbaru. */
+async function runJob(k: Context, job: Job): Promise<void> {
+  pullRepository(k);
+  const unit = findEpisode(k.config.akar, job.unit);
+  if (job.jenis === "vo") await recordVoiceover(k, unit, job.scene);
+  else if (job.jenis === "draf") await renderDraft(k, unit, job.scene);
+  else await renderFinal(k, unit);
+}
+
+/** Kosongkan antrean satu per satu. Satu job gagal dilaporkan dan tidak menghentikan yang lain. */
+export async function drainQueue(k: Context, antrean: JobQueue): Promise<void> {
+  for (const job of antrean.takeAbandoned())
+    await k.kirim.text(
+      `❌ ${describeJob(job)} terputus di tengah jalan. Tidak diulang otomatis; kirim lagi perintahnya.`,
+    );
+  for (let a = antrean.take(); a; a = antrean.take()) {
+    console.log(`mulai ${describeJob(a.job)}`);
+    try {
+      await runJob(k, a.job);
+      console.log(`selesai ${describeJob(a.job)}`);
+    } catch (e) {
+      console.error((e as Error).stack);
+      await k.kirim.text(
+        `❌ ${describeJob(a.job)} gagal\n${(e as Error).message}`,
+      );
+    } finally {
+      a.done();
+    }
+  }
+}

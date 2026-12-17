@@ -1,11 +1,6 @@
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { saveEvent } from "./notes.js";
 import type { Grade } from "./score.js";
 
 /** Satu kali `mui nilai`. Disimpan di repo privat mui-catatan, tidak pernah di repo ini. */
@@ -18,21 +13,9 @@ export interface GradeEvent {
   hasil: Record<string, Grade>;
 }
 
-/**
- * Tulis kejadian ke `<catatan>/nilai/<waktu>__<unit>.json`.
- *
- * Satu kejadian = satu berkas baru, jadi push dari VPS dan Claude tidak pernah mengubah berkas
- * yang sama. Flag `wx` menolak menimpa.
- */
+/** Tulis kejadian ke `<catatan>/nilai/<waktu>__<unit>.json`. */
 export function saveGrades(catatan: string, kejadian: GradeEvent): string {
-  const folder = path.join(catatan, "nilai");
-  mkdirSync(folder, { recursive: true });
-  const stempel = kejadian.waktu.replace(/[-:.]/g, "");
-  const berkas = path.join(folder, `${stempel}__${kejadian.unit}.json`);
-  writeFileSync(berkas, `${JSON.stringify(kejadian, null, 2)}\n`, {
-    flag: "wx",
-  });
-  return berkas;
+  return saveEvent(catatan, "nilai", kejadian.unit, kejadian);
 }
 
 /** Nilai terakhir tiap latihan satu unit: kejadian dilipat menurut waktu, yang baru menimpa. */

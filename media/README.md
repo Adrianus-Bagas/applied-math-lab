@@ -31,6 +31,7 @@ uv sync --project media --extra render  # VPS: + Manim untuk render dan cek laya
 uv run --project media media cek kanal cabai --layar
 uv run --project media media vo belajar mg03_proyeksi S2 --cek
 uv run --project media media jeda belajar mg03_proyeksi S2
+uv run --project media media naskah kanal cabai          # JSON keadaan VO per scene, dibaca otomasi/
 uv run --project media media srt kanal cabai "S1Hook S2Pasokan" kanal/keluaran/cabai/cabai.srt
 ```
 

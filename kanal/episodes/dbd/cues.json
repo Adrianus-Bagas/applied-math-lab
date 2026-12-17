@@ -10,7 +10,8 @@
    25.53
   ],
   "total": 28.5,
-  "asli": 24.4
+  "asli": 24.4,
+  "naskah": "29e779f889c1f28d"
  },
  "S2": {
   "kalimat": [
@@ -25,7 +26,8 @@
    39.77
   ],
   "total": 44.46,
-  "asli": 40.16
+  "asli": 40.16,
+  "naskah": "28e9b54e0ab35ef5"
  },
  "S3": {
   "kalimat": [
@@ -44,7 +46,8 @@
    50.62
   ],
   "total": 54.38,
-  "asli": 47.68
+  "asli": 47.68,
+  "naskah": "b649083ffd862b6e"
  },
  "S4": {
   "kalimat": [
@@ -66,7 +69,8 @@
    63.33
   ],
   "total": 70.06,
-  "asli": 62.16
+  "asli": 62.16,
+  "naskah": "cc4bb9cdd1d75470"
  },
  "S5": {
   "kalimat": [
@@ -112,7 +116,8 @@
    1.2,
    0.3,
    1.2
-  ]
+  ],
+  "naskah": "3a44e2ac4d052b5d"
  },
  "S6": {
   "kalimat": [
@@ -132,7 +137,8 @@
    49.9
   ],
   "total": 55.6,
-  "asli": 49.6
+  "asli": 49.6,
+  "naskah": "5cd5db20e0fb47bb"
  },
  "S7": {
   "kalimat": [
@@ -151,7 +157,8 @@
    61.97
   ],
   "total": 70.86,
-  "asli": 64.16
+  "asli": 64.16,
+  "naskah": "c712108ab84aa6ca"
  },
  "S8": {
   "kalimat": [
@@ -167,7 +174,8 @@
    41.94
   ],
   "total": 46.68,
-  "asli": 40.08
+  "asli": 40.08,
+  "naskah": "354407c0c8dda8d0"
  },
  "SHbuka": {
   "kalimat": [
@@ -179,7 +187,8 @@
   "jeda": [
    0.4,
    0.6
-  ]
+  ],
+  "naskah": "c2d15f76cfedbdb7"
  },
  "SHtutup": {
   "kalimat": [
@@ -191,7 +200,8 @@
   "jeda": [
    0.5,
    1.5
-  ]
+  ],
+  "naskah": "363eb0782058b51a"
  },
  "S5Shorts": {
   "kalimat": [

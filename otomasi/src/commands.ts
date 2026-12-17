@@ -1,0 +1,285 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import type { Unit } from "@lab/unit";
+import type { Context } from "./context.js";
+import { JATAH, usedCredit } from "./credit.js";
+import { dateInJakarta } from "./dates.js";
+import { ensureSoundEffects } from "./drive.js";
+import { recordGrades } from "./grade.js";
+import { pullRepository } from "./jobs/common.js";
+import { drainQueue } from "./jobs/worker.js";
+import { importLegacyStatus } from "./legacy-status.js";
+import { assertCuesMerged, readVoices, staleScenes } from "./media-tool.js";
+import {
+  type Decision,
+  KEPUTUSAN,
+  loadDecisions,
+  saveDecision,
+  saveEvent,
+  syncNotes,
+} from "./notes.js";
+import { describeJob, type Job, JobQueue } from "./queue.js";
+import { listScenes } from "./render.js";
+import { formatReminder, formatSchedule } from "./schedule.js";
+import { readStages } from "./stage.js";
+import {
+  episodeName,
+  findAnyUnit,
+  findEpisode,
+  listEpisodes,
+  listStudyUnits,
+} from "./units.js";
+
+const DRIVE_PUTUS = "(Drive tidak terjangkau; tahap final belum dicek)";
+const MAKS_TEKS = 4000;
+
+/** Perintah dari Telegram dan timer. Setiap metode mengembalikan teks balasan. */
+export class Commands {
+  private readonly antrean: JobQueue;
+
+  constructor(private readonly k: Context) {
+    this.antrean = new JobQueue(k.config.antrean);
+  }
+
+  /** Cari episode; bila belum ada, tarik repo dulu karena unitnya mungkin baru di-merge. */
+  private episode(id: string): Unit {
+    try {
+      return findEpisode(this.k.config.akar, id);
+    } catch {
+      pullRepository(this.k);
+      return findEpisode(this.k.config.akar, id);
+    }
+  }
+
+  /** Jalur berkas di folder episode; melempar bila belum ada di repo. */
+  private episodeFile(unit: Unit, nama: string): string {
+    const relatif = path.join("kanal/episodes", episodeName(unit), nama);
+    const berkas = path.join(this.k.config.akar, relatif);
+    if (!existsSync(berkas)) pullRepository(this.k);
+    if (!existsSync(berkas))
+      throw new Error(`${relatif} tidak ada (sudah di-merge?)`);
+    return berkas;
+  }
+
+  /** Simpan catatan ke GitHub; beri tahu bila baru tersimpan di VPS. */
+  private sync(pesan: string, balasan: string): string {
+    return syncNotes(this.k.run, this.k.config.catatan, pesan)
+      ? balasan
+      : `${balasan}\n(tersimpan di VPS, belum terkirim ke GitHub; dicoba lagi otomatis)`;
+  }
+
+  /** Catat keputusan bila belum ada. */
+  private decide(unit: Unit, keputusan: Decision): void {
+    const { catatan } = this.k.config;
+    if (loadDecisions(catatan).get(unit.id)?.has(keputusan)) return;
+    saveDecision(catatan, unit.id, [keputusan], this.k.kini().toISOString());
+    syncNotes(this.k.run, catatan, `${keputusan} ${unit.id}`);
+  }
+
+  /** Masukkan job ke antrean. */
+  private enqueue(
+    jenis: Job["jenis"],
+    unit: Unit,
+    tempat: "siap" | "malam",
+    scene?: string,
+  ): string {
+    const job: Job = {
+      versi: 1,
+      jenis,
+      unit: unit.id,
+      ...(scene ? { scene } : {}),
+      waktu: this.k.kini().toISOString(),
+    };
+    const nama = describeJob(job);
+    if (!this.antrean.add(job, tempat)) return `${nama} sudah ada di antrean`;
+    return tempat === "malam"
+      ? `${nama} masuk antrean malam (23.07 WIB)`
+      : `${nama} masuk antrean; hasil dikirim ke Telegram`;
+  }
+
+  /** `status <id>`: tahap satu episode, atau nilai satu unit belajar. */
+  status(id: string): string {
+    const unit = findAnyUnit(this.k.config.akar, id);
+    if (unit.pilar !== "kanal" || unit.bentuk === "shorts")
+      return `${unit.id}: ${unit.judul}${unit.kirim ? `\nkirim ${unit.kirim}` : ""}`;
+    const { tahap, driveTerbaca } = readStages(this.k, [unit]);
+    const t = tahap.get(unit.id)!;
+    return [
+      `${unit.id} [${t.tahap}]`,
+      ...(t.kurang.length > 0 ? [`belum: ${t.kurang.join(", ")}`] : []),
+      ...(unit.tayang ? [`tayang ${unit.tayang}`] : []),
+      ...(unit.catatan ? [unit.catatan] : []),
+      ...(driveTerbaca ? [] : [DRIVE_PUTUS]),
+    ].join("\n");
+  }
+
+  /** `jadwal`: semua episode bertanggal dan modul belajar terdekat. */
+  schedule(): string {
+    const { akar } = this.k.config;
+    const episode = listEpisodes(akar).filter((u) => u.tayang);
+    const { tahap, driveTerbaca } = readStages(this.k, episode);
+    const isi = formatSchedule(
+      episode,
+      listStudyUnits(akar),
+      tahap,
+      dateInJakarta(this.k.kini()),
+    );
+    return driveTerbaca ? isi : `${isi}\n${DRIVE_PUTUS}`;
+  }
+
+  /** `antrean`: job yang berjalan dan menunggu, plus sisa jatah VO. */
+  queue(): string {
+    const isi = (
+      [
+        ["▶", "jalan"],
+        ["⏳", "siap"],
+        ["🌙", "malam"],
+      ] as const
+    ).flatMap(([tanda, tempat]) =>
+      this.antrean.list(tempat).map((j) => `${tanda} ${describeJob(j)}`),
+    );
+    const pakai = usedCredit(this.k.config.catatan, "kanal", this.k.kini());
+    return [
+      ...(isi.length > 0 ? isi : ["antrean kosong"]),
+      `VO kanal periode ini: ${pakai} dari ${JATAH.kanal} karakter`,
+    ].join("\n");
+  }
+
+  /** `vo <id> [S<n>]`. Perintah ini sekaligus persetujuan naskah. */
+  voiceover(id: string, scene?: string): string {
+    const unit = this.episode(id);
+    this.episodeFile(unit, "naskah.txt");
+    const s = scene?.toUpperCase();
+    if (s) {
+      const ep = episodeName(unit);
+      const ada = Object.keys(readVoices(this.k, [ep])[ep] ?? {});
+      if (!ada.some((x) => x.toUpperCase() === s))
+        throw new Error(
+          `scene ${scene} tidak ada di naskah: ${ada.join(", ")}`,
+        );
+      scene = ada.find((x) => x.toUpperCase() === s);
+    }
+    this.decide(unit, "naskah");
+    return this.enqueue("vo", unit, "siap", scene);
+  }
+
+  /** `draf <id> [Scene]`. Nama scene boleh kodenya saja (`S3`). */
+  draft(id: string, scene?: string): string {
+    const unit = this.episode(id);
+    const berkas = this.episodeFile(unit, `${episodeName(unit)}.py`);
+    if (!scene) return this.enqueue("draf", unit, "siap");
+    /** Kelas yang dimaksud: nama lengkap, atau kode yang diikuti huruf (`S1` bukan `S10`). */
+    const find = () => {
+      const { semua, utama } = listScenes(readFileSync(berkas, "utf8"));
+      const cari = scene.toLowerCase();
+      return (
+        semua.find((n) => n.toLowerCase() === cari) ??
+        utama.find((n) => /^S\d+/.exec(n)![0].toLowerCase() === cari)
+      );
+    };
+    let kelas = find();
+    if (!kelas) {
+      pullRepository(this.k);
+      kelas = find();
+    }
+    if (!kelas) throw new Error(`scene tidak ada di ${unit.id}: ${scene}`);
+    return this.enqueue("draf", unit, "siap", kelas);
+  }
+
+  /** `final <id>`. Perintah ini sekaligus pernyataan lolos QA; ditolak bila VO basi. */
+  final(id: string): string {
+    const unit = this.episode(id);
+    const ep = episodeName(unit);
+    pullRepository(this.k);
+    this.episodeFile(unit, `${ep}.py`);
+    this.episodeFile(unit, "naskah.txt");
+    const suara = readVoices(this.k, [ep])[ep] ?? {};
+    const basi = staleScenes(suara);
+    if (basi.length > 0)
+      throw new Error(
+        `VO ${basi.join(", ")} tidak cocok dengan naskah; jalankan 'mui vo ${ep}' dulu`,
+      );
+    assertCuesMerged(suara);
+    ensureSoundEffects(this.k);
+    this.decide(unit, "qa");
+    return this.enqueue("final", unit, "malam");
+  }
+
+  /** `batal <id>`: keluarkan job yang belum berjalan. */
+  cancel(id: string): string {
+    const unit = this.episode(id);
+    const n = this.antrean.cancel(unit.id);
+    return n > 0
+      ? `${unit.id}: ${n} job dikeluarkan dari antrean`
+      : `${unit.id} tidak ada di antrean (job yang sudah berjalan tidak bisa dibatalkan)`;
+  }
+
+  /** `tandai <id> naskah|qa|unggah`. */
+  mark(id: string, keputusan: string): string {
+    const unit = this.episode(id);
+    const k = keputusan.toLowerCase() as Decision;
+    if (!KEPUTUSAN.includes(k))
+      throw new Error(`keputusan: ${KEPUTUSAN.join(" | ")}`);
+    const { catatan } = this.k.config;
+    saveDecision(catatan, unit.id, [k], this.k.kini().toISOString());
+    return this.sync(`${k} ${unit.id}`, `${unit.id} ditandai ${k}`);
+  }
+
+  /** `nilai <id> <kode>`. */
+  grade(id: string, kode: string): string {
+    const { akar, catatan } = this.k.config;
+    const hasil = recordGrades(akar, catatan, id, kode, this.k.kini());
+    return this.sync(`nilai ${id.toLowerCase()}`, hasil);
+  }
+
+  /** `lapor` dan `catatan <id>`: teks bebas, dibaca dari stdin supaya tidak lewat shell. */
+  feedback(teks: string, id?: string): string {
+    const isi = teks.trim();
+    if (!isi) throw new Error("teks kosong (kirim lewat stdin)");
+    if (isi.length > MAKS_TEKS)
+      throw new Error(`teks lebih dari ${MAKS_TEKS} karakter`);
+    const unit = id ? findAnyUnit(this.k.config.akar, id).id : undefined;
+    const jenis = unit ? "catatan" : "lapor";
+    saveEvent(this.k.config.catatan, "umpan", unit ?? "lapor", {
+      versi: 1,
+      jenis,
+      ...(unit ? { unit } : {}),
+      waktu: this.k.kini().toISOString(),
+      teks: isi,
+    } as { waktu: string });
+    return this.sync(`${jenis} ${unit ?? ""}`.trim(), `${jenis} tersimpan`);
+  }
+
+  /** Sekali jalan saat peralihan: tahap runner lama → keputusan. */
+  importStatus(folder: string): string {
+    const { akar, catatan } = this.k.config;
+    const hasil = importLegacyStatus(akar, folder, catatan).join("\n");
+    return this.sync("impor status lama", hasil);
+  }
+
+  /** Dipanggil systemd saat folder `siap` terisi. */
+  async work(): Promise<void> {
+    await drainQueue(this.k, this.antrean);
+  }
+
+  /** 23.07: lepaskan job malam; unit antrean yang mengerjakannya. */
+  night(): string {
+    return `${this.antrean.releaseNight()} job malam dilepas`;
+  }
+
+  /** Senin 07.13: kirim pengingat bila ada yang perlu dikerjakan. */
+  async remind(): Promise<void> {
+    pullRepository(this.k);
+    const episode = listEpisodes(this.k.config.akar).filter((u) => u.tayang);
+    const { tahap } = readStages(this.k, episode);
+    const isi = formatReminder(episode, tahap, dateInJakarta(this.k.kini()));
+    if (isi) await this.k.kirim.text(isi);
+  }
+
+  /** Tiap 30 menit: tarik repo dan kirim catatan yang tertunda. */
+  refresh(): void {
+    pullRepository(this.k);
+    if (!syncNotes(this.k.run, this.k.config.catatan, "sinkron"))
+      throw new Error("catatan belum terkirim ke GitHub");
+  }
+}

@@ -29,6 +29,50 @@ export function listStudyUnits(akar: string): Unit[] {
     );
 }
 
+/** Unit kanal aktif yang menjadi satu video utuh (bukan Shorts, yang dibuat bersama episodenya). */
+export function listEpisodes(akar: string): Unit[] {
+  return listUnitIds(akar)
+    .map((id) => readUnit(akar, id))
+    .filter(
+      (u) =>
+        u.pilar === "kanal" && u.status === "aktif" && u.bentuk !== "shorts",
+    );
+}
+
+/** Nama folder episode: `kanal/episodes/cabai` → `cabai`. */
+export function episodeName(unit: Unit): string {
+  return path.basename(unit.sumber ?? "");
+}
+
+/** Cari episode dari id unit (`a2-cabai`) atau nama foldernya (`cabai`). */
+export function findEpisode(akar: string, id: string): Unit {
+  const cari = id.toLowerCase();
+  const unit = listEpisodes(akar).find(
+    (u) => u.id === cari || episodeName(u) === cari,
+  );
+  if (!unit)
+    throw new Error(`episode tidak ada di unit/: ${id} (sudah di-merge?)`);
+  return unit;
+}
+
+/** Cocokkan id unit, atau kode di sampul PDF (`mg03-m1` untuk `f1-mg03-m1`). */
+function matchUnit(akar: string, id: string): Unit {
+  const cocok = listUnitIds(akar).filter(
+    (u) => u === id || (/^mg\d/.test(id) && u.endsWith(`-${id}`)),
+  );
+  if (cocok.length !== 1) throw new Error(`unit tidak ada: ${id}`);
+  return readUnit(akar, cocok[0]!);
+}
+
+/** Cari unit apa saja: id, kode sampul PDF, atau nama episode. */
+export function findAnyUnit(akar: string, id: string): Unit {
+  const cari = id.toLowerCase();
+  return (
+    listEpisodes(akar).find((u) => episodeName(u) === cari) ??
+    matchUnit(akar, cari)
+  );
+}
+
 /**
  * Cari unit dan latihan yang dimaksud. `id` boleh id unit, id latihan, atau kode di sampul PDF
  * (`mg03-m1` untuk `f1-mg03-m1`).
@@ -41,11 +85,7 @@ export function findUnit(
 ): { unit: Unit; latihan: Exercise[] } {
   const anak = /-l\d-\d{2}$/.exec(id)?.[0] ?? "";
   const idUnit = id.slice(0, id.length - anak.length);
-  const cocok = listUnitIds(akar).filter(
-    (u) => u === idUnit || (/^mg\d/.test(idUnit) && u.endsWith(`-${idUnit}`)),
-  );
-  if (cocok.length !== 1) throw new Error(`unit tidak ada: ${idUnit}`);
-  const unit = readUnit(akar, cocok[0]!);
+  const unit = matchUnit(akar, idUnit);
   const semua = unit.latihan ?? [];
   const latihan = anak ? semua.filter((l) => l.id === unit.id + anak) : semua;
   if (latihan.length === 0) throw new Error(`tidak ada latihan untuk ${id}`);

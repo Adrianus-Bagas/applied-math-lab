@@ -1,17 +1,27 @@
 #!/usr/bin/env node
 // Kode keluar: 0 berhasil, 1 sebagian laporan gagal diimpor, 2 salah pakai atau masukan ditolak.
+// Perintah Telegram diteruskan ke sini apa adanya oleh skill Hermes; semua masukan divalidasi di sini.
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCards } from "./cards.js";
+import { Commands } from "./commands.js";
+import { readConfig } from "./config.js";
 import { renderDeck } from "./deck.js";
 import { loadGrades } from "./grade-store.js";
 import { recordGrades } from "./grade.js";
 import { importReports } from "./reports.js";
 import { computeScore } from "./score.js";
+import { runCommand } from "./run.js";
+import { createTelegram } from "./telegram.js";
 import { findUnit, listStudyUnits } from "./units.js";
 
 const PAKAI = `pakai:
+  status <id> | jadwal | antrean
+  vo <id> [S<n>] | draf <id> [Scene] | final <id> | batal <id>
+  tandai <id> naskah|qa|unggah
+  nilai <id> <kode> | lapor | catatan <id>     (teks lapor dan catatan lewat stdin)
+alat:
   nilai <id> <kode> --catatan <folder>
   impor <folder umpan/lapor> --catatan <folder>
   dek <folder keluaran> [id unit ...] [--belajar <folder>] [--catatan <folder>]
@@ -75,6 +85,72 @@ function writeDecks(
     .join("\n");
 }
 
+/** Rakit runner dari variabel lingkungan. */
+function createCommands(akar: string): Commands {
+  const env = process.env;
+  const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: obrolan } = env;
+  return new Commands({
+    config: readConfig(akar),
+    run: runCommand,
+    kirim:
+      token && obrolan
+        ? createTelegram(token, obrolan)
+        : {
+            text: async (isi) => console.log(isi),
+            media: async (_, berkas, isi) => console.log(`${isi}: ${berkas}`),
+          },
+    kini: () => new Date(),
+    ...(env.ELEVENLABS_API_KEY ? { kunciVo: env.ELEVENLABS_API_KEY } : {}),
+  });
+}
+
+/** Perintah yang hanya dipanggil unit systemd, yang menyetel MUI_SISTEM. sudo membuang variabel itu. */
+async function runInternal(c: Commands, perintah: string): Promise<void> {
+  if (!process.env.MUI_SISTEM)
+    throw new Error(`${perintah} hanya dijalankan systemd`);
+  if (perintah === "_antrean") await c.work();
+  else if (perintah === "_malam") console.log(c.night());
+  else if (perintah === "_pengingat") await c.remind();
+  else if (perintah === "_segarkan") c.refresh();
+  else throw new Error(PAKAI);
+}
+
+/** Jalankan perintah runner; `undefined` bila bentuknya tidak dikenal. */
+function runPublic(c: Commands, posisi: string[]): string | undefined {
+  const [perintah, a, b] = posisi;
+  switch (`${perintah}/${posisi.length - 1}`) {
+    case "status/0":
+    case "jadwal/0":
+      return c.schedule();
+    case "status/1":
+      return c.status(a!);
+    case "antrean/0":
+      return c.queue();
+    case "vo/1":
+    case "vo/2":
+      return c.voiceover(a!, b);
+    case "draf/1":
+    case "draf/2":
+      return c.draft(a!, b);
+    case "final/1":
+      return c.final(a!);
+    case "batal/1":
+      return c.cancel(a!);
+    case "tandai/2":
+      return c.mark(a!, b!);
+    case "nilai/2":
+      return c.grade(a!, b!);
+    case "lapor/0":
+      return c.feedback(readFileSync(0, "utf8"));
+    case "catatan/1":
+      return c.feedback(readFileSync(0, "utf8"), a!);
+    case "impor-status/1":
+      return c.importStatus(requireFolder(a));
+    default:
+      return undefined;
+  }
+}
+
 try {
   const { posisi, opsi } = parseArguments(process.argv.slice(2));
   const [perintah, a, b] = posisi;
@@ -82,7 +158,15 @@ try {
     opsi.get("--akar") || fileURLToPath(new URL("../..", import.meta.url)),
   );
   const catatan = opsi.get("--catatan");
-  if (perintah === "nilai" && a && b && posisi.length === 3) {
+  if (perintah?.startsWith("_")) {
+    await runInternal(createCommands(akar), perintah);
+  } else if (
+    catatan !== undefined &&
+    perintah === "nilai" &&
+    a &&
+    b &&
+    posisi.length === 3
+  ) {
     console.log(recordGrades(akar, requireFolder(catatan), a, b));
   } else if (perintah === "impor" && a && posisi.length === 2) {
     const { ditulis, galat } = importReports(
@@ -101,8 +185,12 @@ try {
     console.log(
       writeDecks(akar, requireFolder(belajar), a, posisi.slice(2), catatan),
     );
-  } else throw new Error(PAKAI);
+  } else {
+    const balasan = runPublic(createCommands(akar), posisi);
+    if (balasan === undefined) throw new Error(PAKAI);
+    console.log(balasan);
+  }
 } catch (e) {
-  console.error((e as Error).message);
+  console.error(`DITOLAK: ${(e as Error).message}`);
   process.exitCode = 2;
 }
