@@ -70,6 +70,14 @@ services:
       migrate:
         condition: service_completed_successfully
     init: true
+    volumes:
+      # Kunci flock bersama render di host (OTOMASI_V3 §10). Dibuat otomasi/vps/pasang.sh sebelum deploy.
+      - type: bind
+        source: /srv/lab-kunci
+        target: /srv/lab-kunci
+        read_only: true
+        bind:
+          create_host_path: false
     cgroup_parent: lab-workers.slice # anggaran CPU gabungan semua worker = 1 vCPU (LAB-ADR-014)
     stop_grace_period: 30s
     cpus: 1.0

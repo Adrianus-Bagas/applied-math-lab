@@ -1,0 +1,13 @@
+# Tugas berkala ringan; %i = malam, pengingat, atau segarkan.
+[Unit]
+Description=MUI: %i
+Wants=network-online.target
+After=network-online.target
+OnFailure=lab-data-lapor@mui-%i.service
+
+[Service]
+Type=oneshot
+User=mui
+Environment=MUI_SISTEM=1
+ExecStart=/home/mui/applied-math-lab/otomasi/vps/mui.sh _%i
+TimeoutStartSec=10min

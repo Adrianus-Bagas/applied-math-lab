@@ -1,0 +1,36 @@
+# Satu tugas render. Dinyalakan runner lewat sudo; tugasnya dibaca dari folder kerja.
+# Kode animasi di-merge tanpa ditinjau, jadi berjalan tanpa jaringan, tanpa rahasia, dan tanpa akses tulis
+# di luar folder kerja.
+[Unit]
+Description=MUI: render satu tugas
+# Satu scene = satu kali nyala; batas bawaan (5 kali per 10 detik) akan menolak scene pendek.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+User=mui-render
+Group=mui-render
+UMask=0007
+Environment=HOME=/srv/mui-render/rumah
+ExecStart=/usr/local/bin/mui-render
+# Menunggu kunci boleh lama; batas waktu render ada di skripnya.
+TimeoutStartSec=infinity
+
+MemoryMax=2G
+MemorySwapMax=0
+TasksMax=256
+CPUWeight=20
+
+PrivateNetwork=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/mui-render/kerja /srv/mui-render/rumah
+ProtectHome=yes
+InaccessiblePaths=-/opt/applied-math-lab -/srv/lab-data -/etc/lab-data
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=

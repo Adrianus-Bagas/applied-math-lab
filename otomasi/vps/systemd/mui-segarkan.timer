@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal MUI: segarkan
+
+[Timer]
+OnCalendar=*:10/30
+Persistent=false
+Unit=mui-tugas@segarkan.service
+
+[Install]
+WantedBy=timers.target

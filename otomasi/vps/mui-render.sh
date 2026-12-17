@@ -22,6 +22,7 @@ esac
 
 # Kode media/ dibaca dari salinan di folder kerja: instalasi di venv menunjuk ke rumah `mui` yang tertutup.
 export MEDIA_REPO="$KERJA" MEDIA_AKAR="$KERJA/kanal" PYTHONPATH="$KERJA/media/src" PYTHONDONTWRITEBYTECODE=1
+export PYTHONWARNINGS=ignore::SyntaxWarning # pydub; memenuhi log galat yang dikirim ke Telegram
 
 # Batas waktu baru dihitung setelah kunci didapat. Descriptor kunci diwarisi Manim, jadi kunci bertahan
 # selama prosesnya hidup dan lepas sendiri saat proses mati, termasuk terbunuh karena memori.

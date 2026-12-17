@@ -1,0 +1,18 @@
+# Kosongkan antrean runner satu per satu, lalu berhenti. Dinyalakan mui-antrean.path.
+[Unit]
+Description=MUI: kerjakan antrean
+Wants=network-online.target
+After=network-online.target
+OnFailure=lab-data-lapor@mui-antrean.service
+StartLimitIntervalSec=60
+StartLimitBurst=20
+
+[Service]
+Type=oneshot
+User=mui
+Environment=MUI_SISTEM=1
+ExecStart=/home/mui/applied-math-lab/otomasi/vps/mui.sh _antrean
+# Render berjalan di service lain. Bila runner mati, render yang tertinggal ikut dihentikan; kalau tidak,
+# job berikutnya menimpa folder kerjanya. "+" = sebagai root.
+ExecStopPost=+/usr/bin/systemctl stop mui-render.service
+TimeoutStartSec=infinity

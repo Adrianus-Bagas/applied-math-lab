@@ -52,6 +52,23 @@ Kode animasi di-merge tanpa ditinjau, jadi dijalankan user `mui-render` yang tid
 
 Rahasia (`TELEGRAM_*`, `ELEVENLABS_API_KEY`) tidak diwariskan ke proses anak, kecuali key ElevenLabs ke `media vo`.
 
+## VPS
+
+| Berkas di `vps/`                                         | Guna                                                                                               |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `mui.sh`                                                 | pintu masuk sebagai user `mui`; membangun ulang `dist/` bila sumbernya berubah, lalu memuat `.env` |
+| `pasang.sh`                                              | bagian yang butuh root: user `mui-render`, folder, kunci, sudoers, unit systemd; aman diulang      |
+| `mui-render.sh`, `mui-render.service`                    | satu tugas render: tanpa jaringan, tanpa akses `/home`, memori 2 GB, hanya menulis di folder kerja |
+| `mui-antrean.path` → `.service`                          | job masuk `siap/` → antrean dikerjakan; runner mati = render ikut dihentikan                       |
+| `mui-malam.timer`, `-segarkan.timer`, `-pengingat.timer` | 23.07 · tiap 30 menit · Senin 07.13 (WIB)                                                          |
+
+`pasang.sh` dijalankan dari clone milik admin, bukan dari `/home/mui`: isi folder itu bisa diubah user `mui`, sedangkan skripnya berjalan sebagai root. Perubahan di `vps/systemd/`, `vps/sudoers/`, atau `mui-render.sh` baru berlaku setelah `pasang.sh` dijalankan lagi. Unit yang gagal dilaporkan lewat `lab-data-lapor@` (L1).
+
+```bash
+journalctl -u mui-antrean -u mui-render -e     # log runner
+systemctl list-timers 'mui-*'
+```
+
 ## Nilai
 
 Satu huruf per soal, menurut urutan `[[latihan]]` di `unit/<id>.toml`: `b` benar, `s` sebagian, `x` salah, `-` tidak dikerjakan, `?` curiga kunci salah. Skor = Σ w·v / Σ w dengan w = 1–4 untuk L1–L4 dan v = 1, ½, 0; soal `-` dan `?` tidak dihitung.

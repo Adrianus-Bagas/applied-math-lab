@@ -26,6 +26,11 @@ export function syncMedia(k: Context): void {
     ],
     { env: uvEnvironment(k) },
   );
+  // Runner memakai umask 077, sedangkan lingkungan ini juga dibaca `mui-render`.
+  // Python yang dikelola uv berada di folder sendiri, di luar rumah `mui`.
+  const python = process.env.UV_PYTHON_INSTALL_DIR;
+  if (k.config.venv)
+    k.run("chmod", ["-R", "go+rX", k.config.venv, ...(python ? [python] : [])]);
 }
 
 /** Jalankan CLI `media`. Tidak mengeksekusi kode episode, jadi boleh di user yang memegang rahasia. */
