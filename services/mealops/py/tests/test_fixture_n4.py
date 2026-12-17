@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 from mealops.testing.oracle_model_a import check_route, enumerate_solutions, node_data, route_cost
 
 FIXTURES = Path(__file__).resolve().parents[4] / "datasets" / "mealops" / "fixtures"

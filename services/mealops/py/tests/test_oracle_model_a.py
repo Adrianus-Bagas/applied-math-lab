@@ -1,4 +1,5 @@
 import pytest
+
 from mealops.testing.oracle_model_a import effective_window
 
 # Data H5 (model.md §3.3): node -> (a, d, s, τ_0j); τ simetris, jadi τ_j0 = τ_0j

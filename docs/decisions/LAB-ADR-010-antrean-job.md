@@ -1,6 +1,6 @@
 # LAB-ADR-010: Antrean job dan kontrak payload
 
-- **Status:** Diterima
+- **Status:** Diterima; implementasi Go dan Python diganti `packages/jobqueue` + `apps/worker` (LAB-ADR-018 §6)
 - **Tanggal:** 2026-10-31
 - **Sub-milestone:** L0.4
 - **Menutup:** Keputusan Terbuka #3 (kontrak job) dan #4 (implementasi antrean)

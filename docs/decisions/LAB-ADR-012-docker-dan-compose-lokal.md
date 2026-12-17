@@ -1,6 +1,6 @@
 # LAB-ADR-012: Image Docker multi-stage dan Compose lokal semua lapisan
 
-- **Status:** Diterima
+- **Status:** Sebagian digantikan LAB-ADR-017 §3 dan LAB-ADR-018 (image Go, Python, dan web dihapus)
 - **Tanggal:** 2026-11-01
 - **Sub-milestone:** L0.6
 - **Terkait:** LAB-ADR-008 (monorepo), LAB-ADR-009 (jembatan Rust → Python), LAB-ADR-010 (antrean job), LAB-ADR-011 (Go API, SSE, portal)

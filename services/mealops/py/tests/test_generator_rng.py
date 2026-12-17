@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+
 from mealops.generator.rng import SEED_MAKS, Aliran, buat_aliran
 
 # ---------------------------------------------------------------------------

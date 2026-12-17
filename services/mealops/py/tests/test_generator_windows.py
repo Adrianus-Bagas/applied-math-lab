@@ -3,6 +3,7 @@
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+
 from mealops.generator.rng import Aliran, buat_aliran
 from mealops.generator.windows import (
     JendelaTitik,

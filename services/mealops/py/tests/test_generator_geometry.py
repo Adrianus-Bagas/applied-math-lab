@@ -7,6 +7,7 @@ from typing import Literal
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+
 from mealops.generator.geometry import (
     Titik,
     akar_atas,

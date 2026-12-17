@@ -3,6 +3,7 @@
 import math
 
 import pytest
+
 from mealops.solomon import (
     ceil_sqrt,
     distance_matrix,

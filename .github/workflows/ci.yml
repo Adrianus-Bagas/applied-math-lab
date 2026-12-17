@@ -1,4 +1,4 @@
-# CI lab: lint + test per bahasa, hanya untuk bahasa yang berubah, lalu build image.
+# CI lab: lint + test per bagian repo, hanya yang berubah, lalu build image.
 # Setiap job check memanggil `just ci-<bahasa>`; gabungannya = `just check` (LAB-ADR-008).
 # Image (LAB-ADR-012) dibangun setelah check lulus; push ke GHCR hanya dari main.
 name: ci
@@ -22,8 +22,6 @@ env:
   # Samakan dengan versi di laptop (`just --version`, `uv --version`).
   JUST_VERSION: "1.59.0"
   UV_VERSION: "0.13.6"
-  GOLANGCI_LINT_VERSION: "v2.15.0"
-  CARGO_TERM_COLOR: always
 
 jobs:
   changes:
@@ -54,37 +52,11 @@ jobs:
         id: langs
         with:
           filters: |
-            go:
+            mealops:
               - &shared [justfile, .github/workflows/ci.yml]
-              - go.mod
-              - go.sum
-              - .golangci.yml
-              - "**/*.go"
-              - "packages/go/**"
-              - "contracts/**"
-              - "datasets/**"
-            rust:
-              - *shared
-              - &rustpaths
-                - Cargo.toml
-                - Cargo.lock
-                - rust-toolchain.toml
-                - ".cargo/**"
-                - "packages/rust/**"
-                - "services/*/core/**"
-                - "services/*/core-py/**"
-            python:
-              - *shared
-              - *rustpaths
-              - pyproject.toml
-              - uv.lock
-              - .python-version
-              - "packages/python/**"
-              - "services/*/worker/**"
-              - "services/*/py/**"
-              - "contracts/jobs/**"
+              - "services/mealops/**"
               - "contracts/mealops/**"
-              - "datasets/**"
+              - "datasets/mealops/**"
             web:
               - *shared
               - package.json
@@ -144,36 +116,8 @@ jobs:
         id: images
         with:
           filters: |
-            hello-api:
-              - &dockershared [.dockerignore, .github/workflows/ci.yml]
-              - go.mod
-              - go.sum
-              - "packages/go/**"
-              - "contracts/**"
-              - "services/hello/api/**"
-            hello-worker:
-              - *dockershared
-              - pyproject.toml
-              - uv.lock
-              - .python-version
-              - Cargo.toml
-              - Cargo.lock
-              - rust-toolchain.toml
-              - ".cargo/**"
-              - "packages/python/**"
-              - "packages/rust/**"
-              - "contracts/jobs/**"
-              - "services/hello/worker/**"
-            web:
-              - *dockershared
-              - package.json
-              - pnpm-lock.yaml
-              - pnpm-workspace.yaml
-              - .node-version
-              - "apps/web/**"
-              - "packages/matematika/**"
             data-ingest:
-              - *dockershared
+              - &dockershared [.dockerignore, .github/workflows/ci.yml]
               - package.json
               - pnpm-lock.yaml
               - pnpm-workspace.yaml
@@ -221,9 +165,9 @@ jobs:
           KODE: ${{ steps.lajur.outputs.kode }}
         run: |
           # Semua image lab; tambahkan di sini setiap ada image baru.
-          ALL='["hello-api","hello-worker","web","data-ingest","api","worker"]'
+          ALL='["data-ingest","api","worker"]'
           if [[ "$EVENT" == "workflow_dispatch" ]]; then
-            LANGS='["go","python","rust","web","ts","konten","media"]'
+            LANGS='["web","ts","konten","mealops","media"]'
             IMAGES="$ALL"
           elif [[ "$KODE" != "true" ]]; then
             # Hanya lajur Konten: filter `web` ikut cocok lewat **/*.md dan **/*.json, jadi dibatasi di sini.
@@ -261,32 +205,14 @@ jobs:
         with:
           just-version: ${{ env.JUST_VERSION }}
 
-      # ---- Go ----
-      - if: matrix.lang == 'go'
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod # cache modul Go aktif otomatis (kunci: go.sum)
-      - if: matrix.lang == 'go'
-        name: pasang golangci-lint
-        run: curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b "$(go env GOPATH)/bin" "$GOLANGCI_LINT_VERSION"
-
-      # ---- Rust (juga untuk Python: maturin mengompilasi extension PyO3) ----
-      - if: matrix.lang == 'rust' || matrix.lang == 'python'
-        name: pasang toolchain Rust dari rust-toolchain.toml
-        run: rustup toolchain install
-      - if: matrix.lang == 'rust' || matrix.lang == 'python'
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: ${{ matrix.lang }}
-
-      # ---- Python (juga untuk Rust: PYO3_PYTHON menunjuk ke .venv) ----
-      - if: matrix.lang == 'rust' || matrix.lang == 'python' || matrix.lang == 'media'
+      # ---- Python (MealOps dan media, masing-masing proyek uv sendiri) ----
+      - if: matrix.lang == 'mealops' || matrix.lang == 'media'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
-      - if: matrix.lang == 'rust' || matrix.lang == 'python'
-        run: just setup-py
+      - if: matrix.lang == 'mealops'
+        run: just setup-mealops
 
       # ---- Node ----
       - if: matrix.lang == 'web' || matrix.lang == 'ts' || matrix.lang == 'konten'
@@ -347,9 +273,6 @@ jobs:
           IMAGE: ${{ matrix.image }}
         run: |
           case "$IMAGE" in
-            hello-api)    dockerfile=services/hello/api/Dockerfile ;;
-            hello-worker) dockerfile=services/hello/worker/Dockerfile ;;
-            web)          dockerfile=apps/web/Dockerfile ;;
             data-ingest)  dockerfile=apps/ingest/Dockerfile ;;
             api)          dockerfile=apps/api/Dockerfile ;;
             worker)       dockerfile=apps/worker/Dockerfile ;;
@@ -393,17 +316,6 @@ jobs:
           build-args: VERSION=${{ env.VERSION }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
-
-      # Membuktikan build-arg VERSION benar-benar sampai ke binary (bukan "dev").
-      - name: smoke test versi
-        if: matrix.image == 'hello-api'
-        run: |
-          got=$(docker run --rm "$IMAGE_REF:$VERSION" version)
-          echo "hello-api version: $got"
-          if [[ "$got" != *"\"version\":\"$VERSION\""* ]]; then
-            echo "versi di binary tidak sama dengan $VERSION" >&2
-            exit 1
-          fi
 
       # Subperintah `versi` berjalan setelah semua modul dimuat: bukti isi image lengkap.
       - name: smoke test api dan worker
@@ -503,7 +415,7 @@ jobs:
     # Secret hanya bisa dibaca job yang memakai environment ini, dan environment dibatasi ke main.
     environment:
       name: production
-      url: https://applied-math-lab.portfolio-bagas.tech
+      url: https://api.applied-math-lab.portfolio-bagas.tech/readyz
     # Deploy berurutan, tidak pernah dibatalkan di tengah jalan.
     concurrency:
       group: deploy-production
@@ -540,16 +452,14 @@ jobs:
           done
           exit 255
 
-      # Verifikasi dari sisi pengunjung: DNS, TLS, Caddy, API, database, dan portal.
+      # Verifikasi dari sisi pengunjung: DNS, TLS, Caddy, API, dan database.
       - name: smoke test publik
         env:
           DOMAIN: applied-math-lab.portfolio-bagas.tech
         run: |
-          for url in "https://api.$DOMAIN/readyz" "https://$DOMAIN/" "https://$DOMAIN/hello"; do
-            # Sertifikat api. diterbitkan saat Caddy pertama kali melihat domainnya.
-            curl -fsS --retry 10 --retry-delay 6 --retry-all-errors -o /dev/null "$url"
-            echo "OK $url"
-          done
+          url="https://api.$DOMAIN/readyz"
+          curl -fsS --retry 10 --retry-delay 6 --retry-all-errors -o /dev/null "$url"
+          echo "OK $url"
 
   # Satu-satunya check yang dijadikan "required" di branch protection.
   ci-ok:

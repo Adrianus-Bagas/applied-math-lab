@@ -1,54 +1,22 @@
-# Caddy VPS: TLS otomatis, header keamanan, dan routing.
+# Caddy VPS: TLS otomatis dan header keamanan untuk API. Portal ada di GitHub Pages.
 # Domain dan email dibaca dari environment container (lihat compose.vps.yaml).
 {
 	email {$ACME_EMAIL}
 	admin off
 }
 
-# Header keamanan dasar untuk semua respons.
-(keamanan) {
+# API Lab (LAB-ADR-018). Tanpa encode: kompresi menahan stream SSE. CORS diurus NestJS.
+api.{$LAB_DOMAIN} {
 	header {
-		# HSTS: browser wajib HTTPS untuk domain ini. Mulai 1 hari selama setup;
-		# naikkan ke 1 tahun (31536000) setelah stabil. Sengaja tanpa includeSubDomains.
+		# HSTS: browser wajib HTTPS untuk domain ini. Mulai 1 hari; naikkan ke 1 tahun (31536000)
+		# setelah stabil. Sengaja tanpa includeSubDomains.
 		Strict-Transport-Security "max-age=86400"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		-Server
 	}
-}
-
-# API Lab (LAB-ADR-018). Tanpa encode: kompresi menahan stream SSE. CORS diurus NestJS.
-api.{$LAB_DOMAIN} {
-	import keamanan
 	reverse_proxy api:8080 {
 		flush_interval -1
 	}
-	log
-}
-
-# Portal dan API lama; dihapus di U17c setelah DNS portal pindah ke GitHub Pages.
-{$LAB_DOMAIN} {
-	import keamanan
-
-	# Readiness API + DB untuk monitor eksternal (LAB-ADR-014).
-	# Path yang lebih spesifik dievaluasi lebih dulu, jadi blok ini tidak tertimpa /api/hello/*.
-	handle /api/hello/readyz {
-		rewrite * /readyz
-		reverse_proxy hello-api:8080
-	}
-
-	# API: tanpa encode (kompresi menahan stream SSE), flush setiap tulisan.
-	handle /api/hello/* {
-		reverse_proxy hello-api:8080 {
-			flush_interval -1
-		}
-	}
-
-	# Sisanya ke portal Next.js; kompresi dilakukan di sini, bukan di Next.
-	handle {
-		encode zstd gzip
-		reverse_proxy web:3000
-	}
-
 	log
 }

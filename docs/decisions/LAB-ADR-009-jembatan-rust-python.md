@@ -1,6 +1,6 @@
 # LAB-ADR-009: Jembatan Rust → Python (PyO3 + maturin)
 
-- **Status:** Diterima
+- **Status:** Digantikan oleh LAB-ADR-018 (kode di tag `lab-v1`)
 - **Tanggal:** 2026-10-30 (L0.3)
 - **Terkait:** LAB-ADR-002, 004, 006, 007, 008
 

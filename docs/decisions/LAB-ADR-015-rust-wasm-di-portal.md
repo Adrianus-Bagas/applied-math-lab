@@ -1,6 +1,6 @@
 # LAB-ADR-015: Rust → WASM di portal
 
-- **Status:** Diterima
+- **Status:** Digantikan oleh LAB-ADR-018 (kode di tag `lab-v1`)
 - **Tanggal:** 2026-11-11
 - **Sub-milestone:** L0.11
 - **Terkait:** LAB-ADR-004 (core murni), LAB-ADR-006 (satu crate, dua target), LAB-ADR-009 (pola crate binding), LAB-ADR-012 (image web), LAB-ADR-013 (CI)

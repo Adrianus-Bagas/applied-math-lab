@@ -1,5 +1,5 @@
 set dotenv-load
-# Applied Math Lab: perintah lintas bahasa.
+# Applied Math Lab: semua perintah pengembangan.
 # Jalankan `just` tanpa argumen untuk melihat daftar resep.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
@@ -9,12 +9,8 @@ default:
 
 # ---------- setup ----------
 
-# Pasang dependensi Python dan Node persis sesuai lockfile
-setup: setup-py setup-node setup-media
-
-# Dependensi Python (juga wajib sebelum clippy: PYO3_PYTHON menunjuk ke .venv)
-setup-py:
-    uv sync --all-packages --locked
+# Pasang dependensi Node dan Python persis sesuai lockfile
+setup: setup-node setup-mealops setup-media
 
 # Dependensi Node
 setup-node:
@@ -22,44 +18,16 @@ setup-node:
 
 # ---------- format (mengubah file) ----------
 
-# Rapikan format semua bahasa
-fmt: fmt-rust fmt-go fmt-py fmt-misc
-
-fmt-rust:
-    cargo fmt --all
-
-fmt-go:
-    golangci-lint fmt ./...
-
-fmt-py:
-    uv run ruff format
-    uv run ruff check --select I --fix
-
-fmt-misc:
+# Rapikan format TypeScript, Markdown, JSON, YAML, dan Python MealOps
+fmt:
     pnpm format
+    {{ mealops }} ruff format services/mealops/py
+    {{ mealops }} ruff check --select I --fix services/mealops/py
 
 # ---------- lint (read-only, dipakai CI) ----------
 
-# Periksa format dan lint semua bahasa tanpa mengubah file
-lint: lint-rust lint-go lint-py lint-web lint-ts lint-konten lint-media lint-misc
-
-lint-rust:
-    cargo fmt --all --check
-    cargo clippy --workspace --all-targets -- -D warnings
-
-lint-go:
-    go vet ./...
-    golangci-lint run ./...
-
-lint-py:
-    uv run ruff format --check
-    uv run ruff check
-    uv run mypy packages/python/*/src packages/rust/*/python services/*/worker/src services/*/py/src
-    uv run python -m mealops.schema --check
-
-# Generate ulang JSON Schema instans MealOps dari model Pydantic (MO-ADR-009)
-schema:
-    uv run python -m mealops.schema
+# Periksa format dan lint semua bagian tanpa mengubah file
+lint: lint-web lint-ts lint-konten lint-mealops lint-media lint-misc
 
 # Portal membaca tipe @lab/matematika dari dist-nya
 build-web-deps:
@@ -85,28 +53,15 @@ lint-misc:
 
 # ---------- test ----------
 
-# Bangun ulang extension module PyO3 ke .venv (debug, inkremental)
-py-ext:
-    uv run maturin develop --uv -m packages/rust/lab-numerics-py/Cargo.toml
-
 # Jalankan semua test
-test: test-rust test-go test-py test-web test-ts test-konten test-media
-
-test-rust:
-    cargo test --workspace
-
-test-go:
-    go test -race -timeout 3m ./...
-
-test-py: py-ext
-    uv run pytest
+test: test-web test-ts test-konten test-mealops test-media
 
 test-web: build-web-deps
     pnpm --filter web test
 
 # Situs statis di apps/web/out, sama dengan yang dikirim ke GitHub Pages
 build-web: build-web-deps
-    LAB_EXPORT=1 pnpm --filter web build
+    pnpm --filter web build
 
 # Butuh Docker (Postgres sekali pakai) atau LAB_TES_PG_URL
 test-ts: build-ts
@@ -116,18 +71,15 @@ test-ts: build-ts
 # Gabungan semua resep ci-* HARUS sama dengan `check`.
 # Setiap job GitHub Actions memanggil tepat satu resep ini.
 
-ci-rust: lint-rust test-rust
-
-ci-go: lint-go test-go
-
-ci-python: lint-py test-py
-
 ci-web: lint-web lint-misc test-web
 
 ci-ts: lint-ts lint-misc test-ts
 
 # unit/*.toml + paket pemeriksanya (LAB-ADR-016 §3)
 ci-konten: lint-konten lint-misc test-konten periksa-unit
+
+# services/mealops/py
+ci-mealops: lint-mealops test-mealops
 
 # toolkit media/ (proyek uv sendiri, LAB-ADR-016 §1)
 ci-media: lint-media test-media
@@ -157,11 +109,6 @@ db-reset:
 db-psql:
     {{ compose_dev }} exec postgres psql -U lab -d lab_dev
 
-# Alat dev antrean: just jobq <migrate|status|enqueue ...|show ...>
-[positional-arguments]
-jobq *args:
-    go run ./packages/go/jobqueue/cmd/jobqueuectl "$@"
-
 # ---------- ingest L1 (U03b) ----------
 
 # CLI ingest di laptop, misalnya: just lab-data ambil dsda (butuh `just db-up`)
@@ -184,15 +131,7 @@ api: build-ts
 worker: build-ts
     node --max-old-space-size=1024 apps/worker/dist/main.js
 
-# ---------- walking skeleton dev (Go + Python, dihapus di akhir U17) ----------
-
-# Jalankan worker hello (Ctrl+C untuk berhenti rapi)
-worker-hello:
-    uv run python -m hello_worker
-
-# Jalankan hello-api di :8080 (butuh `just db-up`)
-api-hello:
-    go run ./services/hello/api
+# ---------- portal ----------
 
 # Portal di :3000, memanggil API di :8080 (`just api` + `just worker`)
 dev-web: build-web-deps
@@ -218,9 +157,30 @@ stack-ps:
 stack-logs *services:
     {{ compose }} logs -f {{ services }}
 
+# ---------- MealOps Python (rujukan untuk port U15; proyek uv sendiri) ----------
+
+# Dijalankan dari root repo: mealops.schema membaca dan menulis contracts/ relatif terhadap cwd
+mealops := "uv run --project services/mealops/py"
+
+setup-mealops:
+    uv sync --project services/mealops/py --locked
+
+lint-mealops:
+    {{ mealops }} ruff format --check services/mealops/py
+    {{ mealops }} ruff check services/mealops/py
+    {{ mealops }} mypy --config-file services/mealops/py/pyproject.toml services/mealops/py/src
+    {{ mealops }} python -m mealops.schema --check
+
+test-mealops:
+    {{ mealops }} pytest services/mealops/py
+
+# Generate ulang JSON Schema instans dan solusi dari model Pydantic (MO-ADR-009)
+schema:
+    {{ mealops }} python -m mealops.schema
+
 # Instans sintetis MealOps: just gen 42  atau  just gen 42 --params p.json
 gen seed *args:
-    uv run python -m mealops.generator --seed {{ seed }} {{ args }}
+    {{ mealops }} python -m mealops.generator --seed {{ seed }} {{ args }}
 
 # ---------- unit (U05) ----------
 

@@ -36,8 +36,7 @@ services:
     restart: unless-stopped
     # Sengaja TANPA ports: Postgres hanya bisa dijangkau dari jaringan internal Compose.
 
-  # Sekali jalan: menerapkan migrasi Drizzle lalu keluar dengan kode 0. Baseline-nya identik
-  # dengan skema goose lama, jadi hello-api dan hello-worker tetap bisa berjalan di atasnya.
+  # Sekali jalan: menerapkan migrasi Drizzle lalu keluar dengan kode 0.
   migrate:
     image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/api:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
     command: ["dist/migrasi.js"]
@@ -77,39 +76,6 @@ services:
     mem_limit: 1536m # heap 1024 MB + Float64Array di luar heap
     restart: unless-stopped # wajib: worker crash-only (LAB-ADR-010)
 
-  # ---- Stack lama (Go + Python + portal di VPS): dihapus di U17c setelah DNS portal pindah ----
-
-  hello-api:
-    image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/hello-api:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
-    environment:
-      DATABASE_URL: *db-url
-      HELLO_API_ADDR: ":8080"
-      GOMEMLIMIT: 100MiB # di bawah batas container 128 MB (§4.2)
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    cpus: 0.25
-    mem_limit: 128m
-    restart: unless-stopped
-
-  # Dibuat diam: bila ikut mengambil job, sebagian hasil datang dari PRNG NumPy dan berbeda dari
-  # hitungan browser. Container-nya tetap ada karena lab-deploy lama di VPS memeriksanya.
-  hello-worker:
-    image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/hello-worker:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
-    entrypoint: ["sleep", "infinity"]
-    command: []
-    environment:
-      DATABASE_URL: *db-url
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    init: true # tini sebagai PID 1: meneruskan sinyal, membersihkan proses zombie
-    cgroup_parent: lab-workers.slice # anggaran CPU gabungan semua worker = 1 vCPU (LAB-ADR-014, Terbuka #10)
-    stop_grace_period: 30s
-    cpus: 1.0
-    mem_limit: 768m
-    restart: unless-stopped # wajib untuk worker crash-only (LAB-ADR-010)
-
   # Ingest data L1: container sekali jalan, dipanggil timer systemd (infrastructure/vps/systemd).
   # Profil "ingest" membuat `docker compose up` saat deploy melewatinya.
   data-ingest:
@@ -129,12 +95,6 @@ services:
     mem_limit: 384m
     restart: "no"
 
-  web:
-    image: ${REGISTRY:-ghcr.io/adrianus-bagas/applied-math-lab}/web:${IMAGE_TAG:?IMAGE_TAG wajib diisi di .env}
-    cpus: 0.5
-    mem_limit: 512m
-    restart: unless-stopped
-
   # Satu-satunya service yang membuka port ke luar. Docker melewati aturan UFW
   # untuk port yang dipublikasikan, jadi service lain TIDAK boleh punya ports.
   caddy:
@@ -153,10 +113,6 @@ services:
     depends_on:
       api:
         condition: service_healthy
-      hello-api:
-        condition: service_healthy
-      web:
-        condition: service_started
     cpus: 0.25
     mem_limit: 128m
     restart: unless-stopped
