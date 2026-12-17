@@ -1,6 +1,7 @@
 """Objektif hierarkis dan aturan gap. Nilai harapan = soal cek konsep 3 MO-2.3b."""
 
 import pytest
+
 from mealops.solomon import Bks, BksStatus, compare_to_bks, hierarchical_key
 
 C101_BKS = Bks(instance="c101", vehicles=10, distance=828.94, reference="RT")

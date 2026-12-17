@@ -1,34 +1,45 @@
 # Applied Math Lab
 
-Tiga software portofolio berbasis matematika terapan untuk masalah di Indonesia:
-**MealOps — optimasi dapur massal dan distribusi makanan perishable**, **DengueSim**, dan **Harga Pangan**.
+Monorepo Matematika untuk Indonesia. Bagian Lab berisi software portofolio berbasis matematika terapan untuk masalah di Indonesia: **MealOps** (optimasi dapur massal dan distribusi makanan perishable), **Harga Pangan**, dan **DengueSim**.
 
-Arsitektur: Next.js → Go API → antrean job PostgreSQL → Python worker → Rust core (PyO3).
+- Portal: <https://applied-math-lab.portfolio-bagas.tech>
+- API: `https://api.applied-math-lab.portfolio-bagas.tech`
+
+Lab ditulis penuh dengan TypeScript (LAB-ADR-018): portal Next.js statis → API NestJS → antrean job PostgreSQL → worker NestJS. Matematikanya ada di satu paket yang dipakai worker dan browser.
 
 ## Prasyarat
 
-- Rust (versi dipin di `rust-toolchain.toml`, dipasang otomatis oleh rustup)
-- Go 1.27+ dan golangci-lint v2
-- uv (Python 3.13, dipin di `.python-version`)
 - Node 26 (dipin di `.node-version`) dan pnpm
-- just
+- uv (Python 3.13, untuk `media/` dan MealOps Python)
+- Docker dan just
 
 ## Perintah
 
-| Perintah      | Fungsi                                      |
-| ------------- | ------------------------------------------- |
-| `just setup`  | Pasang dependensi Python dan Node           |
-| `just fmt`    | Rapikan format semua bahasa                 |
-| `just check`  | Lint dan test semua bahasa (sama dengan CI) |
-| `just --list` | Semua resep                                 |
+| Perintah                          | Fungsi                                      |
+| --------------------------------- | ------------------------------------------- |
+| `just setup`                      | Pasang semua dependensi                     |
+| `just check`                      | Lint dan test semua bagian (sama dengan CI) |
+| `just fmt`                        | Rapikan format                              |
+| `just db-up`, lalu `just migrasi` | Postgres dev dan skemanya                   |
+| `just api`, `just worker`         | API di :8080 dan worker                     |
+| `just dev-web`                    | Portal di :3000                             |
+| `just --list`                     | Semua resep                                 |
 
 ## Struktur
 
-| Direktori          | Isi                                 |
-| ------------------ | ----------------------------------- |
-| `packages/rust/`   | Crate Rust bersama (`lab-numerics`) |
-| `packages/python/` | Paket Python bersama (`lab_stats`)  |
-| `packages/go/`     | Paket Go bersama (`buildinfo`)      |
-| `docs/decisions/`  | Architecture Decision Records       |
+| Direktori             | Isi                                                  |
+| --------------------- | ---------------------------------------------------- |
+| `apps/web`            | Portal statis di GitHub Pages                        |
+| `apps/api`            | API, satu modul per proyek                           |
+| `apps/worker`         | Komputasi job                                        |
+| `apps/ingest`         | Pengambil data harga pangan dan tinggi muka air      |
+| `packages/matematika` | Matematika murni, dipakai worker dan browser         |
+| `packages/jobqueue`   | Antrean job di PostgreSQL                            |
+| `packages/db`         | Skema dan migrasi Drizzle                            |
+| `packages/unit`       | Pemeriksa `unit/*.toml`                              |
+| `services/mealops/py` | MealOps Python, rujukan sampai port TypeScript (U15) |
+| `media/`              | Toolkit animasi dan VO (Python)                      |
+| `kanal/`, `unit/`     | Episode kanal dan registri unit                      |
+| `docs/decisions/`     | Architecture Decision Records                        |
 
-Indeks keputusan: [docs/decisions](docs/decisions/README.md). Log kemajuan: [docs/PROGRESS.md](docs/PROGRESS.md).
+Kode Go, Rust, dan Python Lab sebelum Desember 2026 tersimpan di tag `lab-v1`. Log kemajuan: [docs/PROGRESS.md](docs/PROGRESS.md).

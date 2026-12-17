@@ -2,11 +2,39 @@
 name = "mealops"
 version = "0.1.0"
 description = "MealOps: kontrak instans, generator, validator independen, dan benchmark"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<3.14"
 dependencies = ["numpy>=2.3", "pydantic>=2.13"]
 
-# SESUAIKAN: salin blok [build-system] dari packages/python/lab-stats/pyproject.toml
-# supaya semua paket Python di repo memakai build backend yang sama.
+# Proyek uv sendiri (LAB-ADR-018 §6): rujukan untuk port TypeScript di U15, lalu dihapus.
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6.170.14",
+  "jsonschema>=4.26.0",
+  "mypy>=2.4.1",
+  "pytest>=9.2.0",
+  "ruff>=0.17.3",
+  "types-jsonschema>=4.26.0.20261006",
+]
+
+# ---------- ruff ----------
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "NPY", "PT", "RUF"]
+# Notasi matematika di komentar/docstring (model.md) sengaja memakai huruf Yunani
+allowed-confusables = ["σ", "ρ", "ν", "–"]
+
+# ---------- mypy ----------
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib", "-ra", "--strict-markers"]

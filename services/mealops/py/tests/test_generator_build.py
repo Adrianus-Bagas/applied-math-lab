@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
+
 from mealops.checks import check_input
 from mealops.generator.__main__ import main
 from mealops.generator.build import (
@@ -16,7 +18,6 @@ from mealops.generator.build import (
 )
 from mealops.generator.params import ParameterGenerator, ParameterProduksi
 from mealops.instance import Instance
-from pydantic import ValidationError
 
 # Beberapa variasi parameter yang mewakili ruang input generator
 VARIAN: dict[str, ParameterGenerator] = {

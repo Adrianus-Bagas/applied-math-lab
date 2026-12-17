@@ -1,6 +1,7 @@
 from collections import Counter
 
 import pytest
+
 from mealops.testing.oracle_model_a import set_partitions
 
 

@@ -1,6 +1,7 @@
 """Parser Solomon dengan potongan teks kecil (tanpa file data)."""
 
 import pytest
+
 from mealops.solomon import (
     SolomonCustomer,
     SolomonFormatError,

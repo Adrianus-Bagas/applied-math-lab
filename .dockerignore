@@ -10,7 +10,6 @@
 # Artefak build dan cache tiap bahasa
 **/node_modules
 **/.next
-**/target
 **/.venv
 **/__pycache__
 **/*.pyc
@@ -18,9 +17,6 @@
 **/.mypy_cache
 **/.ruff_cache
 **/.hypothesis
-
-# .so hasil `maturin develop` di laptop: image harus membangun wheel sendiri
-**/*.so
 
 # Data dan rahasia
 .env

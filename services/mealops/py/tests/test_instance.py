@@ -9,9 +9,10 @@ from typing import Any
 
 import jsonschema
 import pytest
+from pydantic import ValidationError
+
 from mealops import Instance, InvalidInputError, IssueCode, check_input, parse_instance
 from mealops.schema import DEFAULT_PATH, instance_schema, render
-from pydantic import ValidationError
 
 ROOT = Path(__file__).resolve().parents[4]
 H5_PATH = ROOT / "datasets/mealops/fixtures/h5.instance.json"

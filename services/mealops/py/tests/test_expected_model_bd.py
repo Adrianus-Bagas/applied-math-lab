@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 from mealops.checks import check_input
 from mealops.instance import Instance
 from mealops.testing.oracle_model_a import apply_patch

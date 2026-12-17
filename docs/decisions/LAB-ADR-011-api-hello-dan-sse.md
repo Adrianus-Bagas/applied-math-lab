@@ -1,6 +1,6 @@
 # LAB-ADR-011: Go API hello, progres via SSE, dan portal Next.js
 
-- **Status:** Diterima
+- **Status:** Diterima untuk pola SSE; implementasi Go diganti `apps/api` (LAB-ADR-018)
 - **Tanggal:** 2026-11-01
 - **Sub-milestone:** L0.5
 - **Terkait:** LAB-ADR-003, LAB-ADR-008, LAB-ADR-010

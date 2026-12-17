@@ -7,9 +7,10 @@ from typing import Any
 
 import jsonschema
 import pytest
+from pydantic import ValidationError
+
 from mealops import Solution
 from mealops.schema import SOLUTION_PATH, render_solution, solution_schema
-from pydantic import ValidationError
 
 ROOT = Path(__file__).resolve().parents[4]
 

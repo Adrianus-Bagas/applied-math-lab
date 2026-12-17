@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 from mealops.testing.oracle_model_a import enumerate_solutions
 
 FIXTURES = Path(__file__).resolve().parents[4] / "datasets" / "mealops" / "fixtures"
