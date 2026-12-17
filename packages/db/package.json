@@ -4,9 +4,17 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./lab": {
+      "types": "./dist/lab/index.d.ts",
+      "default": "./dist/lab/index.js"
+    },
     "./lab-data": {
       "types": "./dist/lab-data/index.d.ts",
       "default": "./dist/lab-data/index.js"
+    },
+    "./uji": {
+      "types": "./dist/uji/pg.d.ts",
+      "default": "./dist/uji/pg.js"
     }
   },
   "files": [
@@ -17,7 +25,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "generate": "drizzle-kit generate"
+    "generate": "drizzle-kit generate",
+    "generate:lab": "drizzle-kit generate --config drizzle.lab.config.ts"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
@@ -25,6 +34,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",
+    "@testcontainers/postgresql": "12.2.3",
     "@types/node": "^26",
     "@types/pg": "8.23.1",
     "drizzle-kit": "0.31.11",

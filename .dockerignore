@@ -34,5 +34,5 @@ apps/web/src/wasm
 apps/web/public/wasm
 
 # Hasil `tsc` di laptop: image membangun sendiri
-apps/ingest/dist
-packages/db/dist
+apps/*/dist
+packages/*/dist
