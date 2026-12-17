@@ -1,0 +1,114 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import type { Context } from "./context.js";
+
+/** `rclone copy`, bukan `sync`: tidak pernah menghapus di tujuan. */
+function copy(k: Context, dari: string, ke: string, filter: string[] = []) {
+  k.run("rclone", [
+    "copy",
+    dari,
+    ke,
+    ...[...filter, "- *:Zone.Identifier"].flatMap((f) => ["--filter", f]),
+  ]);
+}
+
+/** Folder `vo/<episode>` di VPS. */
+export function voiceFolder(k: Context, ep: string): string {
+  return path.join(k.config.akar, "kanal/vo", ep);
+}
+
+/** Ambil VO dari Drive. Episode yang belum pernah direkam belum punya folder; itu bukan galat. */
+export function pullVoice(k: Context, ep: string): void {
+  const ada = k
+    .run("rclone", ["lsf", "--dirs-only", k.config.remote])
+    .split("\n");
+  if (!ada.includes(`${ep}/`)) return;
+  const isi = k.run("rclone", [
+    "lsf",
+    "--dirs-only",
+    `${k.config.remote}/${ep}`,
+  ]);
+  if (isi.split("\n").includes("vo/"))
+    copy(k, `${k.config.remote}/${ep}/vo`, voiceFolder(k, ep));
+}
+
+/** Simpan VO ke Drive. */
+export function pushVoice(k: Context, ep: string): void {
+  copy(k, voiceFolder(k, ep), `${k.config.remote}/${ep}/vo`);
+}
+
+const SFX = ["kartu", "pop", "whoosh"];
+
+/**
+ * Pastikan efek suara lengkap. Scene melewati berkas yang hilang tanpa pesan, jadi harus diperiksa
+ * sebelum render (tidak ada di git, LAB-ADR-016 §7).
+ */
+export function ensureSoundEffects(k: Context): void {
+  const folder = path.join(k.config.akar, "kanal/sfx");
+  /** Benar bila ketiga efek ada. */
+  const complete = () =>
+    SFX.every((n) => existsSync(path.join(folder, `${n}.mp3`)));
+  if (!complete())
+    copy(k, `${k.config.remote}/sfx`, folder, ["+ *.mp3", "- *"]);
+  if (!complete())
+    throw new Error(`efek suara tidak lengkap (cek ${k.config.remote}/sfx)`);
+}
+
+/**
+ * Arsipkan hasil final; tata letak folder sama dengan kanal/tools/arsip.sh.
+ *
+ * @param keluaran folder video jadi dan subtitle
+ * @param kanal salinan `kanal/` di folder kerja render
+ */
+export function pushFinal(
+  k: Context,
+  ep: string,
+  keluaran: string,
+  kanal: string,
+): void {
+  const tujuan = `${k.config.remote}/${ep}`;
+  copy(k, keluaran, `${tujuan}/render`, ["- daftar.txt"]);
+  const naskah = path.join(k.config.akar, "kanal/episodes", ep);
+  copy(k, naskah, `${tujuan}/naskah`, ["+ naskah.txt", "+ lds.md", "- *"]);
+  for (const [folder, sub, pola] of [
+    [ep, "thumbnail", "+ Thumbnail*.png"],
+    ["postingan", "postingan", "+ Post*.png"],
+  ] as const) {
+    const gambar = path.join(kanal, "media/images", folder);
+    if (existsSync(gambar)) copy(k, gambar, `${tujuan}/${sub}`, [pola, "- *"]);
+  }
+}
+
+/** Tautan folder render; jatuh ke nama remote bila ID tidak terbaca. */
+export function renderLink(k: Context, ep: string): string {
+  const induk = `${k.config.remote}/${ep}`;
+  try {
+    const isi = JSON.parse(
+      k.run("rclone", ["lsjson", "--dirs-only", induk]),
+    ) as { Name: string; ID?: string }[];
+    const id = isi.find((x) => x.Name === "render")?.ID;
+    if (id) return `https://drive.google.com/drive/folders/${id}`;
+  } catch {
+    // tautan hanya pelengkap pesan; berkasnya sudah terunggah
+  }
+  return `${induk}/render`;
+}
+
+/** Episode yang berkas finalnya ada di Drive; `undefined` bila Drive tidak terjangkau. */
+export function listFinals(k: Context): Set<string> | undefined {
+  try {
+    const isi = k.run("rclone", [
+      ..."lsf -R --files-only --timeout 20s --retries 1 --include".split(" "),
+      "/*/render/*.mp4",
+      k.config.remote,
+    ]);
+    return new Set(
+      isi.split("\n").flatMap((b) => {
+        const [ep, , berkas] = b.split("/");
+        return ep && berkas === `${ep}.mp4` ? [ep] : [];
+      }),
+    );
+  } catch {
+    return undefined;
+  }
+}

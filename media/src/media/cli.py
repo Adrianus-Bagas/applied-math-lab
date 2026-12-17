@@ -4,6 +4,8 @@
     media jeda   belajar mg03_proyeksi [S1]     audio berjeda + cues.json
     media cek    kanal cabai [S3] [--layar]     timing tanpa Manim; --layar = Manim --dry_run (extra [render])
     media srt    kanal cabai "S1Hook S2Rantai" keluaran/cabai/cabai.srt [--res 1080p60]
+    media naskah kanal cabai weton              JSON per scene: hash, karakter, keadaan VO (dibaca otomasi/)
+    media gabung kanal cabai BERKAS             gabungkan vo/<id>/cues.json ke BERKAS, scene lain tetap
 
 Opsi umum --akar DIR: akar proyek selain bawaan (<repo>/kanal, <repo>/belajar), mis. repo lama saat uji.
 Kode keluar: 0 OK, 1 ada masalah/galat.
@@ -12,9 +14,10 @@ Kode keluar: 0 OK, 1 ada masalah/galat.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
-from . import jalur, srt
+from . import jalur, keadaan, srt
 from .cek import timing
 from .jalur import GalatMedia
 
@@ -52,13 +55,27 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("scenes", help='urutan scene dipisah spasi, mis. "S1Hook S2Rantai S9Pustaka"')
     s.add_argument("keluar", help="berkas .srt keluaran")
     s.add_argument("--res", default="1080p60", help="folder resolusi render untuk durasi scene")
+
+    s = sub.add_parser("naskah", help="JSON keadaan VO per scene")
+    s.add_argument("proyek", choices=sorted(jalur.PROFIL))
+    s.add_argument("id", nargs="+")
+    s.add_argument("--akar", help="akar proyek (bawaan: <repo>/<proyek>)")
+
+    s = dasar("gabung", "gabungkan vo/<id>/cues.json ke berkas lain")
+    s.add_argument("berkas", help="cues.json tujuan; dibuat bila belum ada")
     return p
 
 
 def jalankan(argv: list[str] | None = None) -> int:
     a = _parser().parse_args(argv)
     p = jalur.proyek(a.proyek, a.akar)
+    if a.perintah == "naskah":
+        print(json.dumps({i: keadaan.vo(p, jalur.sah(i)) for i in a.id}))
+        return 0
     id_ = jalur.sah(a.id)
+    if a.perintah == "gabung":
+        print(f"cues digabung: {', '.join(keadaan.gabung(p, id_, a.berkas))}")
+        return 0
     if a.perintah == "vo":
         from .vo import api
 

@@ -88,6 +88,8 @@ def rekam(p: Proyek, id_: str, kode: str, teks: str, panggil: Panggil = panggil_
     mp3.write_bytes(base64.b64decode(r["audio_base64"]))
     # cache ditulis SETELAH mp3 → vo.jeda menganggapnya segar (mtime cache ≥ mtime audio)
     (d / f"{kode}.kata.json").write_text(json.dumps(kata_dari_alignment(al), ensure_ascii=False))
+    # teks yang benar-benar direkam; vo.jeda menyalinnya ke cues.json (tahap `vo`, OTOMASI_V3 §2)
+    (d / f"{kode}.naskah.json").write_text(json.dumps({"naskah": naskah.sidik(teks)}))
     return mp3
 
 
@@ -106,7 +108,7 @@ def jalankan(
             raise GalatMedia(f"scene tidak ada di naskah: {salah}")
         target = scene
     else:
-        target = [k for k in semua if not (p.mentah(id_) / f"{k}.mp3").exists()]
+        target = [k for k, t in semua.items() if t and not (p.mentah(id_) / f"{k}.mp3").exists()]
     if not target:
         print("Semua scene sudah punya take. Rekam ulang: sebut scene-nya.")
         return []

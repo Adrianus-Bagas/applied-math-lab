@@ -13,6 +13,7 @@ Format naskah.txt:
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -54,3 +55,8 @@ def baca(path: str | Path) -> dict[str, list[list]]:
 def teks_vo(path: str | Path) -> dict[str, str]:
     """{kode: teks} persis seperti yang dikirim ke ElevenLabs (tanpa penanda [+x])."""
     return {k: re.sub(r"\s+", " ", POLA_JEDA.sub(" ", " ".join(v))).strip() for k, v in blok(path).items()}
+
+
+def sidik(teks: str) -> str:
+    """Hash pendek teks VO. Mengubah jeda [+x] atau komentar tidak mengubahnya, karena suaranya sama."""
+    return hashlib.sha256(teks.encode()).hexdigest()[:16]

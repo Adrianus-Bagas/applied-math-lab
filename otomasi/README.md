@@ -1,18 +1,56 @@
 # otomasi
 
-Runner VPS untuk Belajar dan Kanal (rancangan: U07). Dibangun bertahap; saat ini baru berisi nilai belajar (U08a). Antrean, timer, dan skill Hermes menyusul di U08b.
+Runner VPS untuk Belajar dan Kanal (rancangan: U07, OTOMASI_V3). Perintahnya datang dari Telegram lewat Hermes. Runner lama `kanal/pipeline/jalan.sh` masih yang aktif di VPS sampai peralihan U08b selesai; email dan rekam VO otomatis Belajar menyusul di U08c.
 
 ## Perintah
 
+| Perintah                             | Guna                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| `status <id>` · `jadwal` · `antrean` | tahap episode, jadwal dari `unit/`, job dan jatah VO                      |
+| `vo <id> [S<n>]`                     | rekam scene yang naskahnya berubah, atau satu scene; = naskah disetujui   |
+| `draf <id> [Scene]`                  | cek timing + layar, klip mutu rendah ke Telegram                          |
+| `final <id>`                         | antre render 23.07 WIB; = lolos QA                                        |
+| `batal <id>`                         | keluarkan dari antrean                                                    |
+| `tandai <id> naskah\|qa\|unggah`     | keputusan manusia                                                         |
+| `nilai <id> <kode>`                  | nilai belajar                                                             |
+| `lapor` · `catatan <id>`             | teks bebas, dibaca dari **stdin** supaya isinya tidak pernah diurai shell |
+
+`<id>` untuk episode boleh id unit (`a2-cabai`) atau nama foldernya (`cabai`). Perintah berawalan `_` hanya untuk unit systemd.
+
+Alat di laptop atau sesi Claude:
+
 ```bash
 just build-konten
-node otomasi/dist/main.js nilai p1-m1 'bbsxb-?' --catatan ~/mui-catatan
-node otomasi/dist/main.js nilai p1-m1-l3-06 b --catatan ~/mui-catatan     # Soal 6 dikerjakan ulang
+node otomasi/dist/main.js nilai p1-m1 'bbsxb-?' --catatan ~/mui-catatan   # tanpa push otomatis
 node otomasi/dist/main.js impor <repo BMT>/umpan/lapor --catatan ~/mui-catatan
 node otomasi/dist/main.js dek ~/dek p1-m1 --belajar <repo BMT> --catatan ~/mui-catatan
 ```
 
 Kode di sampul PDF juga diterima: `mg03-m1` = `f1-mg03-m1`.
+
+## Tahap
+
+`rencana → naskah → vo → animasi → final → terbit`. Tahap dihitung dari bukti setiap kali ditanya (`src/stage.ts`), tidak disimpan. Yang disimpan hanya keputusan manusia, di `mui-catatan/keputusan/`. Bukti VO adalah hash naskah di `cues.json`, yang ditulis `media vo` dari teks yang benar-benar direkam.
+
+## Antrean
+
+Satu job = satu berkas di `siap/`, `malam/`, atau `jalan/`, dan berpindah dengan `rename`. Draf dan VO mendahului final. Job yang tertinggal di `jalan/` berarti prosesnya mati; job itu dilaporkan dan **tidak diulang**, karena rekaman VO yang diulang membayar dua kali. Pemakaian VO dicatat di `kredit.tsv` sebelum merekam, dengan jatah 60.000 karakter per periode (mulai tanggal 4) dan 15.000 per perintah.
+
+## Render
+
+Kode animasi di-merge tanpa ditinjau, jadi dijalankan user `mui-render` yang tidak memegang rahasia. Runner menyalin satu episode ke folder kerja, menulis argumen ke `tugas.txt`, lalu menyalakan satu service tanpa argumen yang menjalankan `vps/mui-render.sh`. Skrip itu memegang kunci `flock` bersama job berat worker selama satu scene saja.
+
+| Variabel      | Bawaan                       |
+| ------------- | ---------------------------- |
+| `MUI_CATATAN` | `~/mui-catatan`              |
+| `MUI_ANTREAN` | `~/antrean-v3`               |
+| `MUI_KERJA`   | `/srv/mui-render/kerja`      |
+| `MUI_VENV`    | bawaan uv (`media/.venv`)    |
+| `MUI_KUNCI`   | `/srv/lab-kunci/berat.lock`  |
+| `MUI_REMOTE`  | `gdrive:MUI`                 |
+| `MUI_RENDER`  | `systemctl start mui-render` |
+
+Rahasia (`TELEGRAM_*`, `ELEVENLABS_API_KEY`) tidak diwariskan ke proses anak, kecuali key ElevenLabs ke `media vo`.
 
 ## Nilai
 
@@ -39,7 +77,7 @@ mui-catatan/
 
 ## Impor laporan
 
-Sampai runner baru jalan (U08b), nilai dikirim lewat `bmt lapor nilai <id> <kode>`. `impor` mengambil baris `nilai …` dari laporan itu dengan waktu laporannya, sehingga boleh dijalankan berulang dan tidak menimpa nilai yang lebih baru.
+Sebelum runner ini aktif, nilai dikirim lewat `bmt lapor nilai <id> <kode>`. `impor` mengambil baris `nilai …` dari laporan itu dengan waktu laporannya, sehingga boleh dijalankan berulang dan tidak menimpa nilai yang lebih baru.
 
 ## Id latihan
 

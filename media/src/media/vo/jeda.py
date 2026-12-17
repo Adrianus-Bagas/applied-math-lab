@@ -1,7 +1,7 @@
 """Sisipkan jeda antar-kalimat ke take VO dan tulis cues.json (asal: jeda_vo.py mui-anim + BMT).
 
 Masukan   naskah.txt (kalimat + jeda [+x]) dan vo/<id>/mentah/S<n>.mp3 + S<n>.kata.json.
-Keluaran  vo/<id>/S<n>.wav (audio berjeda) dan cues.json {kode: {kalimat, total, asli, jeda}}.
+Keluaran  vo/<id>/S<n>.wav (audio berjeda) dan cues.json {kode: {kalimat, total, asli, jeda, naskah}}.
 
 Batas kalimat: kata naskah diselaraskan dengan kata bertimestamp (difflib, Ratcliff–Obershelp); batas
 kalimat i = (akhir kata cocok terdekat sebelum, awal kata cocok terdekat sesudah). Potongan diletakkan
@@ -223,6 +223,19 @@ def proses(
     return {"kalimat": mulai, "total": round(t, 2), "asli": round(dur, 2), "jeda": [j for _, j in kal]}
 
 
+def sidik_take(p: Proyek, id_: str, kode: str, lama: dict, teks: str, whisper: str | None) -> dict[str, str]:
+    """{"naskah": hash} dari teks yang direkam. Kosong bila tidak diketahui, supaya tidak mengaku cocok.
+
+    Urutan: catatan vo.api → take manual (--whisper, diselaraskan dengan naskah kini) → nilai lama di cues.
+    """
+    f = p.mentah(id_) / f"{kode}.naskah.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    if whisper is not None:
+        return {"naskah": naskah.sidik(teks)}
+    return {"naskah": lama["naskah"]} if "naskah" in lama else {}
+
+
 def jalankan(
     p: Proyek,
     id_: str,
@@ -233,6 +246,7 @@ def jalankan(
     whisper: str | None = None,
 ) -> Path:
     semua = naskah.baca(p.naskah(id_))
+    teks = naskah.teks_vo(p.naskah(id_))
     scene = list(scene)
     path_cues = p.cues(id_)
     cues = json.loads(path_cues.read_text()) if path_cues.exists() else {}
@@ -243,7 +257,8 @@ def jalankan(
         if not scene and not ada:
             print(f"\n{kode}: dilewati (belum ada vo/{id_}/mentah/{kode}.mp3)")
             continue
-        cues[kode] = proses(p, id_, kode, semua[kode], db, d, paksa, whisper)
+        sidik = sidik_take(p, id_, kode, cues.get(kode, {}), teks[kode], whisper)
+        cues[kode] = proses(p, id_, kode, semua[kode], db, d, paksa, whisper) | sidik
     path_cues.parent.mkdir(parents=True, exist_ok=True)
     path_cues.write_text(json.dumps(cues, indent=1))
     print(f"\nTersimpan: {p.vo(id_)}/*.wav + {path_cues}")
