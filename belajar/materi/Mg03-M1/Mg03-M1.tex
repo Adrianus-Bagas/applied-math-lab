@@ -1,0 +1,293 @@
+\documentclass{bmt}
+\kode{Mg03-M1}
+\judulmateri{Ruang kolom, basis, proyeksi ortogonal, dan persamaan normal}
+\jenis{Materi 1 — teori}
+\jadwal{Senin, 8 Februari 2027 (Fondasi I, Minggu 3)}
+\estimasi{$\pm$5 jam: video 5 menit $\cdot$ modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
+\dipakaidi{Mg 3-M2 (tren harga beras), Mg 5 (persamaan normal lewat gradien), Mg 9 (normal bersyarat = proyeksi), Mg 11 (OLS), Mg 23 (Kalman), Mg 28 (GP)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Mg 1-M1: hasil kali titik, Pythagoras, proyeksi ke satu vektor $\mathbf p=\frac{\mathbf a\cdot\mathbf b}{\mathbf a\cdot\mathbf a}\mathbf a$, $(A\mathbf x)\cdot\mathbf y=\mathbf x\cdot A^{\mathsf T}\mathbf y$.
+  \item Mg 2-M1: SPL, rank, Teorema 5.2 (matriks yang dapat dibalik).
+  \item Mg 2-M2: data berlebih membuat $A\mathbf x=\mathbf b$ tak konsisten.
+\end{prasyarat}
+
+\begin{target}
+  \item Menjelaskan ruang kolom, bebas linear, basis, dan dimensi, dan memeriksa bebas linear dengan eliminasi.
+  \item Menurunkan persamaan normal $A^{\mathsf T}A\hat{\mathbf x}=A^{\mathsf T}\mathbf b$ dari syarat ``galat tegak lurus ruang kolom''.
+  \item Membuktikan bahwa $\hat{\mathbf x}$ meminimumkan $\lVert\mathbf b-A\mathbf x\rVert$ (Pythagoras) dan bahwa $A^{\mathsf T}A$ invertibel bila kolom $A$ bebas linear.
+  \item Menghitung proyeksi, galat, dan matriks proyeksi $P$, serta membuktikan $P^2=P=P^{\mathsf T}$.
+\end{target}
+
+\begin{baca}[Video]
+Tonton dulu video \texttt{mg03\_proyeksi} (tautan di email). Datanya sama dengan modul ini: $\mathbf a=(3,1)$, $\mathbf b=(1,2)$ untuk bidang datar, dan $\mathbf b=(1,2,2)$ untuk tren tiga titik. Bila video belum tersedia, modul ini lengkap tanpa video.
+\end{baca}
+
+% =====================================================================
+\section{Masalah: tiga titik, satu garis}
+
+\begin{baca}[Kenaikan harga beras tiga bulan]
+Kenaikan harga beras (ratus Rp/kg, ilustrasi) pada bulan $t=1,2,3$: $1,2,2$. Model tren $y=c+mt$ menuntut
+\[
+\underbrace{\begin{pmatrix}1&1\\1&2\\1&3\end{pmatrix}}_{A}\binom{c}{m}=\underbrace{\begin{pmatrix}1\\2\\2\end{pmatrix}}_{\mathbf b}
+\iff
+c+m=1,\ c+2m=2,\ c+3m=2 .
+\]
+Dua persamaan pertama memberi $m=1$, $c=0$, tetapi persamaan ketiga meminta $3=2$. Tak konsisten. Tiga data, dua parameter: situasi Mg 2-M2 Bagian 3. Pertanyaan baru: bila tidak ada $\mathbf x$ yang tepat, $\mathbf x$ mana yang \emph{paling dekat}?
+\end{baca}
+
+% =====================================================================
+\section{Ruang kolom, bebas linear, basis}
+
+\begin{catat}[Definisi — subruang, rentang, ruang kolom]
+$V\subseteq\R^m$ adalah \textbf{subruang} bila $\mathbf 0\in V$ dan $V$ tertutup terhadap penjumlahan dan perkalian skalar.
+\textbf{Rentang} (span) $\{\mathbf v_1,\dots,\mathbf v_k\}$ = himpunan semua kombinasi linearnya; selalu subruang.
+\textbf{Ruang kolom} $C(A)=\{A\mathbf x:\mathbf x\in\R^n\}$ = rentang kolom-kolom $A$.\\
+$A\mathbf x=\mathbf b$ konsisten $\iff\mathbf b\in C(A)$.
+\end{catat}
+
+\begin{catat}[Definisi — bebas linear, basis, dimensi]
+$\mathbf v_1,\dots,\mathbf v_k$ \textbf{bebas linear} bila $c_1\mathbf v_1+\dots+c_k\mathbf v_k=\mathbf 0$ hanya untuk $c_1=\dots=c_k=0$. Setara: tidak ada $\mathbf v_j$ yang merupakan kombinasi linear yang lain.
+Kolom $A$ bebas linear $\iff A\mathbf x=\mathbf 0$ hanya punya solusi $\mathbf 0$ $\iff$ setiap kolom punya pivot.\\
+\textbf{Basis} subruang $V$: himpunan bebas linear yang rentangnya $V$. Semua basis $V$ punya banyak anggota yang sama: \textbf{dimensi} $V$.
+Fakta: $\dim C(A)=\operatorname{rank}A$, dan kolom-kolom pivot $A$ membentuk basis $C(A)$.
+\end{catat}
+
+\begin{baca}[Contoh]
+Kolom $\mathbf a_1=(1,1,1)$ dan $\mathbf a_2=(1,2,3)$ bebas linear: $c_1\mathbf a_1+c_2\mathbf a_2=\mathbf 0$ memberi $c_1+c_2=0$ dan $c_1+2c_2=0$, jadi $c_1=c_2=0$. Maka $C(A)$ adalah sebuah \emph{bidang} (dimensi 2) melalui titik asal di $\R^3$. Vektor $\mathbf b=(1,2,2)$ tidak di bidang itu.
+
+Pada Mg 2-M2, kolom matriks paket $A$, $B$, $D$ ($D=A+B$) bergantung linear, dan $C(Q)$ adalah bidang $\{t_3=t_1+t_2\}$; total $(100,78,180)$ ada di luarnya.
+
+Satu basis memberi koordinat yang \emph{tunggal}: bila $\mathbf v=\sum c_j\mathbf v_j=\sum d_j\mathbf v_j$ maka $\sum(c_j-d_j)\mathbf v_j=\mathbf 0$, dan bebas linear memaksa $c_j=d_j$. Inilah sebabnya parameter regresi hanya bisa diidentifikasi bila kolom-kolom variabel penjelas bebas linear.
+\end{baca}
+
+\begin{kerjakan}
+Periksa dengan eliminasi apakah kolom-kolom berikut bebas linear; bila tidak, tulis satu kolom sebagai kombinasi yang lain.
+(a) $(1,0,1),\ (0,1,1),\ (1,1,0)$. \quad (b) $(1,2,3),\ (2,3,4),\ (3,4,5)$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Proyeksi ke garis (mengulang Mg 1)}
+
+\begin{catat}[Teorema 3.1 — proyeksi ke garis adalah titik terdekat]
+Untuk $\mathbf a\ne\mathbf 0$ dan $\mathbf b$, misalkan $\hat s=\dfrac{\mathbf a\cdot\mathbf b}{\mathbf a\cdot\mathbf a}$ dan $\mathbf p=\hat s\mathbf a$. Maka $\mathbf e=\mathbf b-\mathbf p\perp\mathbf a$, dan untuk setiap $s$:
+\[
+\lVert\mathbf b-s\mathbf a\rVert^2=\lVert\mathbf e\rVert^2+(s-\hat s)^2\lVert\mathbf a\rVert^2\ \ge\ \lVert\mathbf e\rVert^2,
+\]
+dengan kesamaan hanya bila $s=\hat s$.
+\end{catat}
+\begin{bukti}[pisahkan $\mathbf b-s\mathbf a=\mathbf e+(\hat s-s)\mathbf a$; dua bagiannya tegak lurus]
+$\mathbf a\cdot\mathbf e=0$ (Mg 1-M1). Maka $\mathbf e\perp(\hat s-s)\mathbf a$, dan Pythagoras memberi kesamaan di atas.
+\end{bukti}
+
+\begin{baca}[Contoh video bagian 2]
+$\mathbf a=(3,1)$, $\mathbf b=(1,2)$: $\hat s=5/10=\frac12$, $\mathbf p=(1{,}5;\,0{,}5)$, $\mathbf e=(-0{,}5;\,1{,}5)$, $\lVert\mathbf e\rVert^2=2{,}5$. Titik lain, misalnya $s=1$: $\lVert\mathbf b-\mathbf a\rVert^2=\lVert(-2,1)\rVert^2=5=2{,}5+\frac14\cdot10$. Cocok dengan rumus.
+\end{baca}
+
+% =====================================================================
+\section{Proyeksi ke ruang kolom dan persamaan normal}
+
+\begin{baca}[Gagasan]
+Kita cari titik $\mathbf p=A\hat{\mathbf x}$ di bidang $C(A)$ yang paling dekat ke $\mathbf b$. Berdasarkan kasus garis, tebakannya: galat $\mathbf e=\mathbf b-A\hat{\mathbf x}$ harus tegak lurus \emph{seluruh} bidang, artinya tegak lurus setiap kolom:
+\[
+\mathbf a_1\cdot\mathbf e=0,\ \dots,\ \mathbf a_n\cdot\mathbf e=0
+\iff A^{\mathsf T}\mathbf e=\mathbf 0
+\iff A^{\mathsf T}(\mathbf b-A\hat{\mathbf x})=\mathbf 0 .
+\]
+(Baris-baris $A^{\mathsf T}$ adalah kolom-kolom $A$.) Tegak lurus semua kolom sudah cukup untuk tegak lurus setiap kombinasinya: $(A\mathbf y)\cdot\mathbf e=\mathbf y\cdot A^{\mathsf T}\mathbf e=0$.
+\end{baca}
+
+\begin{catat}[Teorema 4.1 — persamaan normal dan kuadrat terkecil]
+Untuk $A\in\R^{m\times n}$ dan $\mathbf b\in\R^m$, bila $\hat{\mathbf x}$ memenuhi \textbf{persamaan normal}
+\[
+A^{\mathsf T}A\,\hat{\mathbf x}=A^{\mathsf T}\mathbf b ,
+\]
+maka untuk setiap $\mathbf x\in\R^n$:
+\[
+\lVert\mathbf b-A\mathbf x\rVert^2=\lVert\mathbf b-A\hat{\mathbf x}\rVert^2+\lVert A(\hat{\mathbf x}-\mathbf x)\rVert^2\ \ge\ \lVert\mathbf b-A\hat{\mathbf x}\rVert^2 .
+\]
+Jadi $\hat{\mathbf x}$ meminimumkan jumlah kuadrat galat $\lVert\mathbf b-A\mathbf x\rVert^2=\sum_i(b_i-(A\mathbf x)_i)^2$: \textbf{solusi kuadrat terkecil}. Proyeksinya $\mathbf p=A\hat{\mathbf x}$ dan galatnya $\mathbf e=\mathbf b-\mathbf p$ dengan $A^{\mathsf T}\mathbf e=\mathbf 0$.
+\end{catat}
+\begin{bukti}[sisipkan $A\hat{\mathbf x}$; bagian galat tegak lurus bagian di ruang kolom; Pythagoras]
+$\mathbf b-A\mathbf x=(\mathbf b-A\hat{\mathbf x})+A(\hat{\mathbf x}-\mathbf x)=\mathbf e+A\mathbf y$ dengan $\mathbf y=\hat{\mathbf x}-\mathbf x$.
+Dari persamaan normal, $A^{\mathsf T}\mathbf e=\mathbf 0$, sehingga $(A\mathbf y)\cdot\mathbf e=\mathbf y\cdot A^{\mathsf T}\mathbf e=0$.
+Pythagoras: $\lVert\mathbf e+A\mathbf y\rVert^2=\lVert\mathbf e\rVert^2+\lVert A\mathbf y\rVert^2$.
+\end{bukti}
+
+\begin{catat}[Teorema 4.2 — kapan $\hat{\mathbf x}$ tunggal]
+$A^{\mathsf T}A$ invertibel $\iff$ kolom-kolom $A$ bebas linear. Dalam hal itu
+\[
+\hat{\mathbf x}=(A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf b ,
+\]
+dan $\hat{\mathbf x}$ adalah satu-satunya peminimum (karena $\lVert A\mathbf y\rVert=0\Rightarrow\mathbf y=\mathbf 0$).
+\end{catat}
+\begin{bukti}[$A^{\mathsf T}A\mathbf y=\mathbf 0$ dikali $\mathbf y^{\mathsf T}$ memberi $\lVert A\mathbf y\rVert^2=0$]
+($\Leftarrow$) Misalkan $A^{\mathsf T}A\mathbf y=\mathbf 0$. Maka $0=\mathbf y^{\mathsf T}A^{\mathsf T}A\mathbf y=\lVert A\mathbf y\rVert^2$, jadi $A\mathbf y=\mathbf 0$, dan karena kolom bebas linear, $\mathbf y=\mathbf 0$. Matriks persegi $A^{\mathsf T}A$ dengan ruang nol trivial invertibel (Mg 2-M1 Teorema 5.2).
+($\Rightarrow$) Bila kolom bergantung linear, ada $\mathbf y\ne\mathbf 0$ dengan $A\mathbf y=\mathbf 0$, sehingga $A^{\mathsf T}A\mathbf y=\mathbf 0$: tidak invertibel.
+\end{bukti}
+
+\begin{baca}[Hitungan untuk tren beras]
+\[
+A^{\mathsf T}A=\begin{pmatrix}3&6\\6&14\end{pmatrix},\qquad A^{\mathsf T}\mathbf b=\begin{pmatrix}5\\11\end{pmatrix},\qquad
+\hat{\mathbf x}=\frac16\begin{pmatrix}14&-6\\-6&3\end{pmatrix}\begin{pmatrix}5\\11\end{pmatrix}=\begin{pmatrix}2/3\\1/2\end{pmatrix}.
+\]
+Garis tren $\hat y=\frac23+\frac12t$. Proyeksi $\mathbf p=A\hat{\mathbf x}=(\frac76,\frac53,\frac{13}6)$, galat $\mathbf e=(-\frac16,\frac13,-\frac16)$, $\lVert\mathbf e\rVert^2=\frac1{36}+\frac4{36}+\frac1{36}=\frac16$.
+Cek tegak lurus: $\mathbf a_1\cdot\mathbf e=-\frac16+\frac13-\frac16=0$, $\mathbf a_2\cdot\mathbf e=-\frac16+\frac23-\frac12=0$.
+
+Arti $\mathbf a_1\cdot\mathbf e=0$: jumlah galat nol (garis melewati ``tengah'' data). Arti $\mathbf a_2\cdot\mathbf e=0$: galat tidak punya sisa kecenderungan terhadap $t$.
+\end{baca}
+
+\begin{baca}[Gambar: garis tren dan galat]
+\begin{center}
+\begin{tikzpicture}[scale=1.3]
+\draw[->] (0,0)--(3.7,0) node[right]{$t$}; \draw[->] (0,0)--(0,2.7) node[above]{$y$};
+\foreach \x in {1,2,3} \draw (\x,0.05)--(\x,-0.05) node[below]{\small\x};
+\foreach \y in {1,2} \draw (0.05,\y)--(-0.05,\y) node[left]{\small\y};
+\draw[thick,blue] (0,2/3)--(3.5,2/3+1.75) node[right]{\small$\hat y=\frac23+\frac12t$};
+\draw[red,thick] (1,1)--(1,7/6) (2,2)--(2,5/3) (3,2)--(3,13/6);
+\foreach \x/\y in {1/1,2/2,3/2} \fill (\x,\y) circle (1.6pt);
+\end{tikzpicture}
+\end{center}
+Ruas merah adalah komponen $\mathbf e$: $-\frac16$, $+\frac13$, $-\frac16$. Tidak ada garis lain dengan jumlah kuadrat ruas merah lebih kecil dari $\frac16$ (Teorema 4.1).
+\end{baca}
+
+\begin{kerjakan}
+(a) Data $t=1,2,3$ dengan $\mathbf b=(2,1,3)$. Hitung $\hat{\mathbf x}$, $\mathbf e$, dan cek $A^{\mathsf T}\mathbf e=\mathbf 0$.\\
+(b) Untuk data kasus, hitung $\lVert\mathbf b-A\mathbf x\rVert^2$ di $\mathbf x=(0,1)$ (garis lewat dua titik pertama) secara langsung, lalu dengan rumus Teorema 4.1.
+\end{kerjakan}
+
+% =====================================================================
+\section{Matriks proyeksi}
+
+\begin{catat}[Teorema 5.1 — matriks proyeksi]
+Bila kolom $A$ bebas linear, $P=A(A^{\mathsf T}A)^{-1}A^{\mathsf T}$ memetakan setiap $\mathbf b$ ke proyeksinya $\mathbf p=P\mathbf b$ di $C(A)$, dan
+\[
+P^2=P,\qquad P^{\mathsf T}=P,\qquad P\mathbf v=\mathbf v\ \text{untuk }\mathbf v\in C(A),\qquad (I-P)\mathbf b=\mathbf e .
+\]
+$I-P$ adalah proyeksi ke himpunan semua vektor yang tegak lurus $C(A)$.
+\end{catat}
+\begin{bukti}[kalikan langsung; $(A^{\mathsf T}A)^{-1}$ bertemu $A^{\mathsf T}A$ dan saling menghapus]
+$P^2=A(A^{\mathsf T}A)^{-1}(A^{\mathsf T}A)(A^{\mathsf T}A)^{-1}A^{\mathsf T}=P$.
+$P^{\mathsf T}=A\bigl((A^{\mathsf T}A)^{-1}\bigr)^{\mathsf T}A^{\mathsf T}=P$ karena $A^{\mathsf T}A$ simetris sehingga inversnya simetris.
+Untuk $\mathbf v=A\mathbf y$: $P\mathbf v=A(A^{\mathsf T}A)^{-1}A^{\mathsf T}A\mathbf y=A\mathbf y=\mathbf v$.
+\end{bukti}
+
+\begin{baca}[Contoh dan dua kasus khusus]
+Untuk tren tiga titik: $P=\dfrac16\begin{pmatrix}5&2&-1\\2&2&2\\-1&2&5\end{pmatrix}$, dan $P(1,2,2)^{\mathsf T}=\frac16(7,10,13)=\mathbf p$.
+\begin{itemize}
+  \item $A=\mathbf a$ (satu kolom): $P=\dfrac{\mathbf a\mathbf a^{\mathsf T}}{\mathbf a^{\mathsf T}\mathbf a}$, proyeksi ke garis.
+  \item $A=\mathbf 1$: $P=\frac1n\mathbf 1\mathbf 1^{\mathsf T}$ memetakan data ke $\xbar\mathbf 1$, dan $I-P=H$ adalah matriks centering Mg 1-M2. Rata-rata adalah kuadrat terkecil untuk model konstan (P2-M2), dan simpangan adalah galatnya.
+\end{itemize}
+\textbf{Ke mana ini dipakai.} Prediksi regresi $\hat{\mathbf y}=P\mathbf y$ (Mg 11, $P$ disebut \emph{hat matrix}). Normal bersyarat (Mg 9): $E[Y\mid X]$ adalah proyeksi $Y$ ke ruang fungsi linear $X$. Gain Kalman (Mg 23) dan posterior GP (Mg 28) memakai rumus berbentuk $A(A^{\mathsf T}A)^{-1}$ yang sama, dengan kovarians sebagai pengganti hasil kali titik biasa.
+\end{baca}
+
+\begin{baca}[Catatan numerik]
+Persamaan normal bagus untuk berpikir dan untuk hitung tangan $2\times2$. Untuk komputer, membentuk $A^{\mathsf T}A$ bisa memperburuk kepekaan (Mg 2-M2 Bagian 4), sehingga pustaka (\texttt{numpy.linalg.lstsq}) memakai faktorisasi QR atau SVD. Hasilnya sama secara matematis.
+\end{baca}
+
+% =====================================================================
+\begin{ringkasan}
+  \item $C(A)$ = rentang kolom; $A\mathbf x=\mathbf b$ konsisten $\iff\mathbf b\in C(A)$. Bebas linear, basis, dimensi; $\dim C(A)=\operatorname{rank}A$.
+  \item Garis: $\hat s=\frac{\mathbf a\cdot\mathbf b}{\mathbf a\cdot\mathbf a}$, $\lVert\mathbf b-s\mathbf a\rVert^2=\lVert\mathbf e\rVert^2+(s-\hat s)^2\lVert\mathbf a\rVert^2$.
+  \item Galat $\perp$ semua kolom $\Rightarrow A^{\mathsf T}(\mathbf b-A\hat{\mathbf x})=\mathbf 0\Rightarrow$ \textbf{persamaan normal} $A^{\mathsf T}A\hat{\mathbf x}=A^{\mathsf T}\mathbf b$.
+  \item Teorema 4.1: $\lVert\mathbf b-A\mathbf x\rVert^2=\lVert\mathbf e\rVert^2+\lVert A(\hat{\mathbf x}-\mathbf x)\rVert^2$ (Pythagoras).
+  \item Teorema 4.2: $A^{\mathsf T}A$ invertibel $\iff$ kolom bebas linear (kalikan $\mathbf y^{\mathsf T}$).
+  \item Contoh $\mathbf b=(1,2,2)$: $A^{\mathsf T}A=\begin{pmatrix}3&6\\6&14\end{pmatrix}$, $A^{\mathsf T}\mathbf b=(5,11)$, $\hat{\mathbf x}=(\frac23,\frac12)$, $\mathbf e=(-\frac16,\frac13,-\frac16)$, $\lVert\mathbf e\rVert^2=\frac16$.
+  \item $P=A(A^{\mathsf T}A)^{-1}A^{\mathsf T}$, $P^2=P=P^{\mathsf T}$; $A=\mathbf 1$ memberi rata-rata dan centering.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{10}\label{soal:1}
+Proyeksikan $\mathbf b=(3,0,3)$ ke garis searah $\mathbf a=(1,2,2)$: hitung $\hat s$, $\mathbf p$, $\mathbf e$, dan cek $\mathbf a\cdot\mathbf e=0$. Tulis juga matriks proyeksi $P=\mathbf a\mathbf a^{\mathsf T}/\mathbf a^{\mathsf T}\mathbf a$.
+\end{soal}
+
+\begin{soal}{1}{12}\label{soal:2}
+Proyeksikan $\mathbf b=(1,1,0)$ ke bidang yang direntang $(1,0,1)$ dan $(0,1,1)$ dengan persamaan normal. Cek bahwa galatnya tegak lurus kedua vektor.
+\end{soal}
+
+\begin{soal}{1}{10}\label{soal:3}
+Data kasus ($t=1,2,3$, $\mathbf b=(1,2,2)$) dengan model \emph{tanpa konstanta} $y=mt$. Hitung $\hat m$ dan jumlah kuadrat galat. Bandingkan dengan $\frac16$ dari model $c+mt$ dan jelaskan kenapa pasti tidak lebih kecil.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:4}
+Untuk data kasus, ganti waktu dengan $s=t-2$ (jadi $s=-1,0,1$). Tulis $A$ baru, hitung $A^{\mathsf T}A$ (apa yang istimewa?), dan $\hat{\mathbf x}$. Apakah garis tren yang dihasilkan sama dengan $\hat y=\frac23+\frac12t$?
+\end{soal}
+
+\begin{soal}{2}{8}\label{soal:5}
+Benar atau salah, beri alasan: (a) bila $\mathbf b\in C(A)$, kuadrat terkecil memberi galat nol; (b) bila $A$ persegi dan invertibel, $\hat{\mathbf x}=A^{-1}\mathbf b$; (c) jumlah komponen galat kuadrat terkecil selalu nol, untuk model apa pun.
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:6}
+Buktikan bahwa matriks $P$ yang memenuhi $P^2=P$ dan $P^{\mathsf T}=P$ memiliki sifat: untuk semua $\mathbf b$, $P\mathbf b\perp(I-P)\mathbf b$, dan $\lVert\mathbf b\rVert^2=\lVert P\mathbf b\rVert^2+\lVert(I-P)\mathbf b\rVert^2$. Cek dengan data kasus: $\lVert\mathbf b\rVert^2=9$.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:7}
+Buktikan bahwa bila $\mathbf v_1,\dots,\mathbf v_k$ tak nol dan saling ortogonal, maka mereka bebas linear. (Petunjuk: hasil kali titik kombinasi nol dengan $\mathbf v_j$.)
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Harga cabai di pasar Kediri tiga hari: $(46,45,41)$ (ribu Rp/kg, ilustrasi). Tim ingin satu angka ``harga tiga hari ini''.
+(a) Pakai $A=\mathbf 1$ dan persamaan normal; tunjukkan hasilnya rata-rata.
+(b) Pakai model tren $c+mt$ ($t=1,2,3$) dan ramalkan hari 4.
+(c) Tim berdebat: ramalan hari 4 pakai model (a) atau (b)? Tulis 3--4 kalimat yang menimbang kecilnya data, besarnya galat, dan risiko memperpanjang tren.
+\end{soal}
+
+\begin{soal}{4}{12}\label{soal:9}
+Pada Mg 2-M2 dengan empat paket (A, B, C, D $=(7,3,2)$ seharga 180):
+(a) Tulis $Q^{\mathsf T}Q$ dan $Q^{\mathsf T}\mathbf t$ untuk persamaan normal $Q^{\mathsf T}Q\hat{\mathbf h}=Q^{\mathsf T}\mathbf t$.
+(b) Solusinya (diberikan) $\hat{\mathbf h}=(\frac{197}{15};\ 17{,}4;\ 17{,}6)\approx(13{,}13;\ 17{,}4;\ 17{,}6)$. Hitung galat $\mathbf t-Q\hat{\mathbf h}$ di keempat paket dan cek $Q^{\mathsf T}\mathbf e=\mathbf 0$ untuk satu kolom.
+(c) Kenapa galat paket C nol, dan kenapa selisih 2 di paket D dibagi rata ke A, B, D? Kenapa ini lebih adil daripada membuang satu paket?
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+(a) Matriks kolom $\begin{pmatrix}1&0&1\\0&1&1\\1&1&0\end{pmatrix}$: $R_3-R_1$: $(0,1,-1)$; $R_3-R_2$: $(0,0,-2)$. Tiga pivot: bebas linear (det $=-2$).
+(b) $\begin{pmatrix}1&2&3\\2&3&4\\3&4&5\end{pmatrix}$: $R_2-2R_1=(0,-1,-2)$, $R_3-3R_1=(0,-2,-4)$, $R_3-2R_2=\mathbf 0$. Dua pivot: bergantung. $(3,4,5)=2(2,3,4)-(1,2,3)$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+(a) $A^{\mathsf T}\mathbf b=(6,13)$, $\hat{\mathbf x}=\frac16\begin{pmatrix}14&-6\\-6&3\end{pmatrix}\binom6{13}=\frac16\binom{6}{3}=(1,\frac12)$. $\mathbf p=(1{,}5;\,2;\,2{,}5)$, $\mathbf e=(0{,}5;\,-1;\,0{,}5)$. $A^{\mathsf T}\mathbf e=(0,\ 0{,}5-2+1{,}5)=(0,0)$.
+(b) Langsung: $A(0,1)^{\mathsf T}=(1,2,3)$, $\mathbf b-A\mathbf x=(0,0,-1)$, kuadrat $=1$. Rumus: $\mathbf y=\hat{\mathbf x}-\mathbf x=(\frac23,-\frac12)$, $A\mathbf y=(\frac16,-\frac13,-\frac56)$, $\lVert A\mathbf y\rVert^2=\frac{1+4+25}{36}=\frac56$; $\frac16+\frac56=1$. Cocok.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+$\hat s=\frac{3+0+6}{9}=1$, $\mathbf p=(1,2,2)$, $\mathbf e=(2,-2,1)$, $\mathbf a\cdot\mathbf e=2-4+2=0$. $P=\frac19\begin{pmatrix}1&2&2\\2&4&4\\2&4&4\end{pmatrix}$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$A=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}$, $A^{\mathsf T}A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, $A^{\mathsf T}\mathbf b=(1,1)$, $\hat{\mathbf x}=\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}\binom11=(\frac13,\frac13)$. $\mathbf p=(\frac13,\frac13,\frac23)$, $\mathbf e=(\frac23,\frac23,-\frac23)$; $(1,0,1)\cdot\mathbf e=0$, $(0,1,1)\cdot\mathbf e=0$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+$\hat m=\frac{\mathbf t\cdot\mathbf b}{\mathbf t\cdot\mathbf t}=\frac{11}{14}$. Galat $\mathbf b-\hat m\mathbf t=(\frac3{14},\frac6{14},-\frac5{14})$, jumlah kuadrat $\frac{9+36+25}{196}=\frac{70}{196}=\frac5{14}\approx0{,}357>\frac16$. Model $y=mt$ adalah model $c+mt$ dengan paksaan $c=0$; meminimumkan di himpunan yang lebih kecil tidak mungkin memberi minimum lebih kecil. (Ruang kolomnya garis di dalam bidang.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+$A=\begin{pmatrix}1&-1\\1&0\\1&1\end{pmatrix}$, $A^{\mathsf T}A=\begin{pmatrix}3&0\\0&2\end{pmatrix}$ \emph{diagonal}: kolom ortogonal, jadi persamaan normal terpisah. $\hat c=\frac53$ (rata-rata $\mathbf b$), $\hat m=\frac{-1+0+2}{2}=\frac12$. Garis $\frac53+\frac12(t-2)=\frac23+\frac12t$: sama. Mengganti basis ruang kolom tidak mengubah proyeksi, hanya koordinatnya. Trik ini dipakai di Mg 3-M2.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+(a) Benar: $\mathbf b=A\mathbf x_0$ memberi galat nol, dan galat tak bisa negatif. (b) Benar: $(A^{\mathsf T}A)^{-1}A^{\mathsf T}=A^{-1}(A^{\mathsf T})^{-1}A^{\mathsf T}=A^{-1}$. (c) Salah: hanya bila $\mathbf 1\in C(A)$ (model memuat konstanta), karena $A^{\mathsf T}\mathbf e=\mathbf 0$ memberi $\mathbf 1\cdot\mathbf e=0$ hanya bila $\mathbf 1$ kombinasi kolom. Soal \ref{soal:3}: jumlah galat $\frac4{14}\ne0$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$(P\mathbf b)\cdot(I-P)\mathbf b=\mathbf b^{\mathsf T}P^{\mathsf T}(I-P)\mathbf b=\mathbf b^{\mathsf T}(P-P^2)\mathbf b=0$. Pythagoras pada $\mathbf b=P\mathbf b+(I-P)\mathbf b$. Data: $\lVert\mathbf p\rVert^2=\frac{49+100+169}{36}=\frac{318}{36}=\frac{53}6$, $\lVert\mathbf e\rVert^2=\frac16$, jumlah $9$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+Misalkan $\sum_ic_i\mathbf v_i=\mathbf 0$. Hasil kali titik dengan $\mathbf v_j$: $\sum_ic_i\,\mathbf v_i\cdot\mathbf v_j=c_j\lVert\mathbf v_j\rVert^2=0$, dan $\lVert\mathbf v_j\rVert\ne0$, jadi $c_j=0$ untuk semua $j$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $A^{\mathsf T}A=3$, $A^{\mathsf T}\mathbf b=132$, $\hat c=44$ = rata-rata.
+(b) $A^{\mathsf T}A=\begin{pmatrix}3&6\\6&14\end{pmatrix}$, $A^{\mathsf T}\mathbf b=(132,259)$; $\hat{\mathbf x}=\frac16(14\cdot132-6\cdot259,\ -6\cdot132+3\cdot259)=\frac16(294,-15)=(49;\,-2{,}5)$. Ramalan hari 4: $49-10=39$. (Galat $(-0{,}5;\,1;\,-0{,}5)$.)
+(c) Contoh: Tiga titik terlalu sedikit untuk memastikan tren; penurunan bisa sementara (pasokan panen). Model (b) menjelaskan data jauh lebih baik (galat kuadrat $1{,}5$ vs $14$ untuk model (a)), tetapi memperpanjang tren menganggap penurunan Rp2.500/hari berlanjut. Kompromi wajar: laporkan keduanya sebagai rentang 39--44, dan uji di Mg 16 dengan validasi rolling-origin mana yang lebih akurat untuk cabai.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) $Q=\begin{pmatrix}5&1&1\\2&2&1\\3&1&2\\7&3&2\end{pmatrix}$,\quad $Q^{\mathsf T}Q=\begin{pmatrix}87&33&27\\33&15&11\\27&11&10\end{pmatrix}$,\\ $Q^{\mathsf T}\mathbf t=(2192,\ 888,\ 722)$.
+(b) $Q\hat{\mathbf h}=(100\tfrac23;\ 78\tfrac23;\ 92;\ 179\tfrac13)$, galat $\mathbf e=(-\tfrac23,-\tfrac23,0,\tfrac23)$. Kolom minyak: $1(-\tfrac23)+1(-\tfrac23)+2(0)+2(\tfrac23)=0$.
+(c) Hanya A, B, D yang saling terkait ($D=A+B$); C tidak terlibat dalam pertentangan, jadi dicocokkan tepat. Ketidakcocokan $t_A+t_B-t_D=-2$ dibagi sama ke tiga paket karena ketiganya ``sama berhak'': kuadrat terkecil memilih koreksi terkecil $\lVert\mathbf e\rVert^2=3\cdot\frac49=\frac43$, jauh lebih kecil daripada menimpakan seluruh selisih ke satu paket ($2^2=4$). Membuang satu paket berarti menganggap paket itu salah total, tanpa alasan.
+\end{jawab}
+\end{document}

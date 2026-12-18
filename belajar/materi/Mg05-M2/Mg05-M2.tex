@@ -1,0 +1,262 @@
+\documentclass{bmt}
+\kode{Mg05-M2}
+\judulmateri{Persamaan normal lewat jalan kalkulus: gradien rugi kuadrat terkecil}
+\jenis{Materi 2 — penerapan}
+\jadwal{Kamis, 25 Februari 2027 (Fondasi I, Minggu 5)}
+\estimasi{$\pm$5 jam: modul 2 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2,5 jam}
+\dipakaidi{Mg 6 (gradient descent pada rugi yang sama), Mg 7 (cadangan + checkpoint AL/K), Mg 10 (MLE normal = kuadrat terkecil), Mg 11 (regresi berbobot), Mg 31 (ridge), Mg 32 (gradien rugi jaringan saraf)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Mg 5-M1: gradien, Hessian, aturan rantai $\nabla f(A\mathbf x+\mathbf b)=A^{\mathsf T}\nabla f$, Teorema 6.1 ($\nabla\mathbf x^{\mathsf T}A\mathbf x$, bentuk $q$).
+  \item Mg 3-M1/M2: persamaan normal, data $\mathbf b=(1,2,2)$ dan tren beras lima bulan, waktu di-center.
+  \item Mg 4-M1: nilai eigen matriks simetris, definit positif, kurva level elips.
+\end{prasyarat}
+
+\begin{target}
+  \item Menurunkan $\nabla L=-2A^{\mathsf T}(\mathbf y-A\mathbf x)$ dan $H_L=2A^{\mathsf T}A$, lalu memperoleh persamaan normal dari $\nabla L=\mathbf 0$ dan membuktikan bahwa itu minimum global.
+  \item Membaca gradien sebagai ``korelasi residual dengan kolom'' dan menghitungnya di titik yang bukan optimum.
+  \item Menjelaskan bentuk kurva level rugi lewat nilai eigen $A^{\mathsf T}A$, dan kenapa centering membuatnya bulat.
+  \item Memperluas ke kuadrat terkecil berbobot dan ridge: $A^{\mathsf T}WA\hat{\mathbf x}=A^{\mathsf T}W\mathbf y$, $(A^{\mathsf T}A+\lambda D)\hat{\mathbf x}=A^{\mathsf T}\mathbf y$.
+\end{target}
+
+% =====================================================================
+\section{Dua jalan ke persamaan normal}
+
+\begin{baca}[Pola yang sudah dikenal]
+Di P2-M2 kita membuktikan bahwa rata-rata meminimumkan $\sum(x_i-c)^2$ dengan dua cara: kalkulus (turunkan, samakan nol, cek turunan kedua) dan aljabar (sisipkan $\xbar$, suku silang hilang). Mg 3 adalah versi besar cara aljabar: Pythagoras di ruang kolom. Materi ini adalah versi besar cara kalkulus. Kedua jalan sampai ke persamaan yang sama, $A^{\mathsf T}A\hat{\mathbf x}=A^{\mathsf T}\mathbf y$, tetapi jalan kalkulus punya satu keunggulan: ia tetap bisa dipakai ketika rugi tidak lagi kuadrat (Mg 10 likelihood, Mg 31 regresi logistik, Mg 32 jaringan saraf), saat geometri proyeksi tidak berlaku.
+\end{baca}
+
+% =====================================================================
+\section{Gradien dan Hessian rugi kuadrat}
+
+\begin{catat}[Teorema 2.1 — gradien rugi kuadrat terkecil]
+Untuk $A\in\R^{n\times p}$, $\mathbf y\in\R^n$, dan $L(\mathbf x)=\lVert\mathbf y-A\mathbf x\rVert^2=\sum_{i=1}^n\bigl(y_i-\mathbf a^{(i)}\cdot\mathbf x\bigr)^2$ ($\mathbf a^{(i)}$ = baris ke-$i$):
+\[
+\nabla L(\mathbf x)=-2A^{\mathsf T}(\mathbf y-A\mathbf x)=2A^{\mathsf T}A\mathbf x-2A^{\mathsf T}\mathbf y,\qquad H_L=2A^{\mathsf T}A .
+\]
+$\nabla L(\hat{\mathbf x})=\mathbf 0\iff A^{\mathsf T}A\hat{\mathbf x}=A^{\mathsf T}\mathbf y$. Karena $H_L$ semidefinit positif di mana-mana, setiap titik stasioner adalah minimum global; bila kolom $A$ bebas linear ($H_L$ definit positif), minimumnya tunggal, dan
+\[
+L(\mathbf x)=L(\hat{\mathbf x})+(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\mathsf T}A(\mathbf x-\hat{\mathbf x}).
+\]
+\end{catat}
+\begin{bukti}[uraikan $L$ menjadi bentuk kuadrat $q$ dan pakai Mg 5-M1 Teorema 6.1]
+$L=(\mathbf y-A\mathbf x)^{\mathsf T}(\mathbf y-A\mathbf x)=\mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x-2(A^{\mathsf T}\mathbf y)^{\mathsf T}\mathbf x+\mathbf y^{\mathsf T}\mathbf y$
+$=2\bigl[\tfrac12\mathbf x^{\mathsf T}(A^{\mathsf T}A)\mathbf x-(A^{\mathsf T}\mathbf y)^{\mathsf T}\mathbf x\bigr]+\mathbf y^{\mathsf T}\mathbf y=2q(\mathbf x)+\text{konst.}$
+dengan matriks simetris $A^{\mathsf T}A$ dan vektor $A^{\mathsf T}\mathbf y$. Mg 5-M1 Teorema 6.1: $\nabla q=A^{\mathsf T}A\mathbf x-A^{\mathsf T}\mathbf y$, $H_q=A^{\mathsf T}A$; kalikan 2. Identitas terakhir adalah rumus ``lengkapkan kuadrat'' Teorema 6.1 (dikali 2).
+Minimum global tanpa syarat DP: bila $\nabla L(\hat{\mathbf x})=\mathbf 0$, Mg 3-M1 Teorema 4.1 memberi $L(\mathbf x)=L(\hat{\mathbf x})+\lVert A(\mathbf x-\hat{\mathbf x})\rVert^2\ge L(\hat{\mathbf x})$ untuk semua $\mathbf x$. (Atau: $(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\mathsf T}A(\mathbf x-\hat{\mathbf x})=\lVert A(\mathbf x-\hat{\mathbf x})\rVert^2$, jadi kedua jalan bertemu di rumus yang sama.)
+\end{bukti}
+
+\begin{baca}[Jalan kedua untuk gradien: aturan rantai]
+$L=f(\mathbf y-A\mathbf x)$ dengan $f(\mathbf z)=\lVert\mathbf z\rVert^2$, $\nabla f=2\mathbf z$. Peta afin $\mathbf x\mapsto-A\mathbf x+\mathbf y$ punya matriks $-A$, jadi $\nabla L=(-A)^{\mathsf T}\cdot2(\mathbf y-A\mathbf x)$ (Mg 5-M1 Teorema 4.1). Cara ini persis cara pustaka diferensiasi otomatis menghitung gradien (Mg 32).
+\end{baca}
+
+% =====================================================================
+\section{Dihitung tangan: tren tiga titik}
+
+\begin{baca}[Rugi sebagai polinomial dua variabel]
+Data Mg 3-M1: $t=1,2,3$, $\mathbf y=(1,2,2)$, $\mathbf x=(c,m)$.
+\[
+L(c,m)=\sum_{i=1}^3(y_i-c-mt_i)^2=3c^2+12cm+14m^2-10c-22m+9 .
+\]
+(Koefisien: $n=3$, $2\sum t=12$, $\sum t^2=14$, $2\sum y=10$, $2\sum ty=22$, $\sum y^2=9$.)
+Turunan parsial biasa:
+\[
+L_c=6c+12m-10,\qquad L_m=12c+28m-22 .
+\]
+Bandingkan dengan rumus: $2A^{\mathsf T}A\mathbf x-2A^{\mathsf T}\mathbf y=2\begin{pmatrix}3&6\\6&14\end{pmatrix}\binom cm-2\binom5{11}$. Sama.
+$L_c=L_m=0$: $c+2m=\frac53$ dan $6c+14m=11$, sehingga $\hat c=\frac23$, $\hat m=\frac12$, dan $L(\hat c,\hat m)=\frac16$, sama dengan $\lVert\mathbf e\rVert^2$ di Mg 3-M1.
+$H_L=\begin{pmatrix}6&12\\12&28\end{pmatrix}$: $6>0$, $168-144=24>0$, definit positif. Minimum global tunggal.
+\end{baca}
+
+\begin{catat}[Gradien = korelasi residual dengan kolom]
+Dengan residual $\mathbf e(\mathbf x)=\mathbf y-A\mathbf x$: $\nabla L=-2A^{\mathsf T}\mathbf e$, jadi komponen ke-$j$ gradien adalah $-2\,\mathbf a_j\cdot\mathbf e$. Untuk garis tren: $L_c=-2\sum e_i$, $L_m=-2\sum t_ie_i$.
+Membaca tanda: $L_c<0$ berarti residual rata-rata positif (garis terlalu rendah), jadi naikkan $c$. $L_m<0$ berarti residual cenderung positif saat $t$ besar (garis terlalu landai), jadi naikkan $m$.
+\end{catat}
+
+\begin{baca}[Di titik yang bukan optimum]
+Garis lewat dua titik pertama, $\mathbf x=(0,1)$: $A\mathbf x=(1,2,3)$, $\mathbf e=(0,0,-1)$, $L=1$.
+$\nabla L=-2A^{\mathsf T}\mathbf e=-2(-1,-3)=(2,6)$. Kedua komponen positif: garis terlalu tinggi di ujung kanan, jadi turunkan $c$ dan $m$. Satu langkah ke arah $-\nabla L$ dengan ukuran $\eta=0{,}05$: $(0,1)-0{,}05(2,6)=(-0{,}1;\,0{,}7)$ dan $L$ turun dari $1$ ke $0{,}65$. Inilah satu langkah \emph{gradient descent}; Mg 6 membahas memilih $\eta$ dan kapan langkah ini konvergen.
+\end{baca}
+
+\begin{kerjakan}
+(a) Hitung $L(1;\,0{,}5)$ langsung, lalu dengan rumus $L(\hat{\mathbf x})+(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\mathsf T}A(\mathbf x-\hat{\mathbf x})$.\\
+(b) Hitung $\nabla L(1;\,0{,}5)$ dengan $L_c,L_m$ dan dengan $-2A^{\mathsf T}\mathbf e$. Ke arah mana sebaiknya $c$ dan $m$ digeser?
+\end{kerjakan}
+
+% =====================================================================
+\section{Bentuk lembah: eigen $A^{\mathsf T}A$ dan centering}
+
+\begin{baca}[Kurva level rugi]
+Dari Teorema 2.1, kurva level $L=L(\hat{\mathbf x})+k$ adalah elips $(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\mathsf T}A(\mathbf x-\hat{\mathbf x})=k$ berpusat di $\hat{\mathbf x}$, dengan sumbu searah vektor eigen $A^{\mathsf T}A$ dan setengah-panjang $\sqrt{k/\lambda_i}$ (Mg 4-M1).
+\begin{itemize}
+  \item $t=1,2,3$: $A^{\mathsf T}A=\begin{pmatrix}3&6\\6&14\end{pmatrix}$, $\lambda=\frac{17\pm\sqrt{265}}2\approx16{,}64$ dan $0{,}36$. Rasio $\approx46$: elips sangat lonjong (sumbu panjang $\approx6{,}8\times$ sumbu pendek). Lembahnya sempit dan panjang: banyak pasangan $(c,m)$ yang ``hampir sama bagusnya'', yaitu menaikkan $m$ sambil menurunkan $c$.
+  \item $s=t-2$: $A^{\mathsf T}A=\operatorname{diag}(3,2)$, rasio $1{,}5$: elips hampir bulat dan sumbunya sejajar sumbu koordinat. Parameter $c$ dan $m$ tidak lagi ``saling menukar''.
+\end{itemize}
+\end{baca}
+
+\begin{catat}[Centering sebagai prakondisi]
+Kolom $\mathbf 1$ dan $\mathbf t$ (dengan $t>0$) hampir searah ($\cos\theta=\frac{6}{\sqrt3\sqrt{14}}\approx0{,}93$), sehingga $A^{\mathsf T}A$ hampir singular dan lembah rugi lonjong. Centering membuat kolom ortogonal, $A^{\mathsf T}A$ diagonal, dan lembah bulat. Akibatnya:
+(1) hitung tangan terpisah per parameter (Mg 3-M2);
+(2) taksiran $\hat c$ dan $\hat m$ tidak saling bergantung (di Mg 11: tidak berkorelasi);
+(3) gradient descent konvergen jauh lebih cepat (Mg 6: laju dibatasi rasio eigen terbesar/terkecil);
+(4) kepekaan numerik (Mg 2-M2 Bagian 4) berkurang.
+Di pembelajaran mesin, ``standardisasi fitur'' adalah centering + penskalaan dengan alasan yang sama.
+\end{catat}
+
+\begin{baca}[Tren beras lima bulan dalam bentuk ini]
+Dengan $s=t-3$ (Mg 3-M2): $A^{\mathsf T}A=\operatorname{diag}(5,10)$, $\hat{\mathbf x}=(132;\ 2{,}2)$, $L(\hat{\mathbf x})=1{,}6$. Maka
+\[
+L(c,m)=1{,}6+5(c-132)^2+10(m-2{,}2)^2,\qquad\nabla L=\bigl(10(c-132),\ 20(m-2{,}2)\bigr).
+\]
+Di $(130,2)$: $L=1{,}6+20+0{,}4=22$, $\nabla L=(-20,-4)$. Salah tingkat $2$ jauh lebih mahal daripada salah kemiringan $0{,}2$, dan gradien menunjukkannya.
+\end{baca}
+
+\begin{kerjakan}
+Untuk tren beras dengan $s=t-3$, hitung $\nabla L$ di $(132;\,3)$ dua cara: dari rumus di atas dan dari $-2A^{\mathsf T}\mathbf e$ (hitung residual $\mathbf e$ dulu). Mengapa komponen pertama nol?
+\end{kerjakan}
+
+% =====================================================================
+\section{Perluasan: bobot dan penalti}
+
+\begin{catat}[Teorema 5.1 — kuadrat terkecil berbobot dan ridge]
+\begin{enumerate}[label=(\roman*)]
+  \item Bobot $w_i>0$, $W=\operatorname{diag}(w_i)$: $L_W(\mathbf x)=\sum_iw_i(y_i-\mathbf a^{(i)}\cdot\mathbf x)^2=(\mathbf y-A\mathbf x)^{\mathsf T}W(\mathbf y-A\mathbf x)$,
+  $\nabla L_W=-2A^{\mathsf T}W(\mathbf y-A\mathbf x)$, minimum di $A^{\mathsf T}WA\hat{\mathbf x}=A^{\mathsf T}W\mathbf y$.
+  \item Penalti (ridge) dengan $\lambda>0$ dan $D$ diagonal $\ge0$: $L_\lambda(\mathbf x)=\lVert\mathbf y-A\mathbf x\rVert^2+\lambda\mathbf x^{\mathsf T}D\mathbf x$,
+  $\nabla L_\lambda=-2A^{\mathsf T}(\mathbf y-A\mathbf x)+2\lambda D\mathbf x$, minimum di $(A^{\mathsf T}A+\lambda D)\hat{\mathbf x}=A^{\mathsf T}\mathbf y$.
+\end{enumerate}
+\end{catat}
+\begin{bukti}[sama dengan Teorema 2.1: tulis sebagai $2q+$konst.]
+(i) $L_W=\mathbf x^{\mathsf T}A^{\mathsf T}WA\mathbf x-2(A^{\mathsf T}W\mathbf y)^{\mathsf T}\mathbf x+\mathbf y^{\mathsf T}W\mathbf y$; $A^{\mathsf T}WA$ simetris. (ii) tambahkan $\nabla(\lambda\mathbf x^{\mathsf T}D\mathbf x)=2\lambda D\mathbf x$.
+\end{bukti}
+
+\begin{baca}[Contoh dan arti]
+\textbf{Bobot.} Data terbaru lebih dipercaya: tiga titik dengan bobot $(1,1,2)$. $A^{\mathsf T}WA=\begin{pmatrix}4&9\\9&23\end{pmatrix}$, $A^{\mathsf T}W\mathbf y=(7,17)$, $\det=11$: $\hat{\mathbf x}=\frac1{11}(23\cdot7-9\cdot17,\ -9\cdot7+4\cdot17)=(\frac8{11},\frac5{11})\approx(0{,}73;\,0{,}45)$. Garis ditarik mendekati titik ketiga ($\hat y_3=\frac{23}{11}\approx2{,}09$, sebelumnya $2{,}17$; residual titik ketiga mengecil dari $-\frac16$ menjadi $-\frac1{11}$). Di Mg 11 bobot $w_i=1/\sigma_i^2$ muncul alami bila derau tiap pengamatan berbeda (pasar besar vs pasar kecil).
+
+\textbf{Ridge.} Tren beras centered dengan penalti hanya pada kemiringan ($D=\operatorname{diag}(0,1)$), $\lambda=10$: persamaan kemiringan menjadi $(10+10)\hat m=22$, $\hat m=1{,}1$ (dari $2{,}2$), $\hat c=132$ tetap. Penalti ``menarik'' kemiringan ke nol: berguna bila data sedikit dan kita curiga tren hanya derau. Penalti juga membuat $A^{\mathsf T}A+\lambda D$ invertibel walau kolom $A$ bergantung linear. Di Mg 31 ridge ditafsirkan sebagai MAP dengan prior normal.
+\end{baca}
+
+% =====================================================================
+\section{Ketika rugi bukan kuadrat}
+
+\begin{baca}[Rugi mutlak dan rugi Huber]
+Jalan kalkulus tidak bergantung pada geometri proyeksi, jadi bisa dicoba untuk rugi lain. Untuk model konstan:
+\begin{itemize}
+  \item \textbf{Mutlak} $A(c)=\sum_i\abs{y_i-c}$: di luar titik data, $A'(c)=-\sum_i\operatorname{sgn}(y_i-c)$ = (banyak data di kiri $c$) $-$ (banyak data di kanan $c$). Nol, atau berganti tanda, di median (P2-M2). Gradien hanya menghitung \emph{tanda} residual, bukan besarnya: satu pencilan sebesar apa pun bernilai sama dengan data biasa.
+  \item \textbf{Huber} dengan ambang $\delta$: $\rho(e)=\frac12e^2$ bila $\abs e\le\delta$, dan $\delta\abs e-\frac12\delta^2$ bila $\abs e>\delta$. Turunannya $\psi(e)=e$ untuk residual kecil dan $\delta\operatorname{sgn}(e)$ untuk residual besar: kuadrat terkecil yang ``memotong'' pengaruh pencilan.
+\end{itemize}
+Untuk model garis dengan rugi Huber, $\nabla\sum\rho(y_i-\mathbf a^{(i)}\cdot\mathbf x)=-A^{\mathsf T}\boldsymbol\psi(\mathbf e)$: rumusnya sama dengan Teorema 2.1 kecuali residual diganti residual terpotong. Tidak ada lagi rumus tertutup seperti persamaan normal; minimumnya dicari dengan iterasi (Mg 6). Di Mg 27 rugi seperti ini dipakai untuk data harga yang penuh lonjakan.
+\end{baca}
+
+\begin{kerjakan}
+Data harga tujuh pasar P2-M2 Soal 9: $48,50,51,52,53,55,85$. Untuk rugi Huber dengan $\delta=5$ dan model konstan, hitung $-\sum\psi(y_i-c)$ di $c=52$ dan di $c=56{,}29$ (rata-rata). Di titik mana turunannya lebih dekat ke nol? Apa artinya?
+\end{kerjakan}
+
+% =====================================================================
+\begin{ringkasan}
+  \item $L=\lVert\mathbf y-A\mathbf x\rVert^2$: $\nabla L=-2A^{\mathsf T}(\mathbf y-A\mathbf x)$, $H=2A^{\mathsf T}A$ (SDP). $\nabla L=\mathbf 0\iff$ persamaan normal; setiap titik stasioner minimum global; tunggal bila kolom bebas linear.
+  \item $L(\mathbf x)=L(\hat{\mathbf x})+(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\mathsf T}A(\mathbf x-\hat{\mathbf x})$: jalan kalkulus dan jalan Pythagoras bertemu.
+  \item Tiga titik: $L=3c^2+12cm+14m^2-10c-22m+9$, $\nabla L=(6c+12m-10,\ 12c+28m-22)$, minimum $(\frac23,\frac12)$, $L=\frac16$.
+  \item $\nabla L=-2A^{\mathsf T}\mathbf e$: korelasi residual dengan kolom; tanda menunjuk arah perbaikan. Di $(0,1)$: $(2,6)$; satu langkah $\eta=0{,}05$ menurunkan $L$ dari $1$ ke $0{,}65$.
+  \item Kurva level = elips dengan sumbu eigen $A^{\mathsf T}A$; $t=1,2,3$: rasio eigen $\approx46$; centering: diagonal, hampir bulat (prakondisi).
+  \item Berbobot: $A^{\mathsf T}WA\hat{\mathbf x}=A^{\mathsf T}W\mathbf y$. Ridge: $(A^{\mathsf T}A+\lambda D)\hat{\mathbf x}=A^{\mathsf T}\mathbf y$.
+  \item Rugi lain: mutlak (gradien = hitung tanda, minimum median), Huber (residual terpotong $\psi$); $\nabla=-A^{\mathsf T}\boldsymbol\psi(\mathbf e)$, tanpa rumus tertutup.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{12}\label{soal:1}
+Data gula Mg 3-M2 KERJAKAN 1 ($t=1,\dots,4$; $\mathbf y=(170,172,171,175)$). Tulis $L(c,m)$ sebagai polinomial (hitung keenam koefisien), turunkan $L_c$ dan $L_m$, dan selesaikan $\nabla L=\mathbf 0$. Cocokkan dengan $(168{,}5;\,1{,}4)$.
+\end{soal}
+
+\begin{soal}{1}{8}\label{soal:2}
+Untuk model konstan $A=\mathbf 1$ (tanpa tren), tulis $\nabla L$ dan $H_L$ dari Teorema 2.1. Tunjukkan hasilnya sama dengan bukti kalkulus P2-M2 Teorema 4.1.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:3}
+Model tanpa konstanta $y=mt$ pada data tiga titik. Tulis $L(m)$, $L'(m)$, $L''(m)$ dan cocokkan $\hat m=\frac{11}{14}$ dengan Mg 3-M1 Soal 3. Jelaskan kenapa ini kasus satu-dimensi dari Teorema 2.1.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:4}
+Untuk tren tiga titik ($t=1,2,3$), hitung kosinus sudut antara kolom $\mathbf 1$ dan $\mathbf t$ dan bandingkan dengan kolom $\mathbf 1$ dan $\mathbf s=\mathbf t-2\cdot\mathbf 1$. Bila data dicatat dengan $t=2026,2027,2028$ (tahun), apa yang terjadi pada kosinus dan pada rasio eigen $A^{\mathsf T}A$? Apa akibatnya bagi komputer?
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:5}
+Buktikan bahwa bila $\lambda>0$, matriks $A^{\mathsf T}A+\lambda I$ selalu definit positif (berapa pun rank $A$). Simpulkan bahwa ridge dengan $D=I$ selalu punya solusi tunggal.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:6}
+Buktikan bahwa pada kuadrat terkecil berbobot dengan model yang memuat konstanta, $\sum_iw_ie_i=0$ (jumlah residual berbobot nol), tetapi $\sum_ie_i$ belum tentu nol. Cek dengan contoh bobot $(1,1,2)$ di Bagian 5.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:7}
+Tren beras lima bulan (Mg 3-M2, $t=1,\dots,5$) dengan bobot $(1,1,1,2,2)$ untuk dua bulan terakhir (data paling relevan untuk ramalan Januari).
+(a) Hitung $A^{\mathsf T}WA$ dan $A^{\mathsf T}W\mathbf y$ dan selesaikan.
+(b) Bandingkan ramalan Januari ($t=6$) dengan ramalan tanpa bobot ($138{,}6$). Tafsirkan.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Seorang analis menaksir tren harga cabai dari hanya tiga minggu data yang sangat bergejolak dan mendapat kemiringan $+3$ ribu Rp/kg per minggu. Atasannya mengusulkan ridge pada kemiringan.
+(a) Dengan waktu di-center ($s=-1,0,1$) dan $D=\operatorname{diag}(0,1)$, tunjukkan $\hat m_\lambda=\hat m_0\cdot\dfrac{2}{2+\lambda}$.
+(b) Berapa $\lambda$ yang memangkas kemiringan menjadi separuh? Jelaskan dalam 3--4 kalimat kapan penyusutan ini masuk akal untuk keputusan stok dan kapan berbahaya.
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:9}
+Rugi rata-rata $\bar L(\mathbf x)=\frac1n\lVert\mathbf y-A\mathbf x\rVert^2$ dan rugi setengah $\frac12\lVert\mathbf y-A\mathbf x\rVert^2$ sering dipakai di buku dan pustaka. Tunjukkan bahwa ketiganya punya peminimum yang sama, tulis gradien masing-masing, dan jelaskan kenapa pilihan ini mengubah ``ukuran langkah'' gradient descent yang cocok.
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+(a) $A\mathbf x=(1{,}5;\,2;\,2{,}5)$, $\mathbf e=(-0{,}5;0;-0{,}5)$, $L=0{,}5$. Rumus: $\mathbf x-\hat{\mathbf x}=(\frac13,0)$, $(\frac13,0)\begin{pmatrix}3&6\\6&14\end{pmatrix}\binom{1/3}0=3\cdot\frac19=\frac13$; $\frac16+\frac13=\frac12$.
+(b) $L_c=6+6-10=2$, $L_m=12+14-22=4$. $-2A^{\mathsf T}\mathbf e=-2(-1,\ -0{,}5-1{,}5)=(2,4)$. Keduanya positif: turunkan $c$ dan $m$ (garis terlalu tinggi).
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+Rumus: $(10\cdot0,\ 20\cdot0{,}8)=(0,16)$. Residual: $\hat y=132+3s=(126,129,132,135,138)$, $\mathbf e=(2,0,0,0,-2)$; $-2A^{\mathsf T}\mathbf e=-2(\sum e,\ \sum se)=-2(0,\ -4-4)=(0,16)$. Komponen pertama nol karena $c=132=\bar y$ sudah optimal dan, dengan kolom ortogonal, optimum $c$ tidak bergantung pada $m$.
+\end{jawab}
+
+\begin{jawab}{KERJAKAN 3}
+$c=52$: residual $-4,-2,-1,0,1,3,33$; $\psi$: $-4,-2,-1,0,1,3,5$ (yang $33$ dipotong ke $5$); jumlah $2$, turunan $-2$.
+$c=56{,}29$: residual $-8{,}29;\ -6{,}29;\ -5{,}29;\ -4{,}29;\ -3{,}29;\ -1{,}29;\ 28{,}71$;\\ $\psi$: $-5;\ -5;\ -5;\ -4{,}29;\ -3{,}29;\ -1{,}29;\ 5$; jumlah $-18{,}86$, turunan $+18{,}86$.
+Turunan di $52$ jauh lebih dekat ke nol (dan bertanda negatif, jadi minimum Huber sedikit di atas 52, sekitar $52{,}3$). Rata-rata jauh dari optimum Huber: dengan rugi yang memotong pencilan, pasar ke-7 tidak lagi menyeret acuan ke atas.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+$n=4$, $\sum t=10$, $\sum t^2=30$, $\sum y=688$, $\sum ty=1727$, $\sum y^2=28900+29584+29241+30625=118350$.
+$L=4c^2+20cm+30m^2-1376c-3454m+118350$. $L_c=8c+20m-1376$, $L_m=20c+60m-3454$. Nol: $2c+5m=344$, $10c+30m=1727$ $\Rightarrow$ $10m=1727-1720=7$, $m=1{,}4$, $c=168{,}5$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$\nabla L=-2\mathbf 1^{\mathsf T}(\mathbf y-c\mathbf 1)=-2(\sum y_i-nc)$, $H=2\mathbf 1^{\mathsf T}\mathbf 1=2n$. Persis $S'(c)$ dan $S''(c)$ di P2-M2.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+$L(m)=\sum(y_i-mt_i)^2=14m^2-22m+9$, $L'=28m-22=0\Rightarrow m=\frac{11}{14}$, $L''=28>0$. Teorema 2.1 dengan $A=\mathbf t$ ($3\times1$): $A^{\mathsf T}A=14$, $A^{\mathsf T}\mathbf y=11$. $L(\frac{11}{14})=9-\frac{121}{14}=\frac5{14}$, cocok dengan Mg 3-M1.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+$\cos(\mathbf 1,\mathbf t)=\frac6{\sqrt3\sqrt{14}}\approx0{,}926$; $\cos(\mathbf 1,\mathbf s)=0$. Tahun: $\mathbf t\approx2027\cdot\mathbf 1+\mathbf s$, $\cos=\frac{3\cdot2027}{\sqrt3\sqrt{3\cdot2027^2+2}}\approx1-10^{-7}$; $A^{\mathsf T}A=\begin{pmatrix}3&6081\\6081&12\,326\,189\end{pmatrix}$ dengan rasio eigen $\approx2{,}5\times10^{13}$. Komputer (presisi $\pm16$ digit) kehilangan sekitar 13 digit saat menyelesaikan persamaan normal, sehingga hanya $\pm3$ digit $\hat m$ yang bisa dipercaya, dan GD hampir tidak bergerak di arah lembah. Selalu center waktu.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+$\mathbf x^{\mathsf T}(A^{\mathsf T}A+\lambda I)\mathbf x=\lVert A\mathbf x\rVert^2+\lambda\lVert\mathbf x\rVert^2>0$ untuk $\mathbf x\ne\mathbf 0$ karena suku kedua $>0$. DP $\Rightarrow$ invertibel $\Rightarrow$ solusi tunggal (dan minimum global tunggal).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+Baris kolom $\mathbf 1$ pada $A^{\mathsf T}W(\mathbf y-A\hat{\mathbf x})=\mathbf 0$: $\mathbf 1^{\mathsf T}W\mathbf e=\sum w_ie_i=0$. Contoh: $\hat{\mathbf y}=\frac1{11}(13,18,23)$, $\mathbf e=\frac1{11}(-2,4,-1)$; $\sum w_ie_i=\frac{-2+4-2}{11}=0$, tetapi $\sum e_i=\frac1{11}\ne0$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+(a) $A^{\mathsf T}WA=\begin{pmatrix}7&24\\24&96\end{pmatrix}$ ($\sum w=7$, $\sum wt=1+2+3+8+10=24$, $\sum wt^2=1+4+9+32+50=96$), $A^{\mathsf T}W\mathbf y=(931,\ 3222)$. $\det=672-576=96$. $\hat c=\frac{96\cdot931-24\cdot3222}{96}=\frac{89376-77328}{96}=125{,}5$, $\hat m=\frac{7\cdot3222-24\cdot931}{96}=\frac{22554-22344}{96}=2{,}1875$.
+(b) $t=6$: $125{,}5+13{,}125=138{,}6$, praktis sama dengan tanpa bobot. Dua bulan terakhir ($135,136$) sudah dekat dengan garis tak berbobot; bobot tidak banyak mengubah apa pun. Bobot berpengaruh besar hanya bila data terbaru menyimpang dari tren lama.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $A^{\mathsf T}A=\operatorname{diag}(3,2)$, jadi persamaan kemiringan: $(2+\lambda)\hat m_\lambda=\sum s_iy_i=2\hat m_0$.
+(b) $\frac2{2+\lambda}=\frac12\iff\lambda=2$. Contoh: Penyusutan masuk akal bila pengalaman mengatakan tren mingguan cabai jarang bertahan dan tiga titik lebih banyak derau daripada sinyal, sehingga stok tidak perlu dinaikkan agresif. Berbahaya bila ada alasan nyata untuk tren (gagal panen, menjelang Ramadan): penyusutan membuat respons terlambat. $\lambda$ sebaiknya dipilih dengan validasi pada data lama (Mg 16, Mg 31), bukan dengan perasaan.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+Mengalikan fungsi dengan konstanta positif tidak mengubah letak minimum. Gradien: $-2A^{\mathsf T}\mathbf e$, $-\frac2nA^{\mathsf T}\mathbf e$, $-A^{\mathsf T}\mathbf e$. Langkah GD $\mathbf x-\eta\nabla$: gradien yang $k$ kali lebih besar membutuhkan $\eta$ yang $k$ kali lebih kecil untuk langkah yang sama. Rata-rata ($\frac1n$) membuat $\eta$ yang cocok tidak bergantung pada banyak data, salah satu alasan pustaka memakainya.
+\end{jawab}
+\end{document}

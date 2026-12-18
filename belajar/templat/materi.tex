@@ -1,0 +1,57 @@
+% Templat modul materi. Salin ke materi/<KODE>/<KODE>.tex lalu isi.
+% Aturan format: docs/format.md
+\documentclass{bmt}
+\kode{Mg00-M1}
+\judulmateri{Judul materi}
+\jenis{Materi 1 — teori}          % atau: Materi 2 — penerapan
+\jadwal{Senin, 1 Januari 2027}
+\estimasi{$\pm$5 jam: modul 2,5 jam · catatan 0,5 jam · latihan 2 jam}
+\dipakaidi{Mg ..., Mg ...}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Butir prasyarat yang bisa dicek dalam satu menit.
+\end{prasyarat}
+
+\begin{target}
+  \item Hal yang harus bisa direproduksi tanpa melihat PDF.
+\end{target}
+
+\section{Motivasi}
+\begin{baca}[Kenapa ini penting]
+  Masalah Indonesia yang memancing konsep ini.
+\end{baca}
+
+\section{Konsep inti}
+\begin{catat}[Definisi]
+  Isi definisi.
+\end{catat}
+
+\begin{kerjakan}
+  Soal kecil sebelum lanjut membaca.
+\end{kerjakan}
+
+\begin{catat}[Teorema]
+  Pernyataan.
+\end{catat}
+\begin{bukti}[satu kalimat ide bukti]
+  Langkah bukti.
+\end{bukti}
+
+\begin{ringkasan}
+  \item Butir ringkasan.
+\end{ringkasan}
+
+\bagianlatihan
+\begin{soal}{1}{10}\label{soal:1} Soal mekanis. \end{soal}
+\begin{soal}{2}{15}\label{soal:2} Soal konseptual. \end{soal}
+\begin{soal}{3}{20}\label{soal:3} Bukti singkat. \end{soal}
+\begin{soal}{4}{30}\label{soal:4} Pemodelan konteks Indonesia. \end{soal}
+
+\bagiankunci
+\begin{jawab}{KERJAKAN 1} \dots \end{jawab}
+\begin{jawab}{\ref{soal:1}} \dots \end{jawab}
+\end{document}

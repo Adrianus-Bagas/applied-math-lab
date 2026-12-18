@@ -1,0 +1,291 @@
+\documentclass{bmt}
+\kode{Mg05-M1}
+\judulmateri{Gradien, aturan rantai, Hessian, dan Taylor orde 2}
+\jenis{Materi 1 — teori}
+\jadwal{Senin, 22 Februari 2027 (Fondasi I, Minggu 5)}
+\estimasi{$\pm$5 jam: modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
+\dipakaidi{Mg 5-M2 (persamaan normal lewat gradien), Mg 6 (titik stasioner, gradient descent, Newton), Mg 10 (MLE: gradien log-likelihood), Mg 32 (backprop = aturan rantai), J2 (PINN: turunan terhadap masukan)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item P2-M1: turunan satu variabel, aturan rantai, uji turunan kedua. P3-M1: Taylor satu variabel.
+  \item Mg 1-M1: hasil kali titik, Cauchy--Schwarz, $(A\mathbf x)\cdot\mathbf y=\mathbf x\cdot A^{\mathsf T}\mathbf y$.
+  \item Mg 4-M1: matriks simetris, definit positif, kurva level $\mathbf x^{\mathsf T}A\mathbf x=c$ sebagai elips.
+\end{prasyarat}
+
+\begin{target}
+  \item Menghitung turunan parsial, gradien, turunan berarah, dan Hessian fungsi dua--tiga variabel.
+  \item Membuktikan bahwa gradien adalah arah naik tercuram dan tegak lurus kurva level.
+  \item Memakai aturan rantai multivariabel, termasuk $\nabla_{\mathbf x}f(A\mathbf x+\mathbf b)=A^{\mathsf T}\nabla f$.
+  \item Menulis Taylor orde 2 dan membuktikan $\nabla(\mathbf b^{\mathsf T}\mathbf x)=\mathbf b$, $\nabla(\mathbf x^{\mathsf T}A\mathbf x)=(A+A^{\mathsf T})\mathbf x$; mencari minimum $\frac12\mathbf x^{\mathsf T}A\mathbf x-\mathbf b^{\mathsf T}\mathbf x$.
+\end{target}
+
+% =====================================================================
+\section{Kenapa banyak variabel}
+
+\begin{baca}[Rugi sebagai permukaan]
+Di Mg 3 garis tren $c+mt$ dipilih dengan meminimumkan jumlah kuadrat galat $L(c,m)=\sum_i(y_i-c-mt_i)^2$. Ini fungsi \emph{dua} variabel: sebuah permukaan di atas bidang $(c,m)$, dan garis terbaik adalah dasar lembahnya. Di P2 kita mencari minimum fungsi satu variabel dengan $f'=0$. Minggu ini menyiapkan alat yang sama untuk banyak variabel: gradien ($\nabla L=\mathbf 0$) dan Hessian (lembah atau puncak). Di Mg 6 gradien yang sama dipakai untuk \emph{berjalan} menuruni lembah (gradient descent), dan di Mg 32 untuk melatih jaringan saraf.
+\end{baca}
+
+% =====================================================================
+\section{Turunan parsial dan gradien}
+
+\begin{catat}[Definisi]
+Untuk $f:\R^n\to\R$, turunan parsial terhadap $x_i$ adalah turunan biasa dengan variabel lain dianggap konstanta:
+\[
+\frac{\partial f}{\partial x_i}(\mathbf x)=\lim_{h\to0}\frac{f(\mathbf x+h\mathbf e_i)-f(\mathbf x)}{h}.
+\]
+\textbf{Gradien} $\nabla f(\mathbf x)=\Bigl(\frac{\partial f}{\partial x_1},\dots,\frac{\partial f}{\partial x_n}\Bigr)^{\mathsf T}$ (vektor kolom di $\R^n$).
+\textbf{Kurva level} (untuk $n=2$): $\{\mathbf x:f(\mathbf x)=c\}$.
+\end{catat}
+
+\begin{baca}[Contoh berjalan]
+$f(x,y)=x^2+xy+2y^2$. Maka $f_x=2x+y$, $f_y=x+4y$, $\nabla f=(2x+y,\ x+4y)$. Di $(1,1)$: $f=4$, $\nabla f=(3,5)$.
+Kurva level $f=4$ adalah elips (Mg 4-M1: $f=\frac12\mathbf x^{\mathsf T}A\mathbf x$ dengan $A=\begin{pmatrix}2&1\\1&4\end{pmatrix}$ definit positif) yang melewati $(1,1)$.
+\end{baca}
+
+\begin{kerjakan}
+(a) $g(x,y)=x^3-3xy+y^2$. Hitung $\nabla g$ dan nilainya di $(1,2)$ dan di $(0,0)$.\\
+(b) $h(x,y,z)=xe^{yz}$. Hitung $\nabla h$ di $(2,0,5)$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Turunan berarah, arah tercuram, dan kurva level}
+
+\begin{catat}[Teorema 3.1 — turunan berarah]
+Bila $f$ terdiferensialkan (misalnya semua turunan parsialnya kontinu), laju perubahan $f$ di $\mathbf x$ ke arah vektor satuan $\mathbf u$ adalah
+\[
+D_{\mathbf u}f(\mathbf x)=\lim_{h\to0}\frac{f(\mathbf x+h\mathbf u)-f(\mathbf x)}h=\nabla f(\mathbf x)\cdot\mathbf u .
+\]
+\end{catat}
+\begin{bukti}[aturan rantai pada $g(h)=f(\mathbf x+h\mathbf u)$ (Bagian 4)]
+$g'(0)=\sum_i\frac{\partial f}{\partial x_i}(\mathbf x)\cdot\frac{d}{dh}(x_i+hu_i)=\sum_if_{x_i}u_i=\nabla f\cdot\mathbf u$.
+\end{bukti}
+
+\begin{catat}[Teorema 3.2 — gradien: arah naik tercuram, tegak lurus kurva level]
+Misalkan $\nabla f(\mathbf x)\ne\mathbf 0$.
+\begin{enumerate}[label=(\roman*)]
+  \item Di antara semua arah satuan, $D_{\mathbf u}f$ terbesar untuk $\mathbf u=\nabla f/\lVert\nabla f\rVert$, dengan nilai $\lVert\nabla f\rVert$; terkecil (turun tercuram) untuk $-\nabla f/\lVert\nabla f\rVert$; nol untuk $\mathbf u\perp\nabla f$.
+  \item Bila $\mathbf r(t)$ kurva mulus pada kurva level $f=c$ dengan $\mathbf r(0)=\mathbf x$, maka $\nabla f(\mathbf x)\cdot\mathbf r'(0)=0$: gradien tegak lurus garis singgung kurva level.
+\end{enumerate}
+\end{catat}
+\begin{bukti}[(i) Cauchy--Schwarz pada $\nabla f\cdot\mathbf u$; (ii) turunkan $f(\mathbf r(t))=c$]
+(i) $\abs{\nabla f\cdot\mathbf u}\le\lVert\nabla f\rVert\lVert\mathbf u\rVert=\lVert\nabla f\rVert$, dengan kesamaan $\iff\mathbf u$ sejajar $\nabla f$ (Mg 1-M1 Teorema 3.2). Tanda $+$ untuk searah, $-$ untuk berlawanan.
+(ii) $f(\mathbf r(t))=c$ untuk semua $t$, jadi turunannya nol; aturan rantai: $\nabla f(\mathbf r(t))\cdot\mathbf r'(t)=0$.
+\end{bukti}
+
+\begin{baca}[Gambar dan contoh]
+\begin{center}
+\begin{tikzpicture}[scale=1.15]
+\draw[->,gray] (-2.4,0)--(2.4,0) node[right]{$x$}; \draw[->,gray] (0,-1.5)--(0,1.7) node[above]{$y$};
+\foreach \c in {1,2,4}{
+  \draw[blue!70,thick,domain=0:360,samples=90,smooth,variable=\t]
+    plot ({sqrt(2*\c)*(-0.92388*cos(\t)/sqrt(1.58579)+0.38268*sin(\t)/sqrt(4.41421))},
+          {sqrt(2*\c)*( 0.38268*cos(\t)/sqrt(1.58579)+0.92388*sin(\t)/sqrt(4.41421))});
+}
+\fill (1,0.5) circle (1.5pt) node[below=2pt]{\small$(1;\,0{,}5)$};
+\draw[->,very thick,red!70!black] (1,0.5)--++(0.5,0.6) node[above right]{\small$\nabla f=(2{,}5;\,3)$ (skala $0{,}2$)};
+\end{tikzpicture}
+\end{center}
+Kurva level $f=1,2,4$ dari $f=x^2+xy+2y^2$. Titik $(1;\,0{,}5)$ ada di $f=2$ ($1+0{,}5+0{,}5$), dan gradiennya $(2{,}5;\,3)$ menembus elips secara tegak lurus ke arah luar (naik).
+Di $(1,1)$ dengan $\nabla f=(3,5)$: ke arah $\mathbf u=(1,0)$ laju $3$; ke arah $\frac1{\sqrt2}(1,-1)$ laju $\frac{3-5}{\sqrt2}\approx-1{,}41$ (turun); laju terbesar $\lVert(3,5)\rVert=\sqrt{34}\approx5{,}83$ ke arah $(3,5)/\sqrt{34}$.
+\end{baca}
+
+\begin{kerjakan}
+Untuk $f=x^2+xy+2y^2$ di $(2,-1)$: hitung $\nabla f$, laju naik terbesar, dan satu arah satuan $\mathbf u$ dengan $D_{\mathbf u}f=0$. Cek bahwa bergerak sedikit ke arah $\mathbf u$ itu hampir tidak mengubah $f$ (hitung $f$ di $(2,-1)+0{,}01\,\mathbf u$).
+\end{kerjakan}
+
+% =====================================================================
+\section{Aturan rantai}
+
+\begin{catat}[Teorema 4.1 — aturan rantai multivariabel]
+\begin{enumerate}[label=(\roman*)]
+  \item Sepanjang kurva $\mathbf r(t)=(x_1(t),\dots,x_n(t))$: $\dfrac{d}{dt}f(\mathbf r(t))=\sum_i\dfrac{\partial f}{\partial x_i}\dfrac{dx_i}{dt}=\nabla f(\mathbf r(t))\cdot\mathbf r'(t)$.
+  \item Komposisi dengan peta afin: bila $g(\mathbf w)=f(A\mathbf w+\mathbf b)$ dengan $A\in\R^{n\times k}$, maka
+  \[
+  \nabla g(\mathbf w)=A^{\mathsf T}\,\nabla f(A\mathbf w+\mathbf b).
+  \]
+\end{enumerate}
+\end{catat}
+\begin{bukti}[(ii) dari (i): turunan parsial terhadap $w_j$ adalah turunan sepanjang kurva $\mathbf r(t)=A(\mathbf w+t\mathbf e_j)+\mathbf b$]
+Untuk (i) kita terima versi satu-variabel yang diperluas (bukti formal di buku Kalkulus Peubah Banyak). Untuk (ii): $\mathbf r'(t)=A\mathbf e_j=\mathbf a_j$ (kolom ke-$j$), jadi $\frac{\partial g}{\partial w_j}=\nabla f\cdot\mathbf a_j=(A^{\mathsf T}\nabla f)_j$.
+\end{bukti}
+
+\begin{baca}[Contoh dan kenapa ini penting]
+\textbf{Harga riil.} $R(t)=P(t)/I(t)$ dengan $P$ harga dan $I$ indeks harga umum. $\frac{dR}{dt}=\frac{\partial R}{\partial P}P'+\frac{\partial R}{\partial I}I'=\frac{P'}{I}-\frac{PI'}{I^2}$. Dibagi $R$: $\frac{R'}{R}=\frac{P'}P-\frac{I'}I$: laju riil $\approx$ laju nominal $-$ inflasi (P2-M2), sekarang sebagai aturan rantai.
+
+\textbf{Rugi model linear.} Prediksi $\hat{\mathbf y}=A\mathbf x$ dan rugi $\ell(\hat{\mathbf y})=\lVert\mathbf y-\hat{\mathbf y}\rVert^2$. Dengan $\nabla_{\hat{\mathbf y}}\ell=-2(\mathbf y-\hat{\mathbf y})$ dan Teorema 4.1(ii): $\nabla_{\mathbf x}\ell(A\mathbf x)=-2A^{\mathsf T}(\mathbf y-A\mathbf x)$. Ini dihitung penuh di Mg 5-M2.
+
+\textbf{Backpropagation (Mg 32)} adalah Teorema 4.1(ii) yang diterapkan berulang lapis demi lapis: gradien di lapis luar dikalikan $A^{\mathsf T}$ untuk turun ke lapis dalam.
+\end{baca}
+
+\begin{kerjakan}
+(a) $f(x,y)=x^2y$, $x=\cos t$, $y=\sin t$. Hitung $\frac{d}{dt}f$ dengan aturan rantai dan dengan substitusi langsung, di $t=0$ dan $t=\pi/2$.\\
+(b) $f(\mathbf z)=\lVert\mathbf z\rVert^2$ dan $g(w_1,w_2)=f\bigl((w_1+w_2,\ w_1-w_2,\ 2w_2)\bigr)$. Tulis $A$, hitung $\nabla g$ dengan Teorema 4.1(ii), lalu cek dengan menguraikan $g$ secara langsung.
+\end{kerjakan}
+
+% =====================================================================
+\section{Hessian dan Taylor orde 2}
+
+\begin{catat}[Definisi dan Teorema 5.1]
+\textbf{Hessian} $H_f(\mathbf x)\in\R^{n\times n}$, $(H_f)_{ij}=\dfrac{\partial^2f}{\partial x_i\partial x_j}$. Bila turunan kedua kontinu, $H_f$ simetris ($f_{xy}=f_{yx}$, teorema Clairaut). \textbf{Taylor orde 2} di sekitar $\mathbf x$:
+\[
+f(\mathbf x+\mathbf h)=f(\mathbf x)+\nabla f(\mathbf x)^{\mathsf T}\mathbf h+\tfrac12\mathbf h^{\mathsf T}H_f(\mathbf x)\mathbf h+o(\lVert\mathbf h\rVert^2).
+\]
+Akibat: bila $\nabla f(\mathbf x^*)=\mathbf 0$ dan $H_f(\mathbf x^*)$ definit positif, $\mathbf x^*$ minimum lokal (Mg 6 merinci).
+\end{catat}
+\begin{bukti}[terapkan Taylor satu variabel pada $g(t)=f(\mathbf x+t\mathbf h)$ di $t=1$]
+$g'(t)=\nabla f(\mathbf x+t\mathbf h)\cdot\mathbf h=\sum_ih_if_{x_i}$, $g''(t)=\sum_i\sum_jh_ih_jf_{x_ix_j}=\mathbf h^{\mathsf T}H_f\mathbf h$ (aturan rantai sekali lagi pada tiap $f_{x_i}$). Taylor P3-M1: $g(1)\approx g(0)+g'(0)+\frac12g''(0)$. Sisa yang tepat ($o(\lVert\mathbf h\rVert^2)$) kita terima.
+\end{bukti}
+
+\begin{baca}[Contoh]
+$f(x,y)=xe^y$ di $(1,0)$: $f=1$, $\nabla f=(e^y,\ xe^y)=(1,1)$, $H_f=\begin{pmatrix}0&e^y\\e^y&xe^y\end{pmatrix}=\begin{pmatrix}0&1\\1&1\end{pmatrix}$.
+Untuk $\mathbf h=(0{,}1;\ 0{,}2)$: linear $1+0{,}3=1{,}3$; kuadrat $1{,}3+\frac12(2\cdot0{,}1\cdot0{,}2+0{,}04)=1{,}34$. Nilai sebenarnya $1{,}1\,e^{0{,}2}\approx1{,}3435$. Orde 2 memperbaiki galat dari $0{,}044$ menjadi $0{,}0035$.
+
+\textbf{Arti $\mathbf h^{\mathsf T}H\mathbf h$.} Lengkungan $f$ ke arah $\mathbf h$. Bila $H$ definit positif, permukaan melengkung ke atas ke segala arah (mangkuk); nilai eigen $H$ = lengkungan sepanjang sumbu-sumbu utamanya (Mg 4-M1).
+\end{baca}
+
+% =====================================================================
+\section{Gradien bentuk vektor--matriks}
+
+\begin{catat}[Teorema 6.1 — tiga rumus inti]
+Untuk $\mathbf b\in\R^n$ dan $A\in\R^{n\times n}$:
+\[
+\nabla(\mathbf b^{\mathsf T}\mathbf x)=\mathbf b,\qquad
+\nabla(\mathbf x^{\mathsf T}A\mathbf x)=(A+A^{\mathsf T})\mathbf x\ \ (=2A\mathbf x\ \text{bila }A\text{ simetris}),\qquad
+\nabla\lVert\mathbf x\rVert^2=2\mathbf x .
+\]
+Untuk $q(\mathbf x)=\frac12\mathbf x^{\mathsf T}A\mathbf x-\mathbf b^{\mathsf T}\mathbf x$ dengan $A$ simetris: $\nabla q=A\mathbf x-\mathbf b$, $H_q=A$. Bila $A$ definit positif, $q$ punya minimum global tunggal di $\mathbf x^*=A^{-1}\mathbf b$, dan
+\[
+q(\mathbf x)=q(\mathbf x^*)+\tfrac12(\mathbf x-\mathbf x^*)^{\mathsf T}A(\mathbf x-\mathbf x^*).
+\]
+\end{catat}
+\begin{bukti}[tulis dengan $\sum$, turunkan terhadap $x_k$; untuk minimum, lengkapkan kuadrat]
+$\mathbf b^{\mathsf T}\mathbf x=\sum_ib_ix_i$, $\partial/\partial x_k=b_k$.
+$\mathbf x^{\mathsf T}A\mathbf x=\sum_i\sum_ja_{ij}x_ix_j$. Suku yang memuat $x_k$: $i=k$ memberi $\sum_ja_{kj}x_j$; $j=k$ memberi $\sum_ia_{ik}x_i$. Jadi $\partial/\partial x_k=(A\mathbf x)_k+(A^{\mathsf T}\mathbf x)_k$. $\lVert\mathbf x\rVert^2=\mathbf x^{\mathsf T}I\mathbf x$.\\
+Minimum: dengan $A\mathbf x^*=\mathbf b$, kembangkan ruas kanan:
+$\frac12\mathbf x^{\mathsf T}A\mathbf x-\mathbf x^{*\mathsf T}A\mathbf x+\frac12\mathbf x^{*\mathsf T}A\mathbf x^*+q(\mathbf x^*)$, dan $q(\mathbf x^*)=\frac12\mathbf x^{*\mathsf T}A\mathbf x^*-\mathbf x^{*\mathsf T}A\mathbf x^*=-\frac12\mathbf x^{*\mathsf T}A\mathbf x^*$; jumlahnya $\frac12\mathbf x^{\mathsf T}A\mathbf x-\mathbf b^{\mathsf T}\mathbf x=q(\mathbf x)$. Suku kuadrat $>0$ untuk $\mathbf x\ne\mathbf x^*$ (DP).
+\end{bukti}
+
+\begin{baca}[Contoh dan arti]
+$A=\begin{pmatrix}2&1\\1&4\end{pmatrix}$, $\mathbf b=(3,5)$: $\mathbf x^*=A^{-1}\mathbf b=\frac17\begin{pmatrix}4&-1\\-1&2\end{pmatrix}\binom35=(1,1)$. Kurva level $q$ adalah elips yang berpusat di $(1,1)$, sama bentuknya dengan kurva level $f$ di Bagian 3.
+
+Rumus ini adalah ``kotak perkakas'' minggu-minggu berikutnya. Setiap fungsi rugi kuadrat (kuadrat terkecil, Mg 5-M2; log-likelihood normal, Mg 10; regresi ridge, Mg 31) berbentuk $q$, sehingga minimumnya adalah solusi SPL $A\mathbf x=\mathbf b$, dan kelonjongan elips (rasio eigen $A$) menentukan sulit-mudahnya gradient descent (Mg 6).
+\end{baca}
+
+\begin{kerjakan}
+$q(x,y)=x^2+2xy+3y^2-4x-8y$. Tulis dalam bentuk $\frac12\mathbf x^{\mathsf T}A\mathbf x-\mathbf b^{\mathsf T}\mathbf x$ (hati-hati faktor $\frac12$ dan suku silang), cek $A$ definit positif, lalu cari minimumnya dengan $\nabla q=\mathbf 0$. Berapa nilai minimum?
+\end{kerjakan}
+
+% =====================================================================
+\begin{ringkasan}
+  \item $\partial f/\partial x_i$ (variabel lain konstan); $\nabla f$; kurva level. Contoh $f=x^2+xy+2y^2$, $\nabla f=(2x+y,x+4y)$.
+  \item $D_{\mathbf u}f=\nabla f\cdot\mathbf u$. Teorema 3.2: naik tercuram $\nabla f/\lVert\nabla f\rVert$ dengan laju $\lVert\nabla f\rVert$ (Cauchy--Schwarz); $\nabla f\perp$ kurva level (turunkan $f(\mathbf r(t))=c$).
+  \item Aturan rantai: $\frac{d}{dt}f(\mathbf r(t))=\nabla f\cdot\mathbf r'$; $\nabla_{\mathbf w}f(A\mathbf w+\mathbf b)=A^{\mathsf T}\nabla f$.
+  \item Hessian simetris; Taylor orde 2: $f(\mathbf x+\mathbf h)\approx f+\nabla f^{\mathsf T}\mathbf h+\frac12\mathbf h^{\mathsf T}H\mathbf h$ (bukti lewat $g(t)=f(\mathbf x+t\mathbf h)$).
+  \item $\nabla\mathbf b^{\mathsf T}\mathbf x=\mathbf b$; $\nabla\mathbf x^{\mathsf T}A\mathbf x=(A+A^{\mathsf T})\mathbf x$ (bukti dengan $\sum$); $q=\frac12\mathbf x^{\mathsf T}A\mathbf x-\mathbf b^{\mathsf T}\mathbf x$: $\nabla q=A\mathbf x-\mathbf b$, $H=A$, minimum $A^{-1}\mathbf b$ bila DP.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{10}\label{soal:1}
+Hitung $\nabla f$ dan $H_f$ untuk (a) $f=3x^2y-y^3$; (b) $f=\ln(x^2+y^2)$ di $(1,1)$; (c) $f=e^{-(x^2+y^2)/2}$ di $(1,0)$.
+\end{soal}
+
+\begin{soal}{1}{10}\label{soal:2}
+Tulis Taylor orde 2 untuk $f(x,y)=\sqrt{x}\,y$ di $(4,1)$ dan pakai untuk memperkirakan $\sqrt{4{,}1}\cdot1{,}05$. Bandingkan dengan kalkulator.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:3}
+Untuk $f(x,y)=x^2+xy+2y^2$ di $(1,1)$, tentukan semua arah satuan $\mathbf u$ dengan $D_{\mathbf u}f=3$. (Petunjuk: $\mathbf u=(\cos\theta,\sin\theta)$; cukup tunjukkan satu jawaban jelas, $\mathbf u=(1,0)$, dan jelaskan kenapa ada tepat satu lagi.)
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:4}
+Untuk $f(x,y)=x^2-y^2$, hitung $\nabla f$ dan $H_f$ di $(0,0)$. Apakah $(0,0)$ minimum? Gambarkan beberapa kurva level dan jelaskan dengan nilai eigen $H$.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:5}
+Buktikan $\nabla\bigl(\lVert A\mathbf x-\mathbf y\rVert^2\bigr)=2A^{\mathsf T}(A\mathbf x-\mathbf y)$ dua cara: (a) dengan Teorema 4.1(ii) dan $\nabla\lVert\mathbf z\rVert^2=2\mathbf z$; (b) dengan menguraikan menjadi $\mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x-2\mathbf y^{\mathsf T}A\mathbf x+\mathbf y^{\mathsf T}\mathbf y$ dan Teorema 6.1.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:6}
+Buktikan bahwa untuk $f(\mathbf x)=\lVert\mathbf x\rVert$ (bukan dikuadratkan), $\nabla f=\mathbf x/\lVert\mathbf x\rVert$ untuk $\mathbf x\ne\mathbf 0$. Tafsirkan: arah naik tercuram jarak dari titik asal, dan kenapa $\lVert\nabla f\rVert=1$.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:7}
+Tunjukkan bahwa $f(x,y)=x^4+y^4$ punya minimum global di $(0,0)$ walaupun $H_f(0,0)$ bukan definit positif. Apa yang dikatakan contoh ini tentang syarat ``$H$ DP'' di Teorema 5.1: cukup, perlu, atau keduanya?
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Pendapatan petani cabai per musim (juta Rp, ilustrasi): $R(p,q)=pq-\frac12q^2-2q$ dengan $p$ harga (ribu Rp/kg) dan $q$ hasil panen (ton), suku $-\frac12q^2-2q$ adalah biaya.
+(a) Hitung $\nabla R$ di $(p,q)=(10,6)$. Mana yang lebih menaikkan pendapatan: harga naik 1 atau hasil naik 1 ton?
+(b) Untuk $p$ tetap, $q$ berapa yang memaksimumkan $R$? Cek dengan turunan kedua.
+(c) Sepanjang satu musim, $p(t)=10-0{,}5t$ dan $q(t)=6+t$ ($t$ dalam bulan). Hitung $\frac{dR}{dt}$ di $t=0$ dengan aturan rantai dan tafsirkan.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:9}
+Seorang pedagang menentukan stok cabai $x$ dan bawang $y$ (kuintal) untuk minggu depan. Biaya ketidaksesuaian stok dengan permintaan (perkiraan $x_0=3$, $y_0=2$, ilustrasi) dimodelkan
+$C(x,y)=2(x-3)^2+2(x-3)(y-2)+(y-2)^2+0{,}5x+0{,}5y$ (suku linear = biaya simpan).
+(a) Tulis $C$ dalam bentuk $\frac12\mathbf z^{\mathsf T}A\mathbf z-\mathbf b^{\mathsf T}\mathbf z+$ konstanta dengan $\mathbf z=(x,y)$, dan cek $A$ definit positif.
+(b) Cari stok optimal. Kenapa sedikit di bawah perkiraan permintaan?
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+(a) $\nabla g=(3x^2-3y,\ -3x+2y)$; di $(1,2)$: $(-3,1)$; di $(0,0)$: $(0,0)$ (titik stasioner).
+(b) $\nabla h=(e^{yz},\ xze^{yz},\ xye^{yz})$; di $(2,0,5)$: $(1,\ 10,\ 0)$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+$\nabla f(2,-1)=(3,-2)$, laju terbesar $\sqrt{13}\approx3{,}61$. Arah tegak lurus: $\mathbf u=\frac1{\sqrt{13}}(2,3)$ (atau lawannya). $f(2,-1)=4-2+2=4$. Titik baru $\approx(2{,}00555;\ -0{,}99168)$: $f\approx4{,}02222-1{,}98886+1{,}96686=4{,}00022$. Berubah $0{,}0002$, orde $0{,}01^2$: perubahan orde pertama nol, sisanya dari lengkungan.
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+(a) $\nabla f=(2xy,x^2)$, $\mathbf r'=(-\sin t,\cos t)$: $\frac{df}{dt}=-2\cos t\sin^2t+\cos^3t$. Langsung: $f=\cos^2t\sin t$, $f'=-2\cos t\sin^2t+\cos^3t$. $t=0$: $1$; $t=\pi/2$: $0$.
+(b) $A=\begin{pmatrix}1&1\\1&-1\\0&2\end{pmatrix}$, $\nabla g=A^{\mathsf T}\cdot2A\mathbf w=2A^{\mathsf T}A\mathbf w=2\begin{pmatrix}2&0\\0&6\end{pmatrix}\mathbf w=(4w_1,\ 12w_2)$. Langsung: $g=(w_1+w_2)^2+(w_1-w_2)^2+4w_2^2=2w_1^2+6w_2^2$, $\nabla g=(4w_1,12w_2)$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 4}
+$q=\frac12\mathbf x^{\mathsf T}\begin{pmatrix}2&2\\2&6\end{pmatrix}\mathbf x-(4,8)\cdot\mathbf x$. (Jebakan: suku $2xy$ dibagi ke dua entri luar diagonal, masing-masing $2$ setelah faktor $\frac12$: $\frac12(2x^2+4xy+6y^2)$.) DP: $2>0$, $12-4=8>0$. $\nabla q=(2x+2y-4,\ 2x+6y-8)=\mathbf 0$: $y=1$, $x=1$. $q(1,1)=1+2+3-4-8=-6$; cek rumus $-\frac12\mathbf x^{*\mathsf T}\mathbf b=-\frac12(4+8)=-6$.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+(a) $\nabla=(6xy,\ 3x^2-3y^2)$, $H=\begin{pmatrix}6y&6x\\6x&-6y\end{pmatrix}$.\\
+(b) $\nabla=\frac{(2x,2y)}{x^2+y^2}=(1,1)$;\\ $H=\frac1{(x^2+y^2)^2}\begin{pmatrix}2(y^2-x^2)&-4xy\\-4xy&2(x^2-y^2)\end{pmatrix}=\begin{pmatrix}0&-1\\-1&0\end{pmatrix}$.\\
+(c) $\nabla=-(x,y)f=(-e^{-1/2},0)\approx(-0{,}607;0)$; $H=f\begin{pmatrix}x^2-1&xy\\xy&y^2-1\end{pmatrix}=e^{-1/2}\begin{pmatrix}0&0\\0&-1\end{pmatrix}$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$f=2$, $\nabla f=(\frac{y}{2\sqrt x},\sqrt x)=(0{,}25;\,2)$, $H=\begin{pmatrix}-\frac{y}{4x^{3/2}}&\frac1{2\sqrt x}\\\frac1{2\sqrt x}&0\end{pmatrix}=\begin{pmatrix}-\frac1{32}&\frac14\\\frac14&0\end{pmatrix}$.
+$\mathbf h=(0{,}1;\,0{,}05)$: $2+0{,}025+0{,}1+\frac12\bigl(-\frac{0{,}01}{32}+2\cdot\frac14\cdot0{,}005\bigr)=2{,}125+\frac12(0{,}0025-0{,}0003)\approx2{,}1261$. Kalkulator: $2{,}02485\cdot1{,}05\approx2{,}1261$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+$3\cos\theta+5\sin\theta=3$. $\theta=0$ memenuhi. Tulis $3\cos\theta+5\sin\theta=\sqrt{34}\cos(\theta-\varphi)$ dengan $\varphi$ sudut arah $(3,5)$; nilai $3$ dicapai di dua sudut simetris terhadap $\varphi$: $\theta=0$ dan $\theta=2\varphi$. $\tan\varphi=\frac53$, $\cos2\varphi=\frac{9-25}{34}=-\frac8{17}$, $\sin2\varphi=\frac{30}{34}=\frac{15}{17}$: $\mathbf u=(-\frac8{17},\frac{15}{17})$. Cek: $\frac{-24+75}{17}=3$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+$\nabla f(0,0)=\mathbf 0$, $H=\operatorname{diag}(2,-2)$: eigen bertanda campur. Naik ke arah $x$, turun ke arah $y$: \emph{titik pelana}, bukan minimum. Kurva level $x^2-y^2=c$: hiperbola; untuk $c=0$ dua garis $y=\pm x$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+(a) $\lVert A\mathbf x-\mathbf y\rVert^2=f(A\mathbf x-\mathbf y)$ dengan $f=\lVert\cdot\rVert^2$, $\nabla f(\mathbf z)=2\mathbf z$: $\nabla=A^{\mathsf T}\cdot2(A\mathbf x-\mathbf y)$.
+(b) $\nabla(\mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x)=2A^{\mathsf T}A\mathbf x$ (simetris); $\nabla(-2(A^{\mathsf T}\mathbf y)^{\mathsf T}\mathbf x)=-2A^{\mathsf T}\mathbf y$; konstanta $0$. Jumlah $2A^{\mathsf T}(A\mathbf x-\mathbf y)$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$f=(\lVert\mathbf x\rVert^2)^{1/2}$, aturan rantai satu variabel di luar: $\nabla f=\frac12(\lVert\mathbf x\rVert^2)^{-1/2}\cdot2\mathbf x=\mathbf x/\lVert\mathbf x\rVert$. Jarak naik paling cepat bila menjauh lurus dari titik asal, dengan laju 1 (bergerak 1 satuan menambah jarak 1 satuan); $f$ tidak terdiferensialkan di $\mathbf 0$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+$f\ge0=f(0,0)$, jadi minimum global. $H(0,0)=\mathbf 0$ (turunan kedua $12x^2$, $12y^2$). Syarat $H$ DP \emph{cukup} tetapi tidak \emph{perlu}: bila $H$ hanya semidefinit, uji orde 2 tidak menyimpulkan apa-apa.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $\nabla R=(q,\ p-q-2)=(6,\ 2)$. Harga naik 1 menambah $\approx6$ juta; hasil naik 1 ton menambah $\approx2$ juta. Harga lebih berpengaruh.
+(b) $R_q=p-q-2=0\Rightarrow q=p-2=8$; $R_{qq}=-1<0$: maksimum.
+(c) $\frac{dR}{dt}=R_pp'+R_qq'=6(-0{,}5)+2(1)=-1$ juta per bulan di $t=0$: kenaikan panen tidak mengimbangi penurunan harga. (Inilah ``paradoks panen raya''.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) Dengan $\mathbf u=(x-3,y-2)$: bagian kuadrat $\frac12\mathbf u^{\mathsf T}\begin{pmatrix}4&2\\2&2\end{pmatrix}\mathbf u$; $A=\begin{pmatrix}4&2\\2&2\end{pmatrix}$, DP ($4>0$, $8-4=4>0$). $\nabla C=A(\mathbf z-\mathbf z_0)+(0{,}5;0{,}5)$, jadi bentuknya $\frac12\mathbf z^{\mathsf T}A\mathbf z-\mathbf b^{\mathsf T}\mathbf z+$ konst. dengan $\mathbf b=A\mathbf z_0-(0{,}5;0{,}5)=(16,10)-(0{,}5;0{,}5)=(15{,}5;\ 9{,}5)$.
+(b) $\mathbf z^*=\mathbf z_0-A^{-1}(0{,}5;0{,}5)=(3,2)-\frac14\begin{pmatrix}2&-2\\-2&4\end{pmatrix}\binom{0{,}5}{0{,}5}=(3,2)-(0;\ 0{,}25)=(3;\ 1{,}75)$. Biaya simpan mendorong stok sedikit di bawah permintaan; menariknya hanya bawang yang turun, karena suku silang membuat kekurangan cabai dan bawang saling ``berbagi'' biaya.
+\end{jawab}
+\end{document}

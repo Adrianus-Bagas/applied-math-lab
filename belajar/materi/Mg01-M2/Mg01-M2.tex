@@ -1,0 +1,311 @@
+\documentclass{bmt}
+\kode{Mg01-M2}
+\judulmateri{Harga cabai empat kota sebagai matriks: rata-rata, jarak, dan kemiripan}
+\jenis{Materi 2 — penerapan}
+\jadwal{Kamis, 28 Januari 2027 (Fondasi I, Minggu 1)}
+\estimasi{$\pm$5 jam: modul 2 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2,5 jam}
+\dipakaidi{Mg 9 (matriks kovarians dan korelasi), Mg 13 (ACF), Mg 17 (korelasi silang), Mg 21 (bobot spasial GSTAR dari korelasi)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Mg 1-M1: hasil kali titik, norma, kosinus, perkalian matriks, hasil kali luar.
+  \item P1-M2: rata-rata, simpangan, JK, variansi sampel $s^2=\mathrm{JK}/(n-1)$, z-skor.
+\end{prasyarat}
+
+\begin{target}
+  \item Menulis rata-rata per baris dan per kolom sebuah tabel harga sebagai perkalian matriks dengan $\mathbf 1$.
+  \item Melakukan centering dengan matriks dan menjelaskan kenapa kosinus tanpa centering hampir tidak berguna untuk harga.
+  \item Menunjukkan bahwa kosinus antarvektor yang sudah di-center adalah koefisien korelasi, dan menghitung matriks korelasi dari matriks Gram.
+  \item Membuktikan $\lVert\mathbf z_i-\mathbf z_j\rVert^2=2(n-1)(1-r_{ij})$ untuk vektor z-skor, lalu memilih ukuran kemiripan sesuai pertanyaan kebijakan.
+\end{target}
+
+% =====================================================================
+\section{Kasus: kota mana yang paling mirip?}
+
+\begin{baca}[Pertanyaan dari dinas]
+Dinas perdagangan provinsi ingin memantau harga cabai rawit dengan anggaran terbatas: cukup satu ``kota pemantau'' untuk tiap kelompok kota yang harganya \emph{mirip}. Tetapi ``mirip'' bisa berarti dua hal yang berbeda:
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{tingkat} harganya hampir sama (penting untuk menetapkan harga acuan), atau
+  \item \textbf{pola gerak}nya sama, naik dan turun bersama (penting untuk peringatan dini: kenaikan di satu kota memberi tahu kenaikan di kota lain).
+\end{enumerate}
+Materi ini menjawab keduanya dengan alat Mg 1-M1, dan menunjukkan bahwa jawabannya berbeda.
+\end{baca}
+
+\begin{baca}[Data kasus: harga cabai rawit (ribu Rp/kg), lima hari]
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+Kota & Hari 1 & Hari 2 & Hari 3 & Hari 4 & Hari 5\\
+\midrule
+Surabaya (S) & 48 & 49 & 50 & 51 & 52\\
+Malang (M)   & 45 & 45 & 46 & 47 & 47\\
+Kediri (K)   & 46 & 45 & 44 & 43 & 42\\
+Jember (J)   & 52 & 55 & 49 & 50 & 54\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textit{Data ilustrasi, dibuat supaya hitungan tangan rapi; pola dan selisihnya realistis untuk cabai di Jawa Timur. Data asli PIHPS dipakai setelah scraper Lab berjalan (Mg 13).}}
+
+Tabel ini adalah matriks $X\in\R^{4\times5}$: baris $\mathbf x_i^{\mathsf T}$ = satu kota (vektor di $\R^5$), kolom = satu hari (vektor di $\R^4$).
+\end{baca}
+
+% =====================================================================
+\section{Rata-rata sebagai perkalian matriks}
+
+\begin{catat}[Rata-rata baris dan kolom]
+Untuk $X\in\R^{m\times n}$ dan $\mathbf 1_n\in\R^n$, $\mathbf 1_m\in\R^m$:
+\[
+\mathbf m=\tfrac1n X\mathbf 1_n\in\R^m\ (\text{rata-rata tiap baris}),\qquad
+\bar{\mathbf c}^{\mathsf T}=\tfrac1m\mathbf 1_m^{\mathsf T}X\in\R^{1\times n}\ (\text{rata-rata tiap kolom}).
+\]
+Rata-rata keseluruhan $=\frac1{mn}\mathbf 1_m^{\mathsf T}X\mathbf 1_n$, sama dari kedua arah (asosiatif).
+\end{catat}
+
+\begin{baca}[Hitungan]
+$\mathbf m=\frac15X\mathbf 1=(50,\;46,\;44,\;52)$: Jember termahal, Kediri termurah.
+$\bar{\mathbf c}=\frac14\mathbf 1^{\mathsf T}X=(47{,}75;\ 48{,}5;\ 47{,}25;\ 47{,}75;\ 48{,}75)$: rata-rata harian provinsi.
+Keseluruhan: $\frac14(50+46+44+52)=48=\frac15(47{,}75+\dots+48{,}75)$.
+
+Rata-rata berbobot memakai vektor bobot sebagai ganti $\frac1n\mathbf 1$: rata-rata harian berbobot jumlah penduduk $\mathbf w$ adalah $\mathbf w^{\mathsf T}X$ dengan $\mathbf w\cdot\mathbf 1=1$.
+\end{baca}
+
+% =====================================================================
+\section{Kemiripan tingkat: jarak Euclid}
+
+\begin{baca}[Matriks jarak kuadrat]
+$d_{ij}^2=\lVert\mathbf x_i-\mathbf x_j\rVert^2$. Contoh: $\mathbf x_S-\mathbf x_M=(3,4,4,4,5)$, $d^2=9+16+16+16+25=82$.
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+$d^2$ & S & M & K & J\\
+\midrule
+S & 0 & 82 & 220 & 58\\
+M & 82 & 0 & \textbf{46} & 216\\
+K & 220 & 46 & 0 & 354\\
+J & 58 & 216 & 354 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Pasangan terdekat: Malang--Kediri ($d\approx6{,}8$), lalu Surabaya--Jember. Ini jawaban untuk pertanyaan (a): \emph{tingkat} Malang dan Kediri paling mirip, padahal pola geraknya berlawanan (Malang naik, Kediri turun). Jarak mentah didominasi selisih tingkat rata-rata.
+\end{baca}
+
+\begin{catat}[Dekomposisi jarak: tingkat + pola]
+Tulis $\mathbf x_i=m_i\mathbf 1+\mathbf c_i$ dengan $\mathbf c_i=\mathbf x_i-m_i\mathbf 1$ (simpangan, $\mathbf c_i\perp\mathbf 1$). Maka
+\[
+\lVert\mathbf x_i-\mathbf x_j\rVert^2=n\,(m_i-m_j)^2+\lVert\mathbf c_i-\mathbf c_j\rVert^2 .
+\]
+\end{catat}
+\begin{bukti}[Pythagoras: bagian tingkat sejajar $\mathbf 1$, bagian pola tegak lurus $\mathbf 1$]
+$\mathbf x_i-\mathbf x_j=(m_i-m_j)\mathbf 1+(\mathbf c_i-\mathbf c_j)$, dan $\mathbf 1\cdot(\mathbf c_i-\mathbf c_j)=0-0=0$. Pythagoras memberi $\lVert\cdot\rVert^2=(m_i-m_j)^2\lVert\mathbf 1\rVert^2+\lVert\mathbf c_i-\mathbf c_j\rVert^2$, dan $\lVert\mathbf 1\rVert^2=n$.
+\end{bukti}
+
+\begin{baca}[Cek]
+S--M: $5\cdot4^2+\lVert(-1,0,0,0,1)\rVert^2=80+2=82$. Hampir seluruh jarak S--M adalah selisih tingkat; polanya hampir sama. M--K: $5\cdot2^2+26=46$: tingkatnya dekat, polanya jauh. Rumus ini adalah versi kecil dari dekomposisi JK di P2-M2 Teorema 4.1, dan versi kecil dari dekomposisi variansi ``antar kelompok + dalam kelompok''.
+\end{baca}
+
+\begin{kerjakan}
+Hitung $d^2$ untuk S--K dan J--K langsung dari tabel, lalu cek dengan dekomposisi tingkat + pola (butuh $\mathbf c_S,\mathbf c_K,\mathbf c_J$ di bagian berikut).
+\end{kerjakan}
+
+% =====================================================================
+\section{Kemiripan pola: centering dan korelasi}
+
+\begin{baca}[Kosinus mentah: semuanya $\approx1$]
+$\cos(\mathbf x_S,\mathbf x_K)=\dfrac{\mathbf x_S\cdot\mathbf x_K}{\lVert\mathbf x_S\rVert\lVert\mathbf x_K\rVert}\approx0{,}998$, padahal Surabaya naik terus dan Kediri turun terus. Semua pasangan memberi $0{,}998$--$0{,}9999$. Sebabnya: semua vektor harga $\approx50\cdot\mathbf 1$ ditambah sedikit pola, jadi semuanya hampir searah dengan $\mathbf 1$ (Soal \ref{soal:3}). Untuk melihat pola, buang dulu tingkatnya.
+\end{baca}
+
+\begin{catat}[Centering dengan matriks]
+Matriks simpangan $C=X-\mathbf m\mathbf 1^{\mathsf T}$ (hasil kali luar $m\times n$). Setara: $C=XH$ dengan \textbf{matriks centering}
+\[
+H=I_n-\tfrac1n\mathbf 1\mathbf 1^{\mathsf T},\qquad H\mathbf 1=\mathbf 0,\qquad H^{\mathsf T}=H,\qquad H^2=H .
+\]
+Baris $C$ berjumlah nol: $C\mathbf 1=\mathbf 0$.
+\end{catat}
+\begin{bukti}[hitung langsung dengan $\mathbf 1^{\mathsf T}\mathbf 1=n$]
+$XH=X-\frac1nX\mathbf 1\mathbf 1^{\mathsf T}=X-\mathbf m\mathbf 1^{\mathsf T}$.
+$H\mathbf 1=\mathbf 1-\frac1n\mathbf 1(\mathbf 1^{\mathsf T}\mathbf 1)=\mathbf 0$.
+$H^2=I-\frac2n\mathbf 1\mathbf 1^{\mathsf T}+\frac1{n^2}\mathbf 1(\mathbf 1^{\mathsf T}\mathbf 1)\mathbf 1^{\mathsf T}=I-\frac1n\mathbf 1\mathbf 1^{\mathsf T}=H$.
+\end{bukti}
+
+\begin{baca}[Hitungan]
+\[
+C=\begin{pmatrix}-2&-1&0&1&2\\-1&-1&0&1&1\\2&1&0&-1&-2\\0&3&-3&-2&2\end{pmatrix}\quad
+\begin{matrix}\text{S}\\\text{M}\\\text{K}\\\text{J}\end{matrix}
+\qquad
+G=CC^{\mathsf T}=\begin{pmatrix}10&6&-10&-1\\6&4&-6&-3\\-10&-6&10&1\\-1&-3&1&26\end{pmatrix}.
+\]
+$G$ adalah \textbf{matriks Gram} baris-baris $C$: $G_{ij}=\mathbf c_i\cdot\mathbf c_j$, dan $G_{ii}=\mathrm{JK}_i$. ($H^2=H$ berarti centering dua kali sama dengan sekali; di Mg 3, $H$ ternyata matriks proyeksi.)
+\end{baca}
+
+\begin{catat}[Teorema 4.2 — kosinus setelah centering = korelasi]
+Koefisien korelasi sampel kota $i$ dan $j$:
+\[
+r_{ij}=\frac{\sum_t(x_{it}-m_i)(x_{jt}-m_j)}{\sqrt{\sum_t(x_{it}-m_i)^2}\sqrt{\sum_t(x_{jt}-m_j)^2}}
+=\frac{\mathbf c_i\cdot\mathbf c_j}{\lVert\mathbf c_i\rVert\lVert\mathbf c_j\rVert}=\frac{G_{ij}}{\sqrt{G_{ii}G_{jj}}} .
+\]
+Akibatnya $-1\le r_{ij}\le1$ (Cauchy--Schwarz), dan $\abs{r_{ij}}=1$ tepat bila satu vektor simpangan kelipatan yang lain.
+Kovarians sampel $s_{ij}=G_{ij}/(n-1)$; matriks $S=\frac1{n-1}CC^{\mathsf T}$ adalah \textbf{matriks kovarians} (Mg 9).
+\end{catat}
+
+\begin{baca}[Matriks korelasi]
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+$r$ & S & M & K & J\\
+\midrule
+S & 1 & $\mathbf{0{,}949}$ & $-1$ & $-0{,}062$\\
+M & $0{,}949$ & 1 & $-0{,}949$ & $-0{,}294$\\
+K & $-1$ & $-0{,}949$ & 1 & $0{,}062$\\
+J & $-0{,}062$ & $-0{,}294$ & $0{,}062$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Contoh: $r_{SM}=6/\sqrt{10\cdot4}=6/\sqrt{40}\approx0{,}949$. Surabaya dan Kediri: $\mathbf c_K=-\mathbf c_S$, jadi $r=-1$ persis (cermin sempurna). Jember hampir tidak berkorelasi dengan siapa pun: harganya meloncat-loncat (JK $=26$).
+
+Jawaban pertanyaan (b): \textbf{Surabaya dan Malang} bergerak bersama. Kediri juga ``informatif'' tentang Surabaya, tetapi berlawanan arah (misalnya pasokan dialihkan dari Kediri ke Surabaya). Jember perlu dipantau sendiri.
+\end{baca}
+
+\begin{kerjakan}
+(a) Hitung $r_{MK}$ dan $r_{MJ}$ dari $G$.\\
+(b) Surabaya diukur dalam rupiah per ons, bukan ribu rupiah per kg. Tanpa menghitung ulang, apa yang terjadi pada $\mathbf m_S$, $\mathbf c_S$, $G_{SS}$, dan $r_{SM}$?
+\end{kerjakan}
+
+% =====================================================================
+\section{Menyatukan jarak dan korelasi: z-skor}
+
+\begin{catat}[Teorema 5.1 — jarak z-skor dan korelasi]
+Misalkan $s_i=\lVert\mathbf c_i\rVert/\sqrt{n-1}$ dan $\mathbf z_i=\mathbf c_i/s_i$ (vektor z-skor kota $i$, P1-M2). Maka $\lVert\mathbf z_i\rVert^2=n-1$ dan
+\[
+\lVert\mathbf z_i-\mathbf z_j\rVert^2=2(n-1)\,(1-r_{ij}).
+\]
+Jadi setelah standardisasi, ``jarak kecil'' dan ``korelasi besar'' adalah hal yang sama.
+\end{catat}
+\begin{bukti}[kembangkan kuadrat norma; suku silang adalah korelasi]
+$\lVert\mathbf z_i\rVert^2=\lVert\mathbf c_i\rVert^2/s_i^2=n-1$. $\mathbf z_i\cdot\mathbf z_j=\dfrac{\mathbf c_i\cdot\mathbf c_j}{s_is_j}=(n-1)\dfrac{\mathbf c_i\cdot\mathbf c_j}{\lVert\mathbf c_i\rVert\lVert\mathbf c_j\rVert}=(n-1)r_{ij}$.
+Maka $\lVert\mathbf z_i-\mathbf z_j\rVert^2=(n-1)-2(n-1)r_{ij}+(n-1)$.
+\end{bukti}
+
+\begin{baca}[Tiga ukuran, tiga pertanyaan]
+\begin{center}
+\begin{tabular}{p{3.2cm}p{4.4cm}p{5.4cm}}
+\toprule
+Ukuran & Yang dibandingkan & Cocok untuk\\
+\midrule
+Jarak mentah $d$ & tingkat + pola, dalam rupiah & harga acuan, disparitas antardaerah\\
+Jarak setelah centering & pola saja, dalam rupiah & besar gejolak bersama\\
+Korelasi / jarak z-skor & bentuk pola, tanpa satuan & peringatan dini, pengelompokan kota, bobot spasial (Mg 21)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Pelajaran umum (dipakai lagi di pembelajaran mesin, Mg 31): \emph{praproses menentukan apa yang dianggap ``mirip''}. Sebelum menghitung jarak, putuskan dulu apakah tingkat dan skala harus dibuang.
+
+Catatan jujur: lima hari terlalu sedikit untuk menyimpulkan korelasi. Dengan $n=5$, korelasi $0{,}9$ masih bisa muncul dari kebetulan (Mg 10--11 membahas cara mengujinya). Data ini untuk latihan hitung, bukan kesimpulan.
+\end{baca}
+
+% =====================================================================
+\begin{ringkasan}
+  \item Rata-rata baris $\frac1nX\mathbf 1$, kolom $\frac1m\mathbf 1^{\mathsf T}X$, berbobot $\mathbf w^{\mathsf T}X$.
+  \item Dekomposisi $\lVert\mathbf x_i-\mathbf x_j\rVert^2=n(m_i-m_j)^2+\lVert\mathbf c_i-\mathbf c_j\rVert^2$ (Pythagoras, $\mathbf c\perp\mathbf 1$).
+  \item Centering $C=XH$, $H=I-\frac1n\mathbf 1\mathbf 1^{\mathsf T}$, $H\mathbf 1=\mathbf 0$, $H^{\mathsf T}=H=H^2$.
+  \item Kosinus mentah harga $\approx1$ karena semua vektor dekat arah $\mathbf 1$. Kosinus setelah centering $=r_{ij}=G_{ij}/\sqrt{G_{ii}G_{jj}}$, $G=CC^{\mathsf T}$; kovarians $S=G/(n-1)$.
+  \item $\lVert\mathbf z_i-\mathbf z_j\rVert^2=2(n-1)(1-r_{ij})$.
+  \item Kasus: tingkat termirip M--K ($d^2=46$), pola termirip S--M ($r\approx0{,}95$), S--K cermin ($r=-1$).
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{15}\label{soal:1}
+Harga bawang merah (ribu Rp/kg, ilustrasi), tiga pasar $\times$ empat hari:
+$\mathbf x_A=(20,22,21,25)$, $\mathbf x_B=(30,31,33,34)$, $\mathbf x_C=(15,17,16,20)$.
+Hitung $\mathbf m=\frac14X\mathbf 1$, rata-rata harian, matriks $C$, $G=CC^{\mathsf T}$, dan matriks korelasi. Pasangan mana yang korelasinya 1, dan kenapa itu jelas tanpa menghitung?
+\end{soal}
+
+\begin{soal}{1}{8}\label{soal:2}
+Tulis $H$ untuk $n=3$. Cek $H\mathbf 1=\mathbf 0$ dan $H(4,7,1)^{\mathsf T}$ sama dengan vektor simpangan $(4,7,1)$.
+\end{soal}
+
+\begin{soal}{2}{12}\label{soal:3}
+Misalkan $\mathbf c,\mathbf c'\perp\mathbf 1$ di $\R^n$, dan $\mathbf x=a\mathbf 1+\mathbf c$, $\mathbf y=a\mathbf 1+\mathbf c'$ dengan $a>0$.
+(a) Tunjukkan $\cos(\mathbf x,\mathbf y)=\dfrac{na^2+\mathbf c\cdot\mathbf c'}{\sqrt{(na^2+\lVert\mathbf c\rVert^2)(na^2+\lVert\mathbf c'\rVert^2)}}$.
+(b) Jelaskan kenapa nilai ini mendekati 1 bila $a$ besar dibanding $\lVert\mathbf c\rVert,\lVert\mathbf c'\rVert$, berapa pun $\mathbf c\cdot\mathbf c'$. Kaitkan dengan kosinus mentah $0{,}998$ untuk S--K.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:4}
+Buktikan bahwa korelasi tidak berubah oleh transformasi $\mathbf x\mapsto a\mathbf x+b\mathbf 1$ dengan $a>0$ (ganti satuan atau tambah ongkos tetap), dan berubah tanda bila $a<0$.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:5}
+Buktikan bahwa untuk matriks Gram $G=CC^{\mathsf T}$ dan sembarang $\mathbf w\in\R^m$: $\mathbf w^{\mathsf T}G\mathbf w\ge0$. Tafsirkan $\mathbf w^{\mathsf T}G\mathbf w$ sebagai JK dari ``keranjang'' kota berbobot $\mathbf w$.
+\end{soal}
+
+\begin{soal}{2}{8}\label{soal:6}
+Kolom-kolom matriks $C$ (simpangan per kota) dijumlahkan: hasilnya $\mathbf 1^{\mathsf T}C$. Hitung untuk data kasus. Apakah $\mathbf 1^{\mathsf T}C=\mathbf 0$ selalu? Bandingkan dengan $C\mathbf 1=\mathbf 0$.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:7}
+Kota kelima, Probolinggo (P): $\mathbf x_P=(49,51,50,52,53)$.
+(a) Hitung $m_P$, $\mathbf c_P$, $\lVert\mathbf c_P\rVert^2$, $d^2$ ke Surabaya, dan $r_{SP}$.
+(b) Dinas hanya sanggup memantau dua kota. Dengan memakai kedua ukuran, usulkan dua kota pemantau dari lima kota dan jelaskan dalam 4--5 kalimat apa yang hilang dari pilihanmu.
+\end{soal}
+
+\begin{soal}{4}{12}\label{soal:8}
+Harga dua pasar selama enam hari (ilustrasi): $A=(50,52,55,53,51,50)$, $B=(40,40,42,45,43,41)$. Korelasi hari yang sama ternyata hanya $\approx0{,}42$.
+(a) Bandingkan $(A_1,\dots,A_5)$ dengan $(B_2,\dots,B_6)$. Tanpa menghitung panjang, berapa korelasinya, dan kenapa?
+(b) Apa artinya bagi peringatan dini? Kenapa korelasi ``hari yang sama'' bisa menyesatkan? (Ini cikal bakal korelasi silang, Mg 17.)
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:9}
+Buktikan dekomposisi $\lVert\mathbf x_i-\mathbf x_j\rVert^2=n(m_i-m_j)^2+\lVert\mathbf c_i-\mathbf c_j\rVert^2$ tanpa Pythagoras, dengan mengembangkan $\sum_t\bigl((m_i-m_j)+(c_{it}-c_{jt})\bigr)^2$ dan memakai $\sum_tc_{it}=0$.
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+S--K: $\mathbf x_S-\mathbf x_K=(2,4,6,8,10)$, $d^2=4+16+36+64+100=220$. Dekomposisi: $5\cdot6^2+\lVert\mathbf c_S-\mathbf c_K\rVert^2=180+\lVert(-4,-2,0,2,4)\rVert^2=180+40=220$.
+J--K: $(6,10,5,7,12)$, $d^2=36+100+25+49+144=354$. Dekomposisi: $5\cdot8^2+\lVert(-2,2,-3,-1,4)\rVert^2=320+34=354$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+(a) $r_{MK}=-6/\sqrt{4\cdot10}\approx-0{,}949$; $r_{MJ}=-3/\sqrt{4\cdot26}=-3/\sqrt{104}\approx-0{,}294$.
+(b) Ribu Rp/kg $\to$ Rp/ons: kalikan $100$ ($1$ ribu/kg $=100$ Rp/ons). $m_S$ dan $\mathbf c_S$ dikali $100$, $G_{SS}$ dikali $10\,000$, $G_{SM}$ dikali $100$; $r_{SM}$ tetap (pembilang dan penyebut sama-sama dikali $100$). Lihat Soal \ref{soal:4}.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+$\mathbf m=(22,32,17)$; rata-rata harian $(21{,}67;\ 23{,}33;\ 23{,}33;\ 26{,}33)$.
+$C$: $A$: $(-2,0,-1,3)$; $B$: $(-2,-1,1,2)$; $C$: $(-2,0,-1,3)$.
+$G=\begin{pmatrix}14&9&14\\9&10&9\\14&9&14\end{pmatrix}$, $r_{AB}=r_{BC}=9/\sqrt{140}\approx0{,}761$, $r_{AC}=1$. $\mathbf x_C=\mathbf x_A-5\cdot\mathbf 1$: pola sama persis, hanya tingkat berbeda.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$H=\frac13\begin{pmatrix}2&-1&-1\\-1&2&-1\\-1&-1&2\end{pmatrix}$. Tiap baris berjumlah 0, jadi $H\mathbf 1=\mathbf 0$. $H(4,7,1)^{\mathsf T}=\frac13(0,9,-9)=(0,3,-3)$; rata-rata $4$, simpangan $(0,3,-3)$. Cocok.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+(a) $\mathbf x\cdot\mathbf y=a^2\mathbf 1\cdot\mathbf 1+a\mathbf 1\cdot\mathbf c'+a\mathbf c\cdot\mathbf 1+\mathbf c\cdot\mathbf c'=na^2+\mathbf c\cdot\mathbf c'$; $\lVert\mathbf x\rVert^2=na^2+\lVert\mathbf c\rVert^2$ (Pythagoras), sama untuk $\mathbf y$.
+(b) Bagi pembilang dan penyebut dengan $na^2$: $\dfrac{1+\varepsilon}{\sqrt{(1+\delta)(1+\delta')}}$ dengan $\varepsilon,\delta,\delta'$ kecil, jadi $\to1$. Untuk S--K (dengan $a$ berbeda sedikit, $50$ dan $44$, idenya sama): $na^2\approx11\,000$ sedangkan $\mathbf c\cdot\mathbf c'=-10$; polanya ``tenggelam''. Jebakan: menyimpulkan ``semua kota mirip'' dari kosinus mentah.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+$\mathbf y=a\mathbf x+b\mathbf 1$ punya rata-rata $am+b$, simpangan $a\mathbf c$. Maka $r(\mathbf y,\mathbf x')=\dfrac{a\,\mathbf c\cdot\mathbf c'}{\abs a\lVert\mathbf c\rVert\lVert\mathbf c'\rVert}=\operatorname{sgn}(a)\,r(\mathbf x,\mathbf x')$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+$\mathbf w^{\mathsf T}CC^{\mathsf T}\mathbf w=\lVert C^{\mathsf T}\mathbf w\rVert^2\ge0$. $C^{\mathsf T}\mathbf w=\sum_iw_i\mathbf c_i$ adalah simpangan harian ``keranjang'' $\sum_iw_i\mathbf x_i$ (centering linear), jadi $\mathbf w^{\mathsf T}G\mathbf w$ = JK keranjang. Contoh: $\mathbf w=(1,0,1,0)$ (S+K) memberi $10-20+10=0$: harga gabungan Surabaya + Kediri konstan.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$\mathbf 1^{\mathsf T}C=(-1,2,-3,-1,3)$. Tidak selalu nol: kolom $C$ berjumlah nol hanya bila kita center per kolom (per hari). $C\mathbf 1=\mathbf 0$ karena kita center per baris (per kota). Jebakan umum: mengira centering membuat ``semuanya'' berjumlah nol. Catatan: $\frac14\mathbf 1^{\mathsf T}C=\bar{\mathbf c}-48\cdot\mathbf 1^{\mathsf T}$, simpangan rata-rata harian dari 48.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+(a) $m_P=51$, $\mathbf c_P=(-2,0,-1,1,2)$, $\lVert\mathbf c_P\rVert^2=10$. $\mathbf x_S-\mathbf x_P=(-1,-2,0,-1,-1)$, $d^2=7$. $\mathbf c_S\cdot\mathbf c_P=4+0+0+1+4=9$, $r_{SP}=9/10=0{,}9$.
+(b) Contoh: P sangat mirip S baik tingkat ($d^2=7$) maupun pola ($r=0{,}9$), jadi cukup salah satu. Pilihan wajar: Surabaya (mewakili S, P, M lewat pola; K lewat cermin) dan Jember (tidak berkorelasi dengan siapa pun). Yang hilang: tingkat Kediri dan Malang yang lebih rendah (harga acuan untuk mereka harus dikoreksi), dan kemungkinan hubungan S--K hanya kebetulan lima hari. Rekomendasi tambahan: evaluasi ulang setelah data lebih panjang.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $(B_2,\dots,B_6)=(40,42,45,43,41)=(A_1,\dots,A_5)-10\cdot\mathbf 1$: simpangannya identik, korelasi $1$ (Soal \ref{soal:4}).
+(b) Pasar B mengikuti A dengan jeda satu hari, jadi A adalah pemberi peringatan sehari sebelumnya. Korelasi hari yang sama hanya melihat jeda nol dan melewatkan hubungan ini. Di Mg 17 korelasi dihitung untuk banyak jeda sekaligus (fungsi korelasi silang).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+$\sum_t\bigl(\Delta m+\Delta c_t\bigr)^2=n(\Delta m)^2+2\Delta m\sum_t\Delta c_t+\sum_t(\Delta c_t)^2$ dengan $\Delta m=m_i-m_j$, $\Delta c_t=c_{it}-c_{jt}$. Suku tengah nol karena $\sum_t c_{it}=\sum_tc_{jt}=0$. Ini persis pola bukti aljabar P2-M2 Teorema 4.1.
+\end{jawab}
+\end{document}
