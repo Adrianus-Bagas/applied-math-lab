@@ -8,7 +8,6 @@ import { ensureSoundEffects } from "./drive.js";
 import { recordGrades } from "./grade.js";
 import { pullRepository } from "./jobs/common.js";
 import { drainQueue } from "./jobs/worker.js";
-import { importLegacyStatus } from "./legacy-status.js";
 import { assertCuesMerged, readVoices, staleScenes } from "./media-tool.js";
 import {
   type Decision,
@@ -248,13 +247,6 @@ export class Commands {
       teks: isi,
     } as { waktu: string });
     return this.sync(`${jenis} ${unit ?? ""}`.trim(), `${jenis} tersimpan`);
-  }
-
-  /** Sekali jalan saat peralihan: tahap runner lama → keputusan. */
-  importStatus(folder: string): string {
-    const { akar, catatan } = this.k.config;
-    const hasil = importLegacyStatus(akar, folder, catatan).join("\n");
-    return this.sync("impor status lama", hasil);
   }
 
   /** Dipanggil systemd saat folder `siap` terisi. */

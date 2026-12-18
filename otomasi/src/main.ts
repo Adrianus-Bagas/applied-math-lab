@@ -144,8 +144,6 @@ function runPublic(c: Commands, posisi: string[]): string | undefined {
       return c.feedback(readFileSync(0, "utf8"));
     case "catatan/1":
       return c.feedback(readFileSync(0, "utf8"), a!);
-    case "impor-status/1":
-      return c.importStatus(requireFolder(a));
     default:
       return undefined;
   }

@@ -1,9 +1,5 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { importLegacyStatus } from "../src/legacy-status.js";
-import { type Decision, loadDecisions } from "../src/notes.js";
+import type { Decision } from "../src/notes.js";
 import { formatReminder, formatSchedule } from "../src/schedule.js";
 import { computeStage, type Evidence } from "../src/stage.js";
 import { findEpisode } from "../src/units.js";
@@ -71,26 +67,4 @@ it("jadwal dan pengingat berasal dari unit", () => {
   expect(formatSchedule([u], [], animasi, "2027-02-21")).not.toContain(
     "13 Feb",
   );
-});
-
-it("status lama: `qa` berarti menunggu QA, jadi belum lolos", () => {
-  const akar = createRepository();
-  const lama = mkdtempSync(path.join(tmpdir(), "status-"));
-  const catatan = path.join(akar, "catatan");
-  /** Keputusan setelah mengimpor satu tahap pada waktu tertentu. */
-  const after = (tahap: string, jam: string) => {
-    writeFileSync(
-      path.join(lama, "cabai.yaml"),
-      `tahap: ${tahap}\ndiperbarui: 2026-12-17T${jam}:00+07:00\n`,
-    );
-    importLegacyStatus(akar, lama, catatan);
-    return [...(loadDecisions(catatan).get("a2-cabai") ?? [])];
-  };
-  expect(after("ide", "08:00")).toEqual([]);
-  expect(after("qa", "09:00")).toEqual(["naskah"]);
-  expect(after("paket", "10:00")).toEqual(["naskah", "qa"]);
-  mkdirSync(path.join(lama, "x"), { recursive: true });
-  expect(importLegacyStatus(akar, lama, catatan)).toEqual([
-    "cabai: sudah diimpor",
-  ]);
 });

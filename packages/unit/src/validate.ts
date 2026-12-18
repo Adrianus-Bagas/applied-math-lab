@@ -1,4 +1,3 @@
-import type { Schedule } from "./schedule.js";
 import { ownedIds, type Unit } from "./types.js";
 
 /** Akses ke isi repo; dipisah supaya aturan bisa diuji tanpa menyentuh disk. */
@@ -21,12 +20,8 @@ const BENTUK: Record<Unit["pilar"], Unit["bentuk"][]> = {
   lab: ["fitur", "mini-lab"],
 };
 
-/** Aturan untuk satu unit: awalan id, bentuk, anak, folder sumber, dan jadwal tayang. */
-function validateOne(
-  unit: Unit,
-  repo: Repo,
-  jadwal: Map<string, Schedule> | undefined,
-): string[] {
+/** Aturan untuk satu unit: awalan id, bentuk, anak, tanggal, dan folder sumber. */
+function validateOne(unit: Unit, repo: Repo): string[] {
   const galat: string[] = [];
   const { id, pilar } = unit;
 
@@ -89,15 +84,6 @@ function validateOne(
         galat.push(`kelas Shorts tidak ditemukan: ${nama}`);
       }
     }
-  } else if (jadwal && unit.status === "aktif") {
-    for (const kunci of ["tayang", "posting", "tenggat", "catatan"] as const) {
-      const lama = jadwal.get(ep)?.[kunci];
-      if (lama !== unit[kunci]) {
-        galat.push(
-          `${kunci} ${unit[kunci] ?? "(kosong)"} berbeda dengan jadwal.yaml: ${lama ?? "(tidak ada)"}`,
-        );
-      }
-    }
   }
   return galat;
 }
@@ -110,7 +96,7 @@ function validateOne(
 export function validateUnits(
   daftar: { berkas: string; unit: Unit }[],
   repo: Repo,
-  opsi: { jadwal?: Map<string, Schedule>; idLama?: string[] } = {},
+  idLama: string[] = [],
 ): string[] {
   const galat: string[] = [];
   const pemilik = new Map<string, string>();
@@ -135,11 +121,9 @@ export function validateUnits(
           galat.push(`${berkas}: ${kunci} menunjuk dirinya sendiri`);
       }
     }
-    galat.push(
-      ...validateOne(unit, repo, opsi.jadwal).map((g) => `${berkas}: ${g}`),
-    );
+    galat.push(...validateOne(unit, repo).map((g) => `${berkas}: ${g}`));
   }
-  for (const id of opsi.idLama ?? []) {
+  for (const id of idLama) {
     if (!pemilik.has(id))
       galat.push(`id permanen hilang: ${id} (pakai status = "pensiun")`);
   }
