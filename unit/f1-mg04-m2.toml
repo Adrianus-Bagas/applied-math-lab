@@ -60,3 +60,28 @@ id = "f1-mg04-m2-l4-08"
 level = "L4"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Gilbert Strang"
+judul = "Introduction to Linear Algebra"
+edisi = "5"
+tahun = 2016
+penerbit = "Wellesley-Cambridge Press"
+bagian = "Bab 6.2"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "James D. Hamilton"
+judul = "Time Series Analysis"
+tahun = 1994
+penerbit = "Princeton University Press"
+bagian = "Bab 1-2, 10-11"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Helmut Lütkepohl"
+judul = "New Introduction to Multiple Time Series Analysis"
+tahun = 2005
+penerbit = "Springer"
+bagian = "Bab 2"

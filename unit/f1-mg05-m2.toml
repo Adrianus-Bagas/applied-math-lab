@@ -66,3 +66,30 @@ id = "f1-mg05-m2-l3-09"
 level = "L3"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Stephen Boyd, Lieven Vandenberghe"
+judul = "Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares"
+tahun = 2018
+penerbit = "Cambridge University Press (akses terbuka)"
+bagian = "Bab 12, 15"
+tautan = "https://web.stanford.edu/~boyd/vmls/"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Trevor Hastie, Robert Tibshirani, Jerome Friedman"
+judul = "The Elements of Statistical Learning"
+edisi = "2"
+tahun = 2009
+penerbit = "Springer"
+bagian = "Bab 3.4"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Stephen Boyd, Lieven Vandenberghe"
+judul = "Convex Optimization"
+tahun = 2004
+penerbit = "Cambridge University Press (akses terbuka)"
+bagian = "Bab 6.1"
+tautan = "https://web.stanford.edu/~boyd/cvxbook/"

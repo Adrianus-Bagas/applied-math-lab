@@ -66,3 +66,12 @@ id = "f1-mg04-m1-l4-09"
 level = "L4"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Gilbert Strang"
+judul = "Introduction to Linear Algebra"
+edisi = "5"
+tahun = 2016
+penerbit = "Wellesley-Cambridge Press"
+bagian = "Bab 6"

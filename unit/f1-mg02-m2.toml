@@ -60,3 +60,20 @@ id = "f1-mg02-m2-l4-08"
 level = "L4"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Stephen Boyd, Lieven Vandenberghe"
+judul = "Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares"
+tahun = 2018
+penerbit = "Cambridge University Press (akses terbuka)"
+bagian = "Bab 8, 11"
+tautan = "https://web.stanford.edu/~boyd/vmls/"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Lloyd N. Trefethen, David Bau III"
+judul = "Numerical Linear Algebra"
+tahun = 1997
+penerbit = "SIAM"
+bagian = "Kuliah 12"

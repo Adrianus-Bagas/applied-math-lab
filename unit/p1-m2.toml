@@ -66,3 +66,19 @@ id = "p1-m2-l4-09"
 level = "L4"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "David Freedman, Robert Pisani, Roger Purves"
+judul = "Statistics"
+edisi = "4"
+tahun = 2007
+penerbit = "W. W. Norton"
+bagian = "Bab 3-5"
+
+[[rujukan]]
+jenis = "data"
+penulis = "Bank Indonesia"
+judul = "Pusat Informasi Harga Pangan Strategis (PIHPS) Nasional"
+tautan = "https://www.bi.go.id/hargapangan"
+catatan = "Hanya kisaran dan pola harga; angka di modul adalah data ilustrasi"

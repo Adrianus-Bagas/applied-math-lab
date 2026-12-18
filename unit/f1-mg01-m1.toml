@@ -66,3 +66,21 @@ id = "f1-mg01-m1-l4-09"
 level = "L4"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Gilbert Strang"
+judul = "Introduction to Linear Algebra"
+edisi = "5"
+tahun = 2016
+penerbit = "Wellesley-Cambridge Press"
+bagian = "Bab 1-2"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Stephen Boyd, Lieven Vandenberghe"
+judul = "Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares"
+tahun = 2018
+penerbit = "Cambridge University Press (akses terbuka)"
+bagian = "Bab 1-3, 6, 10"
+tautan = "https://web.stanford.edu/~boyd/vmls/"

@@ -113,6 +113,40 @@ describe("aturan antarberkas", () => {
     expect(validateAll(m1).join()).toContain("id latihan");
   });
 
+  it("mewajibkan rujukan buku pada materi yang dikirim", () => {
+    const m1 = buildUnit({
+      id: "p1-m1",
+      pilar: "belajar",
+      bentuk: "m1",
+      sumber: "belajar/materi/P1-M1",
+      video: [],
+      kirim: "2027-01-04",
+      rujukan: [{ jenis: "data", judul: "PIHPS Nasional", penulis: "BI" }],
+    });
+    expect(validateAll(m1).join()).toContain("wajib punya rujukan");
+    m1.rujukan?.push({
+      jenis: "buku",
+      judul: "Book of Proof",
+      penulis: "Richard Hammack",
+      tahun: 2018,
+    });
+    expect(validateAll(m1)).toEqual([]);
+  });
+
+  it.each<[string, string, string]>([
+    ["jenis tidak dikenal", 'jenis = "video"\njudul = "X"', "jenis"],
+    [
+      "buku tanpa penulis",
+      'jenis = "buku"\njudul = "X"\ntahun = 2019',
+      "penulis",
+    ],
+    ["karakter LaTeX", 'jenis = "data"\njudul = "50% \\\\input"', "judul"],
+    ["field asing", 'jenis = "data"\njudul = "X"\nisbn = "1"', "isbn"],
+  ])("menolak rujukan dengan %s", (_, isi, petunjuk) => {
+    const { galat } = readUnit(`${CABAI}\n[[rujukan]]\n${isi}\n`);
+    expect(galat.join("\n")).toContain(petunjuk);
+  });
+
   it("memeriksa folder materi hanya setelah belajar/ ada", () => {
     const m1 = buildUnit({
       id: "p1-m1",
