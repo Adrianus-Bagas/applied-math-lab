@@ -11,6 +11,8 @@ export interface Context {
   kini: () => Date;
   /** Key ElevenLabs kanal; hanya diteruskan ke `media vo`. */
   kunciVo?: string;
+  /** Key ElevenLabs Belajar (jatah terpisah, OTOMASI_V3 §7). */
+  kunciVoBelajar?: string;
   /** SMTP untuk email Belajar; tanpa ini email ditolak. */
   smtp?: Smtp;
 }

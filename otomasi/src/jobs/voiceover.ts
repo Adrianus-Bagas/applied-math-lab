@@ -1,6 +1,5 @@
 import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
-import type { Unit } from "@lab/unit";
 import type { Context } from "../context.js";
 import { assertCredit, recordUsage } from "../credit.js";
 import { pushCues } from "../cues-branch.js";
@@ -8,7 +7,7 @@ import { pullVoice, pushVoice, voiceFolder } from "../drive.js";
 import { readVoices, runMedia, staleScenes, syncMedia } from "../media-tool.js";
 import { syncNotes } from "../notes.js";
 import { lastLines } from "../run.js";
-import { episodeName } from "../units.js";
+import type { Video } from "../units.js";
 
 /**
  * `mui vo`: rekam scene yang belum cocok dengan naskah, atau satu scene yang disebut.
@@ -18,13 +17,14 @@ import { episodeName } from "../units.js";
  */
 export async function recordVoiceover(
   k: Context,
-  unit: Unit,
+  v: Video,
   scene?: string,
 ): Promise<void> {
-  const ep = episodeName(unit);
+  const { nama: ep, pilar, unit } = v;
+  const kunci = pilar === "kanal" ? k.kunciVo : k.kunciVoBelajar;
   syncMedia(k);
-  pullVoice(k, ep);
-  const suara = readVoices(k, [ep])[ep] ?? {};
+  pullVoice(k, v);
+  const suara = readVoices(k, [ep], pilar)[ep] ?? {};
   if (scene && !suara[scene])
     throw new Error(`scene tidak ada di naskah: ${scene}`);
   const perlu = scene ? [scene] : staleScenes(suara);
@@ -38,18 +38,20 @@ export async function recordVoiceover(
   const rekam = perlu.filter((s) => scene !== undefined || !suara[s]!.take);
   const karakter = rekam.reduce((n, s) => n + suara[s]!.karakter, 0);
   const { catatan } = k.config;
-  assertCredit(catatan, "kanal", karakter, k.kini());
-  if (rekam.length > 0 && !k.kunciVo)
-    throw new Error("ELEVENLABS_API_KEY tidak ada di .env");
+  assertCredit(catatan, pilar, karakter, k.kini());
+  if (rekam.length > 0 && !kunci)
+    throw new Error(
+      `${pilar === "kanal" ? "ELEVENLABS_API_KEY" : "ELEVENLABS_API_KEY_BELAJAR"} tidak ada di .env`,
+    );
 
   const masalah: string[] = [];
   const siap = perlu.filter((s) => !rekam.includes(s));
   for (const s of rekam) {
-    recordUsage(catatan, "kanal", unit.id, s, suara[s]!.karakter, k.kini());
+    recordUsage(catatan, pilar, unit.id, s, suara[s]!.karakter, k.kini());
     try {
-      runMedia(k, ["vo", "kanal", ep, s], { ELEVENLABS_API_KEY: k.kunciVo! });
+      runMedia(k, ["vo", pilar, ep, s], { ELEVENLABS_API_KEY: kunci! });
       siap.push(s);
-      pushVoice(k, ep);
+      pushVoice(k, v);
     } catch (e) {
       masalah.push(`${s}: ${(e as Error).message}`);
       break;
@@ -57,13 +59,13 @@ export async function recordVoiceover(
   }
   for (const s of siap) {
     try {
-      const isi = runMedia(k, ["jeda", "kanal", ep, s], { MEDIA_CUES: "vo" });
+      const isi = runMedia(k, ["jeda", pilar, ep, s], { MEDIA_CUES: "vo" });
       const ringkas = isi
         .split("\n")
         .filter((b) => /^S\w+:|mengalir/.test(b))
         .join("\n");
-      const mp3 = path.join(voiceFolder(k, ep), `${s}.kirim.mp3`);
-      const wav = path.join(voiceFolder(k, ep), `${s}.wav`);
+      const mp3 = path.join(voiceFolder(k, v), `${s}.kirim.mp3`);
+      const wav = path.join(voiceFolder(k, v), `${s}.wav`);
       k.run("ffmpeg", [
         ..."-y -loglevel error -i".split(" "),
         wav,
@@ -78,9 +80,9 @@ export async function recordVoiceover(
     }
   }
   let cues = "belum ada cues baru";
-  if (existsSync(path.join(voiceFolder(k, ep), "cues.json"))) {
-    pushVoice(k, ep);
-    cues = pushCues(k, ep, `cues ${ep}: VO ${perlu.join(" ")} (mui vo)`);
+  if (existsSync(path.join(voiceFolder(k, v), "cues.json"))) {
+    pushVoice(k, v);
+    cues = pushCues(k, v, `cues ${ep}: VO ${perlu.join(" ")} (mui vo)`);
   }
   syncNotes(k.run, catatan, `kredit ${unit.id}`);
   if (masalah.length > 0)

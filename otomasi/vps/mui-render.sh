@@ -3,8 +3,9 @@
 # Dipasang di /usr/local/bin/mui-render, dipanggil mui-render.service. Tugasnya ada di tugas.txt, satu argumen
 # per baris; skrip ini sengaja tidak menerima argumen.
 #
-#   manim … | media …   Python di salinan kanal/ (render, cek layar)
-#   latexmk <KODE>      PDF modul Belajar di salinan belajar/materi/<KODE>/ (U08c)
+#   manim … | media …            Python di salinan kanal/ (render, cek layar)
+#   belajar manim … | media …    sama, di salinan belajar/ (video Belajar, U08c)
+#   latexmk <KODE>               PDF modul Belajar di salinan belajar/materi/<KODE>/ (U08c)
 set -euo pipefail
 umask 007
 
@@ -14,16 +15,25 @@ KUNCI="${MUI_KUNCI:-/srv/lab-kunci/berat.lock}"
 BATAS="${MUI_BATAS:-60m}"
 
 mapfile -t tugas <"$KERJA/tugas.txt"
+proyek=kanal
+if [[ "${tugas[0]:-}" == belajar ]]; then
+  proyek=belajar
+  tugas=("${tugas[@]:1}")
+fi
 case "${tugas[0]:-}" in
 manim | media)
-  cd "$KERJA/kanal"
+  cd "$KERJA/$proyek"
   # Kode media/ dibaca dari salinan di folder kerja: instalasi di venv menunjuk ke rumah `mui` yang tertutup.
-  export MEDIA_REPO="$KERJA" MEDIA_AKAR="$KERJA/kanal" PYTHONPATH="$KERJA/media/src" PYTHONDONTWRITEBYTECODE=1
+  export MEDIA_REPO="$KERJA" MEDIA_AKAR="$KERJA/$proyek" PYTHONPATH="$KERJA/media/src" PYTHONDONTWRITEBYTECODE=1
   export PYTHONWARNINGS=ignore::SyntaxWarning # pydub; memenuhi log galat yang dikirim ke Telegram
   perintah=("$PYTHON" -m "${tugas[@]}")
   ;;
 latexmk)
   kode="${tugas[1]:-}"
+  if [[ $proyek != kanal ]]; then
+    echo "tugas latexmk tidak sah" >&2
+    exit 2
+  fi
   if [[ ${#tugas[@]} -ne 2 || ! "$kode" =~ ^[A-Za-z0-9-]{2,40}$ ]]; then
     echo "tugas latexmk tidak sah" >&2
     exit 2

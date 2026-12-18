@@ -91,3 +91,64 @@ export function findUnit(
   if (latihan.length === 0) throw new Error(`tidak ada latihan untuk ${id}`);
   return { unit, latihan };
 }
+
+/** Satu video yang dirender runner: episode kanal, atau video di dalam materi Belajar. */
+export interface Video {
+  pilar: "kanal" | "belajar";
+  unit: Unit;
+  /** Nama folder: `cabai`, `mg03_proyeksi`. */
+  nama: string;
+  /** Folder di repo: `kanal/episodes/cabai`, `belajar/video/mg03_proyeksi`. */
+  folder: string;
+  /** Kunci job: id unit episode, atau id anak video Belajar (`f1-mg03-m1-v1`). */
+  kunci: string;
+}
+
+/** Video dari unit episode kanal. */
+export function episodeVideo(unit: Unit): Video {
+  const nama = episodeName(unit);
+  return {
+    pilar: "kanal",
+    unit,
+    nama,
+    folder: `kanal/episodes/${nama}`,
+    kunci: unit.id,
+  };
+}
+
+/** Semua video Belajar yang terdaftar di unit materi aktif. */
+function listStudyVideos(akar: string): Video[] {
+  return listStudyUnits(akar).flatMap((unit) =>
+    (unit.video ?? [])
+      .filter((v) => /^[a-z0-9_]{2,40}$/.test(v.nama))
+      .map((v) => ({
+        pilar: "belajar" as const,
+        unit,
+        nama: v.nama,
+        folder: `belajar/video/${v.nama}`,
+        kunci: v.id,
+      })),
+  );
+}
+
+/**
+ * Cari video dari masukan Telegram: id atau nama folder episode (`a2-cabai`, `cabai`), atau video
+ * Belajar lewat id anaknya (`f1-mg03-m1-v1`), namanya (`mg03_proyeksi`), atau id materi bila materi
+ * itu punya tepat satu video (`f1-mg03-m1`, `mg03-m1`).
+ */
+export function findVideo(akar: string, id: string): Video {
+  const cari = id.toLowerCase();
+  const belajar = listStudyVideos(akar).filter(
+    (v) =>
+      v.kunci === cari ||
+      v.nama === cari ||
+      v.unit.id === cari ||
+      (/^mg\d/.test(cari) && v.unit.id.endsWith(`-${cari}`)),
+  );
+  if (belajar.length === 1) return belajar[0]!;
+  if (belajar.length > 1)
+    throw new Error(
+      `${id} punya beberapa video: ${belajar.map((v) => v.nama).join(", ")}`,
+    );
+  return episodeVideo(findEpisode(akar, id));
+}

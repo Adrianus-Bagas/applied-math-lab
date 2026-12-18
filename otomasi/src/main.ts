@@ -107,6 +107,9 @@ function createCommands(akar: string): Commands {
           },
     kini: () => new Date(),
     ...(env.ELEVENLABS_API_KEY ? { kunciVo: env.ELEVENLABS_API_KEY } : {}),
+    ...(env.ELEVENLABS_API_KEY_BELAJAR
+      ? { kunciVoBelajar: env.ELEVENLABS_API_KEY_BELAJAR }
+      : {}),
     ...(readSmtp(env) ? { smtp: readSmtp(env)! } : {}),
   });
 }

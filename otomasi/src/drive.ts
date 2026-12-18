@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Context } from "./context.js";
+import type { Video } from "./units.js";
 
 /** `rclone copy`, bukan `sync`: tidak pernah menghapus di tujuan. */
 function copy(k: Context, dari: string, ke: string, filter: string[] = []) {
@@ -12,29 +13,48 @@ function copy(k: Context, dari: string, ke: string, filter: string[] = []) {
   ]);
 }
 
-/** Folder `vo/<episode>` di VPS. */
-export function voiceFolder(k: Context, ep: string): string {
-  return path.join(k.config.akar, "kanal/vo", ep);
+/** Folder `<pilar>/vo/<nama>` di VPS (tidak di git). */
+export function voiceFolder(k: Context, v: Video): string {
+  return path.join(k.config.akar, v.pilar, "vo", v.nama);
 }
 
-/** Ambil VO dari Drive. Episode yang belum pernah direkam belum punya folder; itu bukan galat. */
-export function pullVoice(k: Context, ep: string): void {
-  const ada = k
-    .run("rclone", ["lsf", "--dirs-only", k.config.remote])
-    .split("\n");
-  if (!ada.includes(`${ep}/`)) return;
-  const isi = k.run("rclone", [
-    "lsf",
-    "--dirs-only",
-    `${k.config.remote}/${ep}`,
-  ]);
-  if (isi.split("\n").includes("vo/"))
-    copy(k, `${k.config.remote}/${ep}/vo`, voiceFolder(k, ep));
+/**
+ * Folder VO di Drive. Kanal: `<remote>/<episode>/vo` (pola arsip.sh); Belajar: `<remote Belajar>/vo/<nama>`
+ * (pola pipeline BMT lama, supaya take yang sudah dibayar tetap terbaca).
+ */
+function remoteVoice(k: Context, v: Video): string {
+  return v.pilar === "kanal"
+    ? `${k.config.remote}/${v.nama}/vo`
+    : `${k.config.remoteBelajar}/vo/${v.nama}`;
+}
+
+/** Ambil VO dari Drive. Video yang belum pernah direkam belum punya folder; itu bukan galat. */
+export function pullVoice(k: Context, v: Video): void {
+  const [induk, nama, sub] =
+    v.pilar === "kanal"
+      ? [k.config.remote, v.nama, "vo/"]
+      : [`${k.config.remoteBelajar}/vo`, v.nama, undefined];
+  const ada = k.run("rclone", ["lsf", "--dirs-only", induk]).split("\n");
+  if (!ada.includes(`${nama}/`)) return;
+  if (sub) {
+    const isi = k.run("rclone", ["lsf", "--dirs-only", `${induk}/${nama}`]);
+    if (!isi.split("\n").includes(sub)) return;
+  }
+  copy(k, remoteVoice(k, v), voiceFolder(k, v));
 }
 
 /** Simpan VO ke Drive. */
-export function pushVoice(k: Context, ep: string): void {
-  copy(k, voiceFolder(k, ep), `${k.config.remote}/${ep}/vo`);
+export function pushVoice(k: Context, v: Video): void {
+  copy(k, voiceFolder(k, v), remoteVoice(k, v));
+}
+
+/** Unggah video final Belajar ke `<remote Belajar>/video/<nama>.mp4`, tempat email mengambil tautannya. */
+export function pushStudyFinal(k: Context, v: Video, berkas: string): void {
+  k.run("rclone", [
+    "copyto",
+    berkas,
+    `${k.config.remoteBelajar}/video/${v.nama}.mp4`,
+  ]);
 }
 
 const SFX = ["kartu", "pop", "whoosh"];

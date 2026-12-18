@@ -17,7 +17,7 @@ Runner VPS untuk Belajar dan Kanal (rancangan: U07, OTOMASI_V3). Perintahnya dat
 | `pdf <id>`                           | PDF draf materi Belajar ke Telegram dan Drive `draf/`                     |
 | `kirim <id>` · `ujiemail <id>`       | email materi sekarang (dicatat terkirim) · email `[UJI]` (tidak dicatat)  |
 
-`<id>` untuk episode boleh id unit (`a2-cabai`) atau nama foldernya (`cabai`). Perintah berawalan `_` hanya untuk unit systemd.
+`<id>` untuk episode boleh id unit (`a2-cabai`) atau nama foldernya (`cabai`). Video Belajar boleh namanya (`mg03_proyeksi`), id anaknya (`f1-mg03-m1-v1`), atau id/kode materinya bila materi itu punya satu video (`f1-mg03-m1`, `Mg03-M1`). Perintah berawalan `_` hanya untuk unit systemd.
 
 Alat di laptop atau sesi Claude:
 
@@ -68,7 +68,9 @@ Modul Belajar juga masuk ke `main` tanpa ditinjau, jadi LaTeX dijalankan `mui-re
 | Senin, Kamis 05.30, ulang 06.30 | `mui-kirim.timer`    | email kiriman hari ini yang belum ada di `terkirim.tsv`                       |
 | tiap 30 menit                   | `mui-segarkan.timer` | modul yang berubah di `main` → PDF draf (lebih dari 4 sekaligus: hanya kabar) |
 
-Kerja berat (LaTeX, email) selalu lewat antrean, karena folder kerja dipakai bersama render. Email terjadwal mendahului job lain. Isi email sama dengan `tools/kirim.py` lama (uji banding U08c: 16 dari 16 identik). SMTP dibaca dari `SMTP_USER`, `SMTP_PASS`, `EMAIL_KE`, `SMTP_HOST`, `SMTP_PORT`.
+**Video Belajar** memakai `vo`, `draf`, dan `final` yang sama dengan kanal, dengan perbedaan berikut. Folder kerjanya salinan `belajar/` (baris pertama `tugas.txt` = `belajar`). VO disimpan di `<remote Belajar>/vo/<nama>/`, pola pipeline BMT lama, supaya take yang sudah dibayar tetap terbaca. Key-nya `ELEVENLABS_API_KEY_BELAJAR` dengan jatah sendiri di `kredit.tsv`. Final tanpa Shorts, thumbnail, atau efek suara: scene utama digabung, suara dinormalkan −14 LUFS, dan semua scene wajib bersuara. Hasilnya diunggah ke `<remote Belajar>/video/<nama>.mp4`, tempat email mengambil tautannya.
+
+Kerja berat (LaTeX, email) selalu lewat antrean, karena folder kerja dipakai bersama render. Email terjadwal mendahului job lain. Isi email sama dengan `tools/kirim.py` lama (uji banding U08c: 16 dari 16 identik). SMTP dibaca dari `SMTP_USER`, `SMTP_PASS`, `EMAIL_KE`, `SMTP_HOST`, `SMTP_PORT`. Semua rahasia Belajar (SMTP, `ELEVENLABS_API_KEY_BELAJAR`) ditulis di `.env` yang sama dengan kanal (`kanal/.env` milik `mui`).
 
 ## VPS
 
@@ -83,10 +85,11 @@ Kerja berat (LaTeX, email) selalu lewat antrean, karena folder kerja dipakai ber
 
 `pasang.sh` dijalankan dari clone milik admin, bukan dari `/home/mui`: isi folder itu bisa diubah user `mui`, sedangkan skripnya berjalan sebagai root. Perubahan di `vps/systemd/`, `vps/sudoers/`, atau `mui-render.sh` baru berlaku setelah `pasang.sh` dijalankan lagi. Unit yang gagal dilaporkan lewat `lab-data-lapor@` (L1).
 
-Skill Hermes ada di `hermes/`. Setelah diubah, pasang dari clone admin:
+Skill Hermes ada di `hermes/`: `mui-otomasi`, dan `bmt-alias` yang menerjemahkan perintah `bmt` lama (dipasang saat peralihan U08c 8 Jan 2027, dicopot setelah 31 Mar 2027). Setelah diubah, pasang dari clone admin:
 
 ```bash
 sudo install -D -o hermes -g hermes -m 644 otomasi/hermes/mui-otomasi/SKILL.md /home/hermes/.hermes/skills/mui/mui-otomasi/SKILL.md
+sudo install -D -o hermes -g hermes -m 644 otomasi/hermes/bmt-alias/SKILL.md /home/hermes/.hermes/skills/mui/bmt-alias/SKILL.md   # saat peralihan
 sudo -iu hermes hermes gateway restart
 ```
 

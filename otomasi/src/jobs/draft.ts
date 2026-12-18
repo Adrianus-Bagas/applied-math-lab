@@ -1,16 +1,16 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { Unit } from "@lab/unit";
 import type { Context } from "../context.js";
 import { runMedia } from "../media-tool.js";
 import { listScenes, RenderWorkspace } from "../render.js";
 import { CommandError } from "../run.js";
+import type { Video } from "../units.js";
 import { prepareSources } from "./common.js";
 
 /** Cek timing dari kode dan cues; tidak menjalankan kode animasi. */
-function checkTiming(k: Context, ep: string): string {
+function checkTiming(k: Context, v: Video): string {
   try {
-    return runMedia(k, ["cek", "kanal", ep]);
+    return runMedia(k, ["cek", v.pilar, v.nama]);
   } catch (e) {
     if (e instanceof CommandError) return e.keluaran; // masalah timing = laporan, bukan kegagalan
     throw e;
@@ -20,15 +20,15 @@ function checkTiming(k: Context, ep: string): string {
 /** `mui draf`: cek timing dan tata letak, lalu kirim klip mutu rendah tiap scene ke Telegram. */
 export async function renderDraft(
   k: Context,
-  unit: Unit,
+  v: Video,
   scene?: string,
 ): Promise<void> {
-  const ep = prepareSources(k, unit);
-  const kode = path.join(k.config.akar, `kanal/episodes/${ep}/${ep}.py`);
+  const ep = prepareSources(k, v);
+  const kode = path.join(k.config.akar, v.folder, `${ep}.py`);
   const daftar = listScenes(readFileSync(kode, "utf8"));
   if (scene && !daftar.semua.includes(scene))
     throw new Error(`scene tidak ada di ${ep}.py: ${scene}`);
-  const ruang = new RenderWorkspace(k, ep);
+  const ruang = new RenderWorkspace(k, v);
   ruang.prepare();
   if (!scene) {
     const masalah = [...daftar.utama, ...daftar.shorts].flatMap((s) => {
@@ -36,7 +36,7 @@ export async function renderDraft(
       return isi ? [`${s}:\n${isi}`] : [];
     });
     await k.kirim.text(
-      `🔎 Cek ${ep}\n${checkTiming(k, ep)}\n${masalah.length > 0 ? masalah.join("\n") : "Layar OK"}`,
+      `🔎 Cek ${ep}\n${checkTiming(k, v)}\n${masalah.length > 0 ? masalah.join("\n") : "Layar OK"}`,
     );
   }
   for (const s of scene ? [scene] : daftar.utama)

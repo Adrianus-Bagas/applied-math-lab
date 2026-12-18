@@ -1,6 +1,6 @@
 import type { Context } from "../context.js";
 import { describeJob, type Job, type JobQueue } from "../queue.js";
-import { findAnyUnit, findEpisode } from "../units.js";
+import { findAnyUnit, findVideo } from "../units.js";
 import { pullRepository } from "./common.js";
 import { renderDraft } from "./draft.js";
 import { renderFinal } from "./final.js";
@@ -17,10 +17,10 @@ async function runJob(k: Context, job: Job): Promise<void> {
     else await sendMaterial(k, materi, job.jenis === "ujiemail");
     return;
   }
-  const unit = findEpisode(k.config.akar, job.unit);
-  if (job.jenis === "vo") await recordVoiceover(k, unit, job.scene);
-  else if (job.jenis === "draf") await renderDraft(k, unit, job.scene);
-  else await renderFinal(k, unit);
+  const video = findVideo(k.config.akar, job.unit);
+  if (job.jenis === "vo") await recordVoiceover(k, video, job.scene);
+  else if (job.jenis === "draf") await renderDraft(k, video, job.scene);
+  else await renderFinal(k, video);
 }
 
 /** Kosongkan antrean satu per satu. Satu job gagal dilaporkan dan tidak menghentikan yang lain. */

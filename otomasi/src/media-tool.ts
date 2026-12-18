@@ -67,13 +67,14 @@ export function assertCuesMerged(vo: Record<string, SceneVoice>): void {
     );
 }
 
-/** Keadaan VO per episode per scene. */
+/** Keadaan VO per video per scene; `pilar` menentukan folder (`kanal/episodes` atau `belajar/video`). */
 export function readVoices(
   k: Context,
   episode: string[],
+  pilar: "kanal" | "belajar" = "kanal",
 ): Record<string, Record<string, SceneVoice>> {
   if (episode.length === 0) return {};
-  return JSON.parse(runMedia(k, ["naskah", "kanal", ...episode])) as Record<
+  return JSON.parse(runMedia(k, ["naskah", pilar, ...episode])) as Record<
     string,
     Record<string, SceneVoice>
   >;

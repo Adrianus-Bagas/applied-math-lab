@@ -3,18 +3,19 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Context } from "./context.js";
 import { runMedia } from "./media-tool.js";
+import type { Video } from "./units.js";
 
 /** Satu-satunya branch yang boleh ditulis VPS di repo publik (LAB-ADR-016 §2). */
 const CABANG = "vps/hasil";
 
 /**
- * Kirim `cues.json` satu episode ke branch `vps/hasil` tanpa menyentuh salinan kerja.
+ * Kirim `cues.json` satu video ke branch `vps/hasil` tanpa menyentuh salinan kerja.
  *
  * Commit dirakit langsung dari objek git dengan indeks sementara, jadi `main` di VPS tetap bersih
  * dan `git pull --ff-only` selalu aman. Claude memindahkan isinya ke `main` lalu menghapus branch.
  */
-export function pushCues(k: Context, ep: string, pesan: string): string {
-  const berkas = `kanal/episodes/${ep}/cues.json`;
+export function pushCues(k: Context, v: Video, pesan: string): string {
+  const berkas = `${v.folder}/cues.json`;
   const folder = mkdtempSync(path.join(tmpdir(), "cues-"));
   const indeks = { GIT_INDEX_FILE: path.join(folder, "indeks") };
   /** git di repo; tanpa baris baru di akhir. */
@@ -27,7 +28,7 @@ export function pushCues(k: Context, ep: string, pesan: string): string {
     const salinan = path.join(folder, "cues.json");
     if (git("ls-tree", "--name-only", induk, berkas) !== "")
       writeFileSync(salinan, git("show", `${induk}:${berkas}`));
-    runMedia(k, ["gabung", "kanal", ep, salinan]);
+    runMedia(k, ["gabung", v.pilar, v.nama, salinan]);
     git("read-tree", induk);
     const blob = git("hash-object", "-w", salinan);
     git("update-index", "--add", "--cacheinfo", `100644,${blob},${berkas}`);
