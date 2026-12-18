@@ -12,6 +12,10 @@ terkait = []
 menggantikan = []
 status = "aktif"
 kirim = 2027-01-25
+pengantar = """
+Fondasi I dimulai (Mg 1–12, sampai 18 Apr 2027). Benang merah kasus: harga cabai dan beras.
+
+Video untuk Mg 1, 2, 4, dan 5 menyusul; modul PDF lengkap tanpa video."""
 
 [[latihan]]
 id = "f1-mg01-m1-l1-01"

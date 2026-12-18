@@ -21,6 +21,8 @@ export interface Unit {
   tenggat?: string;
   catatan?: string;
   tautan?: string;
+  /** Paragraf tambahan di email kiriman Belajar. */
+  pengantar?: string;
   video?: { id: string; nama: string }[];
   latihan?: { id: string; level: string; review: boolean; fixture: boolean }[];
   rujukan?: Rujukan[];

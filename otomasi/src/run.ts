@@ -21,7 +21,7 @@ export class CommandError extends Error {
   }
 }
 
-const RAHASIA = /^(TELEGRAM_|ELEVENLABS_)/;
+const RAHASIA = /^(TELEGRAM_|ELEVENLABS_|SMTP_)/;
 
 /** Lingkungan proses anak tanpa token; yang membutuhkan token menerimanya lewat `env`. */
 function safeEnvironment(): NodeJS.ProcessEnv {

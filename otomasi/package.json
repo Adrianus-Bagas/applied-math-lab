@@ -9,10 +9,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@lab/unit": "workspace:*"
+    "@lab/unit": "workspace:*",
+    "nodemailer": "^10.6.7"
   },
   "devDependencies": {
     "@types/node": "^26",
+    "@types/nodemailer": "^8.0.2",
     "typescript": "^5",
     "vitest": "^5.0.5"
   }

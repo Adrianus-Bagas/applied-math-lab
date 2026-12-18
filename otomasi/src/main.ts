@@ -10,18 +10,24 @@ import { readConfig } from "./config.js";
 import { renderDeck } from "./deck.js";
 import { loadGrades } from "./grade-store.js";
 import { recordGrades } from "./grade.js";
+import { composeMail, packMail, readSmtp } from "./mail.js";
+import { buildPdf, materialCode } from "./pdf.js";
 import { importReports } from "./reports.js";
+import { importSent } from "./sent-log.js";
 import { computeScore } from "./score.js";
 import { runCommand } from "./run.js";
 import { createTelegram } from "./telegram.js";
-import { findUnit, listStudyUnits } from "./units.js";
+import { findAnyUnit, findUnit, listStudyUnits } from "./units.js";
 
 const PAKAI = `pakai:
   status <id> | jadwal | antrean
   vo <id> [S<n>] | draf <id> [Scene] | final <id> | batal <id>
   tandai <id> naskah|qa|unggah
   nilai <id> <kode> | lapor | catatan <id>     (teks lapor dan catatan lewat stdin)
+  pdf <id> | kirim <id> | ujiemail <id>        (materi Belajar)
 alat:
+  impor-terkirim <terkirim.tsv lama> [--catatan <folder>]
+  surel <id> --simpan <folder>                 (PDF + .eml tanpa mengirim)
   nilai <id> <kode> --catatan <folder>
   impor <folder umpan/lapor> --catatan <folder>
   dek <folder keluaran> [id unit ...] [--belajar <folder>] [--catatan <folder>]
@@ -39,7 +45,7 @@ function parseArguments(arg: string[]): {
   const opsi = new Map<string, string>();
   for (let i = 0; i < arg.length; i++) {
     const a = arg[i]!;
-    if (["--catatan", "--akar", "--belajar"].includes(a))
+    if (["--catatan", "--akar", "--belajar", "--simpan"].includes(a))
       opsi.set(a, arg[++i] ?? "");
     else posisi.push(a);
   }
@@ -101,6 +107,7 @@ function createCommands(akar: string): Commands {
           },
     kini: () => new Date(),
     ...(env.ELEVENLABS_API_KEY ? { kunciVo: env.ELEVENLABS_API_KEY } : {}),
+    ...(readSmtp(env) ? { smtp: readSmtp(env)! } : {}),
   });
 }
 
@@ -112,6 +119,8 @@ async function runInternal(c: Commands, perintah: string): Promise<void> {
   else if (perintah === "_malam") console.log(c.night());
   else if (perintah === "_pengingat") await c.remind();
   else if (perintah === "_segarkan") c.refresh();
+  else if (perintah === "_precek") await c.precheck();
+  else if (perintah === "_kirim") console.log(c.sendToday());
   else throw new Error(PAKAI);
 }
 
@@ -144,6 +153,12 @@ function runPublic(c: Commands, posisi: string[]): string | undefined {
       return c.feedback(readFileSync(0, "utf8"));
     case "catatan/1":
       return c.feedback(readFileSync(0, "utf8"), a!);
+    case "pdf/1":
+      return c.pdf(a!);
+    case "kirim/1":
+      return c.send(a!);
+    case "ujiemail/1":
+      return c.testMail(a!);
     default:
       return undefined;
   }
@@ -177,6 +192,34 @@ try {
       console.error(galat.map((g) => `GAGAL ${g}`).join("\n"));
       process.exitCode = 1;
     }
+  } else if (perintah === "impor-terkirim" && a && posisi.length === 2) {
+    const folder = requireFolder(catatan ?? readConfig(akar).catatan);
+    const { ditulis, tidakDikenal } = importSent(
+      folder,
+      a,
+      listStudyUnits(akar),
+    );
+    console.log(`${ditulis.length} kiriman lama dicatat: ${ditulis.join(" ")}`);
+    if (tidakDikenal.length > 0) {
+      console.error(`kode tanpa unit: ${tidakDikenal.join(" ")}`);
+      process.exitCode = 1;
+    }
+  } else if (perintah === "surel" && a && opsi.get("--simpan")) {
+    // Uji banding U08c: render memakai MUI_RENDER, Drive tidak dihubungi (video = "menyusul").
+    const simpan = opsi.get("--simpan")!;
+    const config = readConfig(akar);
+    const k = {
+      config,
+      run: runCommand,
+      kirim: { text: async () => {}, media: async () => {} },
+      kini: () => new Date(),
+    };
+    const unit = findAnyUnit(akar, a);
+    const kode = materialCode(unit);
+    const pdf = buildPdf(k, unit, simpan);
+    const surat = composeMail(unit, kode, pdf, new Map(), false);
+    writeFileSync(path.join(simpan, `${kode}.eml`), await packMail(surat));
+    console.log(`${kode}.eml (${pdf.info})`);
   } else if (perintah === "dek" && a) {
     const belajar = opsi.get("--belajar") ?? path.join(akar, "belajar");
     if (catatan !== undefined) requireFolder(catatan);

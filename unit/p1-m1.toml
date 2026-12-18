@@ -12,6 +12,7 @@ terkait = []
 menggantikan = []
 status = "aktif"
 kirim = 2027-01-04
+pengantar = "Minggu prasyarat dipelajari penuh (tanpa Cek Cepat): semua kotak CATAT dan latihan L1–L4."
 
 [[latihan]]
 id = "p1-m1-l1-01"

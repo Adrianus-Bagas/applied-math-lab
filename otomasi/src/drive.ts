@@ -112,3 +112,43 @@ export function listFinals(k: Context): Set<string> | undefined {
     return undefined;
   }
 }
+
+/**
+ * Video Belajar di Drive (`<remote Belajar>/video/<nama>.mp4`) beserta tautannya; `undefined` bila
+ * Drive tidak terjangkau. Tautan biasa Drive: terbuka untuk akun BMT sendiri, tidak dibagikan publik.
+ */
+export function studyVideoLinks(k: Context): Map<string, string> | undefined {
+  try {
+    const isi = JSON.parse(
+      k.run("rclone", [
+        ..."lsjson --files-only --timeout 30s --retries 2".split(" "),
+        `${k.config.remoteBelajar}/video`,
+      ]) || "[]",
+    ) as { Name: string; ID?: string }[];
+    return new Map(
+      isi
+        .filter((f) => f.Name.endsWith(".mp4") && f.ID)
+        .map((f) => [
+          f.Name.slice(0, -".mp4".length),
+          `https://drive.google.com/file/d/${f.ID}/view`,
+        ]),
+    );
+  } catch (e) {
+    if (/directory not found/.test((e as Error).message)) return new Map();
+    return undefined;
+  }
+}
+
+/** Arsipkan PDF Belajar: `pdf/` untuk yang terkirim, `draf/` untuk yang baru ditulis. */
+export function archiveStudyPdf(
+  k: Context,
+  berkas: string,
+  folder: "pdf" | "draf",
+): void {
+  k.run("rclone", [
+    "copyto",
+    berkas,
+    `${k.config.remoteBelajar}/${folder}/${path.basename(berkas)}`,
+    "-q",
+  ]);
+}

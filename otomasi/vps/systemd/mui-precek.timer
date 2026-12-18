@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal MUI: pra-cek email Belajar besok (H-1)
+
+[Timer]
+OnCalendar=Sun,Wed 19:00 Asia/Jakarta
+Persistent=true
+Unit=mui-tugas@precek.service
+
+[Install]
+WantedBy=timers.target

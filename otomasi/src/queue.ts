@@ -11,7 +11,7 @@ import { timeStamp } from "./notes.js";
 
 export interface Job {
   versi: 1;
-  jenis: "vo" | "draf" | "final";
+  jenis: "vo" | "draf" | "final" | "pdf" | "kirim" | "ujiemail" | "precek";
   unit: string;
   scene?: string;
   waktu: string;
@@ -86,12 +86,15 @@ export class JobQueue {
     return nama.length;
   }
 
-  /** Ambil job berikutnya. Draf dan VO mendahului final, karena ditunggu orang. */
+  /**
+   * Ambil job berikutnya. Email terjadwal paling dulu karena punya jam; final paling akhir. Draf dan
+   * VO di tengah, karena ditunggu orang.
+   */
   take(): { job: Job; done: () => void } | undefined {
-    const nama = this.names("siap").sort(
-      (a, b) =>
-        Number(a.includes("__final__")) - Number(b.includes("__final__")),
-    )[0];
+    /** Urutan: kirim → lainnya → final. */
+    const rank = (n: string) =>
+      n.includes("__kirim__") ? 0 : n.includes("__final__") ? 2 : 1;
+    const nama = this.names("siap").sort((a, b) => rank(a) - rank(b))[0];
     if (!nama) return undefined;
     const tujuan = path.join(this.akar, "jalan", nama);
     renameSync(path.join(this.akar, "siap", nama), tujuan);
