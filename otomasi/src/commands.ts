@@ -24,11 +24,11 @@ import { formatReminder, formatSchedule } from "./schedule.js";
 import { loadSent } from "./sent-log.js";
 import { readStages } from "./stage.js";
 import {
-  episodeName,
   findAnyUnit,
-  findEpisode,
+  findVideo,
   listEpisodes,
   listStudyUnits,
+  type Video,
 } from "./units.js";
 
 const DRIVE_PUTUS = "(Drive tidak terjangkau; tahap final belum dicek)";
@@ -44,19 +44,19 @@ export class Commands {
     this.antrean = new JobQueue(k.config.antrean);
   }
 
-  /** Cari episode; bila belum ada, tarik repo dulu karena unitnya mungkin baru di-merge. */
-  private episode(id: string): Unit {
+  /** Cari video (episode kanal atau video Belajar); bila belum ada, tarik repo dulu. */
+  private video(id: string): Video {
     try {
-      return findEpisode(this.k.config.akar, id);
+      return findVideo(this.k.config.akar, id);
     } catch {
       pullRepository(this.k);
-      return findEpisode(this.k.config.akar, id);
+      return findVideo(this.k.config.akar, id);
     }
   }
 
-  /** Jalur berkas di folder episode; melempar bila belum ada di repo. */
-  private episodeFile(unit: Unit, nama: string): string {
-    const relatif = path.join("kanal/episodes", episodeName(unit), nama);
+  /** Jalur berkas di folder video; melempar bila belum ada di repo. */
+  private episodeFile(v: Video, nama: string): string {
+    const relatif = path.join(v.folder, nama);
     const berkas = path.join(this.k.config.akar, relatif);
     if (!existsSync(berkas)) pullRepository(this.k);
     if (!existsSync(berkas))
@@ -79,17 +79,17 @@ export class Commands {
     syncNotes(this.k.run, catatan, `${keputusan} ${unit.id}`);
   }
 
-  /** Masukkan job ke antrean. */
+  /** Masukkan job ke antrean; `sasaran` = unit, atau video (kuncinya id anak untuk Belajar). */
   private enqueue(
     jenis: Job["jenis"],
-    unit: Unit,
+    sasaran: Unit | Video,
     tempat: "siap" | "malam",
     scene?: string,
   ): string {
     const job: Job = {
       versi: 1,
       jenis,
-      unit: unit.id,
+      unit: "kunci" in sasaran ? sasaran.kunci : sasaran.id,
       ...(scene ? { scene } : {}),
       waktu: this.k.kini().toISOString(),
     };
@@ -257,36 +257,39 @@ export class Commands {
     ).flatMap(([tanda, tempat]) =>
       this.antrean.list(tempat).map((j) => `${tanda} ${describeJob(j)}`),
     );
-    const pakai = usedCredit(this.k.config.catatan, "kanal", this.k.kini());
+    const pakai = (p: "kanal" | "belajar") =>
+      `VO ${p} periode ini: ${usedCredit(this.k.config.catatan, p, this.k.kini())} dari ${JATAH[p]} karakter`;
     return [
       ...(isi.length > 0 ? isi : ["antrean kosong"]),
-      `VO kanal periode ini: ${pakai} dari ${JATAH.kanal} karakter`,
+      pakai("kanal"),
+      pakai("belajar"),
     ].join("\n");
   }
 
   /** `vo <id> [S<n>]`. Perintah ini sekaligus persetujuan naskah. */
   voiceover(id: string, scene?: string): string {
-    const unit = this.episode(id);
-    this.episodeFile(unit, "naskah.txt");
+    const v = this.video(id);
+    this.episodeFile(v, "naskah.txt");
     const s = scene?.toUpperCase();
     if (s) {
-      const ep = episodeName(unit);
-      const ada = Object.keys(readVoices(this.k, [ep])[ep] ?? {});
+      const ada = Object.keys(
+        readVoices(this.k, [v.nama], v.pilar)[v.nama] ?? {},
+      );
       if (!ada.some((x) => x.toUpperCase() === s))
         throw new Error(
           `scene ${scene} tidak ada di naskah: ${ada.join(", ")}`,
         );
       scene = ada.find((x) => x.toUpperCase() === s);
     }
-    this.decide(unit, "naskah");
-    return this.enqueue("vo", unit, "siap", scene);
+    this.decide(v.unit, "naskah");
+    return this.enqueue("vo", v, "siap", scene);
   }
 
   /** `draf <id> [Scene]`. Nama scene boleh kodenya saja (`S3`). */
   draft(id: string, scene?: string): string {
-    const unit = this.episode(id);
-    const berkas = this.episodeFile(unit, `${episodeName(unit)}.py`);
-    if (!scene) return this.enqueue("draf", unit, "siap");
+    const v = this.video(id);
+    const berkas = this.episodeFile(v, `${v.nama}.py`);
+    if (!scene) return this.enqueue("draf", v, "siap");
     /** Kelas yang dimaksud: nama lengkap, atau kode yang diikuti huruf (`S1` bukan `S10`). */
     const find = () => {
       const { semua, utama } = listScenes(readFileSync(berkas, "utf8"));
@@ -301,41 +304,41 @@ export class Commands {
       pullRepository(this.k);
       kelas = find();
     }
-    if (!kelas) throw new Error(`scene tidak ada di ${unit.id}: ${scene}`);
-    return this.enqueue("draf", unit, "siap", kelas);
+    if (!kelas) throw new Error(`scene tidak ada di ${v.nama}: ${scene}`);
+    return this.enqueue("draf", v, "siap", kelas);
   }
 
   /** `final <id>`. Perintah ini sekaligus pernyataan lolos QA; ditolak bila VO basi. */
   final(id: string): string {
-    const unit = this.episode(id);
-    const ep = episodeName(unit);
+    const v = this.video(id);
+    const ep = v.nama;
     pullRepository(this.k);
-    this.episodeFile(unit, `${ep}.py`);
-    this.episodeFile(unit, "naskah.txt");
-    const suara = readVoices(this.k, [ep])[ep] ?? {};
+    this.episodeFile(v, `${ep}.py`);
+    this.episodeFile(v, "naskah.txt");
+    const suara = readVoices(this.k, [ep], v.pilar)[ep] ?? {};
     const basi = staleScenes(suara);
     if (basi.length > 0)
       throw new Error(
         `VO ${basi.join(", ")} tidak cocok dengan naskah; jalankan 'mui vo ${ep}' dulu`,
       );
     assertCuesMerged(suara);
-    ensureSoundEffects(this.k);
-    this.decide(unit, "qa");
-    return this.enqueue("final", unit, "malam");
+    if (v.pilar === "kanal") ensureSoundEffects(this.k);
+    this.decide(v.unit, "qa");
+    return this.enqueue("final", v, "malam");
   }
 
   /** `batal <id>`: keluarkan job yang belum berjalan. */
   cancel(id: string): string {
-    const unit = this.episode(id);
-    const n = this.antrean.cancel(unit.id);
+    const v = this.video(id);
+    const n = this.antrean.cancel(v.kunci);
     return n > 0
-      ? `${unit.id}: ${n} job dikeluarkan dari antrean`
-      : `${unit.id} tidak ada di antrean (job yang sudah berjalan tidak bisa dibatalkan)`;
+      ? `${v.kunci}: ${n} job dikeluarkan dari antrean`
+      : `${v.kunci} tidak ada di antrean (job yang sudah berjalan tidak bisa dibatalkan)`;
   }
 
   /** `tandai <id> naskah|qa|unggah`. */
   mark(id: string, keputusan: string): string {
-    const unit = this.episode(id);
+    const unit = this.video(id).unit;
     const k = keputusan.toLowerCase() as Decision;
     if (!KEPUTUSAN.includes(k))
       throw new Error(`keputusan: ${KEPUTUSAN.join(" | ")}`);

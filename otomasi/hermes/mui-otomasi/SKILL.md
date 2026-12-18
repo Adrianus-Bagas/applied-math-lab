@@ -1,7 +1,7 @@
 ---
 name: mui-otomasi
-description: WAJIB dimuat untuk setiap pesan yang diawali kata "mui" (mis. "mui status macet", "mui draf macet S3", "mui nilai p1-m1 bbsxb-?", "mui lapor ..."). Menjalankan runner "Matematika untuk Indonesia" lewat otomasi/vps/mui.sh. Kata setelah perintah adalah NAMA EPISODE atau ID UNIT (macet, cabai, p1-m1, ...), bukan kata biasa.
-version: 3.0.0
+description: WAJIB dimuat untuk setiap pesan yang diawali kata "mui" (mis. "mui status macet", "mui draf macet S3", "mui vo mg03_proyeksi S2", "mui pdf p2-m1", "mui nilai p1-m1 bbsxb-?", "mui lapor ..."). Menjalankan runner "Matematika untuk Indonesia" lewat otomasi/vps/mui.sh. Kata setelah perintah adalah NAMA EPISODE, NAMA VIDEO, KODE MATERI, atau ID UNIT (macet, cabai, mg03_proyeksi, P2-M1, p1-m1, ...), bukan kata biasa.
+version: 3.1.0
 requires_toolsets: [terminal]
 ---
 
@@ -28,6 +28,10 @@ Buang kata `mui` dari pesan, lalu teruskan sisanya. Setiap argumen diapit tanda 
 | "mui batal macet"                                    | `batal 'macet'`                     |
 | "mui tandai macet unggah" (atau `naskah`, `qa`)      | `tandai 'macet' 'unggah'`           |
 | "mui nilai p1-m1 bbsxb-?"                            | `nilai 'p1-m1' 'bbsxb-?'`           |
+| "mui vo mg03_proyeksi S2" (video Belajar)            | `vo 'mg03_proyeksi' 'S2'`           |
+| "mui pdf P2-M1" (PDF draf materi)                    | `pdf 'P2-M1'`                       |
+| "mui ujiemail P2-M1" (email [UJI], tidak dicatat)    | `ujiemail 'P2-M1'`                  |
+| "mui kirim P2-M1" (email materi sekarang)            | `kirim 'P2-M1'`                     |
 
 ## Teks bebas: `lapor` dan `catatan`
 
@@ -47,8 +51,9 @@ MUI_TEKS_SELESAI
 2. `draf` dan `vo` masuk antrean. Balas dengan keluarannya lalu berhenti; jangan menunggu atau memeriksa log.
 3. `vo` memakai kredit ElevenLabs: jalankan hanya bila user menulis "mui vo ..." secara eksplisit, satu kali per pesan, dan jangan diulang bila gagal.
 4. `final` berarti user menyatakan lolos QA: jalankan hanya bila user menulis "mui final ..." secara eksplisit. Render berjalan pukul 23.07 WIB.
+   4a. `kirim` mengirim email materi dan mencatatnya terkirim: jalankan hanya bila user menulis "mui kirim ..." secara eksplisit, satu kali per pesan.
 5. Bila keluaran berisi "DITOLAK", sampaikan apa adanya. Jangan mencoba variasi lain.
 6. Langsung jalankan perintah yang diminta, tanpa memeriksa `status` dulu.
 7. Teruskan keluaran `jadwal`, `status`, `antrean`, dan `nilai` apa adanya, tanpa diringkas.
 8. Yang tidak pernah dilakukan agen: memverifikasi sumber, menyetujui take VO, mengunggah ke YouTube.
-9. Pesan yang diawali "bmt" bukan untuk skill ini.
+9. Pesan yang diawali "bmt" bukan untuk skill ini (sampai peralihan 8 Jan 2027 dilayani `bmt-pipeline`, sesudahnya `bmt-alias`).

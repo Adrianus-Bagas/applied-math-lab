@@ -23,6 +23,7 @@ import { syncNotes } from "../src/notes.js";
 import { type Job, JobQueue } from "../src/queue.js";
 import { listScenes, RenderWorkspace } from "../src/render.js";
 import { runCommand } from "../src/run.js";
+import { findVideo } from "../src/units.js";
 import {
   createContext,
   createRepository,
@@ -225,7 +226,7 @@ describe("folder kerja render", () => {
       symlinkSync(rahasia, path.join(f, "S1Hook.mp4"));
       return undefined;
     });
-    const r = new RenderWorkspace(k, "cabai");
+    const r = new RenderWorkspace(k, findVideo(akar, "cabai"));
     r.prepare();
     expect(() => r.video("S1Hook", "-ql")).toThrow("tidak ada setelah render");
     expect(readFileSync(path.join(akar, "kerja/tugas.txt"), "utf8")).toBe(
@@ -263,9 +264,15 @@ describe("git", () => {
       writeFileSync(arg.at(-1)!, isi.shift()!); // tiruan `media gabung`
       return "";
     };
-    expect(pushCues(k, "cabai", "pertama")).toContain("vps/hasil");
-    expect(pushCues(k, "cabai", "kedua")).toContain("vps/hasil");
-    expect(pushCues(k, "cabai", "ketiga")).toBe("cues tidak berubah");
+    expect(pushCues(k, findVideo(akar, "cabai"), "pertama")).toContain(
+      "vps/hasil",
+    );
+    expect(pushCues(k, findVideo(akar, "cabai"), "kedua")).toContain(
+      "vps/hasil",
+    );
+    expect(pushCues(k, findVideo(akar, "cabai"), "ketiga")).toBe(
+      "cues tidak berubah",
+    );
     expect(git(asal, "log", "--format=%s", "vps/hasil").split("\n")).toEqual([
       "kedua",
       "pertama",
@@ -278,7 +285,7 @@ describe("git", () => {
     // Claude menggabungkan lalu menghapus branch: mulai lagi dari main
     git(asal, "branch", "-D", "vps/hasil");
     isi.push('{"S1": 3}');
-    pushCues(k, "cabai", "baru");
+    pushCues(k, findVideo(akar, "cabai"), "baru");
     expect(git(asal, "log", "--format=%s", "vps/hasil")).toBe("baru\nawal");
   });
 
