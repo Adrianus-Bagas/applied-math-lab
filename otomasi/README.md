@@ -25,7 +25,7 @@ Alat di laptop atau sesi Claude:
 just build-konten
 node otomasi/dist/main.js nilai p1-m1 'bbsxb-?' --catatan ~/mui-catatan   # tanpa push otomatis
 node otomasi/dist/main.js impor <repo BMT>/umpan/lapor --catatan ~/mui-catatan
-node otomasi/dist/main.js dek ~/dek p1-m1 --belajar <repo BMT> --catatan ~/mui-catatan
+node otomasi/dist/main.js dek ~/dek p1-m1 --catatan ~/mui-catatan   # modul dibaca dari belajar/
 node otomasi/dist/main.js impor-terkirim /home/bmt/log/terkirim.tsv          # sekali, saat peralihan U08c
 MUI_RENDER=<skrip render lokal> node otomasi/dist/main.js surel p1-m1 --simpan /tmp/eml   # PDF + .eml, tanpa kirim
 ```

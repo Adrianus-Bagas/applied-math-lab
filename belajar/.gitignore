@@ -1,9 +1,9 @@
+# Pola berakar (/media/, /vo/): media/ dan vo/ di luar folder ini tidak ikut diabaikan.
 __pycache__/
 *.py[oc]
-.venv
 .env
 build/
-keluaran/
-media/
+/keluaran/
+/media/
+/vo/
 *:Zone.Identifier
-vo/
