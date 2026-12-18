@@ -108,6 +108,17 @@ Satu huruf per soal, menurut urutan `[[latihan]]` di `unit/<id>.toml`: `b` benar
 | skor < 70%                 | `remedial`    |
 | selain itu                 | `lanjut`      |
 
+## Kunci jawaban (cek mesin, U08d)
+
+Mulai materi yang dikirim 1 Mar 2027, angka di KERJAKAN dan kunci ditulis `\kunci{nama}{tampil}`, dan folder modul punya `kunci.ts` yang menghitungnya secara eksak (aturan menulis: `belajar/docs/format.md` § Kunci).
+
+```bash
+just periksa-kunci              # semua modul; bagian dari ci-konten
+just cek-modul Mg06-M1          # sebelum push: unit + kunci + media tex (kompilasi, struktur)
+```
+
+`kunci.ts` masuk lewat lajur Konten tanpa ditinjau, jadi hanya dijalankan CI dan sesi Claude. `mui.sh` menyetel `MUI_VPS=1`, dan `kunci` menolak jalan bila penanda itu ada. Berkas itu dijalankan di proses Node terpisah dengan lingkungan kosong (hanya `PATH`), dan satu-satunya impor yang diterima adalah `@lab/matematika/pecahan` (aturan anti-melingkar, OTOMASI_V3 §9).
+
 ## Repo privat `mui-catatan`
 
 Nilai, umpan, dan keputusan tidak pernah masuk repo publik ini. Satu kejadian = satu berkas baru, sehingga push dari VPS dan Claude tidak bentrok; nilai terakhir diperoleh dengan melipat kejadian menurut waktu.

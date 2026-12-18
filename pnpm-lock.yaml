@@ -344,6 +344,9 @@ importers:
 
   otomasi:
     dependencies:
+      '@lab/matematika':
+        specifier: workspace:*
+        version: link:../packages/matematika
       '@lab/unit':
         specifier: workspace:*
         version: link:../packages/unit

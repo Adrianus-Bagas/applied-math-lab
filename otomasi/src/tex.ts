@@ -37,6 +37,18 @@ function expandDelimiters(
   );
 }
 
+/** `\kunci{nama}{tampil}` (U08d) → `tampil`, seperti yang dicetak `bmt.cls`. */
+function expandKeys(teks: string): string {
+  const cocok = /\\kunci(?![a-zA-Z@])\s*/.exec(teks);
+  if (!cocok) return teks;
+  const sisa = teks.slice(cocok.index + cocok[0].length);
+  const n = measureArgument(sisa);
+  const kedua = sisa.slice(n).replace(/^\s*/, "");
+  const m = measureArgument(kedua);
+  const tampil = kedua.slice(0, m).replace(/^\{([\s\S]*)\}$/, "$1");
+  return expandKeys(`${teks.slice(0, cocok.index)}${tampil}${kedua.slice(m)}`);
+}
+
 /** Karakter khusus HTML; di dalam rumus juga perlu, karena Anki membaca kartu sebagai HTML dulu. */
 function escapeHtml(teks: string): string {
   return teks
@@ -66,7 +78,7 @@ function convertMath(rumus: string): string {
  */
 export function texToHtml(tex: string): string {
   const rumus: string[] = [];
-  const teks = tex
+  const teks = expandKeys(tex)
     .replace(/\\label\{[^}]*\}/g, "")
     .replace(
       /(?<!\\)\$((?:\\.|[^$\\])*)\$|\\\[([\s\S]*?)\\\]/g,

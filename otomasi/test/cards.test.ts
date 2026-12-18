@@ -17,6 +17,10 @@ describe("LaTeX ke HTML", () => {
     ],
     [String.raw`$p\Rightarrow q$`, String.raw`\(p\Rightarrow q\)`],
     ["(a) satu.\\\\\n(b) dua", "(a) satu.\n(b) dua"],
+    [
+      String.raw`$\bar y = \kunci{rerata}{60{,}67}$; selisih \kunci{d} {22}`,
+      String.raw`\(\bar y = 60{,}67\); selisih 22`,
+    ],
   ])("%s", (tex, html) => {
     expect(texToHtml(tex)).toBe(html);
   });

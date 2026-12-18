@@ -177,6 +177,10 @@
 \newcommand{\abs}[1]{\left\lvert #1\right\rvert}
 \newcommand{\set}[1]{\left\{ #1 \right\}}
 
+% Angka kunci jawaban (U08d): \kunci{nama}{tampil} hanya mencetak "tampil". Cek mesin mencocokkan
+% teks itu dengan keluaran kunci.ts di folder modul (`node otomasi/dist/main.js kunci <KODE>`).
+\newcommand{\kunci}[2]{#2}
+
 % Rujukan dari unit/<id>.toml: runner menulis rujukan.tex di folder modul dan bagian ini mencetaknya
 % sesudah kunci jawaban (U08c). Kompilasi tanpa runner tetap jalan, hanya tanpa Rujukan.
 \AtEndDocument{\IfFileExists{rujukan.tex}{\input{rujukan.tex}}{}}
