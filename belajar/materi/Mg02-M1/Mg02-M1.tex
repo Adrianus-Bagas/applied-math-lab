@@ -1,0 +1,296 @@
+\documentclass{bmt}
+\kode{Mg02-M1}
+\judulmateri{Sistem persamaan linear: eliminasi Gauss, invers, determinan, rank}
+\jenis{Materi 1 — teori}
+\jadwal{Senin, 1 Februari 2027 (Fondasi I, Minggu 2)}
+\estimasi{$\pm$5 jam: modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
+\dipakaidi{Mg 2-M2 (harga dari paket belanja), Mg 3 (persamaan normal $A^{\mathsf T}A\hat{\mathbf x}=A^{\mathsf T}\mathbf b$), Mg 4 ($\det(A-\lambda I)=0$), Mg 9 ($\Sigma^{-1}$, $\det\Sigma$ di kepadatan normal), Mg 23 (gain Kalman)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Mg 1-M1: perkalian matriks (cara kombinasi kolom), transpos, $(AB)^{\mathsf T}=B^{\mathsf T}A^{\mathsf T}$.
+  \item P1-M1: bukti dengan ``jika dan hanya jika''; kontraposisi.
+\end{prasyarat}
+
+\begin{target}
+  \item Menyelesaikan SPL $3\times3$ dengan eliminasi Gauss dan menentukan apakah solusinya tunggal, tak hingga, atau tidak ada.
+  \item Menghitung invers $2\times2$ (rumus) dan $3\times3$ (Gauss--Jordan); membuktikan ketunggalan invers dan $(AB)^{-1}=B^{-1}A^{-1}$.
+  \item Menghitung determinan dengan ekspansi kofaktor dan dengan operasi baris; menjelaskan determinan $2\times2$ sebagai luas bertanda.
+  \item Menghitung rank dan menyebut teorema matriks yang dapat dibalik (enam pernyataan setara).
+\end{target}
+
+% =====================================================================
+\section{SPL sebagai $A\mathbf x=\mathbf b$}
+
+\begin{baca}[Tiga cara membaca satu persamaan]
+Sistem
+\[
+\begin{aligned}
+2x_1+x_2-x_3&=8\\-3x_1-x_2+2x_3&=-11\\-2x_1+x_2+2x_3&=-3
+\end{aligned}
+\qquad\Longleftrightarrow\qquad
+\underbrace{\begin{pmatrix}2&1&-1\\-3&-1&2\\-2&1&2\end{pmatrix}}_{A}
+\underbrace{\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}}_{\mathbf x}
+=\underbrace{\begin{pmatrix}8\\-11\\-3\end{pmatrix}}_{\mathbf b}.
+\]
+\begin{itemize}
+  \item \textbf{Baris}: tiga bidang di $\R^3$; solusi = titik potong ketiganya.
+  \item \textbf{Kolom}: cari bobot $x_1,x_2,x_3$ sehingga $x_1\mathbf a_1+x_2\mathbf a_2+x_3\mathbf a_3=\mathbf b$. Ada solusi $\iff\mathbf b$ adalah kombinasi linear kolom-kolom $A$.
+  \item \textbf{Fungsi}: $A$ memetakan $\mathbf x$ ke $A\mathbf x$; cari masukan yang menghasilkan $\mathbf b$.
+\end{itemize}
+Pandangan kolom yang paling penting untuk Mg 3: bila $\mathbf b$ bukan kombinasi kolom (data berderau), carilah kombinasi kolom yang \emph{terdekat}.
+\end{baca}
+
+% =====================================================================
+\section{Eliminasi Gauss}
+
+\begin{catat}[Operasi baris elementer (OBE) dan bentuk eselon]
+Tiga OBE pada matriks diperbesar $[A\mid\mathbf b]$, semuanya tidak mengubah himpunan solusi (bisa dibalik):
+(1) tukar dua baris; (2) kalikan satu baris dengan $c\ne0$; (3) tambahkan $c$ kali satu baris ke baris lain.\\
+\textbf{Bentuk eselon baris}: baris nol di bawah; entri tak nol pertama tiap baris (\textbf{pivot}) berada di kanan pivot baris atasnya. \textbf{Eselon tereduksi}: setiap pivot $=1$ dan satu-satunya entri tak nol di kolomnya.\\
+Kolom tanpa pivot = \textbf{variabel bebas}.
+\end{catat}
+
+\begin{baca}[Contoh di atas]
+$R_2\leftarrow R_2+\tfrac32R_1$, $R_3\leftarrow R_3+R_1$, lalu $R_3\leftarrow R_3-4R_2$:
+\[
+\left(\begin{array}{rrr|r}2&1&-1&8\\-3&-1&2&-11\\-2&1&2&-3\end{array}\right)
+\to
+\left(\begin{array}{rrr|r}2&1&-1&8\\0&\tfrac12&\tfrac12&1\\0&2&1&5\end{array}\right)
+\to
+\left(\begin{array}{rrr|r}2&1&-1&8\\0&\tfrac12&\tfrac12&1\\0&0&-1&1\end{array}\right).
+\]
+Substitusi mundur: $x_3=-1$; $\frac12x_2-\frac12=1\Rightarrow x_2=3$; $2x_1+3+1=8\Rightarrow x_1=2$. Solusi $(2,3,-1)$.
+Selalu cek: $A(2,3,-1)^{\mathsf T}=(8,-11,-3)$.
+\end{baca}
+
+\begin{catat}[Tiga kemungkinan solusi]
+Setelah eliminasi $[A\mid\mathbf b]\to[U\mid\mathbf c]$ (eselon), dengan $A\in\R^{m\times n}$:
+\begin{itemize}
+  \item ada baris $(0\ \cdots\ 0\mid c)$ dengan $c\ne0$ $\Rightarrow$ \textbf{tidak ada solusi} (sistem tak konsisten);
+  \item konsisten dan semua $n$ kolom punya pivot $\Rightarrow$ \textbf{tepat satu} solusi;
+  \item konsisten dan ada variabel bebas $\Rightarrow$ \textbf{tak hingga} solusi (satu parameter per variabel bebas).
+\end{itemize}
+Tidak ada kemungkinan ``tepat dua solusi'': bila $\mathbf x\ne\mathbf y$ dua solusi, maka $\mathbf x+t(\mathbf y-\mathbf x)$ solusi untuk semua $t$.
+\end{catat}
+
+\begin{baca}[Contoh dengan parameter]
+$x+y+z=1$, $x+2y+3z=2$, $2x+3y+az=b$. Eliminasi: $R_2-R_1$, $R_3-2R_1$, lalu $R_3-R_2$:
+$\left(\begin{array}{rrr|r}1&1&1&1\\0&1&2&1\\0&0&a-4&b-3\end{array}\right)$.
+\begin{itemize}
+  \item $a\ne4$: tunggal.
+  \item $a=4$, $b=3$: baris terakhir nol, $z$ bebas: $(x,y,z)=(t,\,1-2t,\,t)$, $t\in\R$.
+  \item $a=4$, $b\ne3$: baris $(0\ 0\ 0\mid b-3)$, tak konsisten.
+\end{itemize}
+\end{baca}
+
+\begin{kerjakan}
+Selesaikan dengan eliminasi Gauss dan cek hasilnya:
+$x_1+2x_2+x_3=4$, $2x_1+5x_2+3x_3=11$, $x_1+3x_2+4x_3=11$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Invers}
+
+\begin{catat}[Definisi dan sifat invers]
+$A\in\R^{n\times n}$ \textbf{dapat dibalik} (invertibel, nonsingular) bila ada $B$ dengan $AB=BA=I$; ditulis $B=A^{-1}$.
+\begin{enumerate}[label=(\roman*)]
+  \item Invers, bila ada, tunggal.
+  \item $(AB)^{-1}=B^{-1}A^{-1}$ dan $(A^{\mathsf T})^{-1}=(A^{-1})^{\mathsf T}$.
+  \item Bila $A$ invertibel, $A\mathbf x=\mathbf b$ punya tepat satu solusi $\mathbf x=A^{-1}\mathbf b$.
+  \item $2\times2$: $\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\dfrac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$, ada $\iff ad-bc\ne0$.
+\end{enumerate}
+\end{catat}
+\begin{bukti}[(i) sisipkan $I$; (ii) cek definisi; (iii) eksistensi dengan substitusi, ketunggalan dengan mengalikan $A^{-1}$]
+(i) Bila $B$ dan $C$ sama-sama invers: $B=BI=B(AC)=(BA)C=IC=C$.\\
+(ii) $(AB)(B^{-1}A^{-1})=A(BB^{-1})A^{-1}=AA^{-1}=I$, dan sebaliknya juga. $A^{\mathsf T}(A^{-1})^{\mathsf T}=(A^{-1}A)^{\mathsf T}=I^{\mathsf T}=I$.\\
+(iii) $A(A^{-1}\mathbf b)=\mathbf b$, jadi solusi ada. Bila $A\mathbf x=\mathbf b$, kalikan kiri dengan $A^{-1}$: $\mathbf x=A^{-1}\mathbf b$.\\
+(iv) Kalikan langsung: diagonal $\frac{ad-bc}{ad-bc}=1$, luar diagonal $\frac{-ab+ba}{ad-bc}=0$.
+\end{bukti}
+
+\begin{baca}[{Gauss--Jordan: $[A\mid I]\to[I\mid A^{-1}]$}]
+$A=\begin{pmatrix}1&1&0\\0&1&1\\1&0&1\end{pmatrix}$. OBE pada $[A\mid I]$ sampai kiri menjadi $I$ ($R_3-R_1$; $R_3+R_2$; $R_3\cdot\frac12$; $R_2-R_3$; $R_1-R_2$):
+\[
+A^{-1}=\frac12\begin{pmatrix}1&-1&1\\1&1&-1\\-1&1&1\end{pmatrix}.
+\]
+Kenapa berhasil: melakukan OBE sama dengan mengalikan dari kiri dengan matriks elementer $E$. Bila $E_k\cdots E_1A=I$, maka $E_k\cdots E_1=A^{-1}$, dan barisan OBE yang sama mengubah $I$ menjadi $E_k\cdots E_1I=A^{-1}$.
+
+\textbf{Catatan numerik.} Untuk \emph{menyelesaikan} $A\mathbf x=\mathbf b$, eliminasi langsung ($\approx\frac{n^3}3$ operasi) lebih murah dan lebih akurat daripada menghitung $A^{-1}$ lalu mengalikan ($\approx n^3$). Perpustakaan numerik (\texttt{numpy.linalg.solve}) memakai eliminasi berbentuk faktorisasi $A=LU$. Rumus $A^{-1}$ dipakai untuk berpikir dan membuktikan, jarang untuk menghitung.
+\end{baca}
+
+\begin{kerjakan}
+(a) Hitung invers $\begin{pmatrix}3&1\\1&2\end{pmatrix}$ dengan rumus, lalu cek.\\
+(b) Hitung invers matriks KERJAKAN 1, $\begin{pmatrix}1&2&1\\2&5&3\\1&3&4\end{pmatrix}$, dengan Gauss--Jordan, lalu pakai untuk menyelesaikan ulang KERJAKAN 1.
+\end{kerjakan}
+
+% =====================================================================
+\section{Determinan}
+
+\begin{catat}[Definisi dan sifat determinan]
+$\det\begin{pmatrix}a&b\\c&d\end{pmatrix}=ad-bc$. Untuk $n\ge3$, \textbf{ekspansi kofaktor} sepanjang baris $i$:
+\[
+\det A=\sum_{j=1}^n(-1)^{i+j}a_{ij}\det A_{ij},
+\]
+$A_{ij}$ = $A$ tanpa baris $i$ dan kolom $j$ (hasilnya sama untuk baris/kolom mana pun). Sifat:
+\begin{enumerate}[label=(\roman*)]
+  \item tukar dua baris: tanda berubah; kalikan satu baris dengan $c$: det dikali $c$; tambah kelipatan baris ke baris lain: det tetap;
+  \item matriks segitiga: $\det$ = hasil kali diagonal;
+  \item $\det(AB)=\det A\det B$, $\det A^{\mathsf T}=\det A$, $\det(cA)=c^n\det A$;
+  \item $A$ invertibel $\iff\det A\ne0$, dan $\det A^{-1}=1/\det A$.
+\end{enumerate}
+\end{catat}
+
+\begin{baca}[Dua cara menghitung]
+$D=\begin{pmatrix}2&1&3\\1&0&2\\4&1&1\end{pmatrix}$. Ekspansi baris 2 (ada nol):
+$\det D=-1\cdot\det\begin{pmatrix}1&3\\1&1\end{pmatrix}+0-2\cdot\det\begin{pmatrix}2&1\\4&1\end{pmatrix}=-1(-2)-2(-2)=6$.
+
+Lewat OBE: eliminasi contoh Bagian 2 hanya memakai OBE jenis (3), jadi $\det A=2\cdot\frac12\cdot(-1)=-1$. Untuk $n$ besar ini jauh lebih murah ($\approx\frac{n^3}3$) daripada ekspansi kofaktor ($\approx n!$).
+\end{baca}
+
+\begin{baca}[Determinan $2\times2$ sebagai luas bertanda]
+Kolom $\mathbf a_1=(a,c)$ dan $\mathbf a_2=(b,d)$ membentuk jajargenjang. Luasnya $\abs{ad-bc}$; tandanya positif bila $\mathbf a_1\to\mathbf a_2$ berputar berlawanan jarum jam. Matriks $A$ memetakan persegi satuan ke jajargenjang itu, jadi $\abs{\det A}$ adalah \emph{faktor perbesaran luas} oleh $A$. Saat kedua kolom menjadi sejajar, jajargenjang gepeng, luasnya nol, dan $A$ menekan bidang ke sebuah garis: informasi hilang dan tidak bisa dibalik. Itulah isi video Mg 2. Di $\R^3$, $\abs{\det A}$ adalah volume paralelepipedum dari tiga kolom.
+
+Sifat $\det(AB)=\det A\det B$ menjadi jelas: memetakan dengan $B$ lalu $A$ memperbesar luas dua kali berturut-turut. Di Mg 9 faktor $\det\Sigma$ muncul di kepadatan normal multivariat persis karena alasan ini.
+\end{baca}
+
+\begin{kerjakan}
+(a) Hitung $\det\begin{pmatrix}1&2&1\\2&5&3\\1&3&4\end{pmatrix}$ dengan dua cara.\\
+(b) Untuk $a$ berapa $\begin{pmatrix}1&1&1\\1&2&3\\2&3&a\end{pmatrix}$ singular? Cocokkan dengan contoh parameter di Bagian 2.
+\end{kerjakan}
+
+% =====================================================================
+\section{Rank dan teorema matriks yang dapat dibalik}
+
+\begin{catat}[Rank]
+$\operatorname{rank}A$ = banyak pivot dalam bentuk eselon $A$. Untuk $A\in\R^{m\times n}$: $\operatorname{rank}A\le\min(m,n)$, dan bila $A\mathbf x=\mathbf b$ konsisten, banyak variabel bebas $=n-\operatorname{rank}A$.
+\end{catat}
+
+\begin{catat}[Teorema 5.2 — matriks yang dapat dibalik]
+Untuk $A\in\R^{n\times n}$, pernyataan berikut setara:
+(a) $A$ invertibel;
+(b) $A\mathbf x=\mathbf b$ punya tepat satu solusi untuk setiap $\mathbf b$;
+(c) $A\mathbf x=\mathbf 0$ hanya punya solusi $\mathbf x=\mathbf 0$;
+(d) $\operatorname{rank}A=n$;
+(e) $\det A\ne0$;
+(f) kolom-kolom $A$ bebas linear (tidak ada kolom yang merupakan kombinasi linear kolom lain; definisi resmi di Mg 3).
+\end{catat}
+\begin{bukti}[rantai (a)$\Rightarrow$(b)$\Rightarrow$(c)$\Rightarrow$(d)$\Rightarrow$(a), lalu (d)$\iff$(e), (c)$\iff$(f)]
+(a)$\Rightarrow$(b): sifat invers (iii). (b)$\Rightarrow$(c): ambil $\mathbf b=\mathbf 0$. (c)$\Rightarrow$(d): bila rank $<n$, ada variabel bebas, sehingga $A\mathbf x=\mathbf 0$ punya solusi tak nol. (d)$\Rightarrow$(a): $n$ pivot berarti eselon tereduksi $A$ adalah $I$, dan Gauss--Jordan menghasilkan $A^{-1}$.
+(d)$\iff$(e): OBE hanya mengalikan det dengan bilangan tak nol; bentuk eselon berpivot penuh punya diagonal tak nol (det $\ne0$), sedangkan bila ada baris nol det-nya $0$.
+(c)$\iff$(f): $A\mathbf x=x_1\mathbf a_1+\dots+x_n\mathbf a_n=\mathbf 0$ dengan $\mathbf x\ne\mathbf 0$ berarti ada $x_j\ne0$, sehingga $\mathbf a_j$ bisa ditulis sebagai kombinasi kolom lain.
+\end{bukti}
+
+\begin{baca}[Contoh rank kurang]
+$\begin{pmatrix}1&2&3\\2&4&6\\1&0&1\end{pmatrix}$: baris 2 $=2\times$ baris 1, eselon punya 2 pivot, rank 2, det 0. Kolom: $\mathbf a_3=\mathbf a_1+\mathbf a_2$. Ini persis yang terjadi di Mg 2-M2 ketika satu paket belanja adalah gabungan dua paket lain: datanya ``tidak menambah informasi''.
+\end{baca}
+
+% =====================================================================
+\begin{ringkasan}
+  \item $A\mathbf x=\mathbf b$: baris (bidang berpotongan), kolom ($\mathbf b$ kombinasi kolom), fungsi.
+  \item Tiga OBE; eselon dan pivot; substitusi mundur. Tiga kemungkinan: tidak ada / tunggal / tak hingga (tak pernah tepat dua).
+  \item Invers: tunggal, $(AB)^{-1}=B^{-1}A^{-1}$, rumus $2\times2$, Gauss--Jordan $[A\mid I]\to[I\mid A^{-1}]$. Untuk menghitung, eliminasi lebih baik dari invers.
+  \item $\det$: kofaktor; efek OBE; segitiga = hasil kali diagonal; $\det(AB)=\det A\det B$; $\abs{\det}$ = faktor perbesaran luas/volume.
+  \item Rank = banyak pivot; variabel bebas $=n-\operatorname{rank}$.
+  \item Teorema matriks yang dapat dibalik: invertibel $\iff$ solusi tunggal $\iff$ $A\mathbf x=\mathbf 0$ trivial $\iff$ rank $n$ $\iff\det\ne0\iff$ kolom bebas linear.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{12}\label{soal:1}
+Tentukan apakah sistem berikut punya solusi tunggal, tak hingga, atau tidak ada; bila ada, tuliskan semuanya.
+(a) $x_1+2x_2-x_3=3$, $2x_1+4x_2+x_3=0$, $3x_1+6x_2=3$.
+(b) Sistem (a) dengan ruas kanan baris ketiga diganti $4$.
+\end{soal}
+
+\begin{soal}{1}{10}\label{soal:2}
+Hitung $\det$ dan (bila ada) invers dari $\begin{pmatrix}4&2\\6&3\end{pmatrix}$ dan $\begin{pmatrix}2&-1\\1&1\end{pmatrix}$. Gambar kedua kolom tiap matriks dan jelaskan hasil determinannya secara geometri.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:3}
+Diketahui $A,B\in\R^{3\times3}$ dengan $\det A=2$, $\det B=-3$. Hitung $\det(AB)$, $\det(A^{-1}B)$, $\det(2A)$, $\det(A^{\mathsf T}A)$, dan $\det(B^4)$.
+\end{soal}
+
+\begin{soal}{2}{8}\label{soal:4}
+Benar atau salah: (a) $(A+B)^{-1}=A^{-1}+B^{-1}$; (b) bila $A^2=A$ dan $A\ne I$, maka $A$ singular; (c) SPL dengan lebih banyak persamaan daripada variabel selalu tak konsisten.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:5}
+Buktikan: bila $A\in\R^{n\times n}$ dan ada $B$ dengan $BA=I$, maka $A\mathbf x=\mathbf 0$ hanya punya solusi nol. Simpulkan dengan Teorema 5.2 bahwa $A$ invertibel dan $B=A^{-1}$. (Jadi untuk matriks persegi, invers satu sisi sudah cukup.)
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:6}
+Buktikan bahwa bila $A$ invertibel dan simetris, maka $A^{-1}$ juga simetris. Lalu buktikan bahwa matriks segitiga atas dengan diagonal tak nol invertibel.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:7}
+Tentukan rank matriks $\begin{pmatrix}1&2&-1&3\\2&4&1&0\\3&6&0&3\end{pmatrix}$ dan tuliskan semua solusi $A\mathbf x=\mathbf 0$ dalam bentuk parameter. Kolom mana yang merupakan kombinasi kolom lain?
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Tiga gudang Bulog mengirim beras ke tiga kabupaten. Dalam satu minggu, total kiriman tiap gudang (ton) memenuhi: gudang 1 mengirim $x_1+x_2$, gudang 2 mengirim $x_2+x_3$, gudang 3 mengirim $x_1+x_3$, dengan $x_1,x_2,x_3$ = kebutuhan dasar tiga jenis bantuan (ilustrasi). Tercatat kiriman $(120,150,130)$ ton.
+(a) Tulis sebagai $A\mathbf x=\mathbf b$ dan selesaikan dengan $A^{-1}$ dari Bagian 3.
+(b) Bila catatan gudang 3 salah 10 ton (seharusnya 140), berapa perubahan tiap $x_j$? Pakai linearitas: $\Delta\mathbf x=A^{-1}\Delta\mathbf b$.
+\end{soal}
+
+\begin{soal}{4}{12}\label{soal:9}
+Tiga persamaan neraca beras sebuah provinsi (juta ton): produksi $P$, impor $M$, konsumsi $K$, stok akhir $S$ dengan $S=P+M-K$ dan stok awal nol. Seorang analis menulis sistem
+$P+M-K-S=0$, $2P+2M-2K-2S=0$, $P=10$, $K=9$ dan berharap mendapat $M$ dan $S$ tunggal.
+(a) Tentukan rank sistem (4 variabel) dan banyak variabel bebas.
+(b) Persamaan apa yang perlu ditambahkan supaya solusinya tunggal? Apa pelajaran umumnya tentang ``menambah persamaan''?
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+$R_2-2R_1$: $(0,1,1\mid3)$; $R_3-R_1$: $(0,1,3\mid7)$; $R_3-R_2$: $(0,0,2\mid4)$. $x_3=2$, $x_2=1$, $x_1=4-2-2=0$. Solusi $(0,1,2)$. Cek baris 3: $0+3+8=11$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+(a) $\det=5$; $A^{-1}=\frac15\begin{pmatrix}2&-1\\-1&3\end{pmatrix}$. Cek: $\begin{pmatrix}3&1\\1&2\end{pmatrix}\frac15\begin{pmatrix}2&-1\\-1&3\end{pmatrix}=\frac15\begin{pmatrix}5&0\\0&5\end{pmatrix}$.\\
+(b) $A^{-1}=\frac12\begin{pmatrix}11&-5&1\\-5&3&-1\\1&-1&1\end{pmatrix}$.\\ $A^{-1}(4,11,11)^{\mathsf T}=\frac12(44-55+11,\ -20+33-11,\ 4-11+11)=(0,1,2)$. Cocok. Perhatikan $A$ simetris dan $A^{-1}$ juga (Soal \ref{soal:6}).
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+(a) Kofaktor baris 1: $1(20-9)-2(8-3)+1(6-5)=11-10+1=2$. OBE (KERJAKAN 1): diagonal $1,1,2$, det $=2$.
+(b) $\det=1(2a-9)-1(a-6)+1(3-4)=a-4$; singular $\iff a=4$, persis kasus ``tak hingga atau tak ada solusi''.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+(a) $R_2-2R_1$: $(0,0,3\mid-6)$; $R_3-3R_1$: $(0,0,3\mid-6)$; $R_3-R_2$: nol. Rank 2, $x_2$ bebas: $x_3=-2$, $x_1=3-2t-2=1-2t$; solusi $(1-2t,\ t,\ -2)$.
+(b) $R_3-3R_1$: $(0,0,3\mid-5)$, lalu $R_3-R_2$: $(0,0,0\mid1)$: tak konsisten.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$\det\begin{pmatrix}4&2\\6&3\end{pmatrix}=0$: kolom $(4,6)=2(2,3)$ sejajar, jajargenjang gepeng, tak ada invers.
+$\det\begin{pmatrix}2&-1\\1&1\end{pmatrix}=3$, invers $\frac13\begin{pmatrix}1&1\\-1&2\end{pmatrix}$; kolom $(2,1)$ dan $(-1,1)$ membentuk jajargenjang luas 3, berorientasi positif.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+$\det(AB)=-6$; $\det(A^{-1}B)=-3/2$; $\det(2A)=2^3\cdot2=16$ (jebakan: bukan $4$); $\det(A^{\mathsf T}A)=4$; $\det(B^4)=81$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+(a) Salah: $A=B=I$ memberi $(2I)^{-1}=\frac12I\ne2I$.
+(b) Benar: bila $A$ invertibel, kalikan $A^2=A$ dengan $A^{-1}$: $A=I$, kontradiksi. (Matriks seperti ini, misalnya $H$ di Mg 1-M2, adalah proyeksi.)
+(c) Salah: contoh Soal 1(a) diperluas dengan persamaan keempat yang merupakan jumlah dua persamaan pertama tetap konsisten. Yang menentukan adalah apakah $\mathbf b$ ada di ``jangkauan'' kolom $A$ (Mg 3).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+$A\mathbf x=\mathbf 0\Rightarrow\mathbf x=I\mathbf x=BA\mathbf x=B\mathbf 0=\mathbf 0$. Teorema 5.2 (c)$\Rightarrow$(a): $A^{-1}$ ada. Maka $B=BI=B(AA^{-1})=(BA)A^{-1}=A^{-1}$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+$(A^{-1})^{\mathsf T}=(A^{\mathsf T})^{-1}=A^{-1}$. Segitiga atas: $\det$ = hasil kali diagonal $\ne0$, jadi invertibel (Teorema 5.2 (e)).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+Eselon tereduksi $\begin{pmatrix}1&2&0&1\\0&0&1&-2\\0&0&0&0\end{pmatrix}$, rank 2. Variabel bebas $x_2=s$, $x_4=t$: $\mathbf x=s(-2,1,0,0)+t(-1,0,2,1)$. Kolom 2 $=2\times$ kolom 1; kolom 4 $=$ kolom 1 $-2\times$ kolom 3 (cek: $(1,2,3)-2(-1,1,0)=(3,0,3)$).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) $A=\begin{pmatrix}1&1&0\\0&1&1\\1&0&1\end{pmatrix}$, $\mathbf x=A^{-1}\mathbf b=\frac12(120-150+130,\ 120+150-130,\ -120+150+130)=(50,70,80)$. Cek: $50+70=120$ dst.
+(b) $\Delta\mathbf b=(0,0,10)$, $\Delta\mathbf x=\frac12(10,-10,10)=(5,-5,5)$. Satu kesalahan catat menyebar ke semua komponen; kolom ketiga $A^{-1}$ menunjukkan besarnya.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) Persamaan 2 $=2\times$ persamaan 1, jadi rank 3 untuk 4 variabel: satu variabel bebas. Dari $P=10$, $K=9$: $M-S=-1$, tak tunggal.
+(b) Perlu persamaan yang memuat informasi baru tentang $M$ atau $S$, misalnya data impor $M=0{,}5$ (lalu $S=1{,}5$). Menambah persamaan yang merupakan kombinasi persamaan lama (dikali 2) tidak menambah rank. Banyaknya persamaan bukan ukuran informasi; rank yang menjadi ukuran.
+\end{jawab}
+\end{document}

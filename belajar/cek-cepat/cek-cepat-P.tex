@@ -1,0 +1,213 @@
+\documentclass{bmt}
+\kode{Cek Cepat P1–P3}
+\judulmateri{Tes diagnostik minggu prasyarat}
+\jenis{Cek Cepat}
+\jadwal{Dikirim akhir Desember 2026, dikerjakan sebelum Senin 4 Januari 2027}
+\estimasi{3 bagian $\times$ 15 menit, boleh di hari berbeda}
+\dipakaidi{Menentukan apakah P1, P2, P3 dipelajari penuh atau cukup dibaca ringkas}
+
+\begin{document}
+\sampul
+
+\begin{tcolorbox}[colback=white,colframe=bmtAbu!50,boxrule=0.4pt,arc=1mm,left=3mm,right=3mm]
+\textbf{Aturan main}
+\begin{enumerate}[leftmargin=*]
+  \item Tiap bagian 15 menit, pakai pengatur waktu. Tanpa catatan, tanpa kalkulator (kecuali disebut), tanpa mencari di internet.
+  \item Tulis jawaban lengkap dengan langkahnya di kertas. Hanya angka akhir tidak cukup.
+  \item Setelah waktu habis, beri tanda pada tiap soal: \textbf{B} (benar dan yakin), \textbf{R} (benar tetapi ragu atau menebak), \textbf{S} (salah atau tidak selesai). Cocokkan dengan kunci di akhir PDF.
+  \item Soal yang belum selesai saat waktu habis dihitung \textbf{S}. Kecepatan ikut diuji, karena di Fondasi I bekal ini harus sudah otomatis.
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=bmtBiruMuda,colframe=bmtBiru,boxrule=0.6pt,arc=1.5mm,left=3mm,right=3mm,
+  title={\sffamily\bfseries\small ATURAN KEPUTUSAN PER BAGIAN},colbacktitle=bmtBiru,coltitle=white]
+\begin{tabular}{@{}p{0.34\linewidth}p{0.58\linewidth}@{}}
+\textbf{6 soal B} & \textbf{Baca ringkas}: kerjakan semua kotak CATAT dan latihan L2–L3 saja ($\pm$3–4 jam per minggu). Sisa waktu untuk mencicil Fondasi I atau istirahat.\\[2pt]
+\textbf{Ada R atau S} & \textbf{Pelajari penuh} minggu itu (modul lengkap + semua latihan, $\pm$10 jam).
+\end{tabular}
+
+\smallskip
+Kirim hasilnya ke Claude dalam format \texttt{P1: BBBRBB, P2: \ldots, P3: \ldots} supaya jadwal email Januari bisa disesuaikan.
+\end{tcolorbox}
+
+\section*{Lembar skor}
+\begin{center}\sffamily
+\begin{tabular}{l*{6}{c}cl}
+\toprule
+Bagian & 1 & 2 & 3 & 4 & 5 & 6 & Waktu & Keputusan\\
+\midrule
+P1 Bahasa matematika & \phantom{B} & & & & & & \hspace{1.4cm} & \\[4pt]
+P2 Fungsi dan turunan & & & & & & & & \\[4pt]
+P3 Integral, Taylor, kombinatorika & & & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\clearpage
+\section*{Bagian P1 — Bahasa matematika dan statistik deskriptif \hfill\normalsize 15 menit}
+
+\begin{soal}{1}{2}\label{cc:p1-1}
+Misalkan $A=\set{1,2,3,4}$ dan $B=\set{x\in\Z : x^2<5}$. Tentukan $A\cap B$, $A\setminus B$, dan banyaknya anggota himpunan kuasa $\mathcal{P}(B)$.
+\end{soal}
+
+\begin{soal}{2}{3}\label{cc:p1-2}
+Diberikan $f(x)=\sqrt{x-1}$ dan $g(x)=x^2+1$. Tentukan domain alami $f$, lalu rumus dan domain $(f\circ g)(x)$ serta $(g\circ f)(x)$. Apakah $f\circ g = g\circ f$?
+\end{soal}
+
+\begin{soal}{2}{2}\label{cc:p1-3}
+Tulis kalimat berikut dengan kuantor, lalu tulis negasinya dalam kalimat biasa:
+\emph{``Untuk setiap kota di Jawa, ada hari ketika harga cabai rawit melebihi Rp80.000/kg.''}
+\end{soal}
+
+\begin{soal}{3}{2}\label{cc:p1-4}
+Buktikan: untuk setiap bilangan bulat $n$, jika $n^2$ genap maka $n$ genap. Sebutkan jenis bukti yang kamu pakai.
+\end{soal}
+
+\begin{soal}{3}{3}\label{cc:p1-5}
+Buktikan dengan induksi matematika bahwa $\displaystyle\sum_{i=1}^{n}(2i-1)=n^2$ untuk setiap $n\in\N$.
+\end{soal}
+
+\begin{soal}{1}{3}\label{cc:p1-6}
+Harga cabai merah (ribu rupiah/kg) di lima pasar pada hari yang sama: $40,\ 45,\ 50,\ 55,\ 60$. Hitung rata-rata, median, dan variansi sampel (pembagi $n-1$).
+\end{soal}
+
+% =====================================================================
+\clearpage
+\setcounter{soal}{0}
+\section*{Bagian P2 — Fungsi elementer dan turunan \hfill\normalsize 15 menit}
+
+\begin{soal}{1}{1}\label{cc:p2-1}
+Hitung tanpa kalkulator: $\log_2 32-\ln e^{3}+10^{\log 2}$.
+\end{soal}
+
+\begin{soal}{1}{3}\label{cc:p2-2}
+Selesaikan $e^{2x}-3e^{x}+2=0$.
+\end{soal}
+
+\begin{soal}{1}{3}\label{cc:p2-3}
+(a) Tentukan semua akar $x^3-6x^2+11x-6=0$.\quad
+(b) Tentukan akar-akar $x^2-2x+5=0$ dan modulus (nilai mutlak) akar tersebut.
+\end{soal}
+
+\begin{soal}{1}{3}\label{cc:p2-4}
+Turunkan: (a) $f(x)=x^{2}e^{-x}$,\quad (b) $g(x)=\ln(x^{2}+1)$,\quad (c) $h(x)=(3x-1)^{5}$.
+\end{soal}
+
+\begin{soal}{4}{3}\label{cc:p2-5}
+Laba harian seorang pedagang cabai (ribu rupiah) bila ia membeli $x$ kuintal adalah $L(x)=-2x^{2}+40x-50$. Berapa $x$ yang memaksimumkan laba, berapa laba maksimumnya, dan bagaimana kamu memastikan itu maksimum (bukan minimum)?
+\end{soal}
+
+\begin{soal}{2}{2}\label{cc:p2-6}
+Apakah $f(x)=\abs{x}$ terdiferensialkan di $x=0$? Jelaskan dengan turunan kiri dan turunan kanan.
+\end{soal}
+
+% =====================================================================
+\clearpage
+\setcounter{soal}{0}
+\section*{Bagian P3 — Integral, Taylor, kombinatorika \hfill\normalsize 15 menit}
+
+\begin{soal}{1}{2}\label{cc:p3-1}
+(a) Hitung $\displaystyle\int_{0}^{2}(3x^{2}-2x)\,dx$.\quad
+(b) Tentukan $\dfrac{d}{dx}\displaystyle\int_{0}^{x}e^{-t^{2}}\,dt$ dan sebutkan teorema yang kamu pakai.
+\end{soal}
+
+\begin{soal}{1}{2}\label{cc:p3-2}
+Hitung $\displaystyle\int 2x\,e^{x^{2}}\,dx$.
+\end{soal}
+
+\begin{soal}{1}{3}\label{cc:p3-3}
+Hitung $\displaystyle\int_{0}^{1}x\,e^{x}\,dx$.
+\end{soal}
+
+\begin{soal}{2}{2}\label{cc:p3-4}
+Tentukan apakah konvergen; bila ya, hitung nilainya: (a) $\displaystyle\int_{0}^{\infty}e^{-2x}\,dx$,\quad (b) $\displaystyle\int_{1}^{\infty}\frac{1}{x}\,dx$.
+\end{soal}
+
+\begin{soal}{1}{3}\label{cc:p3-5}
+Tulis deret Maclaurin $e^{x}$ sampai suku $x^{3}$, lalu pakai untuk menaksir $e^{0{,}1}$ sampai 4 angka di belakang koma.
+\end{soal}
+
+\begin{soal}{4}{3}\label{cc:p3-6}
+Dinas perdagangan ingin memantau harga di 3 dari 7 kota.
+(a) Ada berapa cara memilih 3 kota?
+(b) Bila petugas mengunjungi 3 kota itu secara berurutan dan urutan kunjungan dibedakan, ada berapa kemungkinan rute?
+\end{soal}
+
+% =====================================================================
+\bagiankunci[Kunci Cek Cepat]
+
+\subsection*{P1}
+\begin{jawab}{P1.1}
+$B=\set{-2,-1,0,1,2}$ karena $x^2<5 \iff \abs{x}\le 2$ untuk $x$ bulat.
+$A\cap B=\set{1,2}$, $A\setminus B=\set{3,4}$, $\abs{\mathcal{P}(B)}=2^{5}=32$.
+\end{jawab}
+\begin{jawab}{P1.2}
+Domain $f$: $x\ge 1$.
+$(f\circ g)(x)=\sqrt{x^{2}+1-1}=\sqrt{x^{2}}=\abs{x}$, domain $\R$ (karena $g(x)\ge 1$ selalu).
+$(g\circ f)(x)=(\sqrt{x-1})^{2}+1=x$, domain $x\ge 1$.
+Tidak sama: rumus berbeda ($\abs{x}$ vs $x$) dan domain berbeda. \emph{Jebakan:} menulis $\sqrt{x^2}=x$ (salah untuk $x<0$).
+\end{jawab}
+\begin{jawab}{P1.3}
+$\forall k\in J\ \exists h:\ H(k,h)>80.000$.
+Negasi: $\exists k\in J\ \forall h:\ H(k,h)\le 80.000$, yaitu \emph{``Ada kota di Jawa yang harga cabai rawitnya tidak pernah melebihi Rp80.000/kg (pada hari mana pun).''}
+Kuantor dibalik ($\forall\leftrightarrow\exists$) dan ``$>$'' menjadi ``$\le$''.
+\end{jawab}
+\begin{jawab}{P1.4}
+Kontraposisi: buktikan ``jika $n$ ganjil maka $n^{2}$ ganjil''. Bila $n=2k+1$, maka $n^{2}=4k^{2}+4k+1=2(2k^{2}+2k)+1$, ganjil. Karena kontraposisinya benar, pernyataan asal benar.
+\end{jawab}
+\begin{jawab}{P1.5}
+Basis $n=1$: $1=1^{2}$. Langkah: andaikan $\sum_{i=1}^{k}(2i-1)=k^{2}$. Maka $\sum_{i=1}^{k+1}(2i-1)=k^{2}+(2k+1)=(k+1)^{2}$. Terbukti untuk semua $n\in\N$.
+\end{jawab}
+\begin{jawab}{P1.6}
+$\xbar=250/5=50$; median $=50$ (data sudah terurut, nilai ke-3).
+Simpangan: $-10,-5,0,5,10$; kuadratnya berjumlah $250$; $s^{2}=250/4=62{,}5$ (ribu rupiah)$^2$.
+\end{jawab}
+
+\subsection*{P2}
+\begin{jawab}{P2.1}
+$5-3+2=4$.
+\end{jawab}
+\begin{jawab}{P2.2}
+Misalkan $u=e^{x}>0$: $u^{2}-3u+2=(u-1)(u-2)=0$, jadi $u=1$ atau $u=2$, sehingga $x=0$ atau $x=\ln 2$.
+\end{jawab}
+\begin{jawab}{P2.3}
+(a) $x=1$ akar (jumlah koefisien $0$); bagi: $x^{2}-5x+6=(x-2)(x-3)$. Akar $1,2,3$.
+(b) $x=\dfrac{2\pm\sqrt{4-20}}{2}=1\pm 2i$; modulus $\sqrt{1^{2}+2^{2}}=\sqrt5$.
+\end{jawab}
+\begin{jawab}{P2.4}
+(a) $f'(x)=2xe^{-x}-x^{2}e^{-x}=(2x-x^{2})e^{-x}$.\quad
+(b) $g'(x)=\dfrac{2x}{x^{2}+1}$.\quad
+(c) $h'(x)=15(3x-1)^{4}$.
+\end{jawab}
+\begin{jawab}{P2.5}
+$L'(x)=-4x+40=0\Rightarrow x=10$ kuintal. $L(10)=-200+400-50=150$ ribu rupiah.
+$L''(x)=-4<0$, jadi maksimum (fungsi cekung).
+\end{jawab}
+\begin{jawab}{P2.6}
+Turunan kanan $\lim_{h\to0^{+}}\frac{\abs{h}}{h}=1$, turunan kiri $\lim_{h\to0^{-}}\frac{\abs{h}}{h}=-1$. Tidak sama, jadi tidak terdiferensialkan di $0$ (grafiknya ``patah'').
+\end{jawab}
+
+\subsection*{P3}
+\begin{jawab}{P3.1}
+(a) $[x^{3}-x^{2}]_{0}^{2}=8-4=4$.\quad
+(b) $e^{-x^{2}}$, menurut Teorema Dasar Kalkulus bagian pertama.
+\end{jawab}
+\begin{jawab}{P3.2}
+Substitusi $u=x^{2}$, $du=2x\,dx$: $\int e^{u}du=e^{x^{2}}+C$.
+\end{jawab}
+\begin{jawab}{P3.3}
+Parsial, $u=x$, $dv=e^{x}dx$: $[xe^{x}]_{0}^{1}-\int_{0}^{1}e^{x}dx=e-(e-1)=1$.
+\end{jawab}
+\begin{jawab}{P3.4}
+(a) $\lim_{b\to\infty}\left[-\tfrac12e^{-2x}\right]_{0}^{b}=\tfrac12$, konvergen.\quad
+(b) $\lim_{b\to\infty}\ln b=\infty$, divergen.
+\end{jawab}
+\begin{jawab}{P3.5}
+$e^{x}\approx1+x+\dfrac{x^{2}}{2}+\dfrac{x^{3}}{6}$.
+$e^{0{,}1}\approx1+0{,}1+0{,}005+0{,}000167=1{,}1052$ (nilai sebenarnya $1{,}10517\ldots$).
+\end{jawab}
+\begin{jawab}{P3.6}
+(a) $\binom{7}{3}=35$.\quad (b) $P(7,3)=7\cdot6\cdot5=210$ (sama dengan $35\times3!$).
+\end{jawab}
+\end{document}

@@ -1,0 +1,262 @@
+\documentclass{bmt}
+\kode{Mg02-M2}
+\judulmateri{Harga per kilogram dari total belanja paket: SPL, invers, dan kepekaan}
+\jenis{Materi 2 — penerapan}
+\jadwal{Kamis, 4 Februari 2027 (Fondasi I, Minggu 2)}
+\estimasi{$\pm$5 jam: modul 2 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2,5 jam}
+\dipakaidi{Mg 3 (data berlebih dan tak konsisten $\to$ kuadrat terkecil), Mg 4 (eigen dan kestabilan), Mg 6 (kepekaan dan laju belajar), Mg 11 (multikolinearitas di regresi)}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Mg 2-M1: eliminasi Gauss, invers (rumus $2\times2$, Gauss--Jordan), determinan, rank, Teorema 5.2.
+  \item Mg 1-M1: $A\mathbf x$ sebagai kombinasi kolom.
+\end{prasyarat}
+
+\begin{target}
+  \item Memodelkan ``isi paket dan total harga'' sebagai $Q\mathbf h=\mathbf t$ dan menyelesaikannya dengan eliminasi.
+  \item Memakai $Q^{-1}$ yang dihitung sekali untuk banyak minggu, dan membaca kolom $Q^{-1}$ sebagai pengaruh satu total terhadap semua harga.
+  \item Mengenali paket yang ``tidak menambah informasi'' (rank turun) dan data yang tak konsisten.
+  \item Menjelaskan dengan angka kenapa determinan kecil membuat jawaban peka terhadap pembulatan.
+\end{target}
+
+% =====================================================================
+\section{Kasus: harga per kilogram yang tersembunyi}
+
+\begin{baca}[Paket sembako di minimarket]
+Sebuah minimarket di Sidoarjo menjual tiga paket sembako. Struk hanya menampilkan total harga paket, tidak harga per satuan. Tim pemantau harga ingin tahu harga per kg beras, per kg gula, dan per liter minyak goreng yang tersirat, untuk dibandingkan dengan harga eceran di pasar.
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Paket & Beras (kg) & Gula (kg) & Minyak (l) & Total (ribu Rp)\\
+\midrule
+A & 5 & 1 & 1 & 100\\
+B & 2 & 2 & 1 & 78\\
+C & 3 & 1 & 2 & 92\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textit{Data ilustrasi; harga tersirat sengaja dibuat bulat.}}
+\end{baca}
+
+\begin{catat}[Model]
+Matriks isi $Q\in\R^{3\times3}$ (baris = paket, kolom = barang), vektor harga satuan $\mathbf h=(h_b,h_g,h_m)$, vektor total $\mathbf t$:
+\[
+Q\mathbf h=\mathbf t,\qquad
+\begin{pmatrix}5&1&1\\2&2&1\\3&1&2\end{pmatrix}\begin{pmatrix}h_b\\h_g\\h_m\end{pmatrix}=\begin{pmatrix}100\\78\\92\end{pmatrix}.
+\]
+Setiap baris adalah hasil kali titik (isi paket)$\cdot$(harga), seperti total belanja di Mg 1-M1 Soal 8.
+\end{catat}
+
+\begin{baca}[Eliminasi]
+Eliminasi langsung (pecahan tidak masalah): $R_2-\frac25R_1$, $R_3-\frac35R_1$:
+\[
+\left(\begin{array}{rrr|r}5&1&1&100\\0&\tfrac85&\tfrac35&38\\0&\tfrac25&\tfrac75&32\end{array}\right)
+\xrightarrow{R_3-\frac14R_2}
+\left(\begin{array}{rrr|r}5&1&1&100\\0&\tfrac85&\tfrac35&38\\0&0&\tfrac54&\tfrac{45}2\end{array}\right).
+\]
+$h_m=\frac{45}2\cdot\frac45=18$; $\frac85h_g=38-\frac35\cdot18=27{,}2\Rightarrow h_g=17$; $5h_b=100-17-18\Rightarrow h_b=13$.
+Harga tersirat: beras Rp13.000/kg, gula Rp17.000/kg, minyak Rp18.000/l. Cek paket C: $39+17+36=92$.
+Determinan $=5\cdot\frac85\cdot\frac54=10\ne0$: jawabannya tunggal.
+\end{baca}
+
+\begin{kerjakan}
+Pemantau mencatat paket B dan C dengan cara lain: urutkan ulang persamaan sebagai $B,C,A$ dan ulangi eliminasi (pivot pertama $2$). Apakah hasilnya sama? Berapa determinan matriks yang barisnya diurutkan ulang?
+\end{kerjakan}
+
+% =====================================================================
+\section{Satu invers, banyak minggu}
+
+\begin{baca}[Komposisi paket tetap, total berubah]
+Komposisi paket jarang berubah, sedangkan totalnya berubah tiap minggu. Maka $Q^{-1}$ cukup dihitung sekali:
+\[
+Q^{-1}=\frac1{10}\begin{pmatrix}3&-1&-1\\-1&7&-3\\-4&-2&8\end{pmatrix},\qquad
+\mathbf h^{(w)}=Q^{-1}\mathbf t^{(w)}\ \text{untuk setiap minggu }w.
+\]
+Minggu 2 totalnya $\mathbf t^{(2)}=(104{,}5;\ 81;\ 97{,}5)$:
+$\mathbf h^{(2)}=\frac1{10}\bigl(313{,}5-81-97{,}5;\ -104{,}5+567-292{,}5;\ -418-162+780\bigr)=(13{,}5;\ 17;\ 20)$.
+Beras naik Rp500, minyak naik Rp2.000, gula tetap.
+\end{baca}
+
+\begin{catat}[Membaca $Q^{-1}$: pengaruh satu total]
+Karena $\mathbf h=Q^{-1}\mathbf t$ linear, perubahan $\Delta\mathbf t$ memberi $\Delta\mathbf h=Q^{-1}\Delta\mathbf t$. Kolom ke-$j$ dari $Q^{-1}$ = perubahan semua harga tersirat bila total paket $j$ naik 1 satuan (yang lain tetap). Entri negatif berarti: total paket $j$ naik tetapi harga barang itu \emph{tersirat} turun, karena kenaikan ``dijelaskan'' oleh barang lain.
+\end{catat}
+
+\begin{baca}[Contoh]
+Kolom 1 dari $Q^{-1}$: $(0{,}3;\ -0{,}1;\ -0{,}4)$. Bila total paket A naik Rp1.000 sementara B dan C tetap, model menyimpulkan beras naik Rp300 tetapi gula turun Rp100 dan minyak turun Rp400. Secara ekonomi aneh, tetapi secara aljabar pasti: satu-satunya cara A naik sedangkan B dan C tetap adalah barang yang dominan di A (beras) naik dan barang lain turun sedikit untuk mengimbangi di B dan C. Pelajaran: harga tersirat dari total \emph{tidak} bisa dibaca satu per satu tanpa melihat semua paket.
+\end{baca}
+
+\begin{kerjakan}
+Minggu 3: $\mathbf t^{(3)}=(101;\ 80;\ 94)$. Hitung $\mathbf h^{(3)}$ dengan $Q^{-1}$, lalu hitung ulang lewat $\Delta\mathbf t=\mathbf t^{(3)}-\mathbf t^{(1)}$ dan kolom-kolom $Q^{-1}$.
+\end{kerjakan}
+
+% =====================================================================
+\section{Paket keempat: berlebih dan tak konsisten}
+
+\begin{baca}[Paket D = A + B]
+Minimarket meluncurkan paket D berisi $(7,3,2)$, yaitu gabungan isi A dan B, seharga $178=100+78$. Bila tim memakai A, B, D (tanpa C), baris D $=$ baris A $+$ baris B, rank $=2$, dan eliminasi memberi
+\[
+h_b=\tfrac{61}4-\tfrac18h_m,\qquad h_g=\tfrac{95}4-\tfrac38h_m,\qquad h_m\ \text{bebas}.
+\]
+Tak hingga solusi: paket D tidak menambah informasi. (Dengan $h_m=18$ kembali ke $13$ dan $17$.)
+
+Kalau D dijual Rp180 ribu (pembulatan, atau sengaja dimahalkan), sistem A, B, D menjadi \textbf{tak konsisten}: baris terakhir eselon $(0\ 0\ 0\mid2)$. Dan bila keempat paket A, B, C, D dipakai bersama (4 persamaan, 3 harga) dengan D $=180$, juga tak konsisten.
+\end{baca}
+
+\begin{catat}[Data berlebih]
+Bila banyak pengamatan ($m$) melebihi banyak parameter ($n$), sistem $Q\mathbf h=\mathbf t$ dengan $Q\in\R^{m\times n}$ \emph{biasanya} tak konsisten karena derau: $\mathbf t$ tidak tepat berada di himpunan kombinasi kolom $Q$. Membuang data sampai $m=n$ adalah jalan buruk (pilihan mana yang dibuang?). Jalan yang benar (Mg 3): cari $\hat{\mathbf h}$ yang membuat $\lVert\mathbf t-Q\hat{\mathbf h}\rVert$ sekecil mungkin.
+\end{catat}
+
+\begin{kerjakan}
+Dengan keempat paket dan D $=180$, tunjukkan bahwa harga $(13,17,18)$ meleset hanya di paket D, sebesar 2. Dengan membuang salah satu dari A, B, atau C (dan memakai D $=180$), berapa harga tersirat yang didapat? Cukup kerjakan untuk membuang C.
+\end{kerjakan}
+
+% =====================================================================
+\section{Kepekaan: ketika determinan kecil}
+
+\begin{baca}[Dua paket yang hampir sama]
+Dua paket beras--gula: P1 $=(5,\,2)$ seharga $99$, P2 $=(6;\ 2{,}5)$ seharga $120{,}5$ (ribu Rp).
+$\det\begin{pmatrix}5&2\\6&2{,}5\end{pmatrix}=0{,}5$, dan $\begin{pmatrix}5&2\\6&2{,}5\end{pmatrix}^{-1}=\begin{pmatrix}5&-4\\-12&10\end{pmatrix}$.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Total P2 & $h_b$ & $h_g$\\
+\midrule
+$120{,}5$ (tepat) & 13 & 17\\
+$120$ (kasir membulatkan ke bawah) & 15 & 12\\
+$121$ (membulatkan ke atas) & 11 & 22\\
+\bottomrule
+\end{tabular}
+\end{center}
+Pembulatan Rp500 (kurang dari $0{,}5\%$ total) menggeser harga gula sebesar Rp5.000/kg ($\approx30\%$). Sebabnya terlihat di kolom 2 invers: $\Delta\mathbf h=\Delta t_2\cdot(-4,10)$. Entri invers besar karena $1/\det=2$ dikalikan entri $Q$, dan baris $(5,2)$ dan $(6;2{,}5)$ hampir sejajar ($2/5=0{,}4$ vs $2{,}5/6\approx0{,}417$).
+
+Bandingkan dengan paket yang komposisinya berbeda jelas: P1 $=(5,2)$, P3 $=(1,3)$, $\det=13$. Total P3 $64$ memberi $(13,17)$; total $63{,}5$ memberi $(13{,}08;\ 16{,}81)$. Kesalahan yang sama hampir tidak terasa.
+\end{baca}
+
+\begin{catat}[Kepekaan (aturan praktis)]
+Bila baris (atau kolom) $Q$ hampir bergantung linear, $\det Q$ kecil relatif terhadap ukuran entri, entri $Q^{-1}$ besar, dan kesalahan kecil di $\mathbf t$ menjadi kesalahan besar di $\mathbf h$: $\lVert\Delta\mathbf h\rVert$ bisa sebesar (entri terbesar $Q^{-1}$)$\times$(ukuran $\Delta\mathbf t$). Ukuran yang tepat (\emph{bilangan kondisi}, lewat nilai eigen/singular) dibahas di Mg 4 dan Mg 6. Secara geometri: dua garis $5h_b+2h_g=99$ dan $6h_b+2{,}5h_g=120{,}5$ hampir sejajar, sehingga menggeser satu garis sedikit memindahkan titik potongnya jauh.
+\end{catat}
+
+\begin{baca}[Gambar]
+\begin{center}
+\begin{tikzpicture}[scale=0.45]
+\draw[->] (8,8)--(18,8) node[right]{$h_b$}; \draw[->] (8,8)--(8,24) node[above]{$h_g$};
+\foreach \x in {10,12,14,16} \draw (\x,8.15)--(\x,7.85) node[below]{\scriptsize\x};
+\foreach \y in {10,15,20} \draw (8.15,\y)--(7.85,\y) node[left]{\scriptsize\y};
+\draw[thick,blue] (10,24.5)--(17,7) node[right]{\scriptsize P1};
+\draw[thick,red!70!black] (10,24.2)--(17,7.4);
+\draw[thick,red!70!black,dashed] (10,24)--(17,7.2);
+\fill (13,17) circle (4pt) node[right=3pt]{\scriptsize $(13,17)$};
+\fill (15,12) circle (4pt) node[right=3pt]{\scriptsize $(15,12)$};
+\end{tikzpicture}
+\end{center}
+Garis biru P1 dan garis merah P2 (padat: total $120{,}5$; putus-putus: $120$) nyaris berimpit; titik potongnya berpindah dari $(13,17)$ ke $(15,12)$.
+\end{baca}
+
+% =====================================================================
+\section{Penutup: apa yang dipelajari kasus ini}
+
+\begin{baca}[Empat pelajaran]
+\begin{enumerate}
+  \item Masalah ``harga tersembunyi dari total'' adalah $Q\mathbf h=\mathbf t$; eliminasi menyelesaikannya, determinan menjamin ketunggalan.
+  \item $Q^{-1}$ berguna saat $Q$ tetap dan $\mathbf t$ berganti; kolomnya adalah respons terhadap satu total.
+  \item Paket gabungan tidak menambah rank; data nyata yang berlebih hampir selalu tak konsisten, dan itulah pintu masuk kuadrat terkecil (Mg 3).
+  \item Paket yang komposisinya mirip membuat jawaban rapuh. Di regresi (Mg 11) gejala yang sama bernama \emph{multikolinearitas}: dua variabel penjelas yang hampir sejajar membuat koefisiennya tidak stabil.
+\end{enumerate}
+\end{baca}
+
+% =====================================================================
+\begin{ringkasan}
+  \item Model paket: $Q\mathbf h=\mathbf t$ (baris = isi paket). Contoh $(5,1,1;2,2,1;3,1,2)$, $\mathbf t=(100,78,92)$, $\mathbf h=(13,17,18)$, $\det Q=10$.
+  \item $\Delta\mathbf h=Q^{-1}\Delta\mathbf t$; kolom $j$ dari $Q^{-1}$ = respons harga terhadap total paket $j$.
+  \item Paket kombinasi linear paket lain $\Rightarrow$ rank turun, solusi tak hingga; ditambah derau $\Rightarrow$ tak konsisten. Data berlebih $\to$ kuadrat terkecil.
+  \item Kepekaan: baris hampir sejajar, $\det$ kecil, entri $Q^{-1}$ besar. Contoh $\det=0{,}5$: pembulatan Rp500 menggeser gula Rp5.000.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{10}\label{soal:1}
+Dua paket protein: paket X berisi 1 kg ayam dan 1 kg telur seharga Rp63.000; paket Y berisi 2 kg ayam dan $0{,}5$ kg telur seharga Rp84.000 (ilustrasi). Hitung harga per kg ayam dan telur dengan rumus invers $2\times2$, dan hitung determinannya.
+\end{soal}
+
+\begin{soal}{1}{10}\label{soal:2}
+Dengan $Q^{-1}$ di Bagian 2, hitung harga tersirat bila totalnya $\mathbf t=(110,\ 80,\ 100)$. Periksa apakah ada harga yang tidak masuk akal, dan jelaskan sebabnya dengan kolom-kolom $Q^{-1}$.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:3}
+Minimarket mengganti paket C menjadi $(4,0,1)$. Tanpa eliminasi penuh, apakah harga masih bisa ditentukan dari A, B, C baru? (Hitung determinan.) Lalu jawab untuk C $=(1,3,1)$.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:4}
+Jelaskan dengan pandangan kolom (Mg 2-M1): $Q\mathbf h=\mathbf t$ konsisten $\iff\mathbf t$ adalah kombinasi linear kolom-kolom $Q$. Pada sistem A, B, D (D $=A+B$), kolom-kolom $Q$ membentuk apa di $\R^3$, dan kenapa $\mathbf t=(100,78,180)$ ada di luarnya?
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:5}
+\emph{Aturan Cramer $2\times2$.} Buktikan bahwa bila $ad-bc\ne0$, solusi $\begin{pmatrix}a&b\\c&d\end{pmatrix}\binom{x}{y}=\binom{e}{f}$ adalah $x=\dfrac{ed-bf}{ad-bc}$, $y=\dfrac{af-ec}{ad-bc}$. Pakai untuk Soal \ref{soal:1}.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:6}
+Buktikan: bila dua baris $Q\in\R^{n\times n}$ sebanding (satu kelipatan yang lain), maka $\det Q=0$ dan $Q\mathbf h=\mathbf t$ tidak punya solusi tunggal. Bagaimana kaitannya dengan dua paket yang isinya sebanding, misalnya $(2,1,1)$ dan $(4,2,2)$?
+\end{soal}
+
+\begin{soal}{4}{20}\label{soal:7}
+\emph{Formulasi pakan.} Peternak ayam di Blitar mencampur jagung, dedak, dan konsentrat dengan proporsi $(p_1,p_2,p_3)$, $p_1+p_2+p_3=1$. Kandungan per kg (ilustrasi): protein jagung $9\%$, dedak $12\%$, konsentrat $40\%$; energi $3{,}3$; $2{,}2$; $2{,}6$ Mkal/kg. Target: protein $16{,}1\%$ dan energi $2{,}83$ Mkal/kg.
+(a) Tulis sebagai SPL $3\times3$ dan selesaikan dengan eliminasi.
+(b) Harga jagung, dedak, konsentrat Rp5.500, Rp3.000, Rp9.000 per kg. Berapa harga campuran per kg?
+(c) Bila target protein dinaikkan menjadi $17\%$ (energi tetap), apakah proporsi masih sah (semua $\ge0$)? Hitung dan tafsirkan.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:8}
+Seorang analis ingin menghitung harga tersirat beras dan gula dari paket P1 $=(5,2)$ dan P2 $=(6;\ 2{,}5)$ di sepuluh minimarket, dan mendapat harga gula antara Rp12.000 sampai Rp22.000.
+(a) Jelaskan kepada analis, tanpa rumus panjang, kenapa sebaran itu bukan bukti harga gula benar-benar berbeda-beda.
+(b) Usulkan perubahan cara pengumpulan data (paket mana yang sebaiknya dipakai, atau berapa banyak) dan jelaskan dengan determinan atau gambar dua garis.
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+Urutan $B,C,A$: $\begin{pmatrix}2&2&1\\3&1&2\\5&1&1\end{pmatrix}$. $R_2-\frac32R_1$: $(0,-2,\frac12\mid-25)$; $R_3-\frac52R_1$: $(0,-4,-\frac32\mid-95)$; $R_3-2R_2$: $(0,0,-\frac52\mid-45)$. $h_m=18$, $-2h_g+9=-25\Rightarrow h_g=17$, $2h_b+34+18=78\Rightarrow h_b=13$. Sama. Urutan $A,B,C\to B,C,A$ adalah dua kali tukar baris (permutasi siklik), jadi det tetap $10$: cek $2\cdot(-2)\cdot(-\frac52)=10$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+$Q^{-1}(101,80,94)^{\mathsf T}$\\ $=\frac1{10}(303-80-94;\ -101+560-282;\ -404-160+752)=(12{,}9;\ 17{,}7;\ 18{,}8)$.
+Lewat perubahan: $\Delta\mathbf t=(1,2,2)$,\\ $\Delta\mathbf h=1\cdot(0{,}3;-0{,}1;-0{,}4)+2(-0{,}1;0{,}7;-0{,}2)+2(-0{,}1;-0{,}3;0{,}8)=(-0{,}1;\ 0{,}7;\ 0{,}8)$, sehingga $\mathbf h=(12{,}9;\ 17{,}7;\ 18{,}8)$. Cocok.
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+$(13,17,18)$: A $100$, B $78$, C $92$, D $=7\cdot13+3\cdot17+2\cdot18=178$; meleset $180-178=2$ hanya di D.
+Buang C (pakai A, B, D $=180$): sistem tak konsisten (Bagian 3), jadi tidak ada harga sama sekali. Buang A (pakai B, C, D $=180$): determinan $\begin{vmatrix}2&2&1\\3&1&2\\7&3&2\end{vmatrix}=2(2-6)-2(6-14)+1(9-7)=10\ne0$, ada jawaban tunggal yang ``menyerap'' selisih 2 ke harga. Pilihan data yang dibuang mengubah jawaban: alasan kuat untuk kuadrat terkecil.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+$\begin{pmatrix}1&1\\2&0{,}5\end{pmatrix}\binom{a}{e}=\binom{63}{84}$, $\det=0{,}5-2=-1{,}5$. Invers $\frac1{-1{,}5}\begin{pmatrix}0{,}5&-1\\-2&1\end{pmatrix}$. $a=\frac{31{,}5-84}{-1{,}5}=35$, $e=\frac{-126+84}{-1{,}5}=28$. Ayam Rp35.000/kg, telur Rp28.000/kg.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+$\frac1{10}(330-80-100;\ -110+560-300;\ -440-160+800)=(15;\ 15;\ 20)$. Tidak ada yang negatif, tetapi gula turun ke 15 padahal tidak ada paket yang turun: total A naik 10 ($\times$kolom 1: gula $-1$), C naik 8 ($\times$kolom 3: gula $-2{,}4$), B naik 2 ($\times$kolom 2: gula $+1{,}4$). Kenaikan besar di paket dominan beras dan minyak ``diimbangi'' oleh gula tersirat yang turun.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+C $=(4,0,1)$: $\det=5(2-0)-1(2-4)+1(0-8)=10+2-8=4\ne0$: bisa. C $=(1,3,1)$: $\det=5(2-3)-1(2-1)+1(6-2)=-5-1+4=-2\ne0$: juga bisa. (Bandingkan: C $=(7,3,2)$ atau $(3,-1,0)=A-B$ memberi det nol.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+Kolom $Q$ untuk A, B, D: $(5,2,7)$, $(1,2,3)$, $(1,1,2)$; setiap kolom memenuhi ``komponen ketiga $=$ pertama $+$ kedua''. Kombinasi linearnya juga, jadi semuanya terletak di bidang $\{t_3=t_1+t_2\}$ di $\R^3$. $\mathbf t=(100,78,180)$: $180\ne178$, di luar bidang. Itulah ``tak konsisten'' dalam bahasa geometri, dan di Mg 3 kita memproyeksikan $\mathbf t$ ke bidang itu.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+Kalikan dengan invers $\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$: $x=\frac{de-bf}{ad-bc}$, $y=\frac{-ce+af}{ad-bc}$. Soal 1: $x=\frac{63\cdot0{,}5-1\cdot84}{-1{,}5}=35$, $y=\frac{1\cdot84-63\cdot2}{-1{,}5}=28$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+Bila baris $j=c\times$baris $i$, OBE $R_j-cR_i$ menghasilkan baris nol tanpa mengubah det, jadi $\det Q=0$; Mg 2-M1 Teorema 5.2: tidak tunggal. Paket $(4,2,2)=2\times(2,1,1)$: totalnya hanya memberi info yang sama (atau, bila totalnya bukan tepat dua kali, info yang bertentangan).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+(a) $p_1+p_2+p_3=1$; $9p_1+12p_2+40p_3=16{,}1$; $3{,}3p_1+2{,}2p_2+2{,}6p_3=2{,}83$. Eliminasi: $R_2-9R_1$: $3p_2+31p_3=7{,}1$; $R_3-3{,}3R_1$: $-1{,}1p_2-0{,}7p_3=-0{,}47$. Dari kedua persamaan: $p_3=0{,}2$, $p_2=0{,}3$, $p_1=0{,}5$. ($\det=32$.)
+(b) $0{,}5(5500)+0{,}3(3000)+0{,}2(9000)=2750+900+1800=$ Rp5.450/kg.
+(c) Ruas kanan protein $17$: $3p_2+31p_3=8$, $-1{,}1p_2-0{,}7p_3=-0{,}47$. $p_3=\frac{8\cdot1{,}1-3\cdot0{,}47}{31\cdot1{,}1-3\cdot0{,}7}=\frac{7{,}39}{32}\approx0{,}231$, $p_2=(8-31p_3)/3\approx0{,}280$, $p_1\approx0{,}489$. Masih sah; konsentrat naik, jagung dan dedak turun sedikit. (Bila target terlalu tinggi, salah satu $p_j$ menjadi negatif: SPL tidak tahu batasan $p\ge0$; itu urusan pemrograman linear.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+(a) Kedua paket hampir sebanding (beras:gula $2{,}5$ vs $2{,}4$), jadi dua persamaan hampir sama; pembulatan kasir Rp500 saja sudah menggeser harga gula $\pm$Rp5.000. Sebaran Rp12.000--22.000 bisa sepenuhnya akibat pembulatan, bukan perbedaan harga.
+(b) Pakai paket dengan komposisi jauh berbeda (misalnya satu paket kaya gula, seperti $(1,3)$, $\det=13$), atau kumpulkan harga gula langsung. Bila hanya ada paket mirip, pakai banyak minimarket sekaligus dan kuadrat terkecil (Mg 3) supaya derau pembulatan saling meniadakan. Gambar: garis yang memotong dengan sudut besar memberi titik potong yang stabil.
+\end{jawab}
+\end{document}

@@ -1,0 +1,411 @@
+\documentclass{bmt}
+\kode{P1-M1}
+\judulmateri{Bahasa matematika: himpunan, fungsi, logika, bukti, dan notasi $\Sigma$}
+\jenis{Materi 1 — teori}
+\jadwal{Senin, 4 Januari 2027 (minggu prasyarat P1)}
+\estimasi{$\pm$5 jam: modul 2,5 jam $\cdot$ catatan 0,5 jam $\cdot$ latihan 2 jam}
+\dipakaidi{Semua bukti pendek di Fondasi I (Mg 1--11); notasi $\Sigma$ di P1-M2 dan PS Mg 8--11}
+
+\begin{document}
+\sampul
+\legenda
+
+\begin{prasyarat}
+  \item Kamu bisa membedakan bilangan bulat, pecahan, dan desimal tak berulang seperti $\sqrt2$ atau $\pi$.
+  \item Kamu bisa menyederhanakan $(a+b)^2$ dan $(k+1)(k+2)/2$ tanpa ragu.
+  \item Kamu pernah melihat simbol $\in$, $\forall$, $\exists$, $\Rightarrow$ (cukup pernah melihat, belum tentu fasih).
+\end{prasyarat}
+
+\begin{target}
+  \item Menulis dan menghitung operasi himpunan ($\cup,\cap,\setminus$, komplemen, hasil kali Kartesius, himpunan kuasa).
+  \item Menentukan domain, komposisi, dan invers fungsi, serta menguji injektif/surjektif.
+  \item Menulis kalimat dengan kuantor dan menegasikannya dengan benar, termasuk kuantor bertingkat.
+  \item Memilih dan menulis bukti langsung, kontraposisi, kontradiksi, dan induksi untuk pernyataan pendek.
+  \item Menghitung dan memanipulasi $\Sigma$: linearitas, geser indeks, jumlah ganda, teleskopik.
+\end{target}
+
+% =====================================================================
+\section{Kenapa mulai dari bahasa?}
+\begin{baca}[Peta jalan]
+Di Mg 3 kita akan membuktikan bahwa \emph{proyeksi ortogonal meminimumkan galat}: ``untuk \textbf{setiap} vektor $\mathbf{y}$ di ruang kolom, $\lVert\mathbf b-\mathbf p\rVert\le\lVert\mathbf b-\mathbf y\rVert$''. Di Mg 9 kita menurunkan distribusi bersyarat normal, dan di Mg 23 gain Kalman. Ketiganya adalah kalimat dengan kuantor, ditulis dengan himpunan dan fungsi, dibuktikan dengan salah satu dari empat pola bukti, dan dihitung dengan notasi $\Sigma$.
+
+Materi ini bukan logika formal ala kuliah semester satu. Targetnya praktis: \textbf{bisa membaca dan menulis kalimat matematika tanpa salah arti}, karena kesalahan paling mahal di matematika terapan bukan salah hitung, melainkan salah membaca apa yang sebenarnya diklaim (misalnya mengira ``tidak ada bukti harga naik'' sama dengan ``terbukti harga tidak naik'').
+\end{baca}
+
+% =====================================================================
+\section{Himpunan}
+
+\begin{catat}[Himpunan dan keanggotaan]
+\textbf{Himpunan} adalah kumpulan objek yang terdefinisi jelas. $x\in A$: $x$ anggota $A$; $x\notin A$: bukan anggota.
+\begin{itemize}
+  \item Cara tulis: daftar $\set{1,2,3}$ atau pembentuk himpunan $\set{x\in\R : x^2<4}$ (dibaca ``$x$ di $\R$ \emph{sehingga} $x^2<4$'').
+  \item $A\subseteq B$ (subhimpunan) artinya \emph{setiap} anggota $A$ juga anggota $B$. $A=B$ artinya $A\subseteq B$ dan $B\subseteq A$.
+  \item Himpunan bilangan: $\N=\set{1,2,3,\dots}$, $\Z$, $\Q$, $\R$. Selang: $[a,b]=\set{x: a\le x\le b}$, $(a,b]=\set{x : a<x\le b}$, dan seterusnya.
+  \item $\varnothing$ = himpunan kosong; $\abs{A}$ = banyak anggota (kardinalitas) himpunan hingga.
+\end{itemize}
+\end{catat}
+
+\begin{catat}[Operasi himpunan]
+Misalkan semua himpunan berada dalam semesta $S$.
+\begin{align*}
+A\cup B&=\set{x: x\in A \text{ atau } x\in B}, & A\cap B&=\set{x: x\in A \text{ dan } x\in B},\\
+A\setminus B&=\set{x: x\in A \text{ dan } x\notin B}, & A^{c}&=S\setminus A,\\
+A\times B&=\set{(a,b): a\in A,\ b\in B}, & \mathcal P(A)&=\set{C : C\subseteq A}.
+\end{align*}
+Untuk himpunan hingga: $\abs{A\times B}=\abs{A}\,\abs{B}$, $\abs{\mathcal P(A)}=2^{\abs{A}}$, dan
+$\abs{A\cup B}=\abs{A}+\abs{B}-\abs{A\cap B}$.\\
+\textbf{De Morgan:} $(A\cup B)^c=A^c\cap B^c$ dan $(A\cap B)^c=A^c\cup B^c$.
+\end{catat}
+
+\begin{baca}[Kenapa $\abs{\mathcal P(A)}=2^{\abs A}$]
+Membentuk subhimpunan sama dengan memutuskan, untuk tiap anggota, ``masuk'' atau ``tidak''. Ada $\abs A$ keputusan, masing-masing 2 pilihan, jadi $2^{\abs A}$ kemungkinan. Ini adalah aturan perkalian yang akan muncul lagi di P3.
+
+Hasil kali Kartesius sering muncul diam-diam: data harga ``4 kota $\times$ 5 hari'' di Mg 1 sebenarnya fungsi dari $K\times H$ ke $\R$, dengan $K$ himpunan kota dan $H$ himpunan hari. $\R^n$ sendiri adalah $\R\times\cdots\times\R$.
+\end{baca}
+
+\begin{kerjakan}
+Semesta $S=\set{1,2,\dots,10}$, $A=\set{x\in S: x \text{ genap}}$, $B=\set{x\in S : x\le 4}$.
+Tulis $A\cap B$, $A\cup B$, $B\setminus A$, $(A\cup B)^c$, lalu periksa De Morgan $(A\cup B)^c=A^c\cap B^c$ dengan menghitung ruas kanannya juga.
+\end{kerjakan}
+
+% =====================================================================
+\section{Fungsi}
+
+\begin{catat}[Fungsi]
+Fungsi $f:A\to B$ adalah aturan yang memasangkan \textbf{setiap} $x\in A$ dengan \textbf{tepat satu} $f(x)\in B$.
+$A$ = domain, $B$ = kodomain, $f(A)=\set{f(x):x\in A}$ = range (peta).
+\begin{itemize}
+  \item \textbf{Injektif} (satu-satu): $f(x_1)=f(x_2)\Rightarrow x_1=x_2$.
+  \item \textbf{Surjektif} (pada): untuk setiap $y\in B$ ada $x\in A$ dengan $f(x)=y$, yaitu $f(A)=B$.
+  \item \textbf{Bijektif}: injektif dan surjektif. $f$ punya invers $f^{-1}:B\to A$ \emph{jika dan hanya jika} $f$ bijektif; berlaku $f^{-1}(f(x))=x$ dan $f(f^{-1}(y))=y$.
+  \item \textbf{Komposisi}: $(g\circ f)(x)=g(f(x))$, terdefinisi untuk $x$ di domain $f$ dengan $f(x)$ di domain $g$. Umumnya $g\circ f\neq f\circ g$.
+\end{itemize}
+\textbf{Domain alami} rumus seperti $\sqrt{x-1}$ atau $\ln x$: semua $x\in\R$ yang membuat rumus terdefinisi.
+\end{catat}
+
+\begin{baca}[Contoh: konversi harga]
+PIHPS melaporkan harga dalam rupiah per kg. Bila $c(p)=p/10$ mengubah harga per kg menjadi harga per ons dan $r(p)=p/1000$ mengubah rupiah menjadi ribu rupiah, maka $(r\circ c)(p)=p/10\,000$. Keduanya bijektif dari $(0,\infty)$ ke $(0,\infty)$, jadi bisa dibalik: $c^{-1}(q)=10q$.
+
+Contoh tidak injektif: $f(x)=x^2$ di $\R$, karena $f(-2)=f(2)$. Dengan membatasi domain menjadi $[0,\infty)$, fungsi yang sama menjadi bijektif ke $[0,\infty)$ dan inversnya $\sqrt{y}$. \emph{Domain adalah bagian dari fungsi}: rumus sama, domain beda, berarti fungsi beda.
+\end{baca}
+
+\begin{catat}[Langkah menguji injektif dan mencari invers]
+\begin{enumerate}[label=(\roman*)]
+  \item Injektif: misalkan $f(x_1)=f(x_2)$, lalu turunkan $x_1=x_2$. (Untuk membantah: cari dua titik berbeda dengan nilai sama.)
+  \item Surjektif: ambil $y$ sembarang di kodomain, selesaikan $f(x)=y$ untuk $x$, cek $x$ ada di domain.
+  \item Rumus invers: rumus $x$ dari langkah (ii) adalah $f^{-1}(y)$.
+\end{enumerate}
+\end{catat}
+
+\begin{kerjakan}
+Diberikan $f:\R\to\R$, $f(x)=3x-6$ dan $g:[0,\infty)\to\R$, $g(x)=\sqrt{x}$.
+(a) Buktikan $f$ bijektif dan tentukan $f^{-1}$.
+(b) Tentukan $(g\circ f)(x)$ beserta domainnya.
+(c) Apakah $g$ surjektif ke $\R$? Ke kodomain apa ia surjektif?
+\end{kerjakan}
+
+% =====================================================================
+\section{Logika dan kuantor}
+
+\begin{catat}[Penghubung logika]
+Proposisi = kalimat yang benar atau salah. Untuk proposisi $p,q$:
+\begin{center}
+\begin{tabular}{cc|ccccc}
+\toprule
+$p$ & $q$ & $\neg p$ & $p\wedge q$ & $p\vee q$ & $p\Rightarrow q$ & $p\Leftrightarrow q$\\
+\midrule
+B & B & S & B & B & B & B\\
+B & S & S & S & B & \textbf{S} & S\\
+S & B & B & S & B & B & S\\
+S & S & B & S & S & B & B\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item $p\Rightarrow q$ hanya salah bila $p$ benar dan $q$ salah. Bila $p$ salah, implikasi benar (``benar secara hampa'').
+  \item \textbf{Kontraposisi} $\neg q\Rightarrow\neg p$ \emph{ekuivalen} dengan $p\Rightarrow q$.
+  \item \textbf{Konvers} $q\Rightarrow p$ dan \textbf{invers} $\neg p\Rightarrow\neg q$ \emph{tidak} ekuivalen dengan $p\Rightarrow q$.
+  \item $\neg(p\Rightarrow q)\equiv p\wedge\neg q$; De Morgan: $\neg(p\wedge q)\equiv\neg p\vee\neg q$, $\neg(p\vee q)\equiv\neg p\wedge\neg q$.
+\end{itemize}
+\end{catat}
+
+\begin{catat}[Kuantor dan negasinya]
+$\forall x\in A:\ P(x)$ = ``untuk setiap $x$ di $A$, $P(x)$''. $\exists x\in A:\ P(x)$ = ``ada (paling sedikit satu) $x$ di $A$ dengan $P(x)$''.
+\[
+\neg\bigl(\forall x:\ P(x)\bigr)\equiv \exists x:\ \neg P(x),\qquad
+\neg\bigl(\exists x:\ P(x)\bigr)\equiv \forall x:\ \neg P(x).
+\]
+Negasi kuantor bertingkat: balik \emph{setiap} kuantor dan negasikan bagian terdalam, misalnya
+$\neg(\forall x\ \exists y:\ P(x,y))\equiv \exists x\ \forall y:\ \neg P(x,y)$.\\
+\textbf{Urutan kuantor berbeda jenis tidak boleh ditukar}: $\forall x\ \exists y$ umumnya tidak sama dengan $\exists y\ \forall x$.
+\end{catat}
+
+\begin{baca}[Urutan kuantor dalam bahasa sehari-hari]
+Bandingkan:
+(1) ``Setiap kota punya pasar yang harga cabainya di atas Rp70.000'': $\forall k\ \exists p$. Pasarnya boleh berbeda di tiap kota.
+(2) ``Ada satu pasar yang harga cabainya di atas Rp70.000 untuk setiap kota'': $\exists p\ \forall k$. Satu pasar yang sama untuk semua kota. Ini aneh, karena satu pasar hanya ada di satu kota, dan klaimnya jauh lebih kuat.
+
+Contoh matematis: di $\R$, $\forall x\ \exists y:\ y>x$ benar (ambil $y=x+1$), sedangkan $\exists y\ \forall x:\ y>x$ salah (tidak ada bilangan real terbesar). Definisi limit dan kontinuitas di kalkulus berbentuk $\forall\varepsilon\ \exists\delta$, dan urutan inilah yang membuatnya bermakna.
+
+Satu lagi jebakan umum: negasi ``semua harga naik'' adalah ``\emph{ada} harga yang tidak naik'', bukan ``semua harga turun''.
+\end{baca}
+
+\begin{kerjakan}
+(a) Tulis kontraposisi dan konvers dari ``Jika $n$ habis dibagi 6, maka $n$ genap''. Mana yang benar untuk semua $n\in\Z$?
+(b) Negasikan: $\forall \varepsilon>0\ \exists N\in\N\ \forall n\ge N:\ \abs{a_n-L}<\varepsilon$. (Tidak perlu tahu artinya; latih mekanismenya.)
+\end{kerjakan}
+
+% =====================================================================
+\section{Empat pola bukti}
+
+\begin{baca}[Memilih pola]
+\begin{tabular}{@{}p{0.27\linewidth}p{0.66\linewidth}@{}}
+\textbf{Langsung} & Bila hipotesis memberi bahan konkret (misal $n=2k$) yang bisa diolah menjadi kesimpulan.\\
+\textbf{Kontraposisi} & Bila kesimpulan berupa ``sesuatu bersifat X'' yang sulit diolah, tetapi negasinya memberi bahan konkret.\\
+\textbf{Kontradiksi} & Bila yang dibuktikan berbentuk ``tidak ada'' atau ``tidak mungkin'' (irasional, tak hingga, tidak terbatas).\\
+\textbf{Induksi} & Bila pernyataan berlaku untuk setiap $n\in\N$ dan kasus $n+1$ bisa dibangun dari kasus $n$.
+\end{tabular}
+
+Untuk \emph{membantah} pernyataan ``untuk setiap'' cukup satu \textbf{contoh penyangkal}.
+\end{baca}
+
+\begin{catat}[Kerangka keempat bukti]
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Langsung} ($p\Rightarrow q$): asumsikan $p$, turunkan langkah demi langkah sampai $q$.
+  \item \textbf{Kontraposisi}: asumsikan $\neg q$, turunkan $\neg p$.
+  \item \textbf{Kontradiksi}: asumsikan negasi pernyataan, turunkan sesuatu yang mustahil ($r\wedge\neg r$).
+  \item \textbf{Induksi}: (i) \emph{basis}: $P(1)$ benar; (ii) \emph{langkah}: untuk sembarang $k\ge1$, $P(k)\Rightarrow P(k+1)$. Simpulkan $P(n)$ untuk semua $n\in\N$.
+\end{enumerate}
+\end{catat}
+
+\subsection{Contoh bukti langsung}
+\textbf{Klaim.} Jumlah dua bilangan ganjil adalah genap.
+\begin{bukti}[tulis bilangan ganjil sebagai $2k+1$, lalu faktorkan 2]
+Misalkan $a=2k+1$ dan $b=2m+1$ dengan $k,m\in\Z$. Maka $a+b=2k+2m+2=2(k+m+1)$. Karena $k+m+1\in\Z$, $a+b$ genap.
+\end{bukti}
+
+\subsection{Contoh kontraposisi}
+\textbf{Klaim.} Untuk $n\in\Z$: jika $3n+2$ ganjil, maka $n$ ganjil.
+\begin{bukti}[``$n$ ganjil'' sulit dipakai, tetapi negasinya ``$n=2k$'' konkret]
+Kontraposisi: jika $n$ genap maka $3n+2$ genap. Misalkan $n=2k$. Maka $3n+2=6k+2=2(3k+1)$, genap. Karena kontraposisinya benar, klaim benar.
+\end{bukti}
+
+\subsection{Contoh kontradiksi}
+\begin{catat}[Teorema: $\sqrt2$ irasional]
+Tidak ada bilangan bulat $p,q$ dengan $q\neq0$ sehingga $\sqrt2=p/q$.
+\end{catat}
+\begin{bukti}[andaikan rasional dalam bentuk paling sederhana, lalu tunjukkan pembilang dan penyebut sama-sama genap]
+Andaikan $\sqrt2=p/q$ dengan $p,q$ bulat tanpa faktor persekutuan selain 1. Maka $p^2=2q^2$, jadi $p^2$ genap, sehingga $p$ genap (kontraposisi: bila $p$ ganjil, $p^2$ ganjil). Tulis $p=2r$: $4r^2=2q^2$, jadi $q^2=2r^2$ genap, sehingga $q$ genap. Maka $p$ dan $q$ sama-sama habis dibagi 2, bertentangan dengan ``tanpa faktor persekutuan''. Jadi pengandaian salah.
+\end{bukti}
+
+\subsection{Contoh induksi}
+\begin{catat}[Dua rumus jumlah dan ketaksamaan Bernoulli]
+\[
+\sum_{i=1}^{n} i=\frac{n(n+1)}{2},\qquad
+(1+x)^n\ge 1+nx\quad\text{untuk } x\ge-1,\ n\in\N.
+\]
+\end{catat}
+\begin{bukti}[induksi pada $n$; langkah induksi menambah satu suku $(k+1)$]
+Basis: $1=\frac{1\cdot2}{2}$. Langkah: andaikan $\sum_{i=1}^{k}i=\frac{k(k+1)}2$. Maka
+\[
+\sum_{i=1}^{k+1}i=\frac{k(k+1)}{2}+(k+1)=\frac{(k+1)(k+2)}{2},
+\]
+yaitu rumus untuk $n=k+1$.
+\end{bukti}
+\begin{bukti}[kalikan hipotesis induksi dengan $(1+x)\ge0$, lalu buang suku $kx^2\ge0$]
+Basis $n=1$: $1+x\ge1+x$. Langkah: andaikan $(1+x)^k\ge1+kx$. Karena $x\ge-1$, $1+x\ge0$, sehingga arah ketaksamaan tetap saat dikalikan:
+\[
+(1+x)^{k+1}\ge(1+kx)(1+x)=1+(k+1)x+kx^2\ge1+(k+1)x.
+\]
+\end{bukti}
+
+\begin{baca}[Bernoulli di dunia harga]
+Bila harga naik $x=2\%$ per bulan selama $n=12$ bulan, Bernoulli memberi batas bawah $(1{,}02)^{12}\ge1{,}24$: kenaikan majemuk \emph{minimal} 24\%. Nilai sebenarnya $\approx1{,}268$. Selisihnya adalah ``bunga atas bunga'' yang dibahas di P2-M2.
+\end{baca}
+
+\begin{kerjakan}
+(a) Buktikan dengan kontradiksi: tidak ada bilangan bulat terbesar.
+(b) Cari contoh penyangkal: ``Untuk setiap $n\in\N$, $n^2+n+41$ prima.'' (Petunjuk: coba $n=40$ atau $n=41$.)
+\end{kerjakan}
+
+% =====================================================================
+\section{Notasi $\Sigma$}
+
+\begin{catat}[Definisi dan sifat dasar $\Sigma$]
+$\displaystyle\sum_{i=m}^{n}a_i=a_m+a_{m+1}+\dots+a_n$. Indeks $i$ adalah \emph{variabel dummy}: $\sum_i a_i=\sum_j a_j$.
+\begin{enumerate}[label=(\alph*)]
+  \item Linearitas: $\sum_i(\alpha a_i+\beta b_i)=\alpha\sum_i a_i+\beta\sum_i b_i$.
+  \item Konstanta: $\sum_{i=1}^{n}c=nc$ (konstanta dijumlahkan $n$ kali, bukan $c$ saja).
+  \item Pemecahan: $\sum_{i=1}^{n}a_i=\sum_{i=1}^{m}a_i+\sum_{i=m+1}^{n}a_i$.
+  \item Geser indeks: $\sum_{i=1}^{n}a_i=\sum_{j=0}^{n-1}a_{j+1}$ (substitusi $j=i-1$, batas ikut digeser).
+  \item Jumlah ganda dari hasil kali terpisah: $\sum_{i=1}^{m}\sum_{j=1}^{n}a_ib_j=\Bigl(\sum_{i=1}^{m}a_i\Bigr)\Bigl(\sum_{j=1}^{n}b_j\Bigr)$.
+  \item Teleskopik: $\sum_{i=1}^{n}(a_{i+1}-a_i)=a_{n+1}-a_1$.
+  \item \textbf{Bukan} aturan: $\sum a_ib_i\neq\bigl(\sum a_i\bigr)\bigl(\sum b_i\bigr)$ dan $\sum a_i^2\neq\bigl(\sum a_i\bigr)^2$ secara umum.
+\end{enumerate}
+\end{catat}
+
+\begin{bukti}[(e): tarik faktor yang tidak bergantung pada indeks penjumlahan dalam]
+Untuk $i$ tetap, $a_i$ konstanta terhadap $j$, jadi $\sum_{j}a_ib_j=a_i\sum_j b_j$. Lalu $B=\sum_j b_j$ konstanta terhadap $i$: $\sum_i a_iB=B\sum_i a_i$.
+\end{bukti}
+
+\begin{baca}[Kenapa $\Sigma$ penting di sini]
+Rata-rata harga $n$ pasar adalah $\xbar=\frac1n\sum_{i=1}^n x_i$. Total belanja paket berisi $q_i$ kg komoditas $i$ dengan harga $p_i$ adalah $\sum_i p_iq_i$, yang di Mg 1 akan ditulis sebagai hasil kali titik $\mathbf p\cdot\mathbf q$. Perkalian matriks di Mg 1 juga hanya jumlah: $(AB)_{ij}=\sum_k A_{ik}B_{kj}$. Teleskopik akan muncul lagi saat menjumlahkan perubahan harga harian: jumlah semua kenaikan harian sama dengan harga akhir dikurangi harga awal.
+\end{baca}
+
+\begin{kerjakan}
+(a) Hitung $\sum_{i=1}^{4}(3i-1)$ dua kali: dengan menulis semua suku, dan dengan linearitas + rumus $\sum i$.
+(b) Tunjukkan $\sum_{i=1}^{n}\frac{1}{i(i+1)}=1-\frac{1}{n+1}$. (Petunjuk: $\frac1{i(i+1)}=\frac1i-\frac1{i+1}$, lalu teleskopik.)
+(c) Beri contoh dua bilangan $a_1,a_2$ yang menunjukkan $\sum a_i^2\neq(\sum a_i)^2$.
+\end{kerjakan}
+
+% =====================================================================
+\begin{ringkasan}
+  \item Definisi $A\cup B$, $A\cap B$, $A\setminus B$, $A^c$, $A\times B$, $\mathcal P(A)$; rumus $\abs{A\times B}$, $\abs{\mathcal P(A)}$, $\abs{A\cup B}$; De Morgan.
+  \item Definisi fungsi (setiap input, tepat satu output), injektif, surjektif, bijektif; invers ada $\iff$ bijektif; domain komposisi.
+  \item Tabel kebenaran $\Rightarrow$; kontraposisi ekuivalen, konvers dan invers tidak; $\neg(p\Rightarrow q)\equiv p\wedge\neg q$.
+  \item Negasi kuantor (balik semua, negasikan bagian terdalam); contoh bahwa $\forall x\,\exists y\neq\exists y\,\forall x$.
+  \item Kerangka empat bukti + kapan dipakai; bukti $\sqrt2$ irasional dari ingatan.
+  \item Induksi $\sum i=n(n+1)/2$ dan Bernoulli $(1+x)^n\ge1+nx$.
+  \item Tujuh butir sifat $\Sigma$ (a)--(g), termasuk dua ``bukan aturan''.
+\end{ringkasan}
+
+% =====================================================================
+\bagianlatihan
+
+\begin{soal}{1}{8}\label{soal:1}
+Misalkan $A=[1,5)$, $B=(3,7]$, $C=\set{a,b}$, $D=\set{1,2,3}$.
+(a) Tulis $A\cap B$, $A\cup B$, $A\setminus B$ sebagai selang.
+(b) Daftarkan semua anggota $C\times D$ dan tentukan $\abs{\mathcal P(C\times D)}$.
+\end{soal}
+
+\begin{soal}{1}{8}\label{soal:2}
+Hitung: (a) $\sum_{k=0}^{3}2^k$; (b) $\sum_{i=1}^{3}\sum_{j=1}^{2}ij$ dengan dua cara (langsung dan dengan sifat (e)); (c) $\sum_{i=1}^{100}(2i+3)$.
+\end{soal}
+
+\begin{soal}{2}{12}\label{soal:3}
+$f(x)=x^2-4x+7$.
+(a) Tunjukkan $f:\R\to\R$ tidak injektif dan tidak surjektif.
+(b) Pilih domain dan kodomain sehingga $f$ bijektif (petunjuk: lengkapkan kuadrat), lalu tentukan $f^{-1}$.
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:4}
+Dinas mengumumkan: \emph{``Jika stok beras di gudang Bulog cukup, maka harga beras medium tidak melewati HET.''}
+(a) Tulis konvers, invers, dan kontraposisinya.
+(b) Bulan lalu harga melewati HET. Apa yang \emph{dapat} disimpulkan tentang stok, bila pernyataan dinas benar? Apa yang \emph{tidak} dapat disimpulkan bila stok ternyata tidak cukup?
+\end{soal}
+
+\begin{soal}{2}{10}\label{soal:5}
+Semesta $\R$. Tentukan benar atau salah, beri alasan atau contoh penyangkal:
+(a) $\forall x\ \exists y:\ x+y=0$;\quad
+(b) $\exists y\ \forall x:\ x+y=0$;\quad
+(c) $\forall x\ \exists y:\ xy=1$.
+Lalu tulis negasi (c) dan tunjukkan negasinya benar.
+\end{soal}
+
+\begin{soal}{3}{15}\label{soal:6}
+Buktikan dengan induksi: $\sum_{i=1}^{n}i^2=\dfrac{n(n+1)(2n+1)}{6}$.
+\end{soal}
+
+\begin{soal}{3}{12}\label{soal:7}
+(a) Buktikan langsung: jika $a,b\in\Q$ maka $a+b\in\Q$.
+(b) Buktikan dengan kontradiksi: jika $a\in\Q$ dan $b\notin\Q$, maka $a+b\notin\Q$. Simpulkan bahwa $1+\sqrt2$ irasional.
+\end{soal}
+
+\begin{soal}{3}{10}\label{soal:8}
+Buktikan: bila $f:A\to B$ dan $g:B\to C$ keduanya injektif, maka $g\circ f$ injektif.
+\end{soal}
+
+\begin{soal}{4}{15}\label{soal:9}
+Sebuah paket sembako berisi $q_i$ kg komoditas $i=1,\dots,n$ dengan harga $p_i$ rupiah/kg. Total harga paket $T=\sum_{i=1}^{n}p_iq_i$.
+(a) Semua harga naik 8\%. Tunjukkan dengan sifat $\Sigma$ bahwa total baru $1{,}08\,T$.
+(b) Hanya harga cabai (komoditas $c$) naik sebesar $\Delta$ rupiah/kg. Tulis total baru dengan $\Sigma$ dan tunjukkan perubahannya $q_c\Delta$.
+(c) Harga tiap komoditas naik $\Delta_i$ (berbeda-beda). Tulis perubahan total dalam $\Sigma$. Mengapa ``rata-rata kenaikan harga'' $\frac1n\sum\Delta_i$ bukan ukuran yang tepat untuk perubahan biaya paket?
+\end{soal}
+
+\begin{soal}{4}{12}\label{soal:10}
+Klaim: \emph{``Di setiap provinsi ada kabupaten yang harga beras mediumnya di atas HET setiap hari pada pekan ini.''}
+(a) Tulis dengan kuantor, memakai $P$ = provinsi, $K_p$ = kabupaten di provinsi $p$, $H$ = hari dalam pekan, dan $h(k,t)$ = harga.
+(b) Tulis negasinya dalam kalimat biasa.
+(c) Data seperti apa yang cukup untuk membantah klaim? Berapa minimal banyak pasangan (kabupaten, hari) yang perlu diperiksa untuk satu provinsi bila provinsi itu punya 10 kabupaten?
+\end{soal}
+
+% =====================================================================
+\bagiankunci
+
+\subsection*{KERJAKAN}
+\begin{jawab}{KERJAKAN 1}
+$A=\set{2,4,6,8,10}$, $B=\set{1,2,3,4}$.
+$A\cap B=\set{2,4}$; $A\cup B=\set{1,2,3,4,6,8,10}$; $B\setminus A=\set{1,3}$; $(A\cup B)^c=\set{5,7,9}$.
+$A^c=\set{1,3,5,7,9}$, $B^c=\set{5,\dots,10}$, $A^c\cap B^c=\set{5,7,9}$. Sama, De Morgan cocok.
+\end{jawab}
+\begin{jawab}{KERJAKAN 2}
+(a) Injektif: $3x_1-6=3x_2-6\Rightarrow x_1=x_2$. Surjektif: untuk $y\in\R$, $x=(y+6)/3\in\R$ memenuhi $f(x)=y$. $f^{-1}(y)=(y+6)/3$.
+(b) $(g\circ f)(x)=\sqrt{3x-6}$, perlu $3x-6\ge0$, domain $[2,\infty)$.
+(c) Tidak, karena tidak ada $x$ dengan $\sqrt x=-1$. $g$ surjektif ke $[0,\infty)$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 3}
+(a) Kontraposisi: ``jika $n$ ganjil maka $n$ tidak habis dibagi 6'', benar (karena ekuivalen dengan pernyataan asal yang benar: $6\mid n\Rightarrow n=6k=2(3k)$).
+Konvers: ``jika $n$ genap maka $6\mid n$'', salah (contoh: $n=4$).
+(b) $\exists\varepsilon>0\ \forall N\in\N\ \exists n\ge N:\ \abs{a_n-L}\ge\varepsilon$.
+\end{jawab}
+\begin{jawab}{KERJAKAN 4}
+(a) Andaikan ada bilangan bulat terbesar $M$. Maka $M+1$ bulat dan $M+1>M$, kontradiksi.
+(b) $n=40$: $1600+40+41=1681=41^2$, tidak prima. ($n=41$: $41(41+1+1)=41\cdot43$.)
+\end{jawab}
+\begin{jawab}{KERJAKAN 5}
+(a) $2+5+8+11=26$; atau $3\cdot\frac{4\cdot5}{2}-4=30-4=26$.
+(b) $\sum_{i=1}^{n}\left(\frac1i-\frac1{i+1}\right)$ teleskopik dengan $a_i=-\frac1i$: hasilnya $a_{n+1}-a_1=-\frac1{n+1}+1$.
+(c) $a_1=a_2=1$: $\sum a_i^2=2$, $(\sum a_i)^2=4$.
+\end{jawab}
+
+\subsection*{Latihan}
+\begin{jawab}{Soal \ref{soal:1}}
+(a) $A\cap B=(3,5)$, $A\cup B=[1,7]$, $A\setminus B=[1,3]$.
+(b) $C\times D=\set{(a,1),(a,2),(a,3),(b,1),(b,2),(b,3)}$; $\abs{C\times D}=6$, jadi $\abs{\mathcal P(C\times D)}=2^6=64$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:2}}
+(a) $1+2+4+8=15$.
+(b) Langsung: $(1+2)+(2+4)+(3+6)=18$. Sifat (e): $(1+2+3)(1+2)=6\cdot3=18$.
+(c) $2\cdot\frac{100\cdot101}{2}+3\cdot100=10\,100+300=10\,400$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:3}}
+(a) $f(0)=f(4)=7$, jadi tidak injektif. $f(x)=(x-2)^2+3\ge3$, jadi nilai seperti $0$ tidak tercapai: tidak surjektif.
+(b) Misalnya $f:[2,\infty)\to[3,\infty)$. Dari $y=(x-2)^2+3$ dengan $x\ge2$: $x=2+\sqrt{y-3}$, jadi $f^{-1}(y)=2+\sqrt{y-3}$. (Pilihan $(-\infty,2]$ juga sah, dengan $f^{-1}(y)=2-\sqrt{y-3}$.)
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:4}}
+$p$: stok cukup; $q$: harga tidak melewati HET.
+(a) Konvers: jika harga tidak melewati HET maka stok cukup. Invers: jika stok tidak cukup maka harga melewati HET. Kontraposisi: jika harga melewati HET maka stok tidak cukup.
+(b) Harga melewati HET ($\neg q$), jadi dengan kontraposisi: stok tidak cukup. Bila stok tidak cukup ($\neg p$), \emph{tidak ada} kesimpulan tentang harga: menyimpulkan ``harga pasti melewati HET'' adalah kesalahan invers.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:5}}
+(a) Benar: $y=-x$.
+(b) Salah: bila $y$ tetap, $x=1-y$ memberi $x+y=1\ne0$.
+(c) Salah: $x=0$ tidak punya $y$ dengan $0\cdot y=1$.
+Negasi (c): $\exists x\ \forall y:\ xy\neq1$. Benar dengan saksi $x=0$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:6}}
+Basis: $1=\frac{1\cdot2\cdot3}{6}$. Langkah: dengan hipotesis,
+\begin{align*}
+\sum_{i=1}^{k+1}i^2&=\frac{k(k+1)(2k+1)}6+(k+1)^2=\frac{(k+1)[k(2k+1)+6(k+1)]}{6}\\
+&=\frac{(k+1)(2k^2+7k+6)}{6}=\frac{(k+1)(k+2)(2k+3)}{6},
+\end{align*}
+yaitu rumus untuk $n=k+1$ (karena $2(k+1)+1=2k+3$).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:7}}
+(a) $a=p/q$, $b=r/s$ dengan $q,s\neq0$: $a+b=\frac{ps+rq}{qs}$, pembilang dan penyebut bulat, $qs\neq0$.
+(b) Andaikan $a+b\in\Q$. Maka $b=(a+b)-a$ adalah selisih dua rasional, rasional menurut (a) (dengan $-a\in\Q$). Kontradiksi dengan $b\notin\Q$. Dengan $a=1$, $b=\sqrt2$: $1+\sqrt2$ irasional.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:8}}
+Misalkan $(g\circ f)(x_1)=(g\circ f)(x_2)$, yaitu $g(f(x_1))=g(f(x_2))$. Karena $g$ injektif, $f(x_1)=f(x_2)$. Karena $f$ injektif, $x_1=x_2$.
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:9}}
+(a) $\sum_i(1{,}08p_i)q_i=1{,}08\sum_ip_iq_i=1{,}08T$ (linearitas).
+(b) $T'=\sum_{i\neq c}p_iq_i+(p_c+\Delta)q_c=T+q_c\Delta$.
+(c) $T'-T=\sum_i\Delta_iq_i$. Ini jumlah \emph{berbobot} kuantitas: kenaikan Rp10.000/kg pada cabai yang dibeli 0,25 kg menambah Rp2.500, sedangkan kenaikan Rp1.000/kg pada beras 10 kg menambah Rp10.000. Rata-rata tak berbobot $\frac1n\sum\Delta_i$ mengabaikan $q_i$. Inilah ide dasar indeks harga konsumen (bobot dari pola konsumsi).
+\end{jawab}
+\begin{jawab}{Soal \ref{soal:10}}
+(a) $\forall p\in P\ \exists k\in K_p\ \forall t\in H:\ h(k,t)>\text{HET}$.
+(b) Ada provinsi yang di setiap kabupatennya terdapat paling sedikit satu hari pada pekan ini dengan harga beras medium tidak di atas HET.
+(c) Cukup satu provinsi saksi; di provinsi itu, untuk \emph{setiap} kabupaten perlu ditunjukkan satu hari dengan $h\le$ HET. Minimal 10 pasangan (satu hari per kabupaten), asalkan pasangan yang dipilih memang memenuhi.
+\end{jawab}
+\end{document}
