@@ -66,3 +66,12 @@ id = "p3-m1-l4-09"
 level = "L4"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "James Stewart, Daniel Clegg, Saleem Watson"
+judul = "Calculus: Early Transcendentals"
+edisi = "9"
+tahun = 2020
+penerbit = "Cengage"
+bagian = "Bab 5, 7, 11.10"

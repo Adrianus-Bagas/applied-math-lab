@@ -66,3 +66,26 @@ id = "f1-mg03-m2-l3-09"
 level = "L3"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Stephen Boyd, Lieven Vandenberghe"
+judul = "Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares"
+tahun = 2018
+penerbit = "Cambridge University Press (akses terbuka)"
+bagian = "Bab 12-13"
+tautan = "https://web.stanford.edu/~boyd/vmls/"
+
+[[rujukan]]
+jenis = "data"
+penulis = "Badan Pusat Statistik"
+judul = "Statistik harga beras"
+tautan = "https://www.bps.go.id"
+catatan = "Hanya pola musiman; angka di modul adalah data ilustrasi"
+
+[[rujukan]]
+jenis = "data"
+penulis = "Bank Indonesia"
+judul = "Pusat Informasi Harga Pangan Strategis (PIHPS) Nasional"
+tautan = "https://www.bi.go.id/hargapangan"
+catatan = "Hanya kisaran dan pola harga; angka di modul adalah data ilustrasi"

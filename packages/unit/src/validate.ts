@@ -56,6 +56,11 @@ function validateOne(unit: Unit, repo: Repo): string[] {
   if (tenggat && terbit && tenggat > terbit)
     galat.push(`tenggat ${tenggat} melewati tanggal terbit ${terbit}`);
 
+  // Modul Belajar ikut publik, jadi bacaan pendampingnya dicatat sebelum dikirim (ADR-016 §4).
+  const adaBuku = (unit.rujukan ?? []).some((r) => r.jenis !== "data");
+  if (pilar === "belajar" && unit.status === "aktif" && unit.kirim && !adaBuku)
+    galat.push("materi yang dikirim wajib punya rujukan buku atau artikel");
+
   const { sumber } = unit;
   if (!sumber) {
     if (pilar !== "lab") galat.push(`sumber wajib untuk pilar ${pilar}`);

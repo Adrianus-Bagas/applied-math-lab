@@ -66,3 +66,21 @@ id = "p2-m2-l4-09"
 level = "L4"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Ruey S. Tsay"
+judul = "Analysis of Financial Time Series"
+edisi = "3"
+tahun = 2010
+penerbit = "Wiley"
+bagian = "Bab 1"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "James Stewart, Daniel Clegg, Saleem Watson"
+judul = "Calculus: Early Transcendentals"
+edisi = "9"
+tahun = 2020
+penerbit = "Cengage"
+bagian = "Bab 4.7"

@@ -66,3 +66,28 @@ id = "f1-mg05-m1-l4-09"
 level = "L4"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "James Stewart, Daniel Clegg, Saleem Watson"
+judul = "Calculus: Early Transcendentals"
+edisi = "9"
+tahun = 2020
+penerbit = "Cengage"
+bagian = "Bab 14"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Stephen Boyd, Lieven Vandenberghe"
+judul = "Convex Optimization"
+tahun = 2004
+penerbit = "Cambridge University Press (akses terbuka)"
+bagian = "Lampiran A.4"
+tautan = "https://web.stanford.edu/~boyd/cvxbook/"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Kaare Brandt Petersen, Michael Syskind Pedersen"
+judul = "The Matrix Cookbook"
+tahun = 2012
+penerbit = "Technical University of Denmark (akses terbuka)"

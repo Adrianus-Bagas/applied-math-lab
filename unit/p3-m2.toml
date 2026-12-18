@@ -72,3 +72,21 @@ id = "p3-m2-l4-10"
 level = "L4"
 review = false
 fixture = false
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Joseph K. Blitzstein, Jessica Hwang"
+judul = "Introduction to Probability"
+edisi = "2"
+tahun = 2019
+penerbit = "CRC Press"
+bagian = "Bab 1, 5"
+
+[[rujukan]]
+jenis = "buku"
+penulis = "Ruey S. Tsay"
+judul = "Analysis of Financial Time Series"
+edisi = "3"
+tahun = 2010
+penerbit = "Wiley"
+bagian = "Bab 1"

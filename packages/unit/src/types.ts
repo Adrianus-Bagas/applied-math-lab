@@ -23,7 +23,20 @@ export interface Unit {
   tautan?: string;
   video?: { id: string; nama: string }[];
   latihan?: { id: string; level: string; review: boolean; fixture: boolean }[];
-  rujukan?: { judul: string; penulis?: string }[];
+  rujukan?: Rujukan[];
+}
+
+/** Satu bacaan pendamping atau sumber data; dicetak di akhir PDF Belajar. */
+export interface Rujukan {
+  jenis: "buku" | "artikel" | "data";
+  judul: string;
+  penulis?: string;
+  edisi?: string;
+  tahun?: number;
+  penerbit?: string;
+  bagian?: string;
+  tautan?: string;
+  catatan?: string;
 }
 
 /** Semua id permanen milik satu unit: unitnya sendiri dan anak-anaknya. */
