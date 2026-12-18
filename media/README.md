@@ -65,5 +65,5 @@ Render/gabung/loudnorm (`produksi.sh`, `video.sh`), arsip Drive, jadwal → `oto
 kanal (`postingan.py`, `identitas.py`, `gabung_shorts.py`, `cek_latar.py`) tetap di `kanal/tools/`.
 
 `kanal/` memakai toolkit ini sejak U05: `kanal/mui/` dihapus dan `from mui import *` mengarah ke shim di sini.
-Folder `belajar/video/bmt_anim/` menyusul di U08. `.gitignore` di `kanal/` dan `belajar/` memakai pola berakar
+`belajar/` juga sejak U08c: `belajar/video/bmt_anim/` dihapus dan `from bmt_anim import *` mengarah ke shim di sini; `cek_tex.py` BMT menjadi `media tex <KODE>`. `.gitignore` di `kanal/` dan `belajar/` memakai pola berakar
 (`/media/`, bukan `media/`) supaya folder ini tidak ikut terabaikan.

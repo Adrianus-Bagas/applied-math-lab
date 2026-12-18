@@ -6,6 +6,7 @@
     media srt    kanal cabai "S1Hook S2Rantai" keluaran/cabai/cabai.srt [--res 1080p60]
     media naskah kanal cabai weton              JSON per scene: hash, karakter, keadaan VO (dibaca otomasi/)
     media gabung kanal cabai BERKAS             gabungkan vo/<id>/cues.json ke BERKAS, scene lain tetap
+    media tex    P1-M1 [Mg03-M1 ...]            cek mutu modul Belajar: kompilasi, log, nomor teorema, struktur
 
 Opsi umum --akar DIR: akar proyek selain bawaan (<repo>/kanal, <repo>/belajar), mis. repo lama saat uji.
 Kode keluar: 0 OK, 1 ada masalah/galat.
@@ -63,11 +64,22 @@ def _parser() -> argparse.ArgumentParser:
 
     s = dasar("gabung", "gabungkan vo/<id>/cues.json ke berkas lain")
     s.add_argument("berkas", help="cues.json tujuan; dibuat bila belum ada")
+
+    s = sub.add_parser("tex", help="cek mutu modul Belajar sebelum push")
+    s.add_argument("kode", nargs="+", help="KODE materi, mis. P1-M1 Mg03-M1")
+    s.add_argument("--akar", help="akar proyek belajar (bawaan: <repo>/belajar)")
     return p
 
 
 def jalankan(argv: list[str] | None = None) -> int:
     a = _parser().parse_args(argv)
+    if a.perintah == "tex":
+        from pathlib import Path
+
+        from .cek import tex
+
+        akar = Path(a.akar).resolve() if a.akar else None
+        return 0 if all([tex.cek(k, akar) for k in a.kode]) else 1
     p = jalur.proyek(a.proyek, a.akar)
     if a.perintah == "naskah":
         print(json.dumps({i: keadaan.vo(p, jalur.sah(i)) for i in a.id}))
