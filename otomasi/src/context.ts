@@ -1,4 +1,5 @@
 import type { Config } from "./config.js";
+import type { Smtp } from "./mail.js";
 import type { Run } from "./run.js";
 import type { Messenger } from "./telegram.js";
 
@@ -10,4 +11,6 @@ export interface Context {
   kini: () => Date;
   /** Key ElevenLabs kanal; hanya diteruskan ke `media vo`. */
   kunciVo?: string;
+  /** SMTP untuk email Belajar; tanpa ini email ditolak. */
+  smtp?: Smtp;
 }

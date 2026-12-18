@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Unit } from "@lab/unit";
 import type { Context } from "./context.js";
 import { JATAH, usedCredit } from "./credit.js";
-import { dateInJakarta } from "./dates.js";
+import { dateInJakarta, daysBetween, shortDate } from "./dates.js";
 import { ensureSoundEffects } from "./drive.js";
 import { recordGrades } from "./grade.js";
 import { pullRepository } from "./jobs/common.js";
@@ -17,9 +17,11 @@ import {
   saveEvent,
   syncNotes,
 } from "./notes.js";
+import { materialCode } from "./pdf.js";
 import { describeJob, type Job, JobQueue } from "./queue.js";
 import { listScenes } from "./render.js";
 import { formatReminder, formatSchedule } from "./schedule.js";
+import { loadSent } from "./sent-log.js";
 import { readStages } from "./stage.js";
 import {
   episodeName,
@@ -31,6 +33,8 @@ import {
 
 const DRIVE_PUTUS = "(Drive tidak terjangkau; tahap final belum dicek)";
 const MAKS_TEKS = 4000;
+/** Lebih dari ini dalam satu tarikan dianggap penataan, bukan modul baru (dua minggu = empat modul). */
+const MAKS_DRAF = 4;
 
 /** Perintah dari Telegram dan timer. Setiap metode mengembalikan teks balasan. */
 export class Commands {
@@ -94,6 +98,122 @@ export class Commands {
     return tempat === "malam"
       ? `${nama} masuk antrean malam (23.07 WIB)`
       : `${nama} masuk antrean; hasil dikirim ke Telegram`;
+  }
+
+  /** Materi Belajar dari id unit, kode sampul (`P1-M1`, `mg03-m1`); tarik repo bila belum ada. */
+  private material(id: string): Unit {
+    const { akar } = this.k.config;
+    let unit: Unit;
+    try {
+      unit = findAnyUnit(akar, id);
+    } catch {
+      pullRepository(this.k);
+      unit = findAnyUnit(akar, id);
+    }
+    if (unit.pilar !== "belajar")
+      throw new Error(`${unit.id} bukan materi Belajar`);
+    const tex = path.join(akar, unit.sumber ?? "", `${materialCode(unit)}.tex`);
+    if (!existsSync(tex)) pullRepository(this.k);
+    if (!existsSync(tex))
+      throw new Error(`${unit.id}: modul belum ada di repo`);
+    return unit;
+  }
+
+  /** `pdf <id>`: PDF draf ke Telegram. */
+  pdf(id: string): string {
+    return this.enqueue("pdf", this.material(id), "siap");
+  }
+
+  /** `kirim <id>`: kirim email materi sekarang (susulan), dicatat terkirim. */
+  send(id: string): string {
+    const unit = this.material(id);
+    const waktu = loadSent(this.k.config.catatan).get(unit.id);
+    if (waktu) throw new Error(`${unit.id} sudah terkirim ${waktu}`);
+    if (!this.k.smtp) throw new Error("SMTP belum diisi di .env");
+    return this.enqueue("kirim", unit, "siap");
+  }
+
+  /** `ujiemail <id>`: email [UJI] sekarang, tidak dicatat. */
+  testMail(id: string): string {
+    if (!this.k.smtp) throw new Error("SMTP belum diisi di .env");
+    return this.enqueue("ujiemail", this.material(id), "siap");
+  }
+
+  /** Materi aktif yang punya tanggal kirim. */
+  private materials(): Unit[] {
+    return listStudyUnits(this.k.config.akar).filter((u) => u.kirim);
+  }
+
+  /**
+   * Minggu dan Rabu 19.00: antre pra-cek kiriman besok, dan peringatkan materi 10 hari ke depan
+   * yang modulnya belum ditulis. Diam bila tidak ada keduanya.
+   */
+  async precheck(): Promise<void> {
+    pullRepository(this.k);
+    const hari = dateInJakarta(this.k.kini());
+    const { akar } = this.k.config;
+    const kurang: string[] = [];
+    for (const u of this.materials()) {
+      const jarak = daysBetween(hari, u.kirim!);
+      if (jarak === 1) this.enqueue("precek", u, "siap");
+      const tex = path.join(akar, u.sumber ?? "", `${materialCode(u)}.tex`);
+      if (jarak >= 1 && jarak <= 10 && !existsSync(tex))
+        kurang.push(`${u.id} (kirim ${shortDate(u.kirim!)})`);
+    }
+    if (kurang.length > 0)
+      await this.k.kirim.text(`⚠️ Modul belum ditulis:\n${kurang.join("\n")}`);
+  }
+
+  /** Senin dan Kamis 05.30, ulang 06.30: antre email yang dijadwalkan hari ini dan belum terkirim. */
+  sendToday(): string {
+    pullRepository(this.k);
+    const hari = dateInJakarta(this.k.kini());
+    const sudah = loadSent(this.k.config.catatan);
+    const hasil = this.materials()
+      .filter((u) => u.kirim === hari && !sudah.has(u.id))
+      .map((u) => this.enqueue("kirim", u, "siap"));
+    return hasil.length > 0 ? hasil.join("\n") : "tidak ada kiriman";
+  }
+
+  /**
+   * Modul yang berubah sejak tarikan terakhir mendapat PDF draf (pengganti `_pantau` lama). Tarikan
+   * pertama hanya mencatat posisi, supaya peralihan tidak mengirim enam belas PDF sekaligus.
+   */
+  private draftChangedMaterials(): void {
+    const { akar, antrean } = this.k.config;
+    const tanda = path.join(antrean, "belajar-terakhir");
+    const kini = this.k.run("git", ["rev-parse", "HEAD"], { cwd: akar }).trim();
+    const lama = existsSync(tanda) ? readFileSync(tanda, "utf8").trim() : "";
+    if (lama && lama !== kini) {
+      const berubah = new Set(
+        this.k
+          .run(
+            "git",
+            ["diff", "--name-only", lama, kini, "--", "belajar/materi"],
+            {
+              cwd: akar,
+            },
+          )
+          .split("\n")
+          .map((b) => b.split("/").slice(0, 3).join("/"))
+          .filter(Boolean),
+      );
+      const hari = dateInJakarta(this.k.kini());
+      const draf = this.materials().filter(
+        (u) =>
+          u.sumber &&
+          berubah.has(u.sumber) &&
+          u.kirim! >= hari &&
+          existsSync(path.join(akar, u.sumber, `${materialCode(u)}.tex`)),
+      );
+      // Perpindahan atau penataan besar (mis. riwayat BMT masuk) bukan modul baru.
+      if (draf.length > MAKS_DRAF)
+        void this.k.kirim.text(
+          `ℹ️ ${draf.length} modul berubah sekaligus; PDF draf tidak dikirim. Pakai 'mui pdf <id>' bila perlu.`,
+        );
+      else for (const u of draf) this.enqueue("pdf", u, "siap");
+    }
+    writeFileSync(tanda, `${kini}\n`);
   }
 
   /** `status <id>`: tahap satu episode, atau nilai satu unit belajar. */
@@ -271,6 +391,7 @@ export class Commands {
   /** Tiap 30 menit: tarik repo dan kirim catatan yang tertunda. */
   refresh(): void {
     pullRepository(this.k);
+    this.draftChangedMaterials();
     if (!syncNotes(this.k.run, this.k.config.catatan, "sinkron"))
       throw new Error("catatan belum terkirim ke GitHub");
   }

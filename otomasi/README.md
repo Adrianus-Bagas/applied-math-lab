@@ -1,6 +1,6 @@
 # otomasi
 
-Runner VPS untuk Belajar dan Kanal (rancangan: U07, OTOMASI_V3). Perintahnya datang dari Telegram lewat Hermes. Email dan rekam VO otomatis Belajar menyusul di U08c; sampai itu perintah `bmt` memakai pipeline BMT.
+Runner VPS untuk Belajar dan Kanal (rancangan: U07, OTOMASI_V3). Perintahnya datang dari Telegram lewat Hermes. PDF dan email Belajar pindah ke sini di U08c (peralihan 8 Jan 2027); sampai itu email dikirim pipeline BMT lama. Rekam VO otomatis Belajar menyusul di U08d.
 
 ## Perintah
 
@@ -14,6 +14,8 @@ Runner VPS untuk Belajar dan Kanal (rancangan: U07, OTOMASI_V3). Perintahnya dat
 | `tandai <id> naskah\|qa\|unggah`     | keputusan manusia                                                         |
 | `nilai <id> <kode>`                  | nilai belajar                                                             |
 | `lapor` · `catatan <id>`             | teks bebas, dibaca dari **stdin** supaya isinya tidak pernah diurai shell |
+| `pdf <id>`                           | PDF draf materi Belajar ke Telegram dan Drive `draf/`                     |
+| `kirim <id>` · `ujiemail <id>`       | email materi sekarang (dicatat terkirim) · email `[UJI]` (tidak dicatat)  |
 
 `<id>` untuk episode boleh id unit (`a2-cabai`) atau nama foldernya (`cabai`). Perintah berawalan `_` hanya untuk unit systemd.
 
@@ -24,6 +26,8 @@ just build-konten
 node otomasi/dist/main.js nilai p1-m1 'bbsxb-?' --catatan ~/mui-catatan   # tanpa push otomatis
 node otomasi/dist/main.js impor <repo BMT>/umpan/lapor --catatan ~/mui-catatan
 node otomasi/dist/main.js dek ~/dek p1-m1 --belajar <repo BMT> --catatan ~/mui-catatan
+node otomasi/dist/main.js impor-terkirim /home/bmt/log/terkirim.tsv          # sekali, saat peralihan U08c
+MUI_RENDER=<skrip render lokal> node otomasi/dist/main.js surel p1-m1 --simpan /tmp/eml   # PDF + .eml, tanpa kirim
 ```
 
 Kode di sampul PDF juga diterima: `mg03-m1` = `f1-mg03-m1`.
@@ -40,17 +44,31 @@ Satu job = satu berkas di `siap/`, `malam/`, atau `jalan/`, dan berpindah dengan
 
 Kode animasi di-merge tanpa ditinjau, jadi dijalankan user `mui-render` yang tidak memegang rahasia. Runner menyalin satu episode ke folder kerja, menulis argumen ke `tugas.txt`, lalu menyalakan satu service tanpa argumen yang menjalankan `vps/mui-render.sh`. Skrip itu memegang kunci `flock` bersama job berat worker selama satu scene saja.
 
-| Variabel      | Bawaan                       |
-| ------------- | ---------------------------- |
-| `MUI_CATATAN` | `~/mui-catatan`              |
-| `MUI_ANTREAN` | `~/antrean-v3`               |
-| `MUI_KERJA`   | `/srv/mui-render/kerja`      |
-| `MUI_VENV`    | bawaan uv (`media/.venv`)    |
-| `MUI_KUNCI`   | `/srv/lab-kunci/berat.lock`  |
-| `MUI_REMOTE`  | `gdrive:MUI`                 |
-| `MUI_RENDER`  | `systemctl start mui-render` |
+| Variabel             | Bawaan                       |
+| -------------------- | ---------------------------- |
+| `MUI_CATATAN`        | `~/mui-catatan`              |
+| `MUI_ANTREAN`        | `~/antrean-v3`               |
+| `MUI_KERJA`          | `/srv/mui-render/kerja`      |
+| `MUI_VENV`           | bawaan uv (`media/.venv`)    |
+| `MUI_KUNCI`          | `/srv/lab-kunci/berat.lock`  |
+| `MUI_REMOTE`         | `gdrive:MUI`                 |
+| `MUI_REMOTE_BELAJAR` | `bmt-drive:BMT`              |
+| `MUI_KELUARAN`       | `~/keluaran-belajar`         |
+| `MUI_RENDER`         | `systemctl start mui-render` |
 
-Rahasia (`TELEGRAM_*`, `ELEVENLABS_API_KEY`) tidak diwariskan ke proses anak, kecuali key ElevenLabs ke `media vo`.
+Rahasia (`TELEGRAM_*`, `ELEVENLABS_API_KEY`, `SMTP_*`) tidak diwariskan ke proses anak, kecuali key ElevenLabs ke `media vo`.
+
+## Belajar: PDF dan email
+
+Modul Belajar juga masuk ke `main` tanpa ditinjau, jadi LaTeX dijalankan `mui-render` dengan `latexmk -norc -no-shell-escape`, sama seperti render video. Satu `\input` ke `.env` akan mencetak token ke PDF yang lalu dikirim lewat email. Runner menyalin `belajar/latex` dan folder modul ke folder kerja, menulis `rujukan.tex` dari `[[rujukan]]` unit (dicetak hook di akhir `bmt.cls`), lalu mengambil PDF-nya. PDF yang tidak memuat bagian Rujukan ditolak.
+
+| Kapan (WIB)                     | Unit systemd         | Isi                                                                           |
+| ------------------------------- | -------------------- | ----------------------------------------------------------------------------- |
+| Minggu, Rabu 19.00              | `mui-precek.timer`   | PDF kiriman besok + video di Drive; modul 10 hari ke depan yang belum ada     |
+| Senin, Kamis 05.30, ulang 06.30 | `mui-kirim.timer`    | email kiriman hari ini yang belum ada di `terkirim.tsv`                       |
+| tiap 30 menit                   | `mui-segarkan.timer` | modul yang berubah di `main` → PDF draf (lebih dari 4 sekaligus: hanya kabar) |
+
+Kerja berat (LaTeX, email) selalu lewat antrean, karena folder kerja dipakai bersama render. Email terjadwal mendahului job lain. Isi email sama dengan `tools/kirim.py` lama (uji banding U08c: 16 dari 16 identik). SMTP dibaca dari `SMTP_USER`, `SMTP_PASS`, `EMAIL_KE`, `SMTP_HOST`, `SMTP_PORT`.
 
 ## VPS
 
@@ -61,6 +79,7 @@ Rahasia (`TELEGRAM_*`, `ELEVENLABS_API_KEY`) tidak diwariskan ke proses anak, ke
 | `mui-render.sh`, `mui-render.service`                    | satu tugas render: tanpa jaringan, tanpa akses `/home`, memori 2 GB, hanya menulis di folder kerja |
 | `mui-antrean.path` → `.service`                          | job masuk `siap/` → antrean dikerjakan; runner mati = render ikut dihentikan                       |
 | `mui-malam.timer`, `-segarkan.timer`, `-pengingat.timer` | 23.07 · tiap 30 menit · Senin 07.13 (WIB)                                                          |
+| `mui-precek.timer`, `mui-kirim.timer`                    | email Belajar (lihat bagian Belajar)                                                               |
 
 `pasang.sh` dijalankan dari clone milik admin, bukan dari `/home/mui`: isi folder itu bisa diubah user `mui`, sedangkan skripnya berjalan sebagai root. Perubahan di `vps/systemd/`, `vps/sudoers/`, atau `mui-render.sh` baru berlaku setelah `pasang.sh` dijalankan lagi. Unit yang gagal dilaporkan lewat `lab-data-lapor@` (L1).
 

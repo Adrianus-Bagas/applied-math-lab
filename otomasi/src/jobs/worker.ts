@@ -1,14 +1,22 @@
 import type { Context } from "../context.js";
 import { describeJob, type Job, type JobQueue } from "../queue.js";
-import { findEpisode } from "../units.js";
+import { findAnyUnit, findEpisode } from "../units.js";
 import { pullRepository } from "./common.js";
 import { renderDraft } from "./draft.js";
 import { renderFinal } from "./final.js";
+import { precheckMaterial, sendDraftPdf, sendMaterial } from "./study.js";
 import { recordVoiceover } from "./voiceover.js";
 
 /** Kerjakan satu job dengan repo terbaru. */
 async function runJob(k: Context, job: Job): Promise<void> {
   pullRepository(k);
+  if (["pdf", "kirim", "ujiemail", "precek"].includes(job.jenis)) {
+    const materi = findAnyUnit(k.config.akar, job.unit);
+    if (job.jenis === "pdf") await sendDraftPdf(k, materi);
+    else if (job.jenis === "precek") await precheckMaterial(k, materi);
+    else await sendMaterial(k, materi, job.jenis === "ujiemail");
+    return;
+  }
   const unit = findEpisode(k.config.akar, job.unit);
   if (job.jenis === "vo") await recordVoiceover(k, unit, job.scene);
   else if (job.jenis === "draf") await renderDraft(k, unit, job.scene);

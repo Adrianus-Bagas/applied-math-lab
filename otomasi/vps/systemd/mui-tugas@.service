@@ -1,4 +1,4 @@
-# Tugas berkala ringan; %i = malam, pengingat, atau segarkan.
+# Tugas berkala ringan; %i = malam, pengingat, segarkan, precek, atau kirim. Pekerjaan berat masuk antrean.
 [Unit]
 Description=MUI: %i
 Wants=network-online.target

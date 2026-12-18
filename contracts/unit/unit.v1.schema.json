@@ -63,6 +63,12 @@
       "pattern": "^[^\\r\\n]+$"
     },
     "tautan": { "type": "string", "pattern": "^/" },
+    "pengantar": {
+      "description": "Paragraf tambahan di email kiriman Belajar; boleh beberapa baris, paragraf dipisah baris kosong.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
     "video": {
       "type": "array",
       "items": {
@@ -114,7 +120,10 @@
             "description": "Bab atau bagian yang relevan, mis. \"Bab 4\".",
             "$ref": "#/$defs/teks"
           },
-          "tautan": { "type": "string", "pattern": "^https://[^\\s]+$" },
+          "tautan": {
+            "type": "string",
+            "pattern": "^https://[A-Za-z0-9._~/:?=&+-]+$"
+          },
           "catatan": { "$ref": "#/$defs/teks" }
         },
         "if": {

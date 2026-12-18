@@ -15,6 +15,10 @@ export interface Config {
   venv: string | undefined;
   /** Folder kanal di Drive. */
   remote: string;
+  /** Folder Belajar di Drive (akun BMT): `video/`, `pdf/`, `draf/`. */
+  remoteBelajar: string;
+  /** PDF dan email Belajar yang sedang disiapkan; milik `mui`, tidak terlihat `mui-render`. */
+  keluaran: string;
   /** Kunci render dan job berat, juga dipakai container worker (OTOMASI_V3 §10). */
   kunci: string;
   /** Perintah yang merender isi `tugas.txt`, tanpa argumen dari runner. */
@@ -34,6 +38,8 @@ export function readConfig(
     kerja: env.MUI_KERJA || "/srv/mui-render/kerja",
     venv: env.MUI_VENV || undefined,
     remote: env.MUI_REMOTE || "gdrive:MUI",
+    remoteBelajar: env.MUI_REMOTE_BELAJAR || "bmt-drive:BMT",
+    keluaran: env.MUI_KELUARAN || path.join(rumah, "keluaran-belajar"),
     kunci: env.MUI_KUNCI || "/srv/lab-kunci/berat.lock",
     render: env.MUI_RENDER
       ? [env.MUI_RENDER]

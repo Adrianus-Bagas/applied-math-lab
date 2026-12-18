@@ -5,9 +5,9 @@ import path from "node:path";
 export interface Messenger {
   /** Kirim teks. Kegagalan hanya dicatat: pekerjaan tidak boleh batal karena Telegram mati. */
   text(isi: string): Promise<void>;
-  /** Kirim berkas audio atau video. */
+  /** Kirim berkas audio, video, atau dokumen (PDF). */
   media(
-    jenis: "audio" | "video",
+    jenis: "audio" | "video" | "document",
     berkas: string,
     keterangan: string,
   ): Promise<void>;
@@ -53,7 +53,12 @@ export function createTelegram(token: string, obrolan: string): Messenger {
       f.set("caption", keterangan);
       if (jenis === "video") f.set("supports_streaming", "true");
       f.set(jenis, await openAsBlob(berkas), path.basename(berkas));
-      await call(jenis === "video" ? "sendVideo" : "sendAudio", f);
+      const metode = {
+        video: "sendVideo",
+        audio: "sendAudio",
+        document: "sendDocument",
+      };
+      await call(metode[jenis], f);
     },
   };
 }

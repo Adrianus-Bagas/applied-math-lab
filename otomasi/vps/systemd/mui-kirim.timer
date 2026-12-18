@@ -1,0 +1,11 @@
+[Unit]
+Description=Jadwal MUI: email Belajar (05.30, ulang 06.30; yang sudah terkirim dilewati)
+
+[Timer]
+OnCalendar=Mon,Thu 05:30 Asia/Jakarta
+OnCalendar=Mon,Thu 06:30 Asia/Jakarta
+Persistent=true
+Unit=mui-tugas@kirim.service
+
+[Install]
+WantedBy=timers.target
