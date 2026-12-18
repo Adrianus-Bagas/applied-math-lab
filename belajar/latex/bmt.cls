@@ -177,4 +177,8 @@
 \newcommand{\abs}[1]{\left\lvert #1\right\rvert}
 \newcommand{\set}[1]{\left\{ #1 \right\}}
 
+% Rujukan dari unit/<id>.toml: runner menulis rujukan.tex di folder modul dan bagian ini mencetaknya
+% sesudah kunci jawaban (U08c). Kompilasi tanpa runner tetap jalan, hanya tanpa Rujukan.
+\AtEndDocument{\IfFileExists{rujukan.tex}{\input{rujukan.tex}}{}}
+
 \endinput
