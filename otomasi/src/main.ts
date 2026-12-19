@@ -123,7 +123,7 @@ async function runInternal(c: Commands, perintah: string): Promise<void> {
   if (perintah === "_antrean") await c.work();
   else if (perintah === "_malam") console.log(c.night());
   else if (perintah === "_pengingat") await c.remind();
-  else if (perintah === "_segarkan") c.refresh();
+  else if (perintah === "_segarkan") await c.refresh();
   else if (perintah === "_precek") await c.precheck();
   else if (perintah === "_kirim") console.log(c.sendToday());
   else throw new Error(PAKAI);
