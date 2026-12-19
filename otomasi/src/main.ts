@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkAnswerKeys, formatKeyChecks } from "./answer-keys.js";
 import { buildCards } from "./cards.js";
 import { Commands } from "./commands.js";
 import { readConfig } from "./config.js";
@@ -31,6 +32,7 @@ alat:
   nilai <id> <kode> --catatan <folder>
   impor <folder umpan/lapor> --catatan <folder>
   dek <folder keluaran> [id unit ...] [--belajar <folder>] [--catatan <folder>]
+  kunci [id unit | kode ...]                   (\\kunci di modul vs kunci.ts; tidak di VPS)
 semua perintah menerima --akar <folder repo>`;
 
 /**
@@ -223,6 +225,10 @@ try {
     const surat = composeMail(unit, kode, pdf, new Map(), false);
     writeFileSync(path.join(simpan, `${kode}.eml`), await packMail(surat));
     console.log(`${kode}.eml (${pdf.info})`);
+  } else if (perintah === "kunci") {
+    const hasil = checkAnswerKeys(akar, posisi.slice(1));
+    console.log(formatKeyChecks(hasil) || "tidak ada modul");
+    if (hasil.some((h) => h.hasil === "gagal")) process.exitCode = 1;
   } else if (perintah === "dek" && a) {
     const belajar = opsi.get("--belajar") ?? path.join(akar, "belajar");
     if (catatan !== undefined) requireFolder(catatan);

@@ -76,7 +76,7 @@ ci-web: lint-web lint-misc test-web
 ci-ts: lint-ts lint-misc test-ts
 
 # unit/*.toml, paket pemeriksanya, dan otomasi/ (LAB-ADR-016 §3)
-ci-konten: lint-konten lint-misc test-konten periksa-unit
+ci-konten: lint-konten lint-misc test-konten periksa-unit periksa-kunci
 
 # services/mealops/py
 ci-mealops: lint-mealops test-mealops
@@ -193,6 +193,14 @@ lint-konten: build-konten
 
 test-konten: build-konten
     pnpm --filter "@lab/otomasi..." test
+
+# \kunci di modul Belajar vs kunci.ts (U08d); menjalankan kode konten, jadi tidak pernah di VPS
+periksa-kunci *KODE: build-konten
+    node otomasi/dist/main.js kunci {{ KODE }}
+
+# Cek mesin satu modul sebelum push: kompilasi + struktur (media tex), unit, dan kunci
+cek-modul KODE: periksa-unit (periksa-kunci KODE)
+    uv run -q --locked --project media media tex {{ KODE }}
 
 # Periksa unit/*.toml; KONTEN_DASAR = SHA pembanding supaya id permanen tidak hilang
 periksa-unit:

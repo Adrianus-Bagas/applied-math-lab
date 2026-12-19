@@ -26,6 +26,21 @@ Sumber keputusan: dokumen Project `claude/PROGRESS.md` (T00–T04) dan `claude/K
 - Di akhir PDF yang sama, didahului halaman BERHENTI (`\bagiankunci`).
 - Semua KERJAKAN dan semua soal latihan. Kunci menunjukkan langkah, bukan hanya angka; jebakan umum disebut.
 - Setiap angka di kunci dicek ulang dengan skrip sebelum push.
+- **Mulai materi yang dikirim 1 Mar 2027 (Mg 6), wajib `kunci.ts`** (U08d). Angka hasil hitungan di KERJAKAN dan kunci ditulis lewat `\kunci{nama}{tampil}`. `bmt.cls` hanya mencetak `tampil`. `materi/<KODE>/kunci.ts` menghitung nilainya secara eksak dan mengekspor teks yang sama:
+
+  ```ts
+  import { decimal, mean, q } from "@lab/matematika/pecahan";
+
+  const y = [50, 60, 72].map((v) => q(v));
+  export default {
+    rerata: decimal(mean(y), 2), // \kunci{rerata}{60{,}67}
+  };
+  ```
+
+  - Satu-satunya impor yang boleh: `@lab/matematika/pecahan` (`q`, `sum`, `mean`, `roundTo`, dan format `decimal`, `integer`, `percent`, `frac`). Fungsi lain `@lab/matematika` dilarang, supaya fixture tidak menguji kode dengan dirinya sendiri.
+  - Desimal ditulis sebagai teks (`q("12.5")`), tidak sebagai `number` pecahan. Pembulatan setengah menjauhi nol; pemisah ribuan bawaan `.` (`integer(q(12500))` → `12.500`).
+  - Cek: `node otomasi/dist/main.js kunci <KODE>` → setiap `\kunci` sama persis dengan `kunci.ts`, setiap kunci dipakai minimal sekali. CI menjalankannya untuk semua modul. Tidak pernah dijalankan di VPS.
+  - Angka yang bukan hasil hitungan (data soal, nomor, tahun) tidak perlu `\kunci`.
 
 ## Cek Cepat
 

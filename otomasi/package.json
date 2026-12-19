@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@lab/matematika": "workspace:*",
     "@lab/unit": "workspace:*",
     "nodemailer": "^10.6.7"
   },

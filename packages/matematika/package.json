@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./pecahan": {
+      "types": "./dist/fraction.d.ts",
+      "default": "./dist/fraction.js"
     }
   },
   "files": [
