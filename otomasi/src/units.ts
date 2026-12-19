@@ -29,6 +29,17 @@ export function listStudyUnits(akar: string): Unit[] {
     );
 }
 
+/**
+ * Semua materi Belajar aktif yang bertanggal kirim, termasuk yang baru didaftarkan tanpa latihan
+ * (tugas produksi mendaftarkan minggu depan lebih dulu, U08d). Dipakai pra-cek, kiriman, dan daftar
+ * kerja Claude, supaya modul yang ditunggu terlihat sebelum ditulis.
+ */
+export function listDatedMaterials(akar: string): Unit[] {
+  return listUnitIds(akar)
+    .map((id) => readUnit(akar, id))
+    .filter((u) => u.pilar === "belajar" && u.status === "aktif" && u.kirim);
+}
+
 /** Unit kanal aktif yang menjadi satu video utuh (bukan Shorts, yang dibuat bersama episodenya). */
 export function listEpisodes(akar: string): Unit[] {
   return listUnitIds(akar)
@@ -117,7 +128,7 @@ export function episodeVideo(unit: Unit): Video {
 }
 
 /** Semua video Belajar yang terdaftar di unit materi aktif. */
-function listStudyVideos(akar: string): Video[] {
+export function listStudyVideos(akar: string): Video[] {
   return listStudyUnits(akar).flatMap((unit) =>
     (unit.video ?? [])
       .filter((v) => /^[a-z0-9_]{2,40}$/.test(v.nama))

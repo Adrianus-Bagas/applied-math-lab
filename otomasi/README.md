@@ -128,9 +128,24 @@ mui-catatan/
 ├── nilai/<waktu UTC>__<id unit>.json
 ├── umpan/
 ├── keputusan/
+├── selesai/<waktu UTC>__<nama>.json   ← ditulis tugas Claude (U08d)
+├── tugas-claude.txt                   ← ditulis VPS setiap segarkan (U08d)
 ├── terkirim.tsv
 └── kredit.tsv
 ```
+
+## Tugas Claude (U08d)
+
+Dua tugas terjadwal Claude bekerja dari instruksi di `otomasi/tugas/`. Prompt tugasnya hanya menunjuk berkas ini, jadi cara kerjanya diubah lewat PR.
+
+| Tugas    | Jadwal (WIB)        | Instruksi           |
+| -------- | ------------------- | ------------------- |
+| Harian   | Sen, Rab, Jum 05.23 | `tugas/harian.md`   |
+| Produksi | Min 17.09           | `tugas/produksi.md` |
+
+- **Daftar kerja.** `segarkan` menyusun `tugas-claude.txt` dari bukti: modul yang belum ditulis padahal dikirim ≤ 3 hari lagi (`TERLAMBAT`), cues di `vps/hasil` (`CUES`), nilai `?` (`ERRATA`), catatan unit Belajar dan laporan tanpa `selesai` (`CATATAN`, `LAPOR`), skor < 70% dengan materi berikut yang sudah ditulis (`REMEDIAL`), dan scene bersuara yang animasinya belum mode VO (`ANIMASI`). Berkas hanya ditulis ulang bila isinya berubah. Bila isinya `KOSONG`, tugas harian berhenti tanpa memasang apa pun.
+- **Selesai.** Tugas Claude menulis `selesai/<waktu>__<nama>.json` (`versi`, `waktu`, `sasaran`, `tanggapan`, `commit`). Sasarannya `umpan/<berkas>`, `errata/<id latihan>`, atau `remedial/<id unit>`. Berkas umpan aslinya tidak diubah. `segarkan` mengirim `tanggapan` ke Telegram sekali saja; daftar yang sudah dikirim disimpan di folder antrean VPS (`selesai-terkirim`), dan jalan pertama hanya mencatat yang sudah ada.
+- Catatan untuk unit kanal tidak masuk daftar kerja: naskah kanal tetap disetujui Bagas di thread Project.
 
 ## Impor laporan
 

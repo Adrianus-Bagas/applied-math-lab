@@ -1,4 +1,9 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import type { Unit } from "@lab/unit";
 import type { Context } from "./context.js";
@@ -24,10 +29,22 @@ import { formatReminder, formatSchedule } from "./schedule.js";
 import { loadSent } from "./sent-log.js";
 import { readStages } from "./stage.js";
 import {
+  animationNeeds,
+  buildWorklist,
+  doneTimes,
+  loadDone,
+  loadFeedback,
+  loadGradeHistory,
+  pendingCues,
+  saveWorklist,
+} from "./worklist.js";
+import {
   findAnyUnit,
   findVideo,
+  listDatedMaterials,
   listEpisodes,
   listStudyUnits,
+  listStudyVideos,
   type Video,
 } from "./units.js";
 
@@ -35,6 +52,8 @@ const DRIVE_PUTUS = "(Drive tidak terjangkau; tahap final belum dicek)";
 const MAKS_TEKS = 4000;
 /** Lebih dari ini dalam satu tarikan dianggap penataan, bukan modul baru (dua minggu = empat modul). */
 const MAKS_DRAF = 4;
+/** Batas satu pesan Telegram untuk tanggapan Claude (batas API 4096). */
+const MAKS_TANGGAPAN = 3500;
 
 /** Perintah dari Telegram dan timer. Setiap metode mengembalikan teks balasan. */
 export class Commands {
@@ -139,9 +158,9 @@ export class Commands {
     return this.enqueue("ujiemail", this.material(id), "siap");
   }
 
-  /** Materi aktif yang punya tanggal kirim. */
+  /** Materi aktif yang punya tanggal kirim, termasuk yang belum punya latihan (modul belum ditulis). */
   private materials(): Unit[] {
-    return listStudyUnits(this.k.config.akar).filter((u) => u.kirim);
+    return listDatedMaterials(this.k.config.akar);
   }
 
   /**
@@ -391,10 +410,84 @@ export class Commands {
     if (isi) await this.k.kirim.text(isi);
   }
 
-  /** Tiap 30 menit: tarik repo dan kirim catatan yang tertunda. */
-  refresh(): void {
+  /**
+   * Tulis ulang `tugas-claude.txt` di mui-catatan bila isinya berubah (U08d D4). Kegagalan hanya
+   * dicatat: daftar kerja tidak boleh menghentikan PDF draf dan sinkron catatan.
+   */
+  private updateWorklist(): void {
+    try {
+      const { akar, catatan } = this.k.config;
+      const hari = dateInJakarta(this.k.kini());
+      const terkirim = loadSent(catatan);
+      const belajar = listStudyUnits(akar);
+      const materi = this.materials()
+        .sort((a, b) => a.kirim!.localeCompare(b.kirim!))
+        .map((unit) => ({
+          unit,
+          tex: existsSync(
+            path.join(akar, unit.sumber ?? "", `${materialCode(unit)}.tex`),
+          ),
+          terkirim: terkirim.has(unit.id),
+        }));
+      const daftar = buildWorklist({
+        hari,
+        materi,
+        nilai: loadGradeHistory(catatan),
+        umpan: loadFeedback(catatan),
+        unitBelajar: new Set(
+          [...belajar, ...this.materials()].map((u) => u.id),
+        ),
+        selesai: doneTimes(loadDone(catatan)),
+        cues: pendingCues(this.k),
+        animasi: animationNeeds(akar, listStudyVideos(akar), hari),
+      });
+      saveWorklist(
+        catatan,
+        daftar,
+        this.k
+          .kini()
+          .toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" })
+          .slice(0, 16) + " WIB",
+      );
+    } catch (e) {
+      console.error(`daftar kerja Claude: ${(e as Error).message}`);
+    }
+  }
+
+  /**
+   * Kirim tanggapan `selesai/` yang belum pernah dikirim ke Telegram (U08d D5). Daftar yang sudah
+   * dikirim disimpan di folder antrean VPS, bukan di mui-catatan, supaya hanya VPS yang menulisnya.
+   * Jalan pertama hanya mencatat yang sudah ada.
+   */
+  private async sendResponses(): Promise<void> {
+    const tanda = path.join(this.k.config.antrean, "selesai-terkirim");
+    const pertama = !existsSync(tanda);
+    const sudah = new Set(
+      pertama ? [] : readFileSync(tanda, "utf8").split("\n").filter(Boolean),
+    );
+    if (pertama) writeFileSync(tanda, "");
+    for (const [nama, k] of loadDone(this.k.config.catatan)) {
+      if (sudah.has(nama)) continue;
+      if (!pertama) {
+        const isi = k.tanggapan.trim().slice(0, MAKS_TANGGAPAN);
+        await this.k.kirim.text(
+          `🤖 Claude: ${isi}${k.commit ? `\n${k.commit}` : ""}`,
+        );
+      }
+      appendFileSync(tanda, `${nama}\n`);
+    }
+  }
+
+  /** Tiap 30 menit: tarik repo, PDF draf, daftar kerja Claude, tanggapan, lalu sinkron catatan. */
+  async refresh(): Promise<void> {
     pullRepository(this.k);
     this.draftChangedMaterials();
+    this.updateWorklist();
+    try {
+      await this.sendResponses();
+    } catch (e) {
+      console.error(`tanggapan Claude: ${(e as Error).message}`);
+    }
     if (!syncNotes(this.k.run, this.k.config.catatan, "sinkron"))
       throw new Error("catatan belum terkirim ke GitHub");
   }
