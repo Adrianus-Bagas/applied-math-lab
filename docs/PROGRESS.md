@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 20 Des 2026 (U09). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 20 Des 2026 (U09 selesai). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -43,21 +43,21 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ### Fase 1 — Otomasi dan kurikulum (4 Jan – 28 Feb 2027)
 
-| ID   | Thread                                                                  | Mode           | Tenggat                     | Status   | Baca                                                         | Keluaran                                                                                                      |
-| ---- | ----------------------------------------------------------------------- | -------------- | --------------------------- | -------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| U07  | Otomasi v3: rancangan                                                   | Diskusi 📱     | 10 Jan                      | Selesai  | —                                                            | `claude/OTOMASI_V3.md`                                                                                        |
-| U17  | Walking skeleton v2                                                     | Tuntun + K 💻  | 17 Jan                      | Selesai  | —                                                            | 17 Des: stack TypeScript di produksi (#38–#40)                                                                |
-| U19  | Penamaan Inggris + komentar Indonesia                                   | K 💻           | —                           | Selesai  | —                                                            | 17 Des: #41                                                                                                   |
-| U08a | Otomasi v3: data dan nilai                                              | Tuntun + K 💻  | 24 Jan                      | Selesai  | —                                                            | 17 Des: #42; `mui-catatan` aktif                                                                              |
-| U08b | Otomasi v3: runner, kanal beralih                                       | Tuntun + K 💻  | 7 Feb                       | Selesai  | —                                                            | 18 Des: #43–#49; skill `mui-otomasi`                                                                          |
-| U08c | Otomasi v3: peralihan BMT                                               | Tuntun 💻      | email 8 Jan; tutup ≥ 14 Jan | Berjalan | `claude/U08c-PINDAH-BMT.md`                                  | 18 Des: #50–#54 + VPS 1 lolos; menunggu peralihan email 8 Jan (§5) dan penutup ≥ 14 Jan                       |
-| U08d | Otomasi v3: tugas Claude, `kunci.ts`, "Ulang soal", VO otomatis Belajar | Tuntun + K 💻  | 14 Feb                      | Berjalan | `claude/U08d-TUGAS-CLAUDE.md`                                | 19 Des: #55, #56; gladi harian 8–10 Jan (aktif 11 Jan), PR 3 ≥ 14 Jan, produksi 21 Feb                        |
-| U18  | Video `mg03_proyeksi` S2–S5 lewat runner v3                             | Tuntun         | 5–31 Jan (kirim 8 Feb)      | Belum    | OTOMASI_V3 §7; U08c §3                                       | VO S2–S5 (setelah kredit 4 Jan), animasi mode VO, final di Drive                                              |
-| U09  | Konsolidasi dokumen + satu Claude project                               | Diskusi 📱 → K | 14 Feb                      | Berjalan | `claude/U09-KONSOLIDASI.md`                                  | 20 Des: R0 disetujui; PR A (PROJECT_CONTEXT v2, CHANGELOG, PROGRESS repo, lajur) dibuka; lalu rapikan project |
-| U10  | Mini-lab ML.1 kalkulator siklus                                         | K              | 20 Feb                      | Selesai  | —                                                            | 19 Des: `/coba/siklus` (#57)                                                                                  |
-| U11  | Kurikulum v3: jalur dari bank ide gabungan                              | Diskusi 📱     | 28 Feb                      | Belum    | `claude/BANK_IDE_V2.md`; KURIKULUM-V2 §2, §6; LAB-ADR-018 §3 | `claude/KURIKULUM-V3.md`: jalur Mg 13+, jalur optimasi, kolom Lab, 🧪                                         |
-| U12  | MuI T16 produksi #9 TKA (episode pertama di monorepo)                   | Produksi       | 24 Apr                      | Belum    | `claude/DRAF_I-20261209-5.md`                                | Episode final + paket unggah                                                                                  |
-| U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma          | Diskusi 📱     | 20 Mar                      | Belum    | progress_mui (arsip) §Catatan T9b; `claude/IDE_BANK.md`      | `claude/U20-SERIAL-LAB.md`; aktivasi diputuskan U16                                                           |
+| ID   | Thread                                                                  | Mode           | Tenggat                     | Status   | Baca                                                         | Keluaran                                                                                                                            |
+| ---- | ----------------------------------------------------------------------- | -------------- | --------------------------- | -------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| U07  | Otomasi v3: rancangan                                                   | Diskusi 📱     | 10 Jan                      | Selesai  | —                                                            | `claude/OTOMASI_V3.md`                                                                                                              |
+| U17  | Walking skeleton v2                                                     | Tuntun + K 💻  | 17 Jan                      | Selesai  | —                                                            | 17 Des: stack TypeScript di produksi (#38–#40)                                                                                      |
+| U19  | Penamaan Inggris + komentar Indonesia                                   | K 💻           | —                           | Selesai  | —                                                            | 17 Des: #41                                                                                                                         |
+| U08a | Otomasi v3: data dan nilai                                              | Tuntun + K 💻  | 24 Jan                      | Selesai  | —                                                            | 17 Des: #42; `mui-catatan` aktif                                                                                                    |
+| U08b | Otomasi v3: runner, kanal beralih                                       | Tuntun + K 💻  | 7 Feb                       | Selesai  | —                                                            | 18 Des: #43–#49; skill `mui-otomasi`                                                                                                |
+| U08c | Otomasi v3: peralihan BMT                                               | Tuntun 💻      | email 8 Jan; tutup ≥ 14 Jan | Berjalan | `claude/U08c-PINDAH-BMT.md`                                  | 18 Des: #50–#54 + VPS 1 lolos; menunggu peralihan email 8 Jan (§5) dan penutup ≥ 14 Jan                                             |
+| U08d | Otomasi v3: tugas Claude, `kunci.ts`, "Ulang soal", VO otomatis Belajar | Tuntun + K 💻  | 14 Feb                      | Berjalan | `claude/U08d-TUGAS-CLAUDE.md`                                | 19 Des: #55, #56; gladi harian 8–10 Jan (aktif 11 Jan), PR 3 ≥ 14 Jan, produksi 21 Feb                                              |
+| U18  | Video `mg03_proyeksi` S2–S5 lewat runner v3                             | Tuntun         | 5–31 Jan (kirim 8 Feb)      | Belum    | OTOMASI_V3 §7; U08c §3                                       | VO S2–S5 (setelah kredit 4 Jan), animasi mode VO, final di Drive                                                                    |
+| U09  | Konsolidasi dokumen + satu Claude project                               | Diskusi 📱 → K | 14 Feb                      | Selesai  | `claude/U09-KONSOLIDASI.md`                                  | 20 Des: PROJECT_CONTEXT v2, CHANGELOG, PROGRESS di repo (lajur Konten), satu Claude project; bank ide Kanal dipindah ke project ini |
+| U10  | Mini-lab ML.1 kalkulator siklus                                         | K              | 20 Feb                      | Selesai  | —                                                            | 19 Des: `/coba/siklus` (#57)                                                                                                        |
+| U11  | Kurikulum v3: jalur dari bank ide gabungan                              | Diskusi 📱     | 28 Feb                      | Belum    | `claude/BANK_IDE_V2.md`; KURIKULUM-V2 §2, §6; LAB-ADR-018 §3 | `claude/KURIKULUM-V3.md`: jalur Mg 13+, jalur optimasi, kolom Lab, 🧪                                                               |
+| U12  | MuI T16 produksi #9 TKA (episode pertama di monorepo)                   | Produksi       | 24 Apr                      | Belum    | `claude/DRAF_I-20261209-5.md`                                | Episode final + paket unggah                                                                                                        |
+| U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma          | Diskusi 📱     | 20 Mar                      | Belum    | progress_mui (arsip) §Catatan T9b; `claude/IDE_BANK.md`      | `claude/U20-SERIAL-LAB.md`; aktivasi diputuskan U16                                                                                 |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -85,7 +85,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ## Langkah berikutnya
 
-- [ ] **U09 (Bagas):** merge PR A; hapus gambar `Strategi deploy … VPS.png`; ganti nama project + isi instruksi (`claude/U09-KONSOLIDASI.md` §4); pindahkan tugas terjadwal "Bank ide MUI mingguan" ke project ini (kini nonaktif); arsipkan project AML, BMT, MuI setelah 9 Jan
+- [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
 - [ ] Bagas 📱: cek `tugas-claude.txt` muncul di repo `mui-catatan`
 - [ ] Bagas 📱: tambahkan ide K2 Kilas Balik algoritma ke IDE_BANK dengan status `baru` (antre #11 setelah Braess)
@@ -98,15 +98,15 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ## Log
 
-| Tanggal     | Thread | Catatan                                                                                                                           |
-| ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| 20 Des 2026 | U09    | PR A: PROJECT_CONTEXT v2 payung, CHANGELOG, FOUNDATION di repo, PROGRESS repo jadi sumber, PROGRESS/CHANGELOG masuk lajur Konten. |
-| 20 Des 2026 | U09    | R0 ditulis dan disetujui: PROJECT_CONTEXT v2 payung, knowledge ramping, project ini jadi satu-satunya.                            |
-| 20 Des 2026 | U20    | Thread baru: serial Laboratorium Matematika; #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16).         |
-| 20 Des 2026 | U13    | Selesai (#58, #59): NaSch, bagi dua/Newton, anuitas; `/coba/macet` dan `/coba/cicilan` live; 7 fixture hitung tangan lolos.       |
-| 20 Des 2026 | U13    | PR A #58 dibuka: model NaSch + `/coba/macet`; 7 fixture hitung tangan cocok.                                                      |
-| 19 Des 2026 | U13    | R0 ditulis: `/coba/macet` dan `/coba/cicilan`.                                                                                    |
-| 19 Des 2026 | U10    | Selesai (#57): FPB/KPK/TSC + weton/wuku, `/coba/siklus` live; 5 fixture hitung tangan lolos.                                      |
-| 19 Des 2026 | U08d   | PR 1 (#55) dan PR 2 (#56) di-merge. Lanjut 8 Jan.                                                                                 |
-| 18 Des 2026 | U08c   | Bagian Desember selesai: #50–#54 + VPS 1. Peralihan email 8 Jan.                                                                  |
-| 18 Des 2026 | U08b   | Selesai (#43–#49): kanal pindah ke runner v3, cron dan skill lama mati, jadwal hanya di `unit/`.                                  |
+| Tanggal     | Thread | Catatan                                                                                                                              |
+| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 20 Des 2026 | U09    | Selesai: PR A di-merge, project diganti nama + instruksi, IDE_BANK dan DRAF TKA pindah, bank ide Kamis 19.38 jalan dari project ini. |
+| 20 Des 2026 | U09    | PR A: PROJECT_CONTEXT v2 payung, CHANGELOG, FOUNDATION di repo, PROGRESS repo jadi sumber, PROGRESS/CHANGELOG masuk lajur Konten.    |
+| 20 Des 2026 | U09    | R0 ditulis dan disetujui: PROJECT_CONTEXT v2 payung, knowledge ramping, project ini jadi satu-satunya.                               |
+| 20 Des 2026 | U20    | Thread baru: serial Laboratorium Matematika; #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16).            |
+| 20 Des 2026 | U13    | Selesai (#58, #59): NaSch, bagi dua/Newton, anuitas; `/coba/macet` dan `/coba/cicilan` live; 7 fixture hitung tangan lolos.          |
+| 20 Des 2026 | U13    | PR A #58 dibuka: model NaSch + `/coba/macet`; 7 fixture hitung tangan cocok.                                                         |
+| 19 Des 2026 | U13    | R0 ditulis: `/coba/macet` dan `/coba/cicilan`.                                                                                       |
+| 19 Des 2026 | U10    | Selesai (#57): FPB/KPK/TSC + weton/wuku, `/coba/siklus` live; 5 fixture hitung tangan lolos.                                         |
+| 19 Des 2026 | U08d   | PR 1 (#55) dan PR 2 (#56) di-merge. Lanjut 8 Jan.                                                                                    |
+| 18 Des 2026 | U08c   | Bagian Desember selesai: #50–#54 + VPS 1. Peralihan email 8 Jan.                                                                     |
