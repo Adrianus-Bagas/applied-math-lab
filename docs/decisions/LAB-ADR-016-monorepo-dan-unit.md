@@ -129,3 +129,8 @@ Latihan `fixture = true` → berkas di `datasets/<proyek>/fixtures/` (pola MealO
 2. **Field jadwal opsional di unit:** `posting` (jawaban refleksi), `tenggat` (produksi), `catatan` (satu baris, ikut publik). Menuju satu sumber jadwal: `kanal/docs/jadwal.yaml` dihapus di U08b saat runner kanal beralih. Sampai saat itu `ci-konten` menolak unit kanal aktif yang jadwalnya berbeda dengan berkas itu (menggantikan §7 no. 6). **Sudah dihapus di U08b (17 Des 2026)** beserta pemeriksaan ini; tanggal hanya ada di `unit/<id>.toml`, dan runner kanal pindah dari `kanal/pipeline/` ke `otomasi/`.
 3. **Unit belajar boleh mendahului modulnya.** Folder `sumber` pilar belajar baru diperiksa setelah `belajar/` ada di repo (U08c).
 4. **Nomor latihan** (`nn` di `<id unit>-l<level>-<nn>`) = nomor soal di modul, bukan urutan per level, supaya id bisa dibaca langsung dari PDF.
+
+## 9. Penyesuaian U09 (2026-12-20)
+
+1. **`docs/PROGRESS.md` dan `docs/CHANGELOG.md` masuk lajur Konten** (`POLA_KONTEN` di `jaga-lajur.sh`, pengecualian di filter `lajur` `ci.yml`). Repo menjadi sumber kebenaran PROGRESS, jadi menutup thread dan tugas produksi cukup lewat PR `konten/*` tanpa laptop. Dokumen lain di `docs/` tetap lajur Kode.
+2. **Pelaku lajur Kode:** Claude menyiapkan branch dan PR; Bagas meninjau dan merge (menggantikan "commit oleh Bagas" di §2).
