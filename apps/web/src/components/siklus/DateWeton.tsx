@@ -11,7 +11,7 @@ import {
 } from "@lab/matematika";
 
 import { parseIsoDate } from "../../lib/civil-date";
-import { Field, Formula, inputClass, Section } from "./ui";
+import { Field, Formula, inputClass, Section } from "../ui";
 
 /** Hitung JDN dari nilai input tanggal; pesan galat bila tanggal tidak sah atau di luar rentang. */
 function readJulianDay(value: string): { jdn: number } | { error: string } {

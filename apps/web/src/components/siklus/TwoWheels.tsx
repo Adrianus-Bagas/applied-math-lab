@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { cycleGrid, PASARAN_NAMES, WEEKDAY_NAMES } from "@lab/matematika";
 
-import { buttonClass, Field, Formula, inputClass, Section } from "./ui";
+import { buttonClass, Field, Formula, inputClass, Section } from "../ui";
 
 /** Pilihan panjang roda. */
 const SIZES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];

@@ -13,7 +13,7 @@ import {
 } from "@lab/matematika";
 
 import { formatDate, parseIsoDate } from "../../lib/civil-date";
-import { Field, Formula, inputClass, Section } from "./ui";
+import { Field, Formula, inputClass, Section } from "../ui";
 
 /** Batas baris hasil yang ditampilkan. */
 const LIMIT = 200;
