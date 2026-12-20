@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { mod, PASARAN_NAMES, WEEKDAY_NAMES } from "@lab/matematika";
 
-import { buttonClass, Field, Formula, inputClass, Section } from "./ui";
+import { buttonClass, Field, Formula, inputClass, Section } from "../ui";
 
 /** Batas besar lompatan supaya tetap terbaca. */
 const MAX_JUMP = 1_000_000;
