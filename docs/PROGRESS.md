@@ -56,8 +56,8 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U09  | Konsolidasi dokumen + satu Claude project                               | Diskusi 📱 → K | 14 Feb                      | Berjalan | `claude/U09-KONSOLIDASI.md`                                  | 20 Des: R0 disetujui; PR A (PROJECT_CONTEXT v2, CHANGELOG, PROGRESS repo, lajur) dibuka; lalu rapikan project |
 | U10  | Mini-lab ML.1 kalkulator siklus                                         | K              | 20 Feb                      | Selesai  | —                                                            | 19 Des: `/coba/siklus` (#57)                                                                                  |
 | U11  | Kurikulum v3: jalur dari bank ide gabungan                              | Diskusi 📱     | 28 Feb                      | Belum    | `claude/BANK_IDE_V2.md`; KURIKULUM-V2 §2, §6; LAB-ADR-018 §3 | `claude/KURIKULUM-V3.md`: jalur Mg 13+, jalur optimasi, kolom Lab, 🧪                                         |
-| U12  | MuI T16 produksi #9 TKA (episode pertama di monorepo)                   | Produksi       | 24 Apr                      | Belum    | `DRAF_I-20261209-5.md` (pindahkan ke project ini)            | Episode final + paket unggah                                                                                  |
-| U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma          | Diskusi 📱     | 20 Mar                      | Belum    | progress_mui (arsip) §Catatan T9b; `IDE_BANK.md`             | `claude/U20-SERIAL-LAB.md`; aktivasi diputuskan U16                                                           |
+| U12  | MuI T16 produksi #9 TKA (episode pertama di monorepo)                   | Produksi       | 24 Apr                      | Belum    | `claude/DRAF_I-20261209-5.md`            | Episode final + paket unggah                                                                                  |
+| U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma          | Diskusi 📱     | 20 Mar                      | Belum    | progress_mui (arsip) §Catatan T9b; `claude/IDE_BANK.md`             | `claude/U20-SERIAL-LAB.md`; aktivasi diputuskan U16                                                           |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -85,7 +85,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ## Langkah berikutnya
 
-- [ ] **U09 (Bagas):** merge PR A; unggah `PROJECT_CONTEXT_MEALOPS_v3.1.md` (dari project AML) ke project ini; hapus gambar `Strategi deploy … VPS.png`; ganti nama project + isi instruksi (`claude/U09-KONSOLIDASI.md` §4); arsipkan project AML, BMT, MuI setelah 9 Jan
+- [ ] **U09 (Bagas):** merge PR A; hapus gambar `Strategi deploy … VPS.png`; ganti nama project + isi instruksi (`claude/U09-KONSOLIDASI.md` §4); pindahkan tugas terjadwal "Bank ide MUI mingguan" ke project ini (kini nonaktif); arsipkan project AML, BMT, MuI setelah 9 Jan
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
 - [ ] Bagas 📱: cek `tugas-claude.txt` muncul di repo `mui-catatan`
 - [ ] Bagas 📱: tambahkan ide K2 Kilas Balik algoritma ke IDE_BANK dengan status `baru` (antre #11 setelah Braess)
