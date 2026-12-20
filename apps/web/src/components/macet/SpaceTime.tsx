@@ -16,7 +16,7 @@ import {
 } from "@lab/matematika";
 
 import { buttonClass, Field, Formula, inputClass, Section } from "../ui";
-import { fmt } from "./format";
+import { fmt } from "../format";
 import SpaceTimeCanvas from "./SpaceTimeCanvas";
 
 /** Panjang jalan (sel) dan banyak baris yang terlihat, seperti episode A6. */
