@@ -13,7 +13,7 @@ import {
 } from "@lab/matematika";
 
 import { Formula, Section } from "../ui";
-import { fmt } from "./format";
+import { fmt } from "../format";
 import type { TrafficParams } from "./SpaceTime";
 
 /** Ukuran simulasi untuk kurva (U13 D10): jalan 400 kotak, 300 langkah pemanasan + 300 ukur. */

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { criticalDensity, simulateNaSch, uniformRoad } from "@lab/matematika";
 
 import { buttonClass, Field, Formula, Section } from "../ui";
-import { fmt } from "./format";
+import { fmt } from "../format";
 import SpaceTimeCanvas from "./SpaceTimeCanvas";
 
 /** Jalan, kecepatan maksimum, dan lama simulasi percobaan pemicu (p = 0: tanpa rem acak). */
