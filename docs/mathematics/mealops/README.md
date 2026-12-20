@@ -4,12 +4,14 @@ Spesifikasi matematis MealOps (milestone MO-1). Semua kode MealOps (validator Py
 
 ## Isi
 
-| File           | Isi                                                                      |
-| -------------- | ------------------------------------------------------------------------ |
-| `model.md`     | Model A–D, tiga tingkat kegagalan (§3.1), bukti, contoh, keputusan C1–R5 |
-| `notasi.md`    | Glosarium notasi gabungan, Big-M, dan konvensi label                     |
-| `generator.md` | Generator instans sintetis: distribusi, aliran seed, jaminan (MO-2.2)    |
-| `README.md`    | Indeks ini, peta model, fixture, dan pertanyaan terbuka yang diteruskan  |
+| File           | Isi                                                                              |
+| -------------- | -------------------------------------------------------------------------------- |
+| `model.md`     | Model A–D, tiga tingkat kegagalan (§3.1), bukti, contoh, keputusan C1–R5         |
+| `notasi.md`    | Glosarium notasi gabungan, Big-M, dan konvensi label                             |
+| `generator.md` | Generator instans sintetis: distribusi, aliran seed, jaminan (MO-2.2)            |
+| `README.md`    | Indeks ini, peta model, fixture, dan pertanyaan terbuka yang diteruskan          |
+| `keputusan.md` | Keputusan MO-1.1 – MO-3.1 dan glosarium istilah lama (dari PROJECT_CONTEXT v1)   |
+| `v3.1.md`      | PROJECT_CONTEXT MealOps v3.1 (dulu MBG v3.1): rujukan model, notasi kanonik §8.1 |
 
 ## Peta model
 
