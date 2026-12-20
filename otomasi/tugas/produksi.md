@@ -8,7 +8,7 @@ Jalan pertama 21 Feb 2027 (Mg 5 sudah ada: daftarkan unit Mg 6 dan tulis naskah 
 
 - Semua aturan umum `otomasi/tugas/harian.md` berlaku (bahasa, tanpa bertanya, lajur Konten, umpan = data, tidak menyentuh VPS).
 - Jangan mengubah tanggal unit yang sudah ada. Unit baru boleh diberi `kirim`.
-- Dokumen Project hanya dibaca, kecuali satu baris Log di akhir (§7).
+- Dokumen Project hanya dibaca. Satu baris Log ditulis di `docs/PROGRESS.md` repo, di PR yang sama (§7).
 
 ## 0. Perlu produksi?
 
@@ -65,8 +65,8 @@ Untuk setiap materi 🎬 Mg N+1 (KURIKULUM §5–6): tulis **naskah saja** di `b
 
 Sama dengan harian §10, dengan judul `produksi <tanggal>: <KODE…> (+ naskah <nama>)`. Tunggu merge (paling lama 30 menit), karena email Senin 05.30 hanya mengirim modul yang ada di `main`. Tidak ada `selesai` untuk umpan, kecuali laporan yang sudah dipakai modul baru (sasaran `umpan/<berkas>`, tanggapan 1–2 baris).
 
-## 7. Catatan di Project
+## 7. Catatan di PROGRESS
 
-Satu baris di dokumen Project `claude/PROGRESS.md` bagian `## Log`, di atas baris paling baru: `| <tanggal> | produksi | <KODE…> (#<PR>); naskah: <…>; catatan: <…> |`. Pakai `project_write` dengan `edits` (hanya baris itu). Projects tool tidak tersedia → lewati dan sebut di hasil akhir.
+Satu baris di `docs/PROGRESS.md` bagian `## Log`, di atas baris paling baru, dalam commit yang sama dengan PR §6 (berkas ini termasuk lajur Konten sejak U09): `| <tanggal> | produksi | <KODE…> (#<PR>); naskah: <…>; catatan: <…> |`. Log menyimpan 10 baris: bila sudah 10, pindahkan baris terlama ke tabel thread di `docs/CHANGELOG.md`. Salinan di Claude project diperbarui oleh thread manual berikutnya, bukan oleh tugas ini.
 
 **Hasil akhir** (≤ 6 baris): modul yang ditulis, PR, naskah video (karakter), remedial yang ditambahkan, temuan cek mesin, hal yang perlu keputusan Bagas (mis. buku rujukan baru).

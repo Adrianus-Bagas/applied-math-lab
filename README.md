@@ -40,6 +40,8 @@ Lab ditulis penuh dengan TypeScript (LAB-ADR-018): portal Next.js statis → API
 | `services/mealops/py` | MealOps Python, rujukan sampai port TypeScript (U15) |
 | `media/`              | Toolkit animasi dan VO (Python)                      |
 | `kanal/`, `unit/`     | Episode kanal dan registri unit                      |
+| `belajar/`            | Modul dan video Belajar                              |
+| `otomasi/`            | Runner VPS dan tugas terjadwal Claude                |
 | `docs/decisions/`     | Architecture Decision Records                        |
 
-Kode Go, Rust, dan Python Lab sebelum Desember 2026 tersimpan di tag `lab-v1`. Log kemajuan: [docs/PROGRESS.md](docs/PROGRESS.md).
+Kode Go, Rust, dan Python Lab sebelum Desember 2026 tersimpan di tag `lab-v1`. Konteks proyek: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) · identitas: [docs/FOUNDATION.md](docs/FOUNDATION.md) · kemajuan: [docs/PROGRESS.md](docs/PROGRESS.md) · riwayat: [docs/CHANGELOG.md](docs/CHANGELOG.md) · keputusan: [docs/decisions/](docs/decisions/README.md).

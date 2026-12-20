@@ -8,7 +8,8 @@
 # asal-pr dan periksa butuh GH_TOKEN (pull-requests: read) dan GITHUB_REPOSITORY.
 set -euo pipefail
 
-readonly POLA_KONTEN='^(unit|belajar|kanal)/'
+# PROGRESS dan CHANGELOG ikut lajur Konten supaya thread bisa ditutup tanpa laptop (U09).
+readonly POLA_KONTEN='^((unit|belajar|kanal)/|docs/(PROGRESS|CHANGELOG)\.md$)'
 # Dijalankan VPS atau mengatur repo, jadi tetap lewat PR yang ditinjau.
 readonly POLA_RUNNER='^(kanal|belajar)/((pipeline|tools)/|(.*/)?\.gitignore$|.*\.sh$)'
 

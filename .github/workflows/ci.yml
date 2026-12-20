@@ -112,6 +112,8 @@ jobs:
               - "!unit/**"
               - "!belajar/**"
               - "!kanal/**"
+              - "!docs/PROGRESS.md"
+              - "!docs/CHANGELOG.md"
 
       # Filter image: nama filter = nama image di GHCR. Isinya = semua yang disalin Dockerfile-nya.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3

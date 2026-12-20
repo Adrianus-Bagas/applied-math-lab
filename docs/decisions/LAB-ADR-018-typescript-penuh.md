@@ -75,7 +75,7 @@ Frontend di GitHub Pages; API di `api.applied-math-lab.portfolio-bagas.tech` (Ca
 - **U10, U13:** mini-lab di `packages/matematika`, dipakai langsung oleh portal.
 - **U15:** paket Python `services/mealops/py` di-port ke TypeScript; versi Python disimpan sebagai rujukan sampai port lolos tes yang sama, lalu dihapus.
 - **U11/U15:** kolom Lab Kurikulum v3 memakai §3 untuk lapis AI.
-- **U09:** `PROJECT_CONTEXT` §2–§3, §2.5 ditulis ulang mengikuti ADR ini.
+- **U09:** `PROJECT_CONTEXT` §2–§3, §2.5 ditulis ulang mengikuti ADR ini. ✅ `PROJECT_CONTEXT` v2.0 (20 Des 2026).
 
 ## 6. Catatan implementasi (U17)
 
