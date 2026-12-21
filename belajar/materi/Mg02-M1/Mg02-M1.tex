@@ -29,12 +29,12 @@
 Sistem
 \[
 \begin{aligned}
-2x_1+x_2-x_3&=8\\-3x_1-x_2+2x_3&=-11\\-2x_1+x_2+2x_3&=-3
+x_1+2x_2+x_3&=8\\2x_1+3x_2+4x_3&=19\\3x_1+7x_2+2x_3&=23
 \end{aligned}
 \qquad\Longleftrightarrow\qquad
-\underbrace{\begin{pmatrix}2&1&-1\\-3&-1&2\\-2&1&2\end{pmatrix}}_{A}
+\underbrace{\begin{pmatrix}1&2&1\\2&3&4\\3&7&2\end{pmatrix}}_{A}
 \underbrace{\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}}_{\mathbf x}
-=\underbrace{\begin{pmatrix}8\\-11\\-3\end{pmatrix}}_{\mathbf b}.
+=\underbrace{\begin{pmatrix}8\\19\\23\end{pmatrix}}_{\mathbf b}.
 \]
 \begin{itemize}
   \item \textbf{Baris}: tiga bidang di $\R^3$; solusi = titik potong ketiganya.
@@ -55,16 +55,16 @@ Kolom tanpa pivot = \textbf{variabel bebas}.
 \end{catat}
 
 \begin{baca}[Contoh di atas]
-$R_2\leftarrow R_2+\tfrac32R_1$, $R_3\leftarrow R_3+R_1$, lalu $R_3\leftarrow R_3-4R_2$:
+$R_2\leftarrow R_2-2R_1$, $R_3\leftarrow R_3-3R_1$, lalu $R_3\leftarrow R_3+R_2$:
 \[
-\left(\begin{array}{rrr|r}2&1&-1&8\\-3&-1&2&-11\\-2&1&2&-3\end{array}\right)
+\left(\begin{array}{rrr|r}1&2&1&8\\2&3&4&19\\3&7&2&23\end{array}\right)
 \to
-\left(\begin{array}{rrr|r}2&1&-1&8\\0&\tfrac12&\tfrac12&1\\0&2&1&5\end{array}\right)
+\left(\begin{array}{rrr|r}1&2&1&8\\0&-1&2&3\\0&1&-1&-1\end{array}\right)
 \to
-\left(\begin{array}{rrr|r}2&1&-1&8\\0&\tfrac12&\tfrac12&1\\0&0&-1&1\end{array}\right).
+\left(\begin{array}{rrr|r}1&2&1&8\\0&-1&2&3\\0&0&1&2\end{array}\right).
 \]
-Substitusi mundur: $x_3=-1$; $\frac12x_2-\frac12=1\Rightarrow x_2=3$; $2x_1+3+1=8\Rightarrow x_1=2$. Solusi $(2,3,-1)$.
-Selalu cek: $A(2,3,-1)^{\mathsf T}=(8,-11,-3)$.
+Substitusi mundur: $x_3=2$; $-x_2+4=3\Rightarrow x_2=1$; $x_1+2+2=8\Rightarrow x_1=4$. Solusi $(4,1,2)$.
+Selalu cek: $A(4,1,2)^{\mathsf T}=(8,19,23)$.
 \end{baca}
 
 \begin{catat}[Tiga kemungkinan solusi]
@@ -147,7 +147,7 @@ $A_{ij}$ = $A$ tanpa baris $i$ dan kolom $j$ (hasilnya sama untuk baris/kolom ma
 $D=\begin{pmatrix}2&1&3\\1&0&2\\4&1&1\end{pmatrix}$. Ekspansi baris 2 (ada nol):
 $\det D=-1\cdot\det\begin{pmatrix}1&3\\1&1\end{pmatrix}+0-2\cdot\det\begin{pmatrix}2&1\\4&1\end{pmatrix}=-1(-2)-2(-2)=6$.
 
-Lewat OBE: eliminasi contoh Bagian 2 hanya memakai OBE jenis (3), jadi $\det A=2\cdot\frac12\cdot(-1)=-1$. Untuk $n$ besar ini jauh lebih murah ($\approx\frac{n^3}3$) daripada ekspansi kofaktor ($\approx n!$).
+Lewat OBE: eliminasi contoh Bagian 2 hanya memakai OBE jenis (3), jadi $\det A=1\cdot(-1)\cdot1=-1$. Untuk $n$ besar ini jauh lebih murah ($\approx\frac{n^3}3$) daripada ekspansi kofaktor ($\approx n!$).
 \end{baca}
 
 \begin{baca}[Determinan $2\times2$ sebagai luas bertanda]
