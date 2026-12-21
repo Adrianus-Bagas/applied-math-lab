@@ -2,7 +2,7 @@ import type { Unit } from "@lab/unit";
 import type { Figure } from "./figures.js";
 import { readFigure } from "./figures.js";
 import type { Block, LessonTree } from "./nodes.js";
-import { parseLesson, plainText } from "./parser.js";
+import { parseLesson } from "./parser.js";
 import { type RenderContext, renderBlocks, renderInline } from "./render.js";
 
 /** Modul siap tampil; semua field `*Html` sudah di-escape. */
@@ -14,7 +14,7 @@ export interface Lesson {
   bodyHtml: string;
   exercisesHtml: string;
   /** Daftar isi: hanya `\section`. */
-  sections: { id: string; number: string; title: string }[];
+  sections: { id: string; number: string; titleHtml: string }[];
 }
 
 export interface LessonSource {
@@ -127,7 +127,11 @@ export function buildLesson(source: LessonSource): Lesson {
       .filter((b) => b.type === "heading" && b.level === 2)
       .map((b) => {
         const { number, title } = b as Extract<Block, { type: "heading" }>;
-        return { id: `bagian-${number}`, number, title: plainText(title) };
+        return {
+          id: `bagian-${number}`,
+          number,
+          titleHtml: renderInline(title, ctx),
+        };
       }),
   };
 }

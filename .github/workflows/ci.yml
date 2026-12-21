@@ -65,7 +65,10 @@ jobs:
               - .node-version
               - .prettierignore
               - "apps/web/**"
+              - "packages/lesson/**"
               - "packages/matematika/**"
+              - "packages/unit/**"
+              - "contracts/unit/**"
               - "**/*.md"
               - "**/*.json"
               - "**/*.{yml,yaml}"

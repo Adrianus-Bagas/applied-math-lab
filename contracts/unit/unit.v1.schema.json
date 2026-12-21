@@ -81,6 +81,11 @@
             "description": "Nama di pipeline; <episode>/<KelasManim> untuk Shorts.",
             "type": "string",
             "pattern": "^[a-z0-9_]+(/[A-Za-z][A-Za-z0-9_]*)?$"
+          },
+          "tautan": {
+            "description": "Video YouTube; bila terisi, portal menampilkan pemutarnya di halaman unit.",
+            "type": "string",
+            "pattern": "^https://youtu\\.be/[A-Za-z0-9_-]{11}$"
           }
         }
       }

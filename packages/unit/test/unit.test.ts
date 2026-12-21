@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createReader } from "../src/reader.js";
-import {
-  findPrerequisiteCycle,
-  type Repo,
-  validateUnits,
-} from "../src/validate.js";
+import { directPrerequisites, findPrerequisiteCycle } from "../src/graph.js";
+import { type Repo, validateUnits } from "../src/validate.js";
 import { ownedIds, type Unit } from "../src/types.js";
 
 const readUnit = createReader(
@@ -237,6 +234,30 @@ describe("graf prasyarat", () => {
         node("k3-c", "k2-b"),
       ]),
     ).toEqual(["k3-c", "k1-a", "k2-b", "k3-c"]);
+  });
+
+  it("menyisakan prasyarat langsung saja", () => {
+    const langsung = directPrerequisites([
+      node("k1-a"),
+      node("k2-b", "k1-a"),
+      node("k3-c", "k1-a", "k2-b"),
+      node("k4-d", "k1-a", "k3-c"),
+      node("k5-e", "k2-b", "k1-a"),
+    ]);
+    expect([...langsung.values()]).toEqual([
+      [],
+      ["k1-a"],
+      ["k2-b"],
+      ["k3-c"],
+      ["k2-b"],
+    ]);
+  });
+
+  it("menerima tautan video YouTube saja", () => {
+    const video = (tautan: string) =>
+      readUnit(`${CABAI}tautan = "${tautan}"\n`).galat;
+    expect(video("https://youtu.be/abcdefghi_-")).toEqual([]);
+    expect(video("https://contoh.id/abcdefghi_-")).not.toEqual([]);
   });
 
   it("dilaporkan validateUnits", () => {
