@@ -8,11 +8,11 @@
 
 Matematika untuk Indonesia adalah karya pribadi Adrianus Bagas Tantyo Dananjaya (sarjana matematika, software engineer). Tagline: _Matematika Ada di Mana-Mana._ Tiga pilar dikerjakan di satu monorepo publik:
 
-| Pilar       | Kata kerja  | Isi                                                                                                                        | Folder                            |
-| ----------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| **Belajar** | Memahami    | Kurikulum (v2, lalu v3), modul M1 (teori) dan M2 (kasus Indonesia, hitung tangan), video konsep, nanti platform `/belajar` | `belajar/`, `unit/`               |
-| **Kanal**   | Menjelajahi | YouTube: Ada Matematikanya, Kilas Balik, Shorts, postingan (tayang Sabtu 16.00 WIB)                                        | `kanal/`, `unit/`                 |
-| **Lab**     | Menerapkan  | MealOps, PanganWatch, DengueSim, mini-lab "Coba sendiri"                                                                   | `apps/`, `packages/`, `services/` |
+| Pilar       | Kata kerja  | Isi                                                                                                                 | Folder                            |
+| ----------- | ----------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| **Belajar** | Memahami    | Kurikulum (v2, lalu v3), modul M1 (teori) dan M2 (kasus Indonesia, hitung tangan), video konsep, halaman `/belajar` | `belajar/`, `unit/`               |
+| **Kanal**   | Menjelajahi | YouTube: Ada Matematikanya, Kilas Balik, Shorts, postingan (tayang Sabtu 16.00 WIB)                                 | `kanal/`, `unit/`                 |
+| **Lab**     | Menerapkan  | MealOps, PanganWatch, DengueSim, mini-lab "Coba sendiri"                                                            | `apps/`, `packages/`, `services/` |
 
 **Aliran:** hitungan tangan M2 Belajar → fixture tes Lab → produk Lab → diceritakan Kanal dengan tautan "Coba sendiri". Satuan bersamanya adalah **unit** dengan `id` stabil. Visi, misi, nilai CV01–CV09, audiens, level, dan aturan konteks: [`docs/FOUNDATION.md`](docs/FOUNDATION.md).
 
@@ -22,7 +22,7 @@ Matematika untuk Indonesia adalah karya pribadi Adrianus Bagas Tantyo Dananjaya 
 
 | Bagian     | Teknologi                                                         | Catatan                                                                                                     |
 | ---------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Portal     | Next.js `output: "export"` di GitHub Pages                        | Halaman statis, mini-lab berjalan di browser (ADR-017 §3)                                                   |
+| Portal     | Next.js `output: "export"` di GitHub Pages                        | Halaman statis, `/belajar/<id>` dari modul, mini-lab di browser (ADR-016 §10, ADR-017 §3)                   |
 | API        | NestJS `apps/api` di `api.applied-math-lab.portfolio-bagas.tech`  | Auth, CRUD, enqueue job, SSE, AI gateway. CORS hanya untuk origin portal                                    |
 | Worker     | NestJS standalone `apps/worker`                                   | Konsumsi `lab_jobs`, concurrency 1. **Komputasi berat tidak pernah di proses API**                          |
 | Ingest     | NestJS standalone `apps/ingest`                                   | Container sekali jalan, dipicu timer systemd (L1)                                                           |
@@ -82,7 +82,7 @@ Rincian setiap ADR di [`docs/decisions/`](docs/decisions/README.md).
 | `media/`                  | Toolkit animasi + VO bersama (proyek uv sendiri)                                                                    |
 | `otomasi/`                | Runner VPS (`vps/`), skill Hermes (`hermes/`), instruksi tugas terjadwal Claude (`tugas/`)                          |
 | `apps/`                   | `web`, `api`, `worker`, `ingest`                                                                                    |
-| `packages/`               | `matematika`, `jobqueue`, `db`, `unit` (pemeriksa `unit/*.toml`)                                                    |
+| `packages/`               | `matematika`, `jobqueue`, `db`, `unit` (pemeriksa `unit/*.toml`), `lesson` (modul LaTeX → HTML)                     |
 | `services/mealops/py`     | MealOps Python (sampai U15)                                                                                         |
 | `contracts/`, `datasets/` | Kontrak JSON Schema; fixture (di-commit) dan data sintetis (tidak)                                                  |
 | `infrastructure/`         | Compose dev/lokal/VPS, Caddyfile, `vps/` (lab-deploy, slice, timer L1)                                              |
@@ -139,6 +139,7 @@ Hostinger Ubuntu 24.04, 2 vCPU, 8 GB RAM (+ swap 2 GB), 100 GB NVMe. Domain `app
 
 - **Kurikulum v2** (berlaku 12 Des 2026, rev. 5): 10 jam/minggu, M1 dikirim Senin dan M2 Kamis; P1–P3 mulai 4 Jan 2027, F1 25 Jan, J1 harga pangan 19 Apr – 10 Okt 2027, F2, J2 DBD 22 Nov 2027 – 7 Mei 2028, F3, J3 banjir Jun–Sep 2028. Minggu cadangan tiap ±6 minggu (pertama Mg 7 karena Idulfitri). **Kurikulum v3** (U11) menyusun ulang jalur mulai Mg 13 dari bank ide gabungan ITS, ITB, UI, UGM, IPB, TU Delft.
 - Produksi otomatis: tugas Minggu menulis M1 + M2 minggu depan dan naskah video dua minggu ke depan; cek mesin (`kunci.ts`, kompilasi, nomor teorema) menggantikan review manusia; errata lewat nilai `?`. Evaluasi: `mui nilai <id> <kode>` (skor berbobot L1–L4, remedial < 70%), dek Anki dari soal L1–L2.
+- **Halaman web:** `/belajar/<id>` memuat isi modul penuh dengan jawaban tertutup, dan terbit otomatis saat modul masuk `main` (LAB-ADR-016 §10). `noindex` sampai audit hak cipta selesai.
 - M2 bertanda 🧪 menjadi fixture tes Lab setelah dicocokkan dengan kunci (LAB-ADR-016 §5.4).
 
 ### 5.2 Kanal
@@ -187,19 +188,19 @@ Prinsip: pendukung keputusan, bukan sistem resmi; spesifikasi di `docs/mathemati
 
 ## 8. Roadmap ringkas
 
-| Kapan                    | Tonggak                                                           |
-| ------------------------ | ----------------------------------------------------------------- |
-| 4 Jan 2027               | P1-M1 terkirim; nilai lewat `mui nilai`                           |
-| 8 Jan                    | Email Belajar pindah ke runner v3 (U08c)                          |
-| 9 Jan                    | Trailer + A1 tayang                                               |
-| 11 Jan · 21 Feb          | Tugas Claude harian aktif · tugas produksi Belajar pertama (U08d) |
-| 14 Feb                   | U09 tenggat; U08d selesai                                         |
-| 28 Feb                   | Kurikulum v3 (U11)                                                |
-| ±27 Mar                  | Review pilot Kanal (U16)                                          |
-| 11 Apr                   | Platform belajar MVP (U14); roadmap Lab v2 + MealOps ulang (U15)  |
-| 19 Apr                   | J1 dan fitur PanganWatch pertama                                  |
-| 10 Okt 2027              | PanganWatch v1 (capstone J1)                                      |
-| 22 Nov 2027 – 7 Mei 2028 | DengueSim (J2)                                                    |
+| Kapan                    | Tonggak                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| 4 Jan 2027               | P1-M1 terkirim; nilai lewat `mui nilai`                                            |
+| 8 Jan                    | Email Belajar pindah ke runner v3 (U08c)                                           |
+| 9 Jan                    | Trailer + A1 tayang                                                                |
+| 11 Jan · 21 Feb          | Tugas Claude harian aktif · tugas produksi Belajar pertama (U08d)                  |
+| 14 Feb                   | U09 tenggat; U08d selesai                                                          |
+| 28 Feb                   | Kurikulum v3 (U11)                                                                 |
+| ±27 Mar                  | Review pilot Kanal (U16)                                                           |
+| 11 Apr                   | Platform belajar MVP (U14, selesai Des 2026); roadmap Lab v2 + MealOps ulang (U15) |
+| 19 Apr                   | J1 dan fitur PanganWatch pertama                                                   |
+| 10 Okt 2027              | PanganWatch v1 (capstone J1)                                                       |
+| 22 Nov 2027 – 7 Mei 2028 | DengueSim (J2)                                                                     |
 
 Roadmap rinci sub-milestone Lab (MO, P, D) menunggu U11 dan U15; versi lama ada di arsip v1.25 §7–§8.
 
@@ -211,8 +212,7 @@ Roadmap rinci sub-milestone Lab (MO, P, D) menunggu U11 dan U15; versi lama ada 
 4. Proyek banjir — ±awal 2028.
 5. Sisa kapasitas akhir pekan selama J1 dan jeda J1–J2 (MealOps-2, mini-lab tambahan, platform belajar) — di U15.
 6. Lanjutan L1: BPS + data.go.id bulanan (kunci API BPS), sumber gabah harian, riwayat TMA lewat permohonan data BPBD, penanda hari libur PIHPS sebelum Mg 13.
-7. Video prasyarat P1–P3 — diputuskan di U14.
-8. Pemicu build portal oleh perubahan `unit/` — di U14.
+7. Audit hak cipta modul Belajar, syarat melepas `noindex` dan menautkan `/belajar` dari Kanal — belum dijadwalkan.
 
 ## 10. Konteks singkat
 
