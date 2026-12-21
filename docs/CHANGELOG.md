@@ -12,10 +12,11 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 - Perapian: `docs/decisions/README.md` (tadinya salinan README MealOps) menjadi indeks ADR; `docs/generator.md` dipindah ke `docs/mathematics/mealops/`.
 - Satu Claude project ("Matematika untuk Indonesia"); project AML, BMT, dan MuI diarsipkan.
 
-## Thread terpadu U00 – U21 (14 – 21 Des 2026)
+## Thread terpadu U00 – U22 (14 – 21 Des 2026)
 
 | Tanggal | Thread | Ringkasan                                                                                                                                                                                  |
 | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 21 Des  | U22    | Naskah Lab #1 `labcicilan` (pendamping A5): pemenang flat 2% vs efektif 3% berbalik dua kali menurut tenor; format serial = alur penelitian (#73).                                         |
 | 21 Des  | U20    | Serial Laboratorium Matematika: video pendamping ≤ 10 menit untuk Ada Matematikanya dan Kilas Balik, tayang di hari yang sama; Lab #1 A5 cicilan 10 Apr sebagai uji coba; aktivasi di U16. |
 | 21 Des  | U21    | Audit hak cipta 16 modul Belajar: dua contoh yang sama dengan sumber terkenal diganti (#67); peran AI disebut dan `noindex` dilepas (#68).                                                 |
 | 21 Des  | U14    | `packages/lesson` (modul LaTeX → HTML + KaTeX), `/belajar` dengan 16 modul, halaman depan portal, terbit otomatis dari lajur Konten (#62 – #65); LAB-ADR-016 §10.                          |
