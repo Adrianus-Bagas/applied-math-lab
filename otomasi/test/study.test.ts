@@ -99,6 +99,8 @@ describe("rujukan", () => {
     expect(tex).toContain(
       "\\item Bank Indonesia. \\emph{PIHPS Nasional}. Angka modul ilustrasi.",
     );
+    // Peran AI disebut di setiap PDF (U21 K3).
+    expect(tex).toContain("dengan bantuan AI (Claude)");
     expect(renderReferences({ ...unit, rujukan: [] })).toBeUndefined();
   });
 });

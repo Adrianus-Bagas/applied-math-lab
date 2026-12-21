@@ -142,6 +142,6 @@ Latihan `fixture = true` → berkas di `datasets/<proyek>/fixtures/` (pola MealO
 3. **TikZ di-commit sebagai `gambar-<n>.svg`** bersidik sumbernya; CI dan `pages` tidak butuh TeX.
 4. **Pemicu `pages`:** `unit/**`, `belajar/materi/**`, `contracts/unit/**`, `packages/lesson/**`, `packages/unit/**`. `ci-konten` menjalankan konversi yang sama sebelum merge otomatis; build yang tetap gagal di `main` membuka issue dan situs lama tetap tayang.
 5. **Akibatnya isi lajur Konten tayang tanpa ditinjau.** Batasnya: teks di-escape, HTML mentah dan skrip dari modul tidak mungkin lolos, SVG diperiksa dan hanya dipasang lewat `<img>`, tautan Rujukan hanya `https`, video hanya YouTube.
-6. **`noindex`** di semua halaman Belajar dan tidak ditautkan dari Kanal sampai audit hak cipta (§4) selesai.
+6. **Boleh diindeks dan ditautkan dari Kanal** sejak audit hak cipta (§4) selesai di U21 (2026-12-21). Sebelumnya semua halaman Belajar `noindex`. Kalimat Rujukan yang menyebut peran AI sama di PDF dan halaman web (`REFERENCE_NOTE`).
 7. **Prasyarat** tidak boleh melingkar (`packages/unit`). Halaman menampilkan prasyarat langsung saja (reduksi transitif); data di unit tidak diubah.
 8. **Video prasyarat P1–P3 tidak dibuat.** Baru jadi setelah materinya selesai dipelajari; dibuka lagi per topik bila nilainya lemah. `[[video]]` punya field opsional `tautan` untuk pemutar di halaman.

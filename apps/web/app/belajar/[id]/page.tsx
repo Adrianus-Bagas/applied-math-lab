@@ -1,7 +1,7 @@
 import "katex/dist/katex.min.css";
 import "./lesson.css";
 
-import type { Rujukan, Unit } from "@lab/unit";
+import { REFERENCE_NOTE, type Rujukan, type Unit } from "@lab/unit";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -219,6 +219,7 @@ export default async function LessonPage({
         className="flex scroll-mt-4 flex-col gap-2 border-t border-foreground/15 pt-6"
       >
         <h2 className="text-2xl font-semibold tracking-tight">Rujukan</h2>
+        <p className="text-sm opacity-80">{REFERENCE_NOTE}</p>
         <ul className="lesson-references">
           {(unit.rujukan ?? []).map((r) => (
             <Reference key={`${r.judul} ${r.bagian}`} r={r} />

@@ -139,7 +139,7 @@ Hostinger Ubuntu 24.04, 2 vCPU, 8 GB RAM (+ swap 2 GB), 100 GB NVMe. Domain `app
 
 - **Kurikulum v2** (berlaku 12 Des 2026, rev. 5): 10 jam/minggu, M1 dikirim Senin dan M2 Kamis; P1–P3 mulai 4 Jan 2027, F1 25 Jan, J1 harga pangan 19 Apr – 10 Okt 2027, F2, J2 DBD 22 Nov 2027 – 7 Mei 2028, F3, J3 banjir Jun–Sep 2028. Minggu cadangan tiap ±6 minggu (pertama Mg 7 karena Idulfitri). **Kurikulum v3** (U11) menyusun ulang jalur mulai Mg 13 dari bank ide gabungan ITS, ITB, UI, UGM, IPB, TU Delft.
 - Produksi otomatis: tugas Minggu menulis M1 + M2 minggu depan dan naskah video dua minggu ke depan; cek mesin (`kunci.ts`, kompilasi, nomor teorema) menggantikan review manusia; errata lewat nilai `?`. Evaluasi: `mui nilai <id> <kode>` (skor berbobot L1–L4, remedial < 70%), dek Anki dari soal L1–L2.
-- **Halaman web:** `/belajar/<id>` memuat isi modul penuh dengan jawaban tertutup, dan terbit otomatis saat modul masuk `main` (LAB-ADR-016 §10). `noindex` sampai audit hak cipta selesai.
+- **Halaman web:** `/belajar/<id>` memuat isi modul penuh dengan jawaban tertutup, dan terbit otomatis saat modul masuk `main` (LAB-ADR-016 §10). Boleh diindeks sejak audit hak cipta U21; contoh terkenal tidak dipakai tanpa menyebut sumber.
 - M2 bertanda 🧪 menjadi fixture tes Lab setelah dicocokkan dengan kunci (LAB-ADR-016 §5.4).
 
 ### 5.2 Kanal
@@ -212,7 +212,7 @@ Roadmap rinci sub-milestone Lab (MO, P, D) menunggu U11 dan U15; versi lama ada 
 4. Proyek banjir — ±awal 2028.
 5. Sisa kapasitas akhir pekan selama J1 dan jeda J1–J2 (MealOps-2, mini-lab tambahan, platform belajar) — di U15.
 6. Lanjutan L1: BPS + data.go.id bulanan (kunci API BPS), sumber gabah harian, riwayat TMA lewat permohonan data BPBD, penanda hari libur PIHPS sebelum Mg 13.
-7. Audit hak cipta modul Belajar, syarat melepas `noindex` dan menautkan `/belajar` dari Kanal — belum dijadwalkan.
+7. Lisensi repo publik (kode dan materi); sekarang belum ada berkas LICENSE — belum dijadwalkan (U21 K5).
 
 ## 10. Konteks singkat
 

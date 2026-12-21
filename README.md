@@ -7,6 +7,8 @@ Monorepo Matematika untuk Indonesia. Bagian Lab berisi software portofolio berba
 
 Lab ditulis penuh dengan TypeScript (LAB-ADR-018): portal Next.js statis → API NestJS → antrean job PostgreSQL → worker NestJS. Matematikanya ada di satu paket yang dipakai worker dan browser.
 
+**Peran AI:** Claude menulis kode, draf naskah, dan draf materi. Keputusan model, verifikasi, dan persetujuan akhir ada pada pemilik repo ([FOUNDATION](docs/FOUNDATION.md)).
+
 ## Prasyarat
 
 - Node 26 (dipin di `.node-version`) dan pnpm
