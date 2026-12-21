@@ -86,7 +86,8 @@ Misalkan $\nabla f(\mathbf x)\ne\mathbf 0$.
     plot ({sqrt(2*\c)*(-0.92388*cos(\t)/sqrt(1.58579)+0.38268*sin(\t)/sqrt(4.41421))},
           {sqrt(2*\c)*( 0.38268*cos(\t)/sqrt(1.58579)+0.92388*sin(\t)/sqrt(4.41421))});
 }
-\fill (1,0.5) circle (1.5pt) node[below=2pt]{\small$(1;\,0{,}5)$};
+\draw[gray,thin] (1,0.5)--(2.2,0.5) node[right,black]{\small$(1;\,0{,}5)$};
+\fill (1,0.5) circle (1.5pt);
 \draw[->,very thick,red!70!black] (1,0.5)--++(0.5,0.6) node[above right]{\small$\nabla f=(2{,}5;\,3)$ (skala $0{,}2$)};
 \end{tikzpicture}
 \end{center}
