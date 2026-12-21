@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createReader } from "../src/reader.js";
-import { type Repo, validateUnits } from "../src/validate.js";
+import {
+  findPrerequisiteCycle,
+  type Repo,
+  validateUnits,
+} from "../src/validate.js";
 import { ownedIds, type Unit } from "../src/types.js";
 
 const readUnit = createReader(
@@ -206,5 +210,38 @@ describe("aturan antarberkas", () => {
       expect.stringContaining("a2-cabai-v2"),
       expect.stringContaining("a1-dbd"),
     ]);
+  });
+});
+
+describe("graf prasyarat", () => {
+  /** Unit dengan id dan prasyarat saja; aturan lain tidak diuji di sini. */
+  const node = (id: string, ...prasyarat: string[]) =>
+    buildUnit({ id, prasyarat });
+
+  it("menerima graf tanpa siklus, apa pun urutan berkasnya", () => {
+    expect(
+      findPrerequisiteCycle([
+        node("k3-c", "k1-a", "k2-b"),
+        node("k2-b", "k1-a"),
+        node("k1-a"),
+      ]),
+    ).toBeUndefined();
+  });
+
+  it("menunjukkan siklusnya saja, bukan unit yang bergantung padanya", () => {
+    expect(
+      findPrerequisiteCycle([
+        node("k4-d", "k3-c"),
+        node("k1-a", "k3-c"),
+        node("k2-b", "k1-a"),
+        node("k3-c", "k2-b"),
+      ]),
+    ).toEqual(["k3-c", "k1-a", "k2-b", "k3-c"]);
+  });
+
+  it("dilaporkan validateUnits", () => {
+    expect(
+      validateAll(node("k1-a", "k2-b"), node("k2-b", "k1-a")).join(),
+    ).toContain("prasyarat melingkar");
   });
 });
