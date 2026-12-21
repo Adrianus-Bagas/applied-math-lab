@@ -16,6 +16,7 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 
 | Tanggal | Thread | Ringkasan                                                                                                                                                         |
 | ------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 21 Des  | U21    | Audit hak cipta 16 modul Belajar: dua contoh yang sama dengan sumber terkenal diganti (#67); peran AI disebut dan `noindex` dilepas (#68).                        |
 | 21 Des  | U14    | `packages/lesson` (modul LaTeX → HTML + KaTeX), `/belajar` dengan 16 modul, halaman depan portal, terbit otomatis dari lajur Konten (#62 – #65); LAB-ADR-016 §10. |
 | 20 Des  | U20    | Thread baru: serial Laboratorium Matematika; urutan rencana #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16).                          |
 | 20 Des  | U13    | Mini-lab NaSch, bagi dua/Newton, anuitas di `packages/matematika`; `/coba/macet` dan `/coba/cicilan` live (#58, #59).                                             |
