@@ -12,6 +12,12 @@ on:
       - pnpm-workspace.yaml
       - "apps/web/**"
       - "packages/matematika/**"
+      # Halaman /belajar dibangun dari unit dan modul (LAB-ADR-016 §10).
+      - "unit/**"
+      - "belajar/materi/**"
+      - "contracts/unit/**"
+      - "packages/lesson/**"
+      - "packages/unit/**"
   workflow_dispatch:
 
 permissions:
@@ -77,3 +83,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Modul lewat lajur Konten tayang tanpa ditunggui; situs lama tetap jalan bila build gagal.
+  lapor:
+    name: lapor kegagalan
+    needs: [build, deploy]
+    if: failure() && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh issue create --repo "$GITHUB_REPOSITORY"
+          --title "Portal gagal dibangun (${GITHUB_SHA::7})"
+          --body "@${GITHUB_REPOSITORY_OWNER} periksa ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

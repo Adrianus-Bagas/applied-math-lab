@@ -39,7 +39,7 @@ applied-math-lab/
 - Path lajur Konten masuk daftar "tidak memicu" di job `changes`: tidak ada build image, tidak ada deploy.
 - Pemeriksaan baru **`ci-konten`** (ringan, tanpa TeX/Manim): validasi `unit/*.toml` (§5.3), bagian dari `ci-ok`.
 - PDF dan video tetap dirender di VPS (`bmt`, `mui`).
-- Apakah perubahan `unit/` memicu build portal (`/belajar`) diputuskan di U14.
+- Perubahan `unit/` dan `belajar/materi/` memicu build portal (§10).
 
 ## 4. Data pribadi dan riwayat
 
@@ -134,3 +134,14 @@ Latihan `fixture = true` → berkas di `datasets/<proyek>/fixtures/` (pola MealO
 
 1. **`docs/PROGRESS.md` dan `docs/CHANGELOG.md` masuk lajur Konten** (`POLA_KONTEN` di `jaga-lajur.sh`, pengecualian di filter `lajur` `ci.yml`). Repo menjadi sumber kebenaran PROGRESS, jadi menutup thread dan tugas produksi cukup lewat PR `konten/*` tanpa laptop. Dokumen lain di `docs/` tetap lajur Kode.
 2. **Pelaku lajur Kode:** Claude menyiapkan branch dan PR; Bagas meninjau dan merge (menggantikan "commit oleh Bagas" di §2).
+
+## 10. Halaman Belajar (U14, 2026-12-21)
+
+1. **`/belajar/<id>` memuat isi modul penuh**, bukan metadata + tautan PDF. `packages/lesson` mengubah subset `bmt.cls` menjadi HTML + KaTeX saat build. LaTeX di luar subset adalah galat, supaya isi tidak hilang diam-diam. Pandoc tidak dipakai: kotak `bmt.cls` tetap harus ditangani sendiri dan alatnya bukan TypeScript.
+2. **Hanya unit `pilar = "belajar"` yang aktif** dan modulnya sudah ditulis. Modul yang belum dikirim ikut tampil dengan tanggalnya, karena sumbernya sudah publik di repo.
+3. **TikZ di-commit sebagai `gambar-<n>.svg`** bersidik sumbernya; CI dan `pages` tidak butuh TeX.
+4. **Pemicu `pages`:** `unit/**`, `belajar/materi/**`, `contracts/unit/**`, `packages/lesson/**`, `packages/unit/**`. `ci-konten` menjalankan konversi yang sama sebelum merge otomatis; build yang tetap gagal di `main` membuka issue dan situs lama tetap tayang.
+5. **Akibatnya isi lajur Konten tayang tanpa ditinjau.** Batasnya: teks di-escape, HTML mentah dan skrip dari modul tidak mungkin lolos, SVG diperiksa dan hanya dipasang lewat `<img>`, tautan Rujukan hanya `https`, video hanya YouTube.
+6. **`noindex`** di semua halaman Belajar dan tidak ditautkan dari Kanal sampai audit hak cipta (§4) selesai.
+7. **Prasyarat** tidak boleh melingkar (`packages/unit`). Halaman menampilkan prasyarat langsung saja (reduksi transitif); data di unit tidak diubah.
+8. **Video prasyarat P1–P3 tidak dibuat.** Baru jadi setelah materinya selesai dipelajari; dibuka lagi per topik bila nilainya lemah. `[[video]]` punya field opsional `tautan` untuk pemutar di halaman.
