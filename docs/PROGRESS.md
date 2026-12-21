@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 21 Des 2026 (U14 berjalan). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 21 Des 2026 (U14 selesai). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -20,8 +20,9 @@ Rinciannya di `PROJECT_CONTEXT.md`; daftar ini hanya pengingat.
 - **Repo** monorepo publik; lajur Kode (PR ditinjau Bagas), Konten (`unit/`, `belajar/`, `kanal/`, PROGRESS, CHANGELOG lewat `konten/*`), Hasil VPS (`vps/hasil`) — LAB-ADR-016.
 - **Lab TypeScript penuh** (LAB-ADR-018): portal statis di Pages, NestJS api/worker/ingest, `packages/matematika`, deep learning dari nol. Python hanya di `media/` dan `services/mealops/py` (sampai U15).
 - **Penamaan kode:** fungsi dan berkas berbahasa Inggris, komentar bahasa Indonesia per fungsi.
+- **Halaman Belajar** (LAB-ADR-016 §10): modul yang masuk `main` langsung tayang di `/belajar/<id>`; `noindex` dan tidak ditautkan dari Kanal sampai U21.
 - **Data L1:** PIHPS harian + TMA DSDA tiap jam di VPS; arsip mentah di VPS + Drive, tidak di git.
-- **Otomasi** (OTOMASI_V3): runner `otomasi/`, user VPS `mui` + `mui-render`, awalan Telegram `mui`; data pribadi di repo privat `mui-catatan`; tugas Claude Min 17.09 (produksi), Sen/Rab/Jum 05.23 (harian), Kam 19.38 (bank ide). Video prasyarat P1–P3 ditunda ke U14.
+- **Otomasi** (OTOMASI_V3): runner `otomasi/`, user VPS `mui` + `mui-render`, awalan Telegram `mui`; data pribadi di repo privat `mui-catatan`; tugas Claude Min 17.09 (produksi), Sen/Rab/Jum 05.23 (harian), Kam 19.38 (bank ide). Video prasyarat P1–P3 tidak dibuat (U14).
 - **Prioritas saat bentrok:** tenggat keras (P1 4 Jan, tayang 9 Jan, tayangan Sabtu) → data peka waktu (L1) → migrasi + otomasi → kurikulum v3 → lainnya.
 
 ## Daftar thread
@@ -61,12 +62,13 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
-| ID  | Thread                                        | Mode       | Tenggat      | Status   | Baca                                                          | Keluaran                                          |
-| --- | --------------------------------------------- | ---------- | ------------ | -------- | ------------------------------------------------------------- | ------------------------------------------------- |
-| U13 | Mini-lab ML.2 NaSch + ML.3 simulator bunga    | K          | 6 Mar; 3 Apr | Selesai  | —                                                             | 20 Des: `/coba/macet`, `/coba/cicilan` (#58, #59) |
-| U14 | Platform belajar MVP: halaman per unit        | K 💻       | 11 Apr       | Berjalan | LAB-ADR-016 §3, §5; LAB-ADR-017 §3                            | Rute statis `/belajar/<id>` dari `unit/`          |
-| U15 | Roadmap Lab v2: MealOps ulang + jalur pertama | Diskusi 📱 | 11 Apr       | Belum    | KURIKULUM-V3; `docs/mathematics/mealops/`; LAB-ADR-018 §2, §5 | Roadmap Lab per unit dan 🧪; daftar thread Fase 3 |
-| U16 | MuI T9b review pilot                          | Diskusi 📱 | ±27 Mar      | Belum    | progress_mui (arsip) §Catatan T9b                             | Serial baru, topik #9+, frekuensi                 |
+| ID  | Thread                                        | Mode           | Tenggat      | Status  | Baca                                                          | Keluaran                                                                               |
+| --- | --------------------------------------------- | -------------- | ------------ | ------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| U13 | Mini-lab ML.2 NaSch + ML.3 simulator bunga    | K              | 6 Mar; 3 Apr | Selesai | —                                                             | 20 Des: `/coba/macet`, `/coba/cicilan` (#58, #59)                                      |
+| U14 | Platform belajar MVP: halaman per unit        | K 💻           | 11 Apr       | Selesai | —                                                             | 21 Des: `/belajar`, 16 modul, terbit otomatis dari `konten/*` (#62–#65); ADR-016 §10   |
+| U15 | Roadmap Lab v2: MealOps ulang + jalur pertama | Diskusi 📱     | 11 Apr       | Belum   | KURIKULUM-V3; `docs/mathematics/mealops/`; LAB-ADR-018 §2, §5 | Roadmap Lab per unit dan 🧪; daftar thread Fase 3                                      |
+| U16 | MuI T9b review pilot                          | Diskusi 📱     | ±27 Mar      | Belum   | progress_mui (arsip) §Catatan T9b                             | Serial baru, topik #9+, frekuensi                                                      |
+| U21 | Audit hak cipta modul Belajar                 | Diskusi 📱 → K | 11 Apr       | Belum   | `claude/U14-PLATFORM.md` §3 D7; LAB-ADR-016 §4, §10           | `claude/U21-HAK-CIPTA.md`; `noindex` dilepas dan `/belajar` boleh ditautkan dari Kanal |
 
 ## Tenggat keras dan pembekuan
 
@@ -100,7 +102,8 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread | Catatan                                                                                                                              |
 | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 21 Des 2026 | U14    | D1–D13 disetujui; PR A #62 di-merge (`packages/lesson`, 8 SVG, siklus prasyarat); PR B dibuka: `/belajar` dan halaman depan.         |
+| 21 Des 2026 | U21    | Thread baru: audit hak cipta modul Belajar, syarat melepas `noindex`; tenggat 11 Apr.                                                |
+| 21 Des 2026 | U14    | Selesai (#62–#65): `packages/lesson`, `/belajar` 16 modul, halaman depan, terbit otomatis teruji; video P1–P3 tidak dibuat.          |
 | 20 Des 2026 | U09    | Selesai: PR A di-merge, project diganti nama + instruksi, IDE_BANK dan DRAF TKA pindah, bank ide Kamis 19.38 jalan dari project ini. |
 | 20 Des 2026 | U09    | PR A: PROJECT_CONTEXT v2 payung, CHANGELOG, FOUNDATION di repo, PROGRESS repo jadi sumber, PROGRESS/CHANGELOG masuk lajur Konten.    |
 | 20 Des 2026 | U09    | R0 ditulis dan disetujui: PROJECT_CONTEXT v2 payung, knowledge ramping, project ini jadi satu-satunya.                               |
@@ -109,4 +112,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 20 Des 2026 | U13    | PR A #58 dibuka: model NaSch + `/coba/macet`; 7 fixture hitung tangan cocok.                                                         |
 | 19 Des 2026 | U13    | R0 ditulis: `/coba/macet` dan `/coba/cicilan`.                                                                                       |
 | 19 Des 2026 | U10    | Selesai (#57): FPB/KPK/TSC + weton/wuku, `/coba/siklus` live; 5 fixture hitung tangan lolos.                                         |
-| 19 Des 2026 | U08d   | PR 1 (#55) dan PR 2 (#56) di-merge. Lanjut 8 Jan.                                                                                    |

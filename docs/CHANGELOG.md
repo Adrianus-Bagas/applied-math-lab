@@ -12,29 +12,30 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 - Perapian: `docs/decisions/README.md` (tadinya salinan README MealOps) menjadi indeks ADR; `docs/generator.md` dipindah ke `docs/mathematics/mealops/`.
 - Satu Claude project ("Matematika untuk Indonesia"); project AML, BMT, dan MuI diarsipkan.
 
-## Thread terpadu U00 – U20 (14 – 20 Des 2026)
+## Thread terpadu U00 – U21 (14 – 21 Des 2026)
 
-| Tanggal | Thread | Ringkasan                                                                                                                                |
-| ------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 20 Des  | U20    | Thread baru: serial Laboratorium Matematika; urutan rencana #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16). |
-| 20 Des  | U13    | Mini-lab NaSch, bagi dua/Newton, anuitas di `packages/matematika`; `/coba/macet` dan `/coba/cicilan` live (#58, #59).                    |
-| 19 Des  | U10    | FPB/KPK/TSC + weton/wuku di `packages/matematika`, `/coba/siklus` live (#57).                                                            |
-| 19 Des  | U08d   | `kunci.ts` + cek mesin (#55); daftar kerja Claude, `selesai/`, instruksi tugas (#56).                                                    |
-| 18 Des  | U08c   | Rujukan, PDF + email, video Belajar, riwayat BMT, bersih-bersih (#50 – #54); peralihan email 8 Jan.                                      |
-| 18 Des  | U08b   | Runner v3 untuk kanal (#43 – #49); cron dan skill lama mati; jadwal hanya di `unit/`.                                                    |
-| 17 Des  | U08a   | Skor nilai, 30 unit, 60 kartu Anki, impor laporan (#42); repo privat `mui-catatan`.                                                      |
-| 17 Des  | U19    | Nama fungsi dan berkas TypeScript ke bahasa Inggris, komentar Indonesia (#41).                                                           |
-| 17 Des  | U17    | Stack TypeScript di produksi: NestJS api + worker, portal di GitHub Pages, stack Go/Rust/Python Lab dihapus (tag `lab-v1`) (#38 – #40).  |
-| 17 Des  | U03b   | Ingest PIHPS (riwayat 2017–2026) + TMA DSDA tiap jam di VPS, cadangan Drive, peringatan Telegram (#30, #31).                             |
-| 17 Des  | U05    | `mui-anim` pindah ke `kanal/` dengan riwayat; auto-merge `konten/*` teruji (#32 – #37).                                                  |
-| 17 Des  | U00    | Trailer, A1, K1 terjadwal di YouTube Studio; `mui final cabai` lolos.                                                                    |
-| 16 Des  | U07    | OTOMASI_V3: runner TypeScript `otomasi/`, user VPS `mui` + `mui-render`, repo privat `mui-catatan`.                                      |
-| 16 Des  | U06    | Pilot bank ide ITB S2 (20 ide); panen ITB, UI, UGM, IPB, TU Delft terjadwal 29 Des – 29 Jan.                                             |
-| 16 Des  | U04    | Toolkit `media/` (Manim + VO) menggabungkan `mui/` dan `bmt_anim`.                                                                       |
-| 15 Des  | ADR    | LAB-ADR-017 (stack dua bahasa), lalu LAB-ADR-018 (TypeScript penuh, deep learning dari nol).                                             |
-| 14 Des  | U03a   | L1-DESAIN: sumber PIHPS dan TMA, skema `lab_data`, timer systemd.                                                                        |
-| 14 Des  | U02    | LAB-ADR-016: monorepo terpadu, lajur push, skema unit.                                                                                   |
-| 14 Des  | U01    | FOUNDATION v2: identitas tunggal Matematika untuk Indonesia.                                                                             |
+| Tanggal | Thread | Ringkasan                                                                                                                                                         |
+| ------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 21 Des  | U14    | `packages/lesson` (modul LaTeX → HTML + KaTeX), `/belajar` dengan 16 modul, halaman depan portal, terbit otomatis dari lajur Konten (#62 – #65); LAB-ADR-016 §10. |
+| 20 Des  | U20    | Thread baru: serial Laboratorium Matematika; urutan rencana #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16).                          |
+| 20 Des  | U13    | Mini-lab NaSch, bagi dua/Newton, anuitas di `packages/matematika`; `/coba/macet` dan `/coba/cicilan` live (#58, #59).                                             |
+| 19 Des  | U10    | FPB/KPK/TSC + weton/wuku di `packages/matematika`, `/coba/siklus` live (#57).                                                                                     |
+| 19 Des  | U08d   | `kunci.ts` + cek mesin (#55); daftar kerja Claude, `selesai/`, instruksi tugas (#56).                                                                             |
+| 18 Des  | U08c   | Rujukan, PDF + email, video Belajar, riwayat BMT, bersih-bersih (#50 – #54); peralihan email 8 Jan.                                                               |
+| 18 Des  | U08b   | Runner v3 untuk kanal (#43 – #49); cron dan skill lama mati; jadwal hanya di `unit/`.                                                                             |
+| 17 Des  | U08a   | Skor nilai, 30 unit, 60 kartu Anki, impor laporan (#42); repo privat `mui-catatan`.                                                                               |
+| 17 Des  | U19    | Nama fungsi dan berkas TypeScript ke bahasa Inggris, komentar Indonesia (#41).                                                                                    |
+| 17 Des  | U17    | Stack TypeScript di produksi: NestJS api + worker, portal di GitHub Pages, stack Go/Rust/Python Lab dihapus (tag `lab-v1`) (#38 – #40).                           |
+| 17 Des  | U03b   | Ingest PIHPS (riwayat 2017–2026) + TMA DSDA tiap jam di VPS, cadangan Drive, peringatan Telegram (#30, #31).                                                      |
+| 17 Des  | U05    | `mui-anim` pindah ke `kanal/` dengan riwayat; auto-merge `konten/*` teruji (#32 – #37).                                                                           |
+| 17 Des  | U00    | Trailer, A1, K1 terjadwal di YouTube Studio; `mui final cabai` lolos.                                                                                             |
+| 16 Des  | U07    | OTOMASI_V3: runner TypeScript `otomasi/`, user VPS `mui` + `mui-render`, repo privat `mui-catatan`.                                                               |
+| 16 Des  | U06    | Pilot bank ide ITB S2 (20 ide); panen ITB, UI, UGM, IPB, TU Delft terjadwal 29 Des – 29 Jan.                                                                      |
+| 16 Des  | U04    | Toolkit `media/` (Manim + VO) menggabungkan `mui/` dan `bmt_anim`.                                                                                                |
+| 15 Des  | ADR    | LAB-ADR-017 (stack dua bahasa), lalu LAB-ADR-018 (TypeScript penuh, deep learning dari nol).                                                                      |
+| 14 Des  | U03a   | L1-DESAIN: sumber PIHPS dan TMA, skema `lab_data`, timer systemd.                                                                                                 |
+| 14 Des  | U02    | LAB-ADR-016: monorepo terpadu, lajur push, skema unit.                                                                                                            |
+| 14 Des  | U01    | FOUNDATION v2: identitas tunggal Matematika untuk Indonesia.                                                                                                      |
 
 > Entri v1.x di bawah dipindah utuh dari PROJECT_CONTEXT v1 (U09). Nomor bagian (§) di dalamnya merujuk ke [arsip v1.25](arsip/PROJECT_CONTEXT-v1.25.md).
 
