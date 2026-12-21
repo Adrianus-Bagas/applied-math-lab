@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 20 Des 2026 (U09 selesai). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 21 Des 2026 (U14 berjalan). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -61,12 +61,12 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
-| ID  | Thread                                        | Mode           | Tenggat      | Status  | Baca                                                          | Keluaran                                          |
-| --- | --------------------------------------------- | -------------- | ------------ | ------- | ------------------------------------------------------------- | ------------------------------------------------- |
-| U13 | Mini-lab ML.2 NaSch + ML.3 simulator bunga    | K              | 6 Mar; 3 Apr | Selesai | —                                                             | 20 Des: `/coba/macet`, `/coba/cicilan` (#58, #59) |
-| U14 | Platform belajar MVP: halaman per unit        | Tuntun + Md 💻 | 11 Apr       | Belum   | LAB-ADR-016 §3, §5; LAB-ADR-017 §3                            | Rute statis `/belajar/<id>` dari `unit/`          |
-| U15 | Roadmap Lab v2: MealOps ulang + jalur pertama | Diskusi 📱     | 11 Apr       | Belum   | KURIKULUM-V3; `docs/mathematics/mealops/`; LAB-ADR-018 §2, §5 | Roadmap Lab per unit dan 🧪; daftar thread Fase 3 |
-| U16 | MuI T9b review pilot                          | Diskusi 📱     | ±27 Mar      | Belum   | progress_mui (arsip) §Catatan T9b                             | Serial baru, topik #9+, frekuensi                 |
+| ID  | Thread                                        | Mode       | Tenggat      | Status   | Baca                                                          | Keluaran                                          |
+| --- | --------------------------------------------- | ---------- | ------------ | -------- | ------------------------------------------------------------- | ------------------------------------------------- |
+| U13 | Mini-lab ML.2 NaSch + ML.3 simulator bunga    | K          | 6 Mar; 3 Apr | Selesai  | —                                                             | 20 Des: `/coba/macet`, `/coba/cicilan` (#58, #59) |
+| U14 | Platform belajar MVP: halaman per unit        | K 💻       | 11 Apr       | Berjalan | LAB-ADR-016 §3, §5; LAB-ADR-017 §3                            | Rute statis `/belajar/<id>` dari `unit/`          |
+| U15 | Roadmap Lab v2: MealOps ulang + jalur pertama | Diskusi 📱 | 11 Apr       | Belum    | KURIKULUM-V3; `docs/mathematics/mealops/`; LAB-ADR-018 §2, §5 | Roadmap Lab per unit dan 🧪; daftar thread Fase 3 |
+| U16 | MuI T9b review pilot                          | Diskusi 📱 | ±27 Mar      | Belum    | progress_mui (arsip) §Catatan T9b                             | Serial baru, topik #9+, frekuensi                 |
 
 ## Tenggat keras dan pembekuan
 
@@ -100,6 +100,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread | Catatan                                                                                                                              |
 | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 21 Des 2026 | U14    | D1–D13 disetujui; PR A #62 di-merge (`packages/lesson`, 8 SVG, siklus prasyarat); PR B dibuka: `/belajar` dan halaman depan.         |
 | 20 Des 2026 | U09    | Selesai: PR A di-merge, project diganti nama + instruksi, IDE_BANK dan DRAF TKA pindah, bank ide Kamis 19.38 jalan dari project ini. |
 | 20 Des 2026 | U09    | PR A: PROJECT_CONTEXT v2 payung, CHANGELOG, FOUNDATION di repo, PROGRESS repo jadi sumber, PROGRESS/CHANGELOG masuk lajur Konten.    |
 | 20 Des 2026 | U09    | R0 ditulis dan disetujui: PROJECT_CONTEXT v2 payung, knowledge ramping, project ini jadi satu-satunya.                               |
@@ -109,4 +110,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 19 Des 2026 | U13    | R0 ditulis: `/coba/macet` dan `/coba/cicilan`.                                                                                       |
 | 19 Des 2026 | U10    | Selesai (#57): FPB/KPK/TSC + weton/wuku, `/coba/siklus` live; 5 fixture hitung tangan lolos.                                         |
 | 19 Des 2026 | U08d   | PR 1 (#55) dan PR 2 (#56) di-merge. Lanjut 8 Jan.                                                                                    |
-| 18 Des 2026 | U08c   | Bagian Desember selesai: #50–#54 + VPS 1. Peralihan email 8 Jan.                                                                     |

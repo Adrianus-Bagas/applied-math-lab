@@ -121,6 +121,12 @@ describe("kotak dan daftar", () => {
   });
 });
 
+it("daftar isi memuat rumus di judul bagian", () => {
+  const [bagian] = build("\\section{Notasi $\\Sigma$}").sections;
+  expect(bagian).toMatchObject({ id: "bagian-1", number: "1" });
+  expect(bagian!.titleHtml).toContain('class="katex"');
+});
+
 describe("kunci", () => {
   it("memasang jawaban tertutup di bawah soal dengan id latihan", () => {
     const { exercisesHtml } = build();

@@ -1,0 +1,270 @@
+/* Gaya isi modul (kelas `lesson-*` dari packages/lesson); palet = belajar/latex/bmt.cls. */
+:root {
+  --lesson-blue: #0369a1;
+  --lesson-blue-soft: #e0f2fe;
+  --lesson-gray: #475569;
+  --lesson-gray-soft: #f1f5f9;
+  --lesson-amber: #b45309;
+  --lesson-amber-soft: #fef3c7;
+  --lesson-green: #15803d;
+  --lesson-green-soft: #dcfce7;
+  --lesson-line: #cbd5e1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --lesson-blue: #7dd3fc;
+    --lesson-blue-soft: #0c2a3d;
+    --lesson-gray: #a8b5c7;
+    --lesson-gray-soft: #181d25;
+    --lesson-amber: #fcd34d;
+    --lesson-amber-soft: #2e2208;
+    --lesson-green: #86efac;
+    --lesson-green-soft: #0d2a18;
+    --lesson-line: #3f4a5a;
+  }
+}
+
+/* Penanda daftar sesuai opsi `label=` di modul. */
+@counter-style lesson-alpha {
+  system: extends lower-alpha;
+  prefix: "(";
+  suffix: ") ";
+}
+@counter-style lesson-roman {
+  system: extends lower-roman;
+  prefix: "(";
+  suffix: ") ";
+}
+@counter-style lesson-paren {
+  system: extends decimal;
+  prefix: "(";
+  suffix: ") ";
+}
+@counter-style lesson-summary {
+  system: extends decimal;
+  prefix: "R";
+  suffix: ". ";
+}
+
+.lesson {
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+.lesson p {
+  margin: 0.75rem 0;
+}
+
+.lesson h2,
+.lesson h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 1rem;
+}
+.lesson h2 {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  color: var(--lesson-blue);
+}
+.lesson h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.lesson ul,
+.lesson ol,
+.lesson-references {
+  margin: 0.75rem 0;
+  padding-left: 1.6rem;
+  list-style: disc;
+}
+.lesson ol {
+  padding-left: 2rem;
+  list-style: decimal;
+}
+.lesson li {
+  margin: 0.35rem 0;
+}
+.lesson .lesson-list-alpha {
+  list-style: lesson-alpha;
+}
+.lesson .lesson-list-roman {
+  list-style: lesson-roman;
+}
+.lesson .lesson-list-number-paren {
+  list-style: lesson-paren;
+}
+.lesson .lesson-list-number-bold > li::marker {
+  font-weight: 700;
+}
+.lesson .lesson-ringkasan ol {
+  padding-left: 2.6rem;
+  list-style: lesson-summary;
+}
+.lesson-references a,
+.lesson a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Rumus lebar digeser di kotaknya sendiri, bukan seluruh halaman. */
+.lesson .katex-display {
+  margin: 0.75rem 0;
+  padding: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.lesson code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.lesson small {
+  font-size: 0.875em;
+}
+
+.lesson-box,
+.lesson-exercise {
+  overflow-x: auto;
+  scroll-margin-top: 1rem;
+}
+.lesson-box {
+  --tone: var(--lesson-gray);
+  margin: 1.25rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid var(--tone);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.lesson-box-name > strong {
+  color: var(--tone);
+}
+.lesson-box-title {
+  margin-left: 0.25rem;
+  font-weight: 600;
+}
+.lesson-bukti .lesson-box-title {
+  font-weight: 400;
+  font-style: italic;
+}
+.lesson-catat {
+  --tone: var(--lesson-blue);
+  background: var(--lesson-blue-soft);
+}
+.lesson-baca {
+  background: var(--lesson-gray-soft);
+}
+.lesson-kerjakan {
+  --tone: var(--lesson-amber);
+  background: var(--lesson-amber-soft);
+}
+.lesson-bukti,
+.lesson-prasyarat {
+  --tone: var(--lesson-green);
+}
+.lesson-target,
+.lesson-ringkasan {
+  --tone: var(--lesson-blue);
+}
+.lesson-prasyarat,
+.lesson-target,
+.lesson-ringkasan {
+  border: 1px solid var(--lesson-line);
+  border-left: 4px solid var(--tone);
+}
+.lesson-qed {
+  text-align: right;
+}
+
+.lesson-center {
+  text-align: center;
+}
+.lesson-table {
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+.lesson-table table {
+  width: max-content;
+  margin: 0 auto;
+  border-block: 2px solid currentColor;
+  border-collapse: collapse;
+}
+.lesson-table thead {
+  border-bottom: 1px solid currentColor;
+}
+.lesson-table th,
+.lesson-table td {
+  max-width: 18rem;
+  padding: 0.3rem 0.4rem;
+}
+.lesson-table .katex {
+  white-space: nowrap;
+}
+.lesson-left {
+  text-align: left;
+}
+.lesson-center {
+  text-align: center;
+}
+.lesson-right {
+  text-align: right;
+}
+.lesson-border {
+  border-left: 1px solid currentColor;
+}
+
+/* SVG digambar dengan garis hitam, jadi alasnya tetap putih di mode gelap. */
+.lesson-figure {
+  display: inline-block;
+  height: auto;
+  max-width: 100%;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.lesson-exercise {
+  padding: 0.25rem 0 1rem;
+  border-bottom: 1px solid var(--lesson-line);
+}
+.lesson-exercise h3 a {
+  text-decoration: none;
+}
+.lesson-exercise:target h3 a {
+  text-decoration: underline;
+}
+.lesson-level {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.8rem;
+}
+.lesson-level-1 {
+  background: var(--lesson-green-soft);
+}
+.lesson-level-2 {
+  background: var(--lesson-blue-soft);
+}
+.lesson-level-3 {
+  background: var(--lesson-amber-soft);
+}
+.lesson-level-4 {
+  background: var(--lesson-gray-soft);
+}
+.lesson-minutes {
+  margin-left: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.lesson-answer {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.9rem;
+  border: 1px dashed var(--lesson-line);
+  border-radius: 0.5rem;
+  background: var(--background);
+}
+.lesson-answer summary {
+  cursor: pointer;
+  font-weight: 600;
+}

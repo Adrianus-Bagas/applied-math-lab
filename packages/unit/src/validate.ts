@@ -1,3 +1,4 @@
+import { findPrerequisiteCycle } from "./graph.js";
 import { ownedIds, type Unit } from "./types.js";
 
 /** Akses ke isi repo; dipisah supaya aturan bisa diuji tanpa menyentuh disk. */
@@ -91,33 +92,6 @@ function validateOne(unit: Unit, repo: Repo): string[] {
     }
   }
   return galat;
-}
-
-/**
- * Satu siklus di graf prasyarat, atau `undefined` bila urutan belajarnya sah (graf tanpa siklus).
- *
- * Algoritma Kahn: ambil berulang-ulang unit yang semua prasyaratnya sudah diambil. Bila ada yang
- * tersisa, tiap sisa punya prasyarat yang juga tersisa, jadi berjalan mundur pasti mengulang satu
- * unit; lintasan di antara dua kunjungannya adalah siklus.
- */
-export function findPrerequisiteCycle(daftar: Unit[]): string[] | undefined {
-  const sisa = new Map(daftar.map((u) => [u.id, u.prasyarat]));
-  /** Prasyarat yang belum diambil; id yang tidak ada dilaporkan aturan lain. */
-  const pending = (id: string) => sisa.get(id)!.find((p) => sisa.has(p));
-  for (let maju = true; maju;) {
-    maju = false;
-    for (const id of [...sisa.keys()])
-      if (pending(id) === undefined) maju = sisa.delete(id);
-  }
-  const jalur: string[] = [];
-  let kini = sisa.keys().next().value;
-  if (kini === undefined) return undefined;
-  while (!jalur.includes(kini)) {
-    jalur.push(kini);
-    kini = pending(kini)!;
-  }
-  // Dibalik supaya terbaca prasyarat → unit yang membutuhkannya.
-  return [...jalur.slice(jalur.indexOf(kini)), kini].reverse();
 }
 
 /**
