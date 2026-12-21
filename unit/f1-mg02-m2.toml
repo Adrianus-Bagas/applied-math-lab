@@ -66,7 +66,7 @@ jenis = "buku"
 penulis = "Stephen Boyd, Lieven Vandenberghe"
 judul = "Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares"
 tahun = 2018
-penerbit = "Cambridge University Press (akses terbuka)"
+penerbit = "Cambridge University Press (PDF gratis dari penulis)"
 bagian = "Bab 8, 11"
 tautan = "https://web.stanford.edu/~boyd/vmls/"
 

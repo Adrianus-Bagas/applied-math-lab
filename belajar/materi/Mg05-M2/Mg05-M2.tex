@@ -12,7 +12,7 @@
 
 \begin{prasyarat}
   \item Mg 5-M1: gradien, Hessian, aturan rantai $\nabla f(A\mathbf x+\mathbf b)=A^{\mathsf T}\nabla f$, Teorema 6.1 ($\nabla\mathbf x^{\mathsf T}A\mathbf x$, bentuk $q$).
-  \item Mg 3-M1/M2: persamaan normal, data $\mathbf b=(1,2,2)$ dan tren beras lima bulan, waktu di-center.
+  \item Mg 3-M1/M2: persamaan normal, data $\mathbf b=(1,5,3)$ dan tren beras lima bulan, waktu di-center.
   \item Mg 4-M1: nilai eigen matriks simetris, definit positif, kurva level elips.
 \end{prasyarat}
 
@@ -58,17 +58,17 @@ $L=f(\mathbf y-A\mathbf x)$ dengan $f(\mathbf z)=\lVert\mathbf z\rVert^2$, $\nab
 \section{Dihitung tangan: tren tiga titik}
 
 \begin{baca}[Rugi sebagai polinomial dua variabel]
-Data Mg 3-M1: $t=1,2,3$, $\mathbf y=(1,2,2)$, $\mathbf x=(c,m)$.
+Data Mg 3-M1: $t=1,2,3$, $\mathbf y=(1,5,3)$, $\mathbf x=(c,m)$.
 \[
-L(c,m)=\sum_{i=1}^3(y_i-c-mt_i)^2=3c^2+12cm+14m^2-10c-22m+9 .
+L(c,m)=\sum_{i=1}^3(y_i-c-mt_i)^2=3c^2+12cm+14m^2-18c-40m+35 .
 \]
-(Koefisien: $n=3$, $2\sum t=12$, $\sum t^2=14$, $2\sum y=10$, $2\sum ty=22$, $\sum y^2=9$.)
+(Koefisien: $n=3$, $2\sum t=12$, $\sum t^2=14$, $2\sum y=18$, $2\sum ty=40$, $\sum y^2=35$.)
 Turunan parsial biasa:
 \[
-L_c=6c+12m-10,\qquad L_m=12c+28m-22 .
+L_c=6c+12m-18,\qquad L_m=12c+28m-40 .
 \]
-Bandingkan dengan rumus: $2A^{\mathsf T}A\mathbf x-2A^{\mathsf T}\mathbf y=2\begin{pmatrix}3&6\\6&14\end{pmatrix}\binom cm-2\binom5{11}$. Sama.
-$L_c=L_m=0$: $c+2m=\frac53$ dan $6c+14m=11$, sehingga $\hat c=\frac23$, $\hat m=\frac12$, dan $L(\hat c,\hat m)=\frac16$, sama dengan $\lVert\mathbf e\rVert^2$ di Mg 3-M1.
+Bandingkan dengan rumus: $2A^{\mathsf T}A\mathbf x-2A^{\mathsf T}\mathbf y=2\begin{pmatrix}3&6\\6&14\end{pmatrix}\binom cm-2\binom9{20}$. Sama.
+$L_c=L_m=0$: $c+2m=3$ dan $6c+14m=20$, sehingga $\hat c=1$, $\hat m=1$, dan $L(\hat c,\hat m)=6$, sama dengan $\lVert\mathbf e\rVert^2$ di Mg 3-M1.
 $H_L=\begin{pmatrix}6&12\\12&28\end{pmatrix}$: $6>0$, $168-144=24>0$, definit positif. Minimum global tunggal.
 \end{baca}
 
@@ -78,13 +78,13 @@ Membaca tanda: $L_c<0$ berarti residual rata-rata positif (garis terlalu rendah)
 \end{catat}
 
 \begin{baca}[Di titik yang bukan optimum]
-Garis lewat dua titik pertama, $\mathbf x=(0,1)$: $A\mathbf x=(1,2,3)$, $\mathbf e=(0,0,-1)$, $L=1$.
-$\nabla L=-2A^{\mathsf T}\mathbf e=-2(-1,-3)=(2,6)$. Kedua komponen positif: garis terlalu tinggi di ujung kanan, jadi turunkan $c$ dan $m$. Satu langkah ke arah $-\nabla L$ dengan ukuran $\eta=0{,}05$: $(0,1)-0{,}05(2,6)=(-0{,}1;\,0{,}7)$ dan $L$ turun dari $1$ ke $0{,}65$. Inilah satu langkah \emph{gradient descent}; Mg 6 membahas memilih $\eta$ dan kapan langkah ini konvergen.
+Garis lewat dua titik pertama, $\mathbf x=(-3,4)$: $A\mathbf x=(1,5,9)$, $\mathbf e=(0,0,-6)$, $L=36$.
+$\nabla L=-2A^{\mathsf T}\mathbf e=-2(-6,-18)=(12,36)$. Kedua komponen positif: garis terlalu tinggi di ujung kanan, jadi turunkan $c$ dan $m$. Satu langkah ke arah $-\nabla L$ dengan ukuran $\eta=0{,}05$: $(-3,4)-0{,}05(12,36)=(-3{,}6;\,2{,}2)$ dan $L$ turun dari $36$ ke $23{,}4$. Inilah satu langkah \emph{gradient descent}; Mg 6 membahas memilih $\eta$ dan kapan langkah ini konvergen.
 \end{baca}
 
 \begin{kerjakan}
-(a) Hitung $L(1;\,0{,}5)$ langsung, lalu dengan rumus $L(\hat{\mathbf x})+(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\mathsf T}A(\mathbf x-\hat{\mathbf x})$.\\
-(b) Hitung $\nabla L(1;\,0{,}5)$ dengan $L_c,L_m$ dan dengan $-2A^{\mathsf T}\mathbf e$. Ke arah mana sebaiknya $c$ dan $m$ digeser?
+(a) Hitung $L(2,1)$ langsung, lalu dengan rumus $L(\hat{\mathbf x})+(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\mathsf T}A(\mathbf x-\hat{\mathbf x})$.\\
+(b) Hitung $\nabla L(2,1)$ dengan $L_c,L_m$ dan dengan $-2A^{\mathsf T}\mathbf e$. Ke arah mana sebaiknya $c$ dan $m$ digeser?
 \end{kerjakan}
 
 % =====================================================================
@@ -135,7 +135,7 @@ Untuk tren beras dengan $s=t-3$, hitung $\nabla L$ di $(132;\,3)$ dua cara: dari
 \end{bukti}
 
 \begin{baca}[Contoh dan arti]
-\textbf{Bobot.} Data terbaru lebih dipercaya: tiga titik dengan bobot $(1,1,2)$. $A^{\mathsf T}WA=\begin{pmatrix}4&9\\9&23\end{pmatrix}$, $A^{\mathsf T}W\mathbf y=(7,17)$, $\det=11$: $\hat{\mathbf x}=\frac1{11}(23\cdot7-9\cdot17,\ -9\cdot7+4\cdot17)=(\frac8{11},\frac5{11})\approx(0{,}73;\,0{,}45)$. Garis ditarik mendekati titik ketiga ($\hat y_3=\frac{23}{11}\approx2{,}09$, sebelumnya $2{,}17$; residual titik ketiga mengecil dari $-\frac16$ menjadi $-\frac1{11}$). Di Mg 11 bobot $w_i=1/\sigma_i^2$ muncul alami bila derau tiap pengamatan berbeda (pasar besar vs pasar kecil).
+\textbf{Bobot.} Data terbaru lebih dipercaya: tiga titik dengan bobot $(1,1,2)$. $A^{\mathsf T}WA=\begin{pmatrix}4&9\\9&23\end{pmatrix}$, $A^{\mathsf T}W\mathbf y=(12,29)$, $\det=11$: $\hat{\mathbf x}=\frac1{11}(23\cdot12-9\cdot29,\ -9\cdot12+4\cdot29)=(\frac{15}{11},\frac8{11})\approx(1{,}36;\,0{,}73)$. Garis ditarik mendekati titik ketiga ($\hat y_3=\frac{39}{11}\approx3{,}55$, sebelumnya $4$; residual titik ketiga mengecil dari $-1$ menjadi $-\frac6{11}$). Di Mg 11 bobot $w_i=1/\sigma_i^2$ muncul alami bila derau tiap pengamatan berbeda (pasar besar vs pasar kecil).
 
 \textbf{Ridge.} Tren beras centered dengan penalti hanya pada kemiringan ($D=\operatorname{diag}(0,1)$), $\lambda=10$: persamaan kemiringan menjadi $(10+10)\hat m=22$, $\hat m=1{,}1$ (dari $2{,}2$), $\hat c=132$ tetap. Penalti ``menarik'' kemiringan ke nol: berguna bila data sedikit dan kita curiga tren hanya derau. Penalti juga membuat $A^{\mathsf T}A+\lambda D$ invertibel walau kolom $A$ bergantung linear. Di Mg 31 ridge ditafsirkan sebagai MAP dengan prior normal.
 \end{baca}
@@ -160,8 +160,8 @@ Data harga tujuh pasar P2-M2 Soal 9: $48,50,51,52,53,55,85$. Untuk rugi Huber de
 \begin{ringkasan}
   \item $L=\lVert\mathbf y-A\mathbf x\rVert^2$: $\nabla L=-2A^{\mathsf T}(\mathbf y-A\mathbf x)$, $H=2A^{\mathsf T}A$ (SDP). $\nabla L=\mathbf 0\iff$ persamaan normal; setiap titik stasioner minimum global; tunggal bila kolom bebas linear.
   \item $L(\mathbf x)=L(\hat{\mathbf x})+(\mathbf x-\hat{\mathbf x})^{\mathsf T}A^{\mathsf T}A(\mathbf x-\hat{\mathbf x})$: jalan kalkulus dan jalan Pythagoras bertemu.
-  \item Tiga titik: $L=3c^2+12cm+14m^2-10c-22m+9$, $\nabla L=(6c+12m-10,\ 12c+28m-22)$, minimum $(\frac23,\frac12)$, $L=\frac16$.
-  \item $\nabla L=-2A^{\mathsf T}\mathbf e$: korelasi residual dengan kolom; tanda menunjuk arah perbaikan. Di $(0,1)$: $(2,6)$; satu langkah $\eta=0{,}05$ menurunkan $L$ dari $1$ ke $0{,}65$.
+  \item Tiga titik: $L=3c^2+12cm+14m^2-18c-40m+35$, $\nabla L=(6c+12m-18,\ 12c+28m-40)$, minimum $(1,1)$, $L=6$.
+  \item $\nabla L=-2A^{\mathsf T}\mathbf e$: korelasi residual dengan kolom; tanda menunjuk arah perbaikan. Di $(-3,4)$: $(12,36)$; satu langkah $\eta=0{,}05$ menurunkan $L$ dari $36$ ke $23{,}4$.
   \item Kurva level = elips dengan sumbu eigen $A^{\mathsf T}A$; $t=1,2,3$: rasio eigen $\approx46$; centering: diagonal, hampir bulat (prakondisi).
   \item Berbobot: $A^{\mathsf T}WA\hat{\mathbf x}=A^{\mathsf T}W\mathbf y$. Ridge: $(A^{\mathsf T}A+\lambda D)\hat{\mathbf x}=A^{\mathsf T}\mathbf y$.
   \item Rugi lain: mutlak (gradien = hitung tanda, minimum median), Huber (residual terpotong $\psi$); $\nabla=-A^{\mathsf T}\boldsymbol\psi(\mathbf e)$, tanpa rumus tertutup.
@@ -179,7 +179,7 @@ Untuk model konstan $A=\mathbf 1$ (tanpa tren), tulis $\nabla L$ dan $H_L$ dari 
 \end{soal}
 
 \begin{soal}{2}{10}\label{soal:3}
-Model tanpa konstanta $y=mt$ pada data tiga titik. Tulis $L(m)$, $L'(m)$, $L''(m)$ dan cocokkan $\hat m=\frac{11}{14}$ dengan Mg 3-M1 Soal 3. Jelaskan kenapa ini kasus satu-dimensi dari Teorema 2.1.
+Model tanpa konstanta $y=mt$ pada data tiga titik. Tulis $L(m)$, $L'(m)$, $L''(m)$ dan cocokkan $\hat m=\frac{10}7$ dengan Mg 3-M1 Soal 3. Jelaskan kenapa ini kasus satu-dimensi dari Teorema 2.1.
 \end{soal}
 
 \begin{soal}{2}{10}\label{soal:4}
@@ -215,8 +215,8 @@ Rugi rata-rata $\bar L(\mathbf x)=\frac1n\lVert\mathbf y-A\mathbf x\rVert^2$ dan
 
 \subsection*{KERJAKAN}
 \begin{jawab}{KERJAKAN 1}
-(a) $A\mathbf x=(1{,}5;\,2;\,2{,}5)$, $\mathbf e=(-0{,}5;0;-0{,}5)$, $L=0{,}5$. Rumus: $\mathbf x-\hat{\mathbf x}=(\frac13,0)$, $(\frac13,0)\begin{pmatrix}3&6\\6&14\end{pmatrix}\binom{1/3}0=3\cdot\frac19=\frac13$; $\frac16+\frac13=\frac12$.
-(b) $L_c=6+6-10=2$, $L_m=12+14-22=4$. $-2A^{\mathsf T}\mathbf e=-2(-1,\ -0{,}5-1{,}5)=(2,4)$. Keduanya positif: turunkan $c$ dan $m$ (garis terlalu tinggi).
+(a) $A\mathbf x=(3,4,5)$, $\mathbf e=(-2,1,-2)$, $L=9$. Rumus: $\mathbf x-\hat{\mathbf x}=(1,0)$, $(1,0)\begin{pmatrix}3&6\\6&14\end{pmatrix}\binom10=3$; $6+3=9$.
+(b) $L_c=12+12-18=6$, $L_m=24+28-40=12$. $-2A^{\mathsf T}\mathbf e=-2(-3,\ -2+2-6)=(6,12)$. Keduanya positif: turunkan $c$ dan $m$ (garis terlalu tinggi).
 \end{jawab}
 \begin{jawab}{KERJAKAN 2}
 Rumus: $(10\cdot0,\ 20\cdot0{,}8)=(0,16)$. Residual: $\hat y=132+3s=(126,129,132,135,138)$, $\mathbf e=(2,0,0,0,-2)$; $-2A^{\mathsf T}\mathbf e=-2(\sum e,\ \sum se)=-2(0,\ -4-4)=(0,16)$. Komponen pertama nol karena $c=132=\bar y$ sudah optimal dan, dengan kolom ortogonal, optimum $c$ tidak bergantung pada $m$.
@@ -237,7 +237,7 @@ $L=4c^2+20cm+30m^2-1376c-3454m+118350$. $L_c=8c+20m-1376$, $L_m=20c+60m-3454$. N
 $\nabla L=-2\mathbf 1^{\mathsf T}(\mathbf y-c\mathbf 1)=-2(\sum y_i-nc)$, $H=2\mathbf 1^{\mathsf T}\mathbf 1=2n$. Persis $S'(c)$ dan $S''(c)$ di P2-M2.
 \end{jawab}
 \begin{jawab}{Soal \ref{soal:3}}
-$L(m)=\sum(y_i-mt_i)^2=14m^2-22m+9$, $L'=28m-22=0\Rightarrow m=\frac{11}{14}$, $L''=28>0$. Teorema 2.1 dengan $A=\mathbf t$ ($3\times1$): $A^{\mathsf T}A=14$, $A^{\mathsf T}\mathbf y=11$. $L(\frac{11}{14})=9-\frac{121}{14}=\frac5{14}$, cocok dengan Mg 3-M1.
+$L(m)=\sum(y_i-mt_i)^2=14m^2-40m+35$, $L'=28m-40=0\Rightarrow m=\frac{10}7$, $L''=28>0$. Teorema 2.1 dengan $A=\mathbf t$ ($3\times1$): $A^{\mathsf T}A=14$, $A^{\mathsf T}\mathbf y=20$. $L(\frac{10}7)=35-\frac{400}{14}=\frac{45}7$, cocok dengan Mg 3-M1.
 \end{jawab}
 \begin{jawab}{Soal \ref{soal:4}}
 $\cos(\mathbf 1,\mathbf t)=\frac6{\sqrt3\sqrt{14}}\approx0{,}926$; $\cos(\mathbf 1,\mathbf s)=0$. Tahun: $\mathbf t\approx2027\cdot\mathbf 1+\mathbf s$, $\cos=\frac{3\cdot2027}{\sqrt3\sqrt{3\cdot2027^2+2}}\approx1-10^{-7}$; $A^{\mathsf T}A=\begin{pmatrix}3&6081\\6081&12\,326\,189\end{pmatrix}$ dengan rasio eigen $\approx2{,}5\times10^{13}$. Komputer (presisi $\pm16$ digit) kehilangan sekitar 13 digit saat menyelesaikan persamaan normal, sehingga hanya $\pm3$ digit $\hat m$ yang bisa dipercaya, dan GD hampir tidak bergerak di arah lembah. Selalu center waktu.
@@ -246,7 +246,7 @@ $\cos(\mathbf 1,\mathbf t)=\frac6{\sqrt3\sqrt{14}}\approx0{,}926$; $\cos(\mathbf
 $\mathbf x^{\mathsf T}(A^{\mathsf T}A+\lambda I)\mathbf x=\lVert A\mathbf x\rVert^2+\lambda\lVert\mathbf x\rVert^2>0$ untuk $\mathbf x\ne\mathbf 0$ karena suku kedua $>0$. DP $\Rightarrow$ invertibel $\Rightarrow$ solusi tunggal (dan minimum global tunggal).
 \end{jawab}
 \begin{jawab}{Soal \ref{soal:6}}
-Baris kolom $\mathbf 1$ pada $A^{\mathsf T}W(\mathbf y-A\hat{\mathbf x})=\mathbf 0$: $\mathbf 1^{\mathsf T}W\mathbf e=\sum w_ie_i=0$. Contoh: $\hat{\mathbf y}=\frac1{11}(13,18,23)$, $\mathbf e=\frac1{11}(-2,4,-1)$; $\sum w_ie_i=\frac{-2+4-2}{11}=0$, tetapi $\sum e_i=\frac1{11}\ne0$.
+Baris kolom $\mathbf 1$ pada $A^{\mathsf T}W(\mathbf y-A\hat{\mathbf x})=\mathbf 0$: $\mathbf 1^{\mathsf T}W\mathbf e=\sum w_ie_i=0$. Contoh: $\hat{\mathbf y}=\frac1{11}(23,31,39)$, $\mathbf e=\frac1{11}(-12,24,-6)$; $\sum w_ie_i=\frac{-12+24-12}{11}=0$, tetapi $\sum e_i=\frac6{11}\ne0$.
 \end{jawab}
 \begin{jawab}{Soal \ref{soal:7}}
 (a) $A^{\mathsf T}WA=\begin{pmatrix}7&24\\24&96\end{pmatrix}$ ($\sum w=7$, $\sum wt=1+2+3+8+10=24$, $\sum wt^2=1+4+9+32+50=96$), $A^{\mathsf T}W\mathbf y=(931,\ 3222)$. $\det=672-576=96$. $\hat c=\frac{96\cdot931-24\cdot3222}{96}=\frac{89376-77328}{96}=125{,}5$, $\hat m=\frac{7\cdot3222-24\cdot931}{96}=\frac{22554-22344}{96}=2{,}1875$.

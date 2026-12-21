@@ -1,14 +1,14 @@
 """Video contoh T04 — Mg 3: proyeksi b ke ruang kolom A (uji format).
 
 Satu data dipakai di semua scene supaya 2D dan 3D bertemu:
-  harga beras 3 bulan (ILUSTRASI, kenaikan dalam ratus Rp/kg di atas harga dasar): b = (1, 2, 2) pada t = 1, 2, 3.
+  harga beras 3 bulan (ILUSTRASI, kenaikan dalam ratus Rp/kg di atas harga dasar): b = (1, 5, 3) pada t = 1, 2, 3.
   Model garis y = c + m t  ->  A = [[1,1],[1,2],[1,3]], x = (c, m).
-  A^T A = [[3,6],[6,14]], A^T b = (5, 11)  ->  x̂ = (2/3, 1/2)
-  p = A x̂ = (7/6, 5/3, 13/6),  e = b - p = (-1/6, 1/3, -1/6),  A^T e = 0,  ||e||² = 1/6.
+  A^T A = [[3,6],[6,14]], A^T b = (9, 20)  ->  x̂ = (1, 1)
+  p = A x̂ = (2, 3, 4),  e = b - p = (-1, 2, -1),  A^T e = 0,  ||e||² = 6.
 Scene 1D (S2) memakai a = (3, 1), b = (1, 2): p = ½ a = (1,5; 0,5), e = (-0,5; 1,5).
 
 Draf satu scene : PYTHONPATH=video uv run manim -ql video/mg03_proyeksi/mg03_proyeksi.py S2Garis
-Mode VO (T05b)  : S1 sudah (naskah.txt + cues.json); S2–S5 masih mode lama sampai VO-nya direkam (setelah 4 Jan 2027).
+Mode VO (T05b)  : S1 sudah, tetapi perlu direkam ulang karena datanya diganti (U21); S2–S5 masih mode lama sampai VO-nya direkam (setelah 4 Jan 2027).
 Lewat Telegram  : bmt video mg03_proyeksi [S2Garis]   ·   final: bmt final mg03_proyeksi
 Urutan scene    : S1Masalah S2Garis S3Bidang S4Data S5Ringkas (prefiks S<n> menentukan urutan gabung)
 """
@@ -19,15 +19,15 @@ from bmt_anim import *
 
 A1 = np.array([1.0, 1.0, 1.0])
 A2 = np.array([1.0, 2.0, 3.0])
-B = np.array([1.0, 2.0, 2.0])
-XHAT = np.array([2 / 3, 1 / 2])
-P = XHAT[0] * A1 + XHAT[1] * A2           # (7/6, 5/3, 13/6)
-E = B - P                                 # (-1/6, 1/3, -1/6)
+B = np.array([1.0, 5.0, 3.0])
+XHAT = np.array([1.0, 1.0])
+P = XHAT[0] * A1 + XHAT[1] * A2           # (2, 3, 4)
+E = B - P                                 # (-1, 2, -1)
 GESER_3D = np.array([1.863, 3.024, 1.242])   # S3: geseran dunia 3D (lihat komentar di S3Bidang)
 BATAS_S2 = 1.3                            # S2: bidang di kiri, rumus di kanan garis x = 1,3
 
 
-def bidang_data(t_max=4.2, y_max=3.2):
+def bidang_data(t_max=4.2, y_max=6.2):
     ax = Axes(x_range=[0, t_max, 1], y_range=[0, y_max, 1], x_length=7.5, y_length=4.2,
               axis_config={"color": MUTED, "include_numbers": True, "font_size": 24},
               tips=False)
@@ -49,30 +49,30 @@ class S1Masalah(SceneBMT):
         titik = VGroup(*[Dot(ax.c2p(t, y), color=KUNING, radius=0.08) for t, y in zip([1, 2, 3], B)])
         self.play(Create(ax), FadeIn(lab), FadeIn(ilus), run_time=1.2)
 
-        self.ke(2)                                            # naik satu, dua, dua
+        self.ke(2)                                            # naik satu, lima, tiga
         self.play(LaggedStart(*[GrowFromCenter(d) for d in titik], lag_ratio=0.5), run_time=1.5)
-        self.ket("Data: 1, 2, 2")
+        self.ket("Data: 1, 5, 3")
 
         self.ke(3)                                            # garis tren y = c + m t
         self.ket("Tren: y = c + mt")
 
-        # garis dipotong agar tidak melewati batas atas sumbu (y ≤ 3): y = t berhenti di t = 3
+        # garis dipotong agar tetap di dalam sumbu (0 ≤ y ≤ 6): y = -3 + 4t hanya untuk t di [0,8; 2,2]
         self.ke(4)                                            # lewat titik 1 dan 2, meleset di titik 3
-        garis = ax.plot(lambda t: 0 + 1 * t, x_range=[0, 3], color=MERAH, stroke_width=3)
+        garis = ax.plot(lambda t: -3 + 4 * t, x_range=[0.8, 2.2], color=MERAH, stroke_width=3)
         self.play(Create(garis), run_time=1.0)
         self.ket("Meleset di titik 3")
 
-        self.ke(5)                                            # garis lain meleset di titik lain
-        g2 = ax.plot(lambda t: 1 + 0.5 * t, x_range=[0, 4], color=MERAH, stroke_width=3)
+        self.ke(5)                                            # garis lewat titik 1 dan 3 (y = t), meleset di titik 2
+        g2 = ax.plot(lambda t: t, x_range=[0, 4], color=MERAH, stroke_width=3)
         self.play(Transform(garis, g2), run_time=0.8)
         self.ket("Meleset di titik lain")
 
         self.ke(6)                                            # tidak ada garis yang lewat ketiganya
         self.ket("Tidak ada garis yang pas", warna=MERAH)
 
-        sistem = rumus(r"\begin{aligned} c + 1m &= 1\\ c + 2m &= 2\\ c + 3m &= 2 \end{aligned}", 36)
+        sistem = rumus(r"\begin{aligned} c + 1m &= 1\\ c + 2m &= 5\\ c + 3m &= 3 \end{aligned}", 36)
         mat = rumus(r"\underbrace{\begin{bmatrix}1&1\\1&2\\1&3\end{bmatrix}}_{A}"
-                    r"\begin{bmatrix}c\\m\end{bmatrix}=\underbrace{\begin{bmatrix}1\\2\\2\end{bmatrix}}_{\mathbf b}", 36)
+                    r"\begin{bmatrix}c\\m\end{bmatrix}=\underbrace{\begin{bmatrix}1\\5\\3\end{bmatrix}}_{\mathbf b}", 36)
         grup = VGroup(sistem, mat).arrange(RIGHT, buff=1.0)
         tanya = teks("Lalu x mana yang paling dekat?", 30, KUNING).next_to(grup, DOWN, buff=0.7)
         self.area(VGroup(grup, tanya))
@@ -169,9 +169,9 @@ class S3Bidang(SceneBMT3D):
     """Ruang kolom A = bidang di R³; p = proyeksi b; e tegak lurus bidang."""
 
     def construct(self):
-        sk = 1.035  # skala satuan sumbu (1,15 × 0,9)
-        ax = ThreeDAxes(x_range=[0, 3, 1], y_range=[0, 3, 1], z_range=[0, 3, 1],
-                        x_length=3 * sk, y_length=3 * sk, z_length=3 * sk,
+        sk = 0.72  # panjang satu satuan di ketiga sumbu; sumbu y dan z sampai 5 karena b = (1, 5, 3)
+        ax = ThreeDAxes(x_range=[0, 3, 1], y_range=[0, 5, 1], z_range=[0, 5, 1],
+                        x_length=3 * sk, y_length=5 * sk, z_length=5 * sk,
                         axis_config={"color": MUTED, "stroke_width": 2})
         # Penempatan: kamera TIDAK digeser/di-zoom (frame_center & zoom ikut menggeser judul, keterangan,
         # dan kotak rumus yang fixed_in_frame). Yang digeser adalah dunia 3D-nya.
@@ -184,8 +184,8 @@ class S3Bidang(SceneBMT3D):
         self.judul("Ruang kolom: semua A x yang mungkin")
 
         # bidang = himpunan c·a1 + m·a2 (potongan jajaran genjang)
-        # potongan bidang c ∈ [-0,2; 1,3], m ∈ [-0,1; 0,8]: memuat p (c = 2/3, m = 1/2), tidak menjulang ke judul
-        sudut = [c3(-0.2 * A1 - 0.1 * A2), c3(1.3 * A1 - 0.1 * A2), c3(1.3 * A1 + 0.8 * A2), c3(-0.2 * A1 + 0.8 * A2)]
+        # potongan bidang c ∈ [-0,2; 1,3], m ∈ [-0,1; 1,15]: memuat p (c = 1, m = 1), tidak menjulang ke judul
+        sudut = [c3(-0.2 * A1 - 0.1 * A2), c3(1.3 * A1 - 0.1 * A2), c3(1.3 * A1 + 1.15 * A2), c3(-0.2 * A1 + 1.15 * A2)]
         bidang = Polygon(*sudut, stroke_color=BIRU, stroke_width=1, fill_color=BIRU, fill_opacity=0.18)
         v1 = Arrow3D(c3([0, 0, 0]), c3(A1), color=BIRU, thickness=0.015)
         v2 = Arrow3D(c3([0, 0, 0]), c3(A2), color=BIRU, thickness=0.015)
@@ -197,7 +197,7 @@ class S3Bidang(SceneBMT3D):
 
         vb = Arrow3D(c3([0, 0, 0]), c3(B), color=KUNING, thickness=0.018)
         self.play(Create(vb), run_time=0.8)
-        self.ket("b = (1, 2, 2) tidak terletak di bidang itu. Karena itu Ax = b mustahil.")
+        self.ket("b = (1, 5, 3) tidak terletak di bidang itu. Karena itu Ax = b mustahil.")
 
         # putaran kamera terkendali (bukan ambient), supaya batas layar bisa dihitung di depan
         self.move_camera(theta=-25 * DEGREES, run_time=2.0)
@@ -230,15 +230,15 @@ class S3Bidang(SceneBMT3D):
 
 # =====================================================================
 class S4Data(SceneBMT):
-    """Kembali ke data: x̂ = (2/3, 1/2), galat = residual vertikal."""
+    """Kembali ke data: x̂ = (1, 1), galat = residual vertikal."""
 
     def construct(self):
         self.judul("Kembali ke harga beras")
         hitung = VGroup(
-            rumus(r"A^{\top}A=\begin{bmatrix}3&6\\6&14\end{bmatrix},\quad A^{\top}\mathbf b=\begin{bmatrix}5\\11\end{bmatrix}", 32),
-            rumus(r"\hat{\mathbf x}=\begin{bmatrix}\hat c\\ \hat m\end{bmatrix}=\begin{bmatrix}2/3\\1/2\end{bmatrix}", 32, HIJAU),
+            rumus(r"A^{\top}A=\begin{bmatrix}3&6\\6&14\end{bmatrix},\quad A^{\top}\mathbf b=\begin{bmatrix}9\\20\end{bmatrix}", 32),
+            rumus(r"\hat{\mathbf x}=\begin{bmatrix}\hat c\\ \hat m\end{bmatrix}=\begin{bmatrix}1\\1\end{bmatrix}", 32, HIJAU),
         ).arrange(DOWN, buff=0.35)
-        jk = rumus(r"\lVert\mathbf e\rVert^2=\tfrac1{36}+\tfrac4{36}+\tfrac1{36}=\tfrac16", 32, MERAH)
+        jk = rumus(r"\lVert\mathbf e\rVert^2=1+4+1=6", 32, MERAH)
         jk.next_to(hitung, DOWN, buff=0.5)
         self.kolom_kanan(VGroup(hitung, jk), batas=0.9)
         ax, lab = bidang_data()
@@ -248,14 +248,14 @@ class S4Data(SceneBMT):
         self.play(Write(hitung[0]), run_time=1.2)
         self.ket("Hitung A transpos A dan A transpos b dari data.")
         self.play(Write(hitung[1]), run_time=1.0)
-        self.ket("Selesaikan sistem 2×2: c = 2/3, m = 1/2.")
+        self.ket("Selesaikan sistem 2×2: c = 1, m = 1.")
 
-        garis = ax.plot(lambda t: 2 / 3 + t / 2, x_range=[0, 4], color=HIJAU, stroke_width=4)
+        garis = ax.plot(lambda t: 1 + t, x_range=[0, 4], color=HIJAU, stroke_width=4)
         self.play(Create(garis), run_time=1.0)
-        res = VGroup(*[Line(ax.c2p(t, y), ax.c2p(t, 2 / 3 + t / 2), color=MERAH, stroke_width=4)
+        res = VGroup(*[Line(ax.c2p(t, y), ax.c2p(t, 1 + t), color=MERAH, stroke_width=4)
                        for t, y in zip([1, 2, 3], B)])
         self.play(LaggedStart(*[Create(r) for r in res], lag_ratio=0.3), run_time=1.0)
-        self.ket("Garis merah = komponen vektor galat e = (−1/6, 1/3, −1/6).", tahan=3.0)
+        self.ket("Garis merah = komponen vektor galat e = (−1, 2, −1).", tahan=3.0)
         self.play(Write(jk), run_time=1.0)
         self.ket("Jumlah kuadrat galat ini adalah yang terkecil di antara SEMUA garis.", tahan=3.0)
         self.ket("Kuadrat terkecil = proyeksi b ke ruang kolom A. Satu gambar, dua bahasa.", tahan=3.2, warna=KUNING)

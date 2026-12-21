@@ -81,7 +81,7 @@ jenis = "buku"
 penulis = "Stephen Boyd, Lieven Vandenberghe"
 judul = "Convex Optimization"
 tahun = 2004
-penerbit = "Cambridge University Press (akses terbuka)"
+penerbit = "Cambridge University Press (PDF gratis dari penulis)"
 bagian = "Lampiran A.4"
 tautan = "https://web.stanford.edu/~boyd/cvxbook/"
 
@@ -90,4 +90,4 @@ jenis = "buku"
 penulis = "Kaare Brandt Petersen, Michael Syskind Pedersen"
 judul = "The Matrix Cookbook"
 tahun = 2012
-penerbit = "Technical University of Denmark (akses terbuka)"
+penerbit = "Technical University of Denmark (PDF gratis dari penulis)"
