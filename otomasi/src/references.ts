@@ -1,8 +1,4 @@
-import type { Rujukan, Unit } from "@lab/unit";
-
-/** Kalimat pembuka bagian Rujukan (U08c-PINDAH-BMT §6). */
-const PEMBUKA =
-  "Soal, contoh, gambar, dan data di modul ini ditulis sendiri; buku di bawah membahas materi yang sama dan bisa dipakai sebagai bacaan lanjutan.";
+import { REFERENCE_NOTE, type Rujukan, type Unit } from "@lab/unit";
 
 /** Rentang angka memakai tanda pisah LaTeX: `Bab 1-3` → `Bab 1--3`. */
 function dashRange(teks: string): string {
@@ -40,7 +36,7 @@ export function renderReferences(unit: Unit): string | undefined {
     "\\clearpage",
     "\\section*{Rujukan (bacaan pendamping)}",
     "\\addcontentsline{toc}{section}{Rujukan (bacaan pendamping)}",
-    PEMBUKA,
+    REFERENCE_NOTE,
     "\\begin{enumerate}",
     ...daftar.map(formatItem),
     "\\end{enumerate}",

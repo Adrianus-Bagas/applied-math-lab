@@ -56,7 +56,11 @@ export default function Home() {
         ))}
       </section>
 
-      <footer className="text-sm opacity-70">
+      <footer className="flex flex-col gap-2 text-sm opacity-70">
+        <p>
+          Kode, naskah, dan materi di sini disusun dengan bantuan AI (Claude).
+          Keputusan dan persetujuan akhir ada pada Bagas.
+        </p>
         <p>
           Applied Math Lab, karya pribadi Adrianus Bagas Tantyo Dananjaya.{" "}
           <a

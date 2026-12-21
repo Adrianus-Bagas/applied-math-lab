@@ -10,6 +10,6 @@ just dev-web   # terminal 3, http://localhost:3000
 just build-web # situs statis di apps/web/out
 ```
 
-`/belajar` dan `/belajar/<id>` dibangun dari `unit/*.toml` dan `belajar/materi/` lewat `@lab/lesson` (U14); modul yang tidak bisa dikonversi menggagalkan build. Halamannya `noindex` sampai audit hak cipta selesai.
+`/belajar` dan `/belajar/<id>` dibangun dari `unit/*.toml` dan `belajar/materi/` lewat `@lab/lesson` (U14); modul yang tidak bisa dikonversi menggagalkan build. Halamannya boleh diindeks mesin pencari sejak audit hak cipta (U21).
 
 `NEXT_PUBLIC_API_URL` mengganti alamat API saat build; bawaannya `localhost:8080` di dev dan domain `api.` di produksi.
