@@ -59,6 +59,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U11  | Kurikulum v3: jalur dari bank ide gabungan                              | Diskusi 📱     | 28 Feb                      | Belum    | `claude/BANK_IDE_V2.md`; KURIKULUM-V2 §2, §6; LAB-ADR-018 §3 | `claude/KURIKULUM-V3.md`: jalur Mg 13+, jalur optimasi, kolom Lab, 🧪                                                               |
 | U12  | MuI T16 produksi #9 TKA (episode pertama di monorepo)                   | Produksi       | 24 Apr                      | Belum    | `claude/DRAF_I-20261209-5.md`                                | Episode final + paket unggah                                                                                                        |
 | U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma          | Diskusi 📱     | 20 Mar                      | Selesai  | —                                                            | 21 Des: `claude/U20-SERIAL-LAB.md`; Lab = video pendamping ≤ 10 menit di hari yang sama, aktivasi diputuskan U16                    |
+| U22  | Lab #1: naskah pendamping A5 cicilan                                    | Diskusi 📱     | 20 Mar                      | Berjalan | `claude/U20-SERIAL-LAB.md` §1–§4; naskah A5 (repo); U13 §1   | Naskah di `kanal/`; VO dan render menunggu U16                                                                                      |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -89,7 +90,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
-- [ ] Sebelum U16 (±27 Mar): siapkan naskah Lab #1 pendamping A5 cicilan, tayang 10 Apr 19.00 (`claude/U20-SERIAL-LAB.md`)
+- [ ] `Lanjut U22`: naskah Lab #1 pendamping A5 cicilan siap sebelum U16 (±27 Mar), tayang 10 Apr 19.00
 - [ ] Mulai 9 Jan (Bagas 📱): `/belajar` boleh ditautkan dari Kanal
 - [ ] Saat menjadwalkan K6, A6, A5 di Studio: tautan `/coba/siklus`, `/coba/macet`, `/coba/cicilan` masuk deskripsi
 - [ ] **8–10 Jan: `Lanjut U08d`** → buat tugas terjadwal harian, gladi _Run now_, aktif Sen 11 Jan
@@ -102,6 +103,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread | Catatan                                                                                                                              |
 | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 21 Des 2026 | U22    | Thread baru: naskah Lab #1 pendamping A5 cicilan; tenggat 20 Mar, sebelum U16.                                                       |
 | 21 Des 2026 | U20    | Selesai: Lab jadi video pendamping ≤ 10 menit di hari yang sama; Lab #1 A5 10 Apr (uji coba); K2 masuk IDE_BANK.                     |
 | 21 Des 2026 | U21    | Selesai (#67, #68): 16 modul diaudit, contoh Mg 2 dan Mg 3 diganti, peran AI disebut, `noindex` dilepas; VO S1 direkam ulang di U18. |
 | 21 Des 2026 | U21    | Thread baru: audit hak cipta modul Belajar, syarat melepas `noindex`; tenggat 11 Apr.                                                |
@@ -111,4 +113,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 20 Des 2026 | U09    | R0 ditulis dan disetujui: PROJECT_CONTEXT v2 payung, knowledge ramping, project ini jadi satu-satunya.                               |
 | 20 Des 2026 | U20    | Thread baru: serial Laboratorium Matematika; #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16).            |
 | 20 Des 2026 | U13    | Selesai (#58, #59): NaSch, bagi dua/Newton, anuitas; `/coba/macet` dan `/coba/cicilan` live; 7 fixture hitung tangan lolos.          |
-| 20 Des 2026 | U13    | PR A #58 dibuka: model NaSch + `/coba/macet`; 7 fixture hitung tangan cocok.                                                         |
