@@ -1,37 +1,44 @@
 # Naskah VO — Laboratorium Matematika #1: Apakah bunga 2% selalu lebih mahal dari 3%? (pendamping A5 cicilan)
 # Teks = persis yang dikirim ke ElevenLabs. [+x] = jeda khusus setelah kalimat.
-# Status: DRAF v0.1 (21 Des 2026, U22) — angka dicek Python (anuitas dan flat, tanpa pembulatan per bulan).
+# Status: v1.0, naskah disetujui Bagas 21 Des 2026 (U22) — angka dicek Python (anuitas dan flat, tanpa pembulatan per bulan).
 # VO dan render menunggu U16 (±27 Mar 2027). Unit kanal dibuat setelah U16 karena id tidak bisa ditarik.
 # Angka rupiah = ilustrasi (label layar). Tanpa merek/toko/aplikasi. Bukan nasihat keuangan (S5).
 # Simulasi di layar = /coba/cicilan bagian 1 (S1–S3); kurva S4 dianimasikan.
 # Jangan sebut: soal refleksi A5 (5 juta, flat 1,5% vs efektif 2,5%) dan jawaban tantangan S6 (4 bulan).
 # Cek QA suara: "flat", "anuitas", "dua koma sembilan tujuh persen", "tiga koma empat delapan persen".
+# Alur penelitian (U20 D11): label tahap tampil di layar sepanjang scene, tidak diucapkan.
 # Tag: hanya [warmly] di kalimat penutup (standar VO).
 
 ## S1 Tebakan
+# Label tahap: Rumusan masalah → Hipotesis (saat pilihan A/B/C muncul)
 # Layar: dua kartu tawaran (flat 2%, efektif 3%), lalu tiga pilihan tebakan A/B/C.
 Di video tentang cicilan, kita menemukan hal yang aneh. Bunga flat dua persen ternyata lebih mahal daripada bunga efektif tiga persen. [+0.5] Tapi waktu itu kita hanya mencoba satu keadaan: pinjaman enam juta rupiah, dicicil dua belas bulan. [+0.5] Bagaimana kalau pinjamannya lebih besar? Bagaimana kalau cicilannya lebih singkat, atau jauh lebih lama? Apakah yang dua persen selalu kalah? [+0.6] Di Laboratorium Matematika, kita tidak langsung percaya. Kita coba. [+0.5] Sebelum mulai, tebak dulu. A, yang flat selalu lebih mahal. B, tergantung besar pinjamannya. C, tergantung lama cicilannya. [+0.4] Pilih satu, dan ingat pilihanmu. [+1.5]
 
 ## S2 Percobaan 1: pinjaman
+# Label tahap: Metode (ubah satu hal, yang lain tetap) → Hasil 1
 # Layar: simulator, 6 jt/12 bln (7.440.000 vs 7.233.270), lalu 12 jt (14.880.000 vs 14.466.540).
 Ini alat percobaan kita: simulator bunga. Ada pinjaman, lama cicilan, dan dua tawaran. [+0.4] Kita ulangi dulu hasil yang sudah kita tahu. Enam juta rupiah, dua belas bulan. Total bayar flat dua persen: tujuh juta empat ratus empat puluh ribu. Total bayar efektif tiga persen: sekitar tujuh juta dua ratus tiga puluh tiga ribu. Selisihnya sekitar dua ratus tujuh ribu. [+0.6] Dalam percobaan yang baik, kita mengubah satu hal saja, dan membiarkan yang lain tetap. Dengan begitu, kita tahu apa penyebabnya. [+0.5] Sekarang, kita ubah pinjamannya menjadi dua belas juta. Tenornya tetap dua belas bulan. [+0.8] Semua angka menjadi dua kali lipat, termasuk selisihnya. Pemenangnya tetap sama. [+0.5] Ini masuk akal. Kedua cara menghitung bunga sebanding dengan pinjaman awal. Pinjaman dikali dua, cicilannya juga dikali dua. [+0.4] Jadi, tebakan B gugur. Besar pinjaman tidak menentukan siapa yang lebih murah. [+1.0]
 
 ## S3 Percobaan 2: tenor
+# Label tahap: Hasil 2
 # Layar: pinjaman kembali 6 jt; tabel hasil terisi baris demi baris.
 # 3 bln: 6.360.000 vs 6.363.547 (flat menang ±3.547) · 24 bln: 8.880.000 vs 8.502.828 (efektif, ±377.172)
 # 72 bln: 14.640.000 vs 14.711.347 (flat, ±71.347)
 Kita kembalikan pinjamannya ke enam juta. Sekarang yang kita ubah adalah lama cicilannya. [+0.4] Mulai dari yang singkat, tiga bulan. [+0.8] Flat dua persen: enam juta tiga ratus enam puluh ribu. Efektif tiga persen: enam juta tiga ratus enam puluh tiga ribu lima ratus. [+0.5] Selisihnya hanya sekitar tiga ribu lima ratus rupiah. Tapi kali ini, yang flat lebih murah. Pemenangnya berbalik! [+0.8] Sekarang dua puluh empat bulan. [+0.8] Efektif kembali menang, dan selisihnya melebar menjadi sekitar tiga ratus tujuh puluh tujuh ribu rupiah. [+0.5] Kalau begitu, makin lama cicilannya, yang flat makin kalah? Coba kita uji dengan tenor yang sangat panjang, tujuh puluh dua bulan, atau enam tahun. [+1.0] Ternyata, yang flat menang lagi. Lebih murah sekitar tujuh puluh satu ribu rupiah. [+0.6] Jadi, pemenangnya berbalik dua kali. Di tenor singkat, flat menang. Di tengah, efektif menang. Di tenor sangat panjang, flat menang lagi. [+0.5] Kalau tadi kamu memilih C, tebakanmu benar. Tapi kenapa bisa begitu? [+1.0]
 
 ## S4 Kenapa berbalik
+# Label tahap: Pembahasan
 # Layar: kurva bunga efektif setara dari flat 2% terhadap tenor (1–72 bln), garis putus-putus di 3%.
 # Titik: 1 bln 2,00 · 3 bln 2,97 · 12 bln 3,48 (puncak 12–13) · 24 bln 3,41 · 60 bln 3,07 · 72 bln 2,98.
 # Lalu cicilan flat: pokok (6 jt/n) menyusut menuju 0, bunga tetap 120 rb; garis 180 rb = bunga bulan pertama efektif.
 Supaya adil, kita ubah dulu bunga flat dua persen menjadi bunga efektif yang setara, seperti di video utama. Lalu kita gambar untuk setiap lama cicilan. [+0.5] Garis putus-putus ini tiga persen, bunga tawaran kedua. Kalau kurvanya di bawah garis, yang flat lebih murah. Kalau di atas garis, yang flat lebih mahal. [+0.6] Mulai dari satu bulan. Pinjam hari ini, lunas bulan depan. Belum ada utang yang dicicil di tengah jalan, jadi flat dan efektif sama persis: dua persen. [+0.5] Di tiga bulan, nilainya dua koma sembilan tujuh persen. Hampir menyentuh garis. [+0.5] Setelah itu kurvanya menembus garis. Utangmu sudah banyak berkurang, tapi bunga flat tetap dihitung dari pinjaman awal. Di sekitar dua belas bulan, kurvanya mencapai puncak: tiga koma empat delapan persen. [+0.6] Lalu, kenapa turun lagi? [+0.5] Lihat isi cicilan flat. Ada dua bagian: pokok dan bunga. Bunganya selalu seratus dua puluh ribu. Pokoknya adalah enam juta dibagi jumlah bulan, jadi makin lama tenornya, makin kecil bagian ini. [+0.5] Kalau tenornya sangat panjang, cicilan flat makin dekat ke seratus dua puluh ribu per bulan. [+0.5] Sekarang bandingkan dengan efektif tiga persen. Bunga bulan pertamanya saja sudah seratus delapan puluh ribu. Cicilannya harus lebih besar dari itu. Kalau tidak, utangnya tidak akan pernah lunas. [+0.6] Jadi, kalau tenornya cukup panjang, cicilan flat pasti lebih kecil. Itulah sebabnya pemenangnya berbalik lagi. [+1.0]
 
 ## S5 Batas model
+# Label tahap: Keterbatasan
 # Layar: total bayar flat 2%: 12 bln 7,44 jt → 72 bln 14,64 jt; label "ilustrasi, bukan nasihat keuangan".
 Tapi hati-hati membaca hasil ini. [+0.4] Lebih murah di sini artinya lebih murah dibandingkan tawaran satunya, dengan lama cicilan yang sama. Bukan berarti cicilan panjang itu murah. [+0.5] Dengan flat dua persen selama tujuh puluh dua bulan, total bayarnya lebih dari empat belas setengah juta rupiah, untuk pinjaman enam juta. Lebih dari dua kali lipat. [+0.6] Percobaan kita juga hanya menghitung bunga. Biaya administrasi, asuransi, dan denda belum masuk. Di tenor singkat, biaya kecil saja sudah bisa membalik pemenangnya, karena selisihnya hanya beberapa ribu rupiah. [+0.5] Dan ini bukan nasihat keuangan. Angka-angkanya hanya contoh, untuk memahami cara kerjanya. [+1.0]
 
 ## S6 Coba sendiri
+# Label tahap: Kesimpulan → Coba sendiri
 # Layar: tautan /coba/cicilan + tantangan; lalu tagline.
 Apa yang kita pelajari? [+0.4] Satu contoh belum tentu berlaku untuk semua keadaan. Dua persen flat bisa kalah, bisa juga menang, tergantung lama cicilannya. [+0.5] Sekarang giliranmu. Kita sudah tahu, di tiga bulan yang flat menang, dan di dua belas bulan yang efektif menang. Pada bulan keberapa pemenangnya pertama kali berbalik? [+0.6] Buka simulatornya lewat tautan di deskripsi, ubah lama cicilannya, dan cari jawabannya. Tulis temuanmu di kolom komentar. [+0.8] [warmly] Ingat, matematika ada di mana-mana. [+1.5]
