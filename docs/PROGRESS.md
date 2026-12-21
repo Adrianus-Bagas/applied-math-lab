@@ -89,7 +89,6 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
-- [ ] Bagas 📱: cek `tugas-claude.txt` muncul di repo `mui-catatan`
 - [ ] Bagas 📱: tambahkan ide K2 Kilas Balik algoritma ke IDE_BANK dengan status `baru` (antre #11 setelah Braess)
 - [ ] Mulai 9 Jan (Bagas 📱): `/belajar` boleh ditautkan dari Kanal
 - [ ] Saat menjadwalkan K6, A6, A5 di Studio: tautan `/coba/siklus`, `/coba/macet`, `/coba/cicilan` masuk deskripsi
