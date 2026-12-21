@@ -16,5 +16,6 @@ packages:
   - "otomasi"
   - "packages/db"
   - "packages/jobqueue"
+  - "packages/lesson"
   - "packages/matematika"
   - "packages/unit"

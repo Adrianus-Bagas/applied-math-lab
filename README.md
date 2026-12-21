@@ -37,6 +37,7 @@ Lab ditulis penuh dengan TypeScript (LAB-ADR-018): portal Next.js statis → API
 | `packages/jobqueue`   | Antrean job di PostgreSQL                            |
 | `packages/db`         | Skema dan migrasi Drizzle                            |
 | `packages/unit`       | Pemeriksa `unit/*.toml`                              |
+| `packages/lesson`     | Modul LaTeX Belajar → HTML untuk portal              |
 | `services/mealops/py` | MealOps Python, rujukan sampai port TypeScript (U15) |
 | `media/`              | Toolkit animasi dan VO (Python)                      |
 | `kanal/`, `unit/`     | Episode kanal dan registri unit                      |
