@@ -41,7 +41,7 @@ Dijalankan Senin, Rabu, Jumat 05.23 WIB oleh tugas terjadwal Claude: sesi cloud 
    TeX Live dan `latexmk` biasanya sudah ada (`command -v latexmk`). Bila tidak ada dan tidak bisa dipasang, lanjutkan tanpa `media tex`: CI tetap memeriksa unit dan kunci; sebut di hasil akhir.
 4. Baca `belajar/docs/format.md` sekali sebelum mengubah modul atau video.
 
-**Cek mesin modul** (dipakai di §3, §5, §6, §8): `just cek-modul <KODE>` → unit lolos, kunci `OK` (atau "tanpa kunci.ts" untuk modul lama), `media tex` `OK`. Setiap angka yang kamu ubah atau tambahkan dihitung dengan skrip pecahan eksak. Untuk modul yang punya `kunci.ts`, angkanya ditulis lewat `\kunci` dan dihitung di `kunci.ts`. Maksimal **2 putaran perbaikan** per modul; bila masih gagal, batalkan perubahan modul itu (`git checkout -- belajar/materi/<KODE>`), lanjut ke baris lain, dan laporkan.
+**Cek mesin modul** (dipakai di §3, §5, §6, §8): `just cek-modul <KODE>` → unit lolos, kunci `OK` (atau "tanpa kunci.ts" untuk modul lama), `media tex` `OK`, konversi HTML `OK`. Bila TikZ berubah, `gambar-<n>.svg` yang diperbarui ikut di commit; tanpa TeX, jangan ubah TikZ (CI menolak SVG yang tidak cocok). Setiap angka yang kamu ubah atau tambahkan dihitung dengan skrip pecahan eksak. Untuk modul yang punya `kunci.ts`, angkanya ditulis lewat `\kunci` dan dihitung di `kunci.ts`. Maksimal **2 putaran perbaikan** per modul; bila masih gagal, batalkan perubahan modul itu (`git checkout -- belajar/materi/<KODE>`), lanjut ke baris lain, dan laporkan.
 
 ## 3. `TERLAMBAT`: modul belum ditulis, kiriman ≤ 3 hari
 

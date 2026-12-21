@@ -45,7 +45,7 @@ Ikuti `format.md` persis. Cara kerja wajib (pelajaran T06–T07):
 1. Rancang data ilustrasi dulu dengan skrip supaya angkanya bersih (beri label "data ilustrasi").
 2. Tulis `.tex` (10–15 hlm): prasyarat → target → isi (CATAT/BACA/KERJAKAN, bukti dengan ide) → ringkasan → latihan 8–10 soal L1–L4 (M1 ≥ 1 soal L4, M2 ≥ 2) → kunci lengkap dengan langkah. Kotak "Ingat dulu" dan soal remedial dari §1 masuk di sini.
 3. **`kunci.ts` wajib.** Setiap angka hasil hitungan di KERJAKAN dan kunci ditulis `\kunci{nama}{tampil}` dan dihitung eksak di `belajar/materi/<KODE>/kunci.ts` (hanya impor `@lab/matematika/pecahan`). Data soal, nomor, dan tahun tidak perlu `\kunci`.
-4. Cek mesin: `just cek-modul <KODE>` → unit lolos, kunci `OK`, `media tex` `OK` (kompilasi, overfull ≥ 1 pt, rujukan, nomor teorema = nomor CATAT, struktur). Maksimal **2 putaran perbaikan**; masih gagal → jangan sertakan modul itu, tulis di hasil akhir (pra-cek 19.00 memperingatkan Bagas, dan tugas harian Senin 05.23 mencobanya lagi sebagai `TERLAMBAT`).
+4. Cek mesin: `just cek-modul <KODE>` → unit lolos, kunci `OK`, `media tex` `OK` (kompilasi, overfull ≥ 1 pt, rujukan, nomor teorema = nomor CATAT, struktur), konversi HTML `OK`. Perintah ini juga membuat `gambar-<n>.svg` dari TikZ; ikutkan di commit. Maksimal **2 putaran perbaikan**; masih gagal → jangan sertakan modul itu, tulis di hasil akhir (pra-cek 19.00 memperingatkan Bagas, dan tugas harian Senin 05.23 mencobanya lagi sebagai `TERLAMBAT`).
 5. Pratinjau halaman bergambar atau TikZ: `pdftoppm -r 50 -png <pdf> /tmp/<KODE>` lalu lihat gambarnya.
 6. Sambungan: rujukan ke minggu lain memakai nomor Mg yang benar (ingat pertukaran Mg 6/7).
 

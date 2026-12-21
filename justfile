@@ -76,7 +76,7 @@ ci-web: lint-web lint-misc test-web
 ci-ts: lint-ts lint-misc test-ts
 
 # unit/*.toml, paket pemeriksanya, dan otomasi/ (LAB-ADR-016 §3)
-ci-konten: lint-konten lint-misc test-konten periksa-unit periksa-kunci
+ci-konten: lint-konten lint-misc test-konten periksa-unit periksa-kunci periksa-modul
 
 # services/mealops/py
 ci-mealops: lint-mealops test-mealops
@@ -87,7 +87,7 @@ ci-media: lint-media test-media
 # ---------- gabungan ----------
 
 # Semua pemeriksaan yang juga dijalankan CI
-check: lint test periksa-unit
+check: lint test periksa-unit periksa-kunci periksa-modul
 
 # ---------- Postgres dev ----------
 
@@ -184,22 +184,32 @@ gen seed *args:
 
 # ---------- unit (U05) dan otomasi (U08) ----------
 
-# otomasi/ membaca tipe @lab/unit dari dist-nya
+konten := '--filter "@lab/otomasi..." --filter "@lab/lesson..."'
+
+# otomasi/ dan packages/lesson membaca tipe @lab/unit dari dist-nya
 build-konten:
-    pnpm --filter "@lab/otomasi..." build
+    pnpm {{ konten }} build
 
 lint-konten: build-konten
-    pnpm --filter "@lab/otomasi..." typecheck
+    pnpm {{ konten }} typecheck
 
 test-konten: build-konten
-    pnpm --filter "@lab/otomasi..." test
+    pnpm {{ konten }} test
 
 # \kunci di modul Belajar vs kunci.ts (U08d); menjalankan kode konten, jadi tidak pernah di VPS
 periksa-kunci *KODE: build-konten
     node otomasi/dist/main.js kunci {{ KODE }}
 
-# Cek mesin satu modul sebelum push: kompilasi + struktur (media tex), unit, dan kunci
-cek-modul KODE: periksa-unit (periksa-kunci KODE)
+# Modul Belajar → HTML untuk portal (U14): perintah LaTeX tak dikenal, kunci atau SVG yang kurang
+periksa-modul *KODE: build-konten
+    node packages/lesson/dist/main.js periksa {{ KODE }}
+
+# TikZ di modul → gambar-<n>.svg di foldernya; butuh TeX Live dan poppler (pdftocairo)
+gambar-modul *KODE: build-konten
+    node packages/lesson/dist/main.js gambar {{ KODE }}
+
+# Cek mesin satu modul sebelum push: kompilasi + struktur (media tex), unit, kunci, dan konversi HTML
+cek-modul KODE: periksa-unit (periksa-kunci KODE) (gambar-modul KODE) (periksa-modul KODE)
     uv run -q --locked --project media media tex {{ KODE }}
 
 # Periksa unit/*.toml; KONTEN_DASAR = SHA pembanding supaya id permanen tidak hilang

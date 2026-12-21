@@ -92,6 +92,7 @@ jobs:
               - "unit/**"
               - "contracts/unit/**"
               - "packages/unit/**"
+              - "packages/lesson/**"
               - "packages/matematika/**" # pecahan untuk kunci.ts (U08d)
               - "otomasi/**"
               - "belajar/**"

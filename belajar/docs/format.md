@@ -15,6 +15,10 @@ Sumber keputusan: dokumen Project `claude/PROGRESS.md` (T00–T04) dan `claude/K
 - Bahasa Indonesia; desimal pakai koma (`1{,}5` di mode matematika).
 - Data: data ilustrasi selalu diberi label. Data asli menyebut sumber dan tanggal.
 
+- **Halaman web (U14).** Modul juga dikonversi menjadi HTML untuk portal oleh `packages/lesson`, jadi hanya LaTeX yang sudah dipakai modul lain yang boleh ada di luar rumus: kotak `bmt.cls`, `\section`, `\subsection`, `itemize`, `enumerate` (label `(\alph*)`, `(\roman*)`, `(\arabic*)`, `\textbf{\arabic*.}`), `tabular` booktabs, `center`, `tikzpicture`, `\textbf`, `\emph`, `\textit`, `\texttt`, `\small`, `\ref` ke soal. Perintah lain ditolak dengan nomor barisnya; bila memang perlu, tambahkan ke `packages/lesson` lewat lajur Kode.
+- **Gambar TikZ** menjadi `gambar-<n>.svg` di folder modul lewat `just gambar-modul <KODE>` (sudah termasuk di `just cek-modul`). SVG ikut di-commit; CI menolak SVG yang tidak cocok dengan TikZ-nya.
+- **Jawaban** harus berjudul persis `KERJAKAN <n>` atau `Soal \ref{soal:<n>}`, satu untuk tiap KERJAKAN dan soal, supaya bisa dipasang di bawah soalnya.
+
 ## Latihan bertingkat (bab akhir PDF yang sama)
 
 - 8–10 soal, `\begin{soal}{L}{menit}` dengan L = 1 mekanis, 2 konseptual, 3 bukti singkat, 4 pemodelan konteks Indonesia.
