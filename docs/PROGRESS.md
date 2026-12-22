@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 22 Des 2026 (U23 dibuka). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 22 Des 2026 (U24 ditambahkan). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -61,6 +61,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma          | Diskusi 📱     | 20 Mar                      | Selesai  | —                                                            | 21 Des: `claude/U20-SERIAL-LAB.md`; Lab = video pendamping ≤ 10 menit di hari yang sama, aktivasi diputuskan U16                    |
 | U22  | Lab #1: naskah pendamping A5 cicilan                                    | Diskusi 📱     | 20 Mar                      | Selesai  | —                                                            | 21 Des: `kanal/episodes/labcicilan/naskah.txt` (#73); unit, VO, dan render menunggu U16                                             |
 | U23  | Pengembangan Belajar, Kanal, Lab: serial Produk Matematika dan ide lain | Diskusi 📱     | 20 Mar                      | Berjalan | `claude/U23-PENGEMBANGAN.md`                                 | 22 Des: format Produk Matematika disetujui, musim pertama MealOps; aktivasi U16, roadmap U15                                        |
+| U24  | Serial cerita bermusim: konsep, tokoh, musim, uji coba                  | Diskusi 📱     | — (prioritas terakhir)      | Belum    | `claude/U24-SERIAL-CERITA.md`                                | Konsep serial dan rencana uji coba; produksi setelah empat playlist                                                                 |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -90,6 +91,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 ## Langkah berikutnya
 
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
+- [ ] **2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
 - [ ] Setelah U16 (±27 Mar) menyetujui: unit, VO, dan animasi Lab #1 `labcicilan`, tayang 10 Apr 19.00
 - [ ] Mulai 9 Jan (Bagas 📱): `/belajar` boleh ditautkan dari Kanal
@@ -104,6 +106,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread | Catatan                                                                                                                                   |
 | ----------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 22 Des 2026 | U24    | Thread baru: serial cerita bermusim, prioritas terakhir; wawancara katering (U23) dijadwalkan 2–4 Jan.                                    |
 | 22 Des 2026 | U23    | Thread baru: Produk Matematika disetujui (video publik sekaligus panduan Lab), musim pertama MealOps; ide lain dicatat, belum diputuskan. |
 | 21 Des 2026 | U22    | Selesai (#73): naskah Lab #1 disetujui, ±6 menit; format serial Lab = alur penelitian (U20 D11).                                          |
 | 21 Des 2026 | U20    | Selesai: Lab jadi video pendamping ≤ 10 menit di hari yang sama; Lab #1 A5 10 Apr (uji coba); K2 masuk IDE_BANK.                          |
@@ -113,4 +116,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 20 Des 2026 | U09    | Selesai: PR A di-merge, project diganti nama + instruksi, IDE_BANK dan DRAF TKA pindah, bank ide Kamis 19.38 jalan dari project ini.      |
 | 20 Des 2026 | U09    | PR A: PROJECT_CONTEXT v2 payung, CHANGELOG, FOUNDATION di repo, PROGRESS repo jadi sumber, PROGRESS/CHANGELOG masuk lajur Konten.         |
 | 20 Des 2026 | U09    | R0 ditulis dan disetujui: PROJECT_CONTEXT v2 payung, knowledge ramping, project ini jadi satu-satunya.                                    |
-| 20 Des 2026 | U20    | Thread baru: serial Laboratorium Matematika; #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16).                 |
