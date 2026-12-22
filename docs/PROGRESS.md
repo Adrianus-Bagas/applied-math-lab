@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 21 Des 2026 (U22 selesai). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 22 Des 2026 (U23 dibuka). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -60,16 +60,17 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U12  | MuI T16 produksi #9 TKA (episode pertama di monorepo)                   | Produksi       | 24 Apr                      | Belum    | `claude/DRAF_I-20261209-5.md`                                | Episode final + paket unggah                                                                                                        |
 | U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma          | Diskusi 📱     | 20 Mar                      | Selesai  | —                                                            | 21 Des: `claude/U20-SERIAL-LAB.md`; Lab = video pendamping ≤ 10 menit di hari yang sama, aktivasi diputuskan U16                    |
 | U22  | Lab #1: naskah pendamping A5 cicilan                                    | Diskusi 📱     | 20 Mar                      | Selesai  | —                                                            | 21 Des: `kanal/episodes/labcicilan/naskah.txt` (#73); unit, VO, dan render menunggu U16                                             |
+| U23  | Pengembangan Belajar, Kanal, Lab: serial Produk Matematika dan ide lain | Diskusi 📱     | 20 Mar                      | Berjalan | `claude/U23-PENGEMBANGAN.md`                                 | 22 Des: format Produk Matematika disetujui, musim pertama MealOps; aktivasi U16, roadmap U15                                        |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
-| ID  | Thread                                        | Mode           | Tenggat      | Status  | Baca                                                          | Keluaran                                                                             |
-| --- | --------------------------------------------- | -------------- | ------------ | ------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| U13 | Mini-lab ML.2 NaSch + ML.3 simulator bunga    | K              | 6 Mar; 3 Apr | Selesai | —                                                             | 20 Des: `/coba/macet`, `/coba/cicilan` (#58, #59)                                    |
-| U14 | Platform belajar MVP: halaman per unit        | K 💻           | 11 Apr       | Selesai | —                                                             | 21 Des: `/belajar`, 16 modul, terbit otomatis dari `konten/*` (#62–#65); ADR-016 §10 |
-| U15 | Roadmap Lab v2: MealOps ulang + jalur pertama | Diskusi 📱     | 11 Apr       | Belum   | KURIKULUM-V3; `docs/mathematics/mealops/`; LAB-ADR-018 §2, §5 | Roadmap Lab per unit dan 🧪; daftar thread Fase 3                                    |
-| U16 | MuI T9b review pilot                          | Diskusi 📱     | ±27 Mar      | Belum   | progress_mui (arsip) §Catatan T9b; `claude/U20-SERIAL-LAB.md` | Serial baru, topik #9+, frekuensi                                                    |
-| U21 | Audit hak cipta modul Belajar                 | Diskusi 📱 → K | 11 Apr       | Selesai | —                                                             | 21 Des: `claude/U21-HAK-CIPTA.md`; dua contoh diganti, `noindex` dilepas (#67, #68)  |
+| ID  | Thread                                        | Mode           | Tenggat      | Status  | Baca                                                                                        | Keluaran                                                                             |
+| --- | --------------------------------------------- | -------------- | ------------ | ------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| U13 | Mini-lab ML.2 NaSch + ML.3 simulator bunga    | K              | 6 Mar; 3 Apr | Selesai | —                                                                                           | 20 Des: `/coba/macet`, `/coba/cicilan` (#58, #59)                                    |
+| U14 | Platform belajar MVP: halaman per unit        | K 💻           | 11 Apr       | Selesai | —                                                                                           | 21 Des: `/belajar`, 16 modul, terbit otomatis dari `konten/*` (#62–#65); ADR-016 §10 |
+| U15 | Roadmap Lab v2: MealOps ulang + jalur pertama | Diskusi 📱     | 11 Apr       | Belum   | KURIKULUM-V3; `docs/mathematics/mealops/`; LAB-ADR-018 §2, §5; `claude/U23-PENGEMBANGAN.md` | Roadmap Lab per unit dan 🧪; daftar thread Fase 3                                    |
+| U16 | MuI T9b review pilot                          | Diskusi 📱     | ±27 Mar      | Belum   | progress_mui (arsip) §Catatan T9b; `claude/U20-SERIAL-LAB.md`; `claude/U23-PENGEMBANGAN.md` | Serial baru, topik #9+, frekuensi                                                    |
+| U21 | Audit hak cipta modul Belajar                 | Diskusi 📱 → K | 11 Apr       | Selesai | —                                                                                           | 21 Des: `claude/U21-HAK-CIPTA.md`; dua contoh diganti, `noindex` dilepas (#67, #68)  |
 
 ## Tenggat keras dan pembekuan
 
@@ -101,15 +102,15 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ## Log
 
-| Tanggal     | Thread | Catatan                                                                                                                              |
-| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 21 Des 2026 | U22    | Selesai (#73): naskah Lab #1 disetujui, ±6 menit; format serial Lab = alur penelitian (U20 D11).                                     |
-| 21 Des 2026 | U20    | Selesai: Lab jadi video pendamping ≤ 10 menit di hari yang sama; Lab #1 A5 10 Apr (uji coba); K2 masuk IDE_BANK.                     |
-| 21 Des 2026 | U21    | Selesai (#67, #68): 16 modul diaudit, contoh Mg 2 dan Mg 3 diganti, peran AI disebut, `noindex` dilepas; VO S1 direkam ulang di U18. |
-| 21 Des 2026 | U21    | Thread baru: audit hak cipta modul Belajar, syarat melepas `noindex`; tenggat 11 Apr.                                                |
-| 21 Des 2026 | U14    | Selesai (#62–#65): `packages/lesson`, `/belajar` 16 modul, halaman depan, terbit otomatis teruji; video P1–P3 tidak dibuat.          |
-| 20 Des 2026 | U09    | Selesai: PR A di-merge, project diganti nama + instruksi, IDE_BANK dan DRAF TKA pindah, bank ide Kamis 19.38 jalan dari project ini. |
-| 20 Des 2026 | U09    | PR A: PROJECT_CONTEXT v2 payung, CHANGELOG, FOUNDATION di repo, PROGRESS repo jadi sumber, PROGRESS/CHANGELOG masuk lajur Konten.    |
-| 20 Des 2026 | U09    | R0 ditulis dan disetujui: PROJECT_CONTEXT v2 payung, knowledge ramping, project ini jadi satu-satunya.                               |
-| 20 Des 2026 | U20    | Thread baru: serial Laboratorium Matematika; #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16).            |
-| 20 Des 2026 | U13    | Selesai (#58, #59): NaSch, bagi dua/Newton, anuitas; `/coba/macet` dan `/coba/cicilan` live; 7 fixture hitung tangan lolos.          |
+| Tanggal     | Thread | Catatan                                                                                                                                   |
+| ----------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 22 Des 2026 | U23    | Thread baru: Produk Matematika disetujui (video publik sekaligus panduan Lab), musim pertama MealOps; ide lain dicatat, belum diputuskan. |
+| 21 Des 2026 | U22    | Selesai (#73): naskah Lab #1 disetujui, ±6 menit; format serial Lab = alur penelitian (U20 D11).                                          |
+| 21 Des 2026 | U20    | Selesai: Lab jadi video pendamping ≤ 10 menit di hari yang sama; Lab #1 A5 10 Apr (uji coba); K2 masuk IDE_BANK.                          |
+| 21 Des 2026 | U21    | Selesai (#67, #68): 16 modul diaudit, contoh Mg 2 dan Mg 3 diganti, peran AI disebut, `noindex` dilepas; VO S1 direkam ulang di U18.      |
+| 21 Des 2026 | U21    | Thread baru: audit hak cipta modul Belajar, syarat melepas `noindex`; tenggat 11 Apr.                                                     |
+| 21 Des 2026 | U14    | Selesai (#62–#65): `packages/lesson`, `/belajar` 16 modul, halaman depan, terbit otomatis teruji; video P1–P3 tidak dibuat.               |
+| 20 Des 2026 | U09    | Selesai: PR A di-merge, project diganti nama + instruksi, IDE_BANK dan DRAF TKA pindah, bank ide Kamis 19.38 jalan dari project ini.      |
+| 20 Des 2026 | U09    | PR A: PROJECT_CONTEXT v2 payung, CHANGELOG, FOUNDATION di repo, PROGRESS repo jadi sumber, PROGRESS/CHANGELOG masuk lajur Konten.         |
+| 20 Des 2026 | U09    | R0 ditulis dan disetujui: PROJECT_CONTEXT v2 payung, knowledge ramping, project ini jadi satu-satunya.                                    |
+| 20 Des 2026 | U20    | Thread baru: serial Laboratorium Matematika; #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16).                 |
