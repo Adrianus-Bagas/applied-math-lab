@@ -12,15 +12,17 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 - Perapian: `docs/decisions/README.md` (tadinya salinan README MealOps) menjadi indeks ADR; `docs/generator.md` dipindah ke `docs/mathematics/mealops/`.
 - Satu Claude project ("Matematika untuk Indonesia"); project AML, BMT, dan MuI diarsipkan.
 
-## Thread terpadu U00 – U22 (14 – 21 Des 2026)
+## Thread terpadu U00 – U24 (14 – 22 Des 2026)
 
 | Tanggal | Thread | Ringkasan                                                                                                                                                                                  |
 | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 22 Des  | U24    | Serial cerita "Coba, Salah, Ulang, Bisa": Laras dari kelas 5 sampai berkeluarga, 4 musim × 6 episode; Remotion bersyarat uji di VPS; pilot setelah cerita tertulis (U25) lolos uji baca.   |
 | 21 Des  | U22    | Naskah Lab #1 `labcicilan` (pendamping A5): pemenang flat 2% vs efektif 3% berbalik dua kali menurut tenor; format serial = alur penelitian (#73).                                         |
 | 21 Des  | U20    | Serial Laboratorium Matematika: video pendamping ≤ 10 menit untuk Ada Matematikanya dan Kilas Balik, tayang di hari yang sama; Lab #1 A5 cicilan 10 Apr sebagai uji coba; aktivasi di U16. |
 | 21 Des  | U21    | Audit hak cipta 16 modul Belajar: dua contoh yang sama dengan sumber terkenal diganti (#67); peran AI disebut dan `noindex` dilepas (#68).                                                 |
 | 21 Des  | U14    | `packages/lesson` (modul LaTeX → HTML + KaTeX), `/belajar` dengan 16 modul, halaman depan portal, terbit otomatis dari lajur Konten (#62 – #65); LAB-ADR-016 §10.                          |
 | 20 Des  | U20    | Thread baru: serial Laboratorium Matematika; urutan rencana #10 Braess 22 Mei → #11 K2 algoritma 12 Jun → Lab #1 3 Jul (diputuskan U16).                                                   |
+| 20 Des  | U09    | R0 ditulis dan disetujui: PROJECT_CONTEXT v2 payung, knowledge ramping, satu Claude project (hasilnya di v2.0).                                                                            |
 | 20 Des  | U13    | Mini-lab NaSch, bagi dua/Newton, anuitas di `packages/matematika`; `/coba/macet` dan `/coba/cicilan` live (#58, #59).                                                                      |
 | 19 Des  | U10    | FPB/KPK/TSC + weton/wuku di `packages/matematika`, `/coba/siklus` live (#57).                                                                                                              |
 | 19 Des  | U08d   | `kunci.ts` + cek mesin (#55); daftar kerja Claude, `selesai/`, instruksi tugas (#56).                                                                                                      |
