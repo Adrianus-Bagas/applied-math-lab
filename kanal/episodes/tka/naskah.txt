@@ -1,0 +1,46 @@
+# Naskah VO — Ada Matematikanya #9: Kenapa jumlah benar sama, skor TKA bisa beda?
+# Teks = persis yang dikirim ke ElevenLabs. [+x] = jeda khusus setelah kalimat.
+# Status: v1.0, naskah disetujui Bagas 23 Des 2026 (U12) — angka dicek Python, sumber di claude/U12-NASKAH-TKA.md §3.
+# Semua soal, nama, dan parameter = ilustrasi (label layar). Skala 200–800 = TKA SMA/SMK 2026.
+# Jelaskan mekanisme saja: tidak menilai kebijakan, keadilan, atau mutu soal; tanpa trik skor.
+# "TKA", "IRT", "2PL", "PISA", "TIMSS" hanya di layar, tidak diucapkan.
+# Cek QA suara: "huruf S", "daya beda", "logistik", "psikometri".
+# Tag: hanya [warmly] di kalimat penutup (standar VO).
+
+## S1
+# Layar: dua lembar jawaban, 30 benar dan 30 benar, lalu dua skor yang berbeda. Label: ilustrasi.
+Bayangkan dua murid mengerjakan tes yang sama. Ani menjawab benar tiga puluh soal. Budi juga tiga puluh soal. [+0.4] Tapi skor mereka berbeda. [+0.6] Ini bisa terjadi di Tes Kemampuan Akademik. Dan ada satu hal lagi yang sering membingungkan. Di jenjang SMA, skornya memakai rentang dua ratus sampai delapan ratus. Kalau seseorang mendapat enam ratus, apakah artinya enam puluh persen jawabannya benar? [+0.5] Ternyata bukan. [+0.5] Lalu, dari mana angka itu datang? Dan kenapa jumlah benar yang sama bisa menghasilkan skor yang berbeda? [+0.6] Ternyata, ada matematikanya. [+1.0]
+
+## S2
+# Layar: penggaris kemampuan mendatar; soal tajam dan soal tumpul memisahkan titik-titik murid.
+Biasanya, kita menganggap soal sebagai tempat mengumpulkan poin. Benar satu, dapat satu. [+0.4] Sekarang, coba lihat dengan cara lain. Anggap setiap soal sebagai alat ukur. Yang diukur adalah kemampuan, sesuatu yang tidak bisa kita lihat langsung. Yang terlihat hanya jawabannya, benar atau salah. [+0.5] Seperti alat ukur lain, ada soal yang tajam dan ada yang tumpul. [+0.4] Pada soal yang tajam, murid yang kemampuannya sedikit di bawah batas hampir selalu salah, dan yang sedikit di atas batas hampir selalu benar. Satu jawaban saja sudah banyak bercerita. [+0.5] Pada soal yang tumpul, bedanya kabur. Murid yang mampu cukup sering salah, dan murid yang belum mampu cukup sering benar. Misalnya, karena kalimat soalnya membingungkan. Jawabannya tetap memberi petunjuk, tapi petunjuk yang lemah. [+0.6] Jadi, pertanyaannya bukan hanya berapa soal yang benar, tapi juga seberapa kuat petunjuk dari setiap jawaban. [+1.0]
+
+## S3
+# Layar: kurva logistik; b menggeser, a mencuramkan. Tajam a = 2, tumpul a = 0,5.
+# Layar (rumus, tidak diucapkan): peluang benar = 1 / (1 + e^(−daya beda × (kemampuan − kesulitan)))
+Mari kita gambar. Sumbu mendatar adalah kemampuan, makin ke kanan makin tinggi. Sumbu tegak adalah peluang menjawab benar. [+0.4] Untuk satu soal, hubungannya berbentuk seperti huruf S. Di kiri, peluangnya mendekati nol. Di kanan, mendekati seratus persen. Di antaranya, peluangnya naik. [+0.5] Kurva ini punya dua ciri. [+0.3] Ciri pertama adalah letaknya. Cari titik saat peluangnya tepat lima puluh persen. Pada soal yang lebih sulit, titik itu bergeser ke kanan, karena butuh kemampuan lebih tinggi untuk mencapainya. Ini disebut tingkat kesulitan. [+0.5] Ciri kedua adalah kecuramannya. Ini disebut daya beda, dan inilah ukuran tajam atau tumpulnya soal. [+0.5] Kita pakai angka buatan. Ambil dua soal yang sama sulitnya. Daya beda soal tajam adalah dua, sedangkan soal tumpul setengah. [+0.4] Lalu bandingkan dua murid: satu berada satu langkah di bawah titik tengah, satu lagi satu langkah di atasnya. [+0.4] Pada soal tajam, peluang benar mereka dua belas persen dan delapan puluh delapan persen. Jauh sekali. [+0.4] Pada soal tumpul, tiga puluh delapan persen dan enam puluh dua persen. Hampir tidak terpisah. [+0.6] Jadi setiap soal cukup dijelaskan dengan dua angka, kesulitan dan daya beda. Karena itu, namanya model logistik dua parameter. Menurut Kementerian Pendidikan Dasar dan Menengah, model inilah yang dipakai untuk menghitung skor Tes Kemampuan Akademik. [+1.0]
+
+## S4
+# Layar: 6 soal = 3 tingkat kesulitan (−1, 0, 1), masing-masing satu tajam (a = 2) dan satu tumpul (a = 0,5).
+# Layar: kurva kecocokan; puncak Ani di +1,2 dan Budi di −1,2. Lalu 6 soal sama tajam (b = −1,25 … 1,25), kedua puncak di 0.
+Sekarang kita buat tes kecil berisi enam soal. Ada soal mudah, sedang, dan sulit. Di setiap tingkat, ada satu soal tajam dan satu soal tumpul. [+0.5] Ani menjawab benar ketiga soal tajam, dan salah di ketiga soal tumpul. Budi kebalikannya. Sama-sama benar tiga dari enam, dengan tingkat kesulitan yang persis sama. [+0.6] Lalu komputer bertanya: kemampuan berapa yang paling cocok dengan pola jawaban ini? [+0.4] Caranya, coba semua kemungkinan kemampuan. Untuk setiap nilai, hitung peluang munculnya pola jawaban itu, lalu pilih yang peluangnya paling besar. [+0.6] Untuk Ani, hasilnya sekitar satu koma dua di atas nol. Untuk Budi, sekitar satu koma dua di bawah nol. [+0.5] Jumlah benarnya sama, perkiraan kemampuannya jauh berbeda. [+0.6] Kenapa? Dalam model ini, setiap jawaban benar diberi bobot sebesar daya beda soalnya. Ani mengumpulkan dua, tambah dua, tambah dua. Enam. Budi mengumpulkan setengah, tiga kali. Hanya satu setengah. [+0.7] Sekarang, bagian yang mengejutkan. Bagaimana kalau semua soal sama tajamnya, tapi yang satu menjawab benar tiga soal termudah, dan yang lain tiga soal tersulit? [+0.8] Menurut model ini, perkiraan kemampuan mereka sama. [+0.6] Rasanya aneh, ya? Benar di soal sulit memang petunjuk kemampuan yang tinggi. Tapi orang yang sama juga salah di soal-soal mudah, dan itu petunjuk ke arah sebaliknya. Dalam model ini, keduanya saling mengimbangi. [+0.6] Tingkat kesulitan tetap penting. Benar tiga dari enam soal sulit menunjukkan kemampuan yang lebih tinggi daripada benar tiga dari enam soal mudah. Tapi untuk soal-soal yang sama dan jumlah benar yang sama, yang membedakan adalah daya bedanya. [+1.0]
+
+## S5
+# Layar: garis kemampuan (… −1, 0, 1 …) di atas skala 200–500–800; hanya pasangan 0 → 500 yang diberi garis penghubung.
+# Layar: "rumus konversi tidak kami temukan dipublikasikan". Jangan menaruh skor Ani dan Budi di skala 200–800.
+Tadi, perkiraan kemampuan Budi bernilai negatif. Itu bukan berarti kemampuannya kurang dari nol. Nol di sini hanya titik acuan, seperti nol derajat pada termometer. [+0.5] Tapi angka negatif di hasil tes mudah disalahpahami. Karena itu, hasilnya dipindahkan ke skala lain, dari dua ratus sampai delapan ratus. Menurut Pusat Asesmen Pendidikan, titik nol tadi diletakkan tepat di angka lima ratus. [+0.6] Jadi, skor enam ratus artinya perkiraan kemampuannya berada di atas titik acuan. Bukan enam puluh persen benar. [+0.5] Lima ratus juga bukan rata-rata nasional. Titik acuannya tetap, sedangkan rata-rata nasional bisa berubah setiap tahun, tergantung hasil para peserta. [+0.5] Dan dua ratus maupun delapan ratus hanyalah batas pelaporan, bukan batas kemampuan seseorang. [+1.0]
+
+## S6
+Seperti semua model, model ini punya batas. [+0.4] Pertama, ia menganggap satu tes mengukur satu kemampuan. Padahal, soal cerita matematika, misalnya, juga menguji kemampuan membaca. [+0.4] Kedua, ia tidak memperhitungkan tebakan. Pada soal pilihan ganda, murid yang tidak tahu jawabannya pun masih punya peluang benar. Ada model lain, dengan parameter ketiga, untuk menangani hal ini. [+0.4] Ketiga, kesulitan dan daya beda juga hasil perkiraan dari data, begitu pula kemampuan. Jadi setiap skor punya ketidakpastian. Selisih yang kecil antara dua skor belum tentu berarti kemampuannya berbeda. [+0.5] Ingat juga, enam soal tadi hanya buatan. Kita tidak memakai data soal yang sebenarnya, jadi video ini tidak bisa dipakai untuk menghitung skor aslimu. [+0.5] Dan satu hal lagi. Skor adalah perkiraan kemampuan pada satu tes, di satu waktu. Bukan ukuran seluruh dirimu. [+1.0]
+
+## S7
+Matematika apa saja yang tadi kita pakai? [+0.4] Di SMP, kamu belajar peluang. Itulah sumbu tegak pada kurva kita. [+0.4] Di SMA, kamu belajar fungsi eksponen. Dari situlah kurva berbentuk S dibangun, namanya fungsi logistik. [+0.4] Di kuliah, mencari nilai yang paling cocok dengan data disebut penaksiran kemungkinan maksimum, salah satu ide utama statistika. [+0.4] Gabungan semuanya, untuk mengukur kemampuan lewat tes, disebut teori respons butir, bagian dari bidang psikometri. Teori ini juga dipakai dalam survei internasional yang membandingkan kemampuan siswa di banyak negara. [+1.0]
+
+## S8
+# Layar: dua daftar soal benar, Rina (2 tajam) dan Sari (1 tajam + 2 tumpul); daya beda tertulis, jumlah bobot tidak.
+Jadi, skor seperti ini tidak menghitung berapa banyak jawaban yang benar, tapi memperkirakan kemampuan dari pola jawabannya. [+0.6] Sekarang giliranmu. Pakai lagi tes kecil kita: tiga soal tajam dengan daya beda dua, dan tiga soal tumpul dengan daya beda setengah. [+0.4] Rina menjawab benar dua soal, dua-duanya tajam. Sari menjawab benar tiga soal: satu tajam, dan dua tumpul. [+0.5] Menurut model ini, perkiraan kemampuan siapa yang lebih tinggi? [+0.8] Tulis jawaban dan caramu di kolom komentar. [+0.8] [warmly] Ingat, matematika ada di mana-mana. [+1.5]
+
+## SHORTS (9:16 — dipotong dari VO episode, tidak direkam ulang)
+# S1 dari "Bayangkan dua murid ..." sampai "Ternyata bukan."
+# + layar penutup (teks, tanpa VO baru): "Lalu 600 itu artinya apa? → Video lengkap: Ada Matematikanya #9"
+# Diakhiri pertanyaan, bukan kesimpulan model.
