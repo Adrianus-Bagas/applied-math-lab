@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 23 Des 2026 (naskah U12 disetujui). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 23 Des 2026 (naskah U12 disetujui; U08d PR 3 draf). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -52,7 +52,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U08a | Otomasi v3: data dan nilai                                              | Tuntun + K 💻  | 24 Jan                      | Selesai  | —                                                            | 17 Des: #42; `mui-catatan` aktif                                                                                                       |
 | U08b | Otomasi v3: runner, kanal beralih                                       | Tuntun + K 💻  | 7 Feb                       | Selesai  | —                                                            | 18 Des: #43–#49; skill `mui-otomasi`                                                                                                   |
 | U08c | Otomasi v3: peralihan BMT                                               | Tuntun 💻      | email 8 Jan; tutup ≥ 14 Jan | Berjalan | `claude/U08c-PINDAH-BMT.md`                                  | 18 Des: #50–#54 + VPS 1 lolos; menunggu peralihan email 8 Jan (§5) dan penutup ≥ 14 Jan                                                |
-| U08d | Otomasi v3: tugas Claude, `kunci.ts`, "Ulang soal", VO otomatis Belajar | Tuntun + K 💻  | 14 Feb                      | Berjalan | `claude/U08d-TUGAS-CLAUDE.md`                                | 19 Des: #55, #56; gladi harian 8–10 Jan (aktif 11 Jan), PR 3 ≥ 14 Jan, produksi 21 Feb                                                 |
+| U08d | Otomasi v3: tugas Claude, `kunci.ts`, "Ulang soal", VO otomatis Belajar | Tuntun + K 💻  | 14 Feb                      | Berjalan | `claude/U08d-TUGAS-CLAUDE.md`                                | 23 Des: #55, #56 di-merge; PR 3 draf #79 (merge ≥ 14 Jan); tugas harian dibuat mati, gladi 8–10 Jan, aktif 11 Jan; produksi 21 Feb     |
 | U18  | Video `mg03_proyeksi` S1–S5 lewat runner v3                             | Tuntun         | 5–31 Jan (kirim 8 Feb)      | Belum    | OTOMASI_V3 §7; U08c §3                                       | VO S1–S5 (setelah kredit 4 Jan; S1 direkam ulang karena data diganti di U21), animasi mode VO, final di Drive                          |
 | U09  | Konsolidasi dokumen + satu Claude project                               | Diskusi 📱 → K | 14 Feb                      | Selesai  | `claude/U09-KONSOLIDASI.md`                                  | 20 Des: PROJECT_CONTEXT v2, CHANGELOG, PROGRESS di repo (lajur Konten), satu Claude project; bank ide Kanal dipindah ke project ini    |
 | U10  | Mini-lab ML.1 kalkulator siklus                                         | K              | 20 Feb                      | Selesai  | —                                                            | 19 Des: `/coba/siklus` (#57)                                                                                                           |
@@ -97,7 +97,8 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 - [ ] Setelah U16 (±27 Mar) menyetujui: unit, VO, dan animasi Lab #1 `labcicilan`, tayang 10 Apr 19.00
 - [ ] Mulai 9 Jan (Bagas 📱): `/belajar` boleh ditautkan dari Kanal
 - [ ] Saat menjadwalkan K6, A6, A5 di Studio: tautan `/coba/siklus`, `/coba/macet`, `/coba/cicilan` masuk deskripsi
-- [ ] **8–10 Jan: `Lanjut U08d`** → buat tugas terjadwal harian, gladi _Run now_, aktif Sen 11 Jan
+- [ ] **8–10 Jan: `Lanjut U08d`** → gladi _Run now_ tugas harian (sudah dibuat, mati), nyalakan untuk Sen 11 Jan
+- [ ] **≥ 14 Jan, setelah penutup U08c (Bagas 💻):** tinjau dan merge PR 3 draf #79, lalu VPS 3 (`claude/U08d-TUGAS-CLAUDE.md` §6)
 - [ ] **Jum 8 Jan malam (Bagas 💻): `Lanjut U08c` → peralihan email**; penutup setelah P2-M2 terkirim 14 Jan
 - [ ] Mulai 4 Jan (Bagas): nilai belajar lewat `mui nilai <id> <kode>`; impor `p1-m1.txt` dari `dek-anki.zip` setelah mempelajari P1-M1
 - [ ] Lanjutan L1 (tidak mendesak): BPS + data.go.id bulanan, sumber gabah harian, riwayat TMA BPBD, penanda hari libur PIHPS sebelum Mg 13
@@ -107,6 +108,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread | Catatan                                                                                                                                   |
 | ----------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 23 Des 2026 | U08d   | PR 3 draf #79 (Ulang soal, modul terlambat, VO/draf/final otomatis Belajar), merge ≥ 14 Jan; tugas harian dibuat mati.                    |
 | 23 Des 2026 | U12    | Naskah #9 TKA v1.0 disetujui; cek penjelasan teknis TKA terbaru dan Kepmendikdasmen 56/2026 sebelum VO.                                   |
 | 22 Des 2026 | U25    | Selesai: cerita "Papan Tulis" disetujui; uji baca 5–8 orang diganti satu pembaca sebelum pilot, ditambah teks keterangan fiksi.           |
 | 22 Des 2026 | U24    | Selesai: serial "Coba, Salah, Ulang, Bisa" (K1–K11), 4 musim × 6 episode; lanjut U25 cerita tertulis episode 1, prioritas terakhir.       |
@@ -116,4 +118,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 21 Des 2026 | U20    | Selesai: Lab jadi video pendamping ≤ 10 menit di hari yang sama; Lab #1 A5 10 Apr (uji coba); K2 masuk IDE_BANK.                          |
 | 21 Des 2026 | U21    | Selesai (#67, #68): 16 modul diaudit, contoh Mg 2 dan Mg 3 diganti, peran AI disebut, `noindex` dilepas; VO S1 direkam ulang di U18.      |
 | 21 Des 2026 | U21    | Thread baru: audit hak cipta modul Belajar, syarat melepas `noindex`; tenggat 11 Apr.                                                     |
-| 21 Des 2026 | U14    | Selesai (#62–#65): `packages/lesson`, `/belajar` 16 modul, halaman depan, terbit otomatis teruji; video P1–P3 tidak dibuat.               |
