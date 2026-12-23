@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 23 Des 2026 (naskah U12 disetujui; U08d PR 3 draf; U26 mini-lab DBD PR draf). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 23 Des 2026 (naskah U12 disetujui; U08d PR 3 draf; U26 PR #81 siap ditinjau). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -63,7 +63,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U23  | Pengembangan Belajar, Kanal, Lab: serial Produk Matematika dan ide lain | Diskusi 📱     | 20 Mar                      | Berjalan | `claude/U23-PENGEMBANGAN.md`                                 | 22 Des: format Produk Matematika disetujui, musim pertama MealOps; aktivasi U16, roadmap U15                                           |
 | U24  | Serial cerita bermusim: konsep, tokoh, musim, uji coba                  | Diskusi 📱     | — (prioritas terakhir)      | Selesai  | —                                                            | 22 Des: `claude/U24-SERIAL-CERITA.md`; "Coba, Salah, Ulang, Bisa", 4 musim × 6 episode, komik bergerak dengan Remotion (bersyarat uji) |
 | U25  | Cerita tertulis episode 1 "Papan Tulis"                                 | Diskusi 📱     | — (prioritas terakhir)      | Selesai  | —                                                            | 22 Des: `claude/U25-PAPAN-TULIS.md`; cerita ±900 kata disetujui, sebelum pilot satu orang membaca dan menceritakan ulang               |
-| U26  | Mini-lab DBD (pendamping A1)                                            | K              | 9 Jan (tidak wajib)         | Berjalan | `claude/U26-MINILAB-DBD.md`                                  | 23 Des: PR draf #81 `/coba/dbd`; menunggu 4 hitung tangan Bagas                                                                        |
+| U26  | Mini-lab DBD (pendamping A1)                                            | K              | 9 Jan (tidak wajib)         | Berjalan | `claude/U26-MINILAB-DBD.md`                                  | 23 Des: PR #81 `/coba/dbd` siap ditinjau, 4 hitung tangan jadi tes                                                                     |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -93,7 +93,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 ## Langkah berikutnya
 
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
-- [ ] **Bagas 📱: jawab 4 soal U26** (`claude/U26-MINILAB-DBD.md` §3) sebelum membuka PR #81, lalu `Lanjut U26`; tautan `/coba/dbd` masuk deskripsi A1 setelah tayang 9 Jan
+- [ ] **Sebelum 9 Jan (Bagas 💻): tinjau dan merge PR #81**, lalu `Lanjut U26` untuk cek halaman; tautan `/coba/dbd` masuk deskripsi A1 setelah tayang 9 Jan
 - [ ] **2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
 - [ ] Setelah U16 (±27 Mar) menyetujui: unit, VO, dan animasi Lab #1 `labcicilan`, tayang 10 Apr 19.00
