@@ -42,9 +42,29 @@ function finalSize(params: DengueParams, control?: DengueControl): number {
 }
 
 // Nilai harapan 🧪 diisi dari hitung tangan Bagas (claude/U26-MINILAB-DBD.md §3).
-describe("🧪 hitung tangan (menunggu jawaban Bagas)", () => {
-  it.todo("p = 0,8, n = 3: pⁿ dan pⁿ/(1 − p)");
-  it.todo("m = 2, a = 0,5, b·c = 0,25, D = 4: R");
+describe("hitung tangan (soal 3 dan 4 menunggu jawaban Bagas)", () => {
+  it("🧪 p = 0,8, n = 3: pⁿ = 0,512 dan pⁿ/(1 − p) = 2,56 (Bagas)", () => {
+    expect(incubationSurvival(0.8, 3)).toBeCloseTo(0.512, 12);
+    expect(incubationSurvival(0.8, 3) * remainingLifespan(0.8)).toBeCloseTo(
+      2.56,
+      12,
+    );
+  });
+
+  it("🧪 m = 2, a = 0,5, b·c = 0,25, D = 4: R = 1,28 (Bagas)", () => {
+    expect(
+      reproductionNumber({
+        mosquitoesPerPerson: 2,
+        bitesPerDay: 0.5,
+        toHuman: 0.5,
+        toMosquito: 0.5,
+        survival: 0.8,
+        incubationDays: 3,
+        infectiousDays: 4,
+      }),
+    ).toBeCloseTo(1.28, 12);
+  });
+
   it.todo("1.000 nyamuk, p = 0,9, fogging 80%: hari ke-1, 2, 3");
   it.todo("rumus nyamuk hari ke-t dan waktu pulih 90%");
 });
