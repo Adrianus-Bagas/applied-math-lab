@@ -41,8 +41,8 @@ function finalSize(params: DengueParams, control?: DengueControl): number {
   return simulateDengue(params, SETUP, control).cumulative[SETUP.days - 1]!;
 }
 
-// Nilai harapan 🧪 diisi dari hitung tangan Bagas (claude/U26-MINILAB-DBD.md §3).
-describe("hitung tangan (soal 3 dan 4 menunggu jawaban Bagas)", () => {
+// Nilai harapan 🧪 berasal dari hitung tangan Bagas (claude/U26-MINILAB-DBD.md §3).
+describe("hitung tangan", () => {
   it("🧪 p = 0,8, n = 3: pⁿ = 0,512 dan pⁿ/(1 − p) = 2,56 (Bagas)", () => {
     expect(incubationSurvival(0.8, 3)).toBeCloseTo(0.512, 12);
     expect(incubationSurvival(0.8, 3) * remainingLifespan(0.8)).toBeCloseTo(
@@ -65,8 +65,25 @@ describe("hitung tangan (soal 3 dan 4 menunggu jawaban Bagas)", () => {
     ).toBeCloseTo(1.28, 12);
   });
 
-  it.todo("1.000 nyamuk, p = 0,9, fogging 80%: hari ke-1, 2, 3");
-  it.todo("rumus nyamuk hari ke-t dan waktu pulih 90%");
+  it("🧪 1.000 nyamuk, p = 0,9, fogging sekali 80%: 200, 280, 352, 416,8 (Bagas)", () => {
+    const expected = [200, 280, 352, 416.8];
+    // Kenop simulasi: 1.000 orang × 1 nyamuk per orang, tanpa kasus.
+    const { mosquitoes } = simulateDengue(
+      { ...WET, mosquitoesPerPerson: 1 },
+      { ...SETUP, population: 1000, initialInfectious: 0, days: 4 },
+      { fogging: { days: [0], killed: 0.8 } },
+    );
+    expected.forEach((n, t) => {
+      expect(mosquitoesAfterFogging(1000, 0.9, 0.8, t)).toBeCloseTo(n, 9);
+      expect(mosquitoes[t]).toBeCloseTo(n, 9);
+    });
+  });
+
+  it("🧪 1.000 − 800·0,9ᵗ kembali ke 90% setelah ln(1/8)/ln(0,9) ≈ 19,7 hari (Bagas)", () => {
+    expect(foggingRecoveryTime(0.9, 0.8, 0.9)).toBeCloseTo(19.7, 1);
+    expect(mosquitoesAfterFogging(1000, 0.9, 0.8, 19)).toBeLessThan(900);
+    expect(mosquitoesAfterFogging(1000, 0.9, 0.8, 20)).toBeGreaterThan(900);
+  });
 });
 
 describe("angka reproduksi", () => {
