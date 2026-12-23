@@ -12,10 +12,11 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 - Perapian: `docs/decisions/README.md` (tadinya salinan README MealOps) menjadi indeks ADR; `docs/generator.md` dipindah ke `docs/mathematics/mealops/`.
 - Satu Claude project ("Matematika untuk Indonesia"); project AML, BMT, dan MuI diarsipkan.
 
-## Thread terpadu U00 – U25 (14 – 22 Des 2026)
+## Thread terpadu U00 – U26 (14 – 23 Des 2026)
 
 | Tanggal | Thread | Ringkasan                                                                                                                                                                                  |
 | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 23 Des  | U26    | Mini-lab DBD `/coba/dbd` (#81): R gaya Ross–Macdonald, putaran kasus, fogging vs PSN dengan simulasi harian; fogging menunda wabah, PSN menurunkan R.                                      |
 | 22 Des  | U25    | Cerita episode 1 "Papan Tulis" (±900 kata) disetujui; uji baca diganti satu pembaca sebelum pilot; keterangan fiksi 2–3 detik di adegan pertama.                                           |
 | 22 Des  | U24    | Serial cerita "Coba, Salah, Ulang, Bisa": Laras dari kelas 5 sampai berkeluarga, 4 musim × 6 episode; Remotion bersyarat uji di VPS; pilot setelah cerita tertulis (U25) lolos uji baca.   |
 | 21 Des  | U22    | Naskah Lab #1 `labcicilan` (pendamping A5): pemenang flat 2% vs efektif 3% berbalik dua kali menurut tenor; format serial = alur penelitian (#73).                                         |
