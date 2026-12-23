@@ -45,7 +45,7 @@ Dijalankan Senin, Rabu, Jumat 05.23 WIB oleh tugas terjadwal Claude: sesi cloud 
 
 ## 3. `TERLAMBAT`: modul belum ditulis, kiriman ≤ 3 hari
 
-Tugas produksi Minggu gagal atau tidak sempat; unitnya sudah terdaftar. Tulis modul itu sekarang persis menurut `otomasi/tugas/produksi.md` §1, §3–§4 (satu modul saja, bukan seminggu): `.tex`, `kunci.ts`, `[[latihan]]` di unit, hapus `.gitkeep`. Cek mesin harus lolos. Bila PR masuk `main` sebelum 06.30, kiriman ulang 06.30 mengirimnya; selain itu VPS mengirim modul terlambat begitu masuk `main` (setelah PR 3 U08d), atau Bagas memakai `mui kirim <id>`. Tanggapan: kode modul dan ringkasan isi 1–2 baris.
+Tugas produksi Minggu gagal atau tidak sempat; unitnya sudah terdaftar. Tulis modul itu sekarang persis menurut `otomasi/tugas/produksi.md` §1, §3–§4 (satu modul saja, bukan seminggu): `.tex`, `kunci.ts`, `[[latihan]]` di unit, hapus `.gitkeep`. Cek mesin harus lolos. Bila PR masuk `main` sebelum 06.30, kiriman ulang 06.30 mengirimnya. Bila 05.30 sudah terkirim email "Ulang soal", VPS mengirim modulnya begitu masuk `main` (sampai 21.00); sesudah itu Bagas memakai `mui kirim <id>`. Tanggapan: kode modul dan ringkasan isi 1–2 baris.
 
 ## 4. `CUES`: cues rekaman VO masih di `vps/hasil`
 
@@ -71,7 +71,7 @@ Baca berkas umpan (`teks`, `unit`) dan bagian modul atau video yang relevan saja
 
 - **Modul** (salah hitung, langkah kurang, penjelasan kurang jelas, salah ketik, tingkat kesulitan) → perbaiki `.tex` (dan `kunci.ts`). Jaga penomoran kotak CATAT dan teorema; bila nomor bergeser, perbarui semua rujukannya. Catatan untuk materi yang sudah terkirim tetap diperbaiki: VPS mengirim PDF revisi otomatis.
 - **Pertanyaan** yang jawabannya berguna bagi pembaca → tambahkan kotak `baca` atau perjelas teks, dan jawab singkat di tanggapan. Pertanyaan di luar materi → jangan ubah modul, jawab di tanggapan (≤ 8 baris).
-- **Video** (`belajar/video/<nama>`): tentang animasi (tabrakan, terlalu cepat, warna, urutan) → ubah `.py` menurut aturan tata letak `format.md`; cek `uv run --project media media cek belajar <nama> S<n>` → timing OK. Tentang narasi → ubah `naskah.txt` scene itu saja. VO scene itu direkam ulang otomatis oleh VPS (setelah PR 3 U08d; sebelum itu tulis di tanggapan: perlu `mui vo <nama> S<n>`).
+- **Video** (`belajar/video/<nama>`): tentang animasi (tabrakan, terlalu cepat, warna, urutan) → ubah `.py` menurut aturan tata letak `format.md`; cek `uv run --project media media cek belajar <nama> S<n>` → timing OK. Tentang narasi → ubah `naskah.txt` scene itu saja. VO scene itu direkam ulang otomatis oleh VPS bila materinya dikirim dalam 21 hari (maks. 2 rekaman otomatis per scene per periode); selain itu tulis di tanggapan: perlu `mui vo <nama> S<n>`.
 
 Cek mesin untuk modul yang berubah. Sasaran `selesai`: jalur umpan (`umpan/<berkas>`).
 

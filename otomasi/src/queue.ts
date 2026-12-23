@@ -11,9 +11,20 @@ import { timeStamp } from "./notes.js";
 
 export interface Job {
   versi: 1;
-  jenis: "vo" | "draf" | "final" | "pdf" | "kirim" | "ujiemail" | "precek";
+  jenis:
+    | "vo"
+    | "draf"
+    | "final"
+    | "pdf"
+    | "kirim"
+    | "ujiemail"
+    | "precek"
+    | "ulang"
+    | "ujiulang";
   unit: string;
   scene?: string;
+  /** Diantre `segarkan` tanpa perintah manusia (VO dan final otomatis Belajar, U08d D8). */
+  otomatis?: true;
   waktu: string;
 }
 
@@ -47,6 +58,13 @@ export class JobQueue {
   /** Isi satu tempat, urut waktu. */
   list(tempat: Place): Job[] {
     return this.names(tempat).map((n) => this.read(tempat, n));
+  }
+
+  /** Benar bila job jenis itu untuk unit itu sedang menunggu atau berjalan di mana pun. */
+  pending(jenis: Job["jenis"], unit: string): boolean {
+    return (["siap", "malam", "jalan"] as const).some((t) =>
+      this.list(t).some((j) => j.jenis === jenis && j.unit === unit),
+    );
   }
 
   /** Masukkan job; `false` bila job yang sama sudah menunggu. */
@@ -93,7 +111,7 @@ export class JobQueue {
   take(): { job: Job; done: () => void } | undefined {
     /** Urutan: kirim → lainnya → final. */
     const rank = (n: string) =>
-      n.includes("__kirim__") ? 0 : n.includes("__final__") ? 2 : 1;
+      /__(kirim|ulang)__/.test(n) ? 0 : n.includes("__final__") ? 2 : 1;
     const nama = this.names("siap").sort((a, b) => rank(a) - rank(b))[0];
     if (!nama) return undefined;
     const tujuan = path.join(this.akar, "jalan", nama);
@@ -118,5 +136,7 @@ export class JobQueue {
 
 /** Nama job untuk pesan: `draf a2-cabai S3Model`. */
 export function describeJob(job: Job): string {
-  return [job.jenis, job.unit, job.scene].filter(Boolean).join(" ");
+  return [job.jenis, job.unit, job.scene, job.otomatis && "(otomatis)"]
+    .filter(Boolean)
+    .join(" ");
 }

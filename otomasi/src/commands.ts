@@ -1,19 +1,33 @@
 import {
   appendFileSync,
   existsSync,
+  mkdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
 import type { Unit } from "@lab/unit";
 import type { Context } from "./context.js";
-import { JATAH, usedCredit } from "./credit.js";
+import {
+  autoRecordings,
+  JATAH,
+  MAKS_OTOMATIS_SCENE,
+  usedCredit,
+} from "./credit.js";
 import { dateInJakarta, daysBetween, shortDate } from "./dates.js";
 import { ensureSoundEffects } from "./drive.js";
 import { recordGrades } from "./grade.js";
 import { pullRepository } from "./jobs/common.js";
+import { retryKey } from "./jobs/study.js";
+import { autoVoiceFailure } from "./jobs/voiceover.js";
 import { drainQueue } from "./jobs/worker.js";
-import { assertCuesMerged, readVoices, staleScenes } from "./media-tool.js";
+import {
+  assertCuesMerged,
+  readVoices,
+  type SceneVoice,
+  runMedia,
+  staleScenes,
+} from "./media-tool.js";
 import {
   type Decision,
   KEPUTUSAN,
@@ -27,7 +41,13 @@ import { describeJob, type Job, JobQueue } from "./queue.js";
 import { listScenes } from "./render.js";
 import { formatReminder, formatSchedule } from "./schedule.js";
 import { loadSent } from "./sent-log.js";
+import { CommandError } from "./run.js";
 import { readStages } from "./stage.js";
+import {
+  HARI_VO_OTOMATIS,
+  planAutoVoice,
+  readyForFinal,
+} from "./study-auto.js";
 import {
   animationNeeds,
   buildWorklist,
@@ -37,6 +57,7 @@ import {
   loadGradeHistory,
   pendingCues,
   saveWorklist,
+  scenesNeedingAnimation,
 } from "./worklist.js";
 import {
   findAnyUnit,
@@ -54,6 +75,13 @@ const MAKS_TEKS = 4000;
 const MAKS_DRAF = 4;
 /** Batas satu pesan Telegram untuk tanggapan Claude (batas API 4096). */
 const MAKS_TANGGAPAN = 3500;
+/** Modul terlambat masih dikirim otomatis sampai jam ini (WIB), supaya tidak masuk tengah malam. */
+const JAM_BATAS_SUSULAN = 21;
+
+/** Jam sekarang di WIB (0–23). */
+function hourInJakarta(kini: Date): number {
+  return (kini.getUTCHours() + 7) % 24;
+}
 
 /** Perintah dari Telegram dan timer. Setiap metode mengembalikan teks balasan. */
 export class Commands {
@@ -158,6 +186,22 @@ export class Commands {
     return this.enqueue("ujiemail", this.material(id), "siap");
   }
 
+  /** `ujiulang <id>`: email [UJI] "Ulang soal" seolah modul itu terlambat; tidak dicatat (U08d). */
+  testRetry(id: string): string {
+    if (!this.k.smtp) throw new Error("SMTP belum diisi di .env");
+    const { akar } = this.k.config;
+    let unit: Unit;
+    try {
+      unit = findAnyUnit(akar, id);
+    } catch {
+      pullRepository(this.k);
+      unit = findAnyUnit(akar, id);
+    }
+    if (unit.pilar !== "belajar" || !unit.kirim)
+      throw new Error(`${unit.id} bukan materi Belajar bertanggal kirim`);
+    return this.enqueue("ujiulang", unit, "siap");
+  }
+
   /** Materi aktif yang punya tanggal kirim, termasuk yang belum punya latihan (modul belum ditulis). */
   private materials(): Unit[] {
     return listDatedMaterials(this.k.config.akar);
@@ -183,15 +227,191 @@ export class Commands {
       await this.k.kirim.text(`⚠️ Modul belum ditulis:\n${kurang.join("\n")}`);
   }
 
-  /** Senin dan Kamis 05.30, ulang 06.30: antre email yang dijadwalkan hari ini dan belum terkirim. */
+  /** Benar bila `.tex` materi itu sudah ada di repo. */
+  private written(u: Unit): boolean {
+    return existsSync(
+      path.join(this.k.config.akar, u.sumber ?? "", `${materialCode(u)}.tex`),
+    );
+  }
+
+  /**
+   * Senin dan Kamis 05.30, ulang 06.30: antre email yang dijadwalkan hari ini dan belum terkirim.
+   * Modul yang belum ditulis diganti email "Ulang soal" (U08d D7), sekali per materi.
+   */
   sendToday(): string {
     pullRepository(this.k);
     const hari = dateInJakarta(this.k.kini());
     const sudah = loadSent(this.k.config.catatan);
     const hasil = this.materials()
       .filter((u) => u.kirim === hari && !sudah.has(u.id))
-      .map((u) => this.enqueue("kirim", u, "siap"));
+      .flatMap((u) => {
+        if (this.written(u)) return [this.enqueue("kirim", u, "siap")];
+        if (sudah.has(retryKey(u))) return [];
+        return [this.enqueue("ulang", u, "siap")];
+      });
     return hasil.length > 0 ? hasil.join("\n") : "tidak ada kiriman";
+  }
+
+  /**
+   * Modul yang pagi ini diganti "Ulang soal" dikirim begitu masuk `main`, sampai 21.00 (U08d D7).
+   * Syaratnya penanda `#ulang` hari ini: tanpa penanda itu, `segarkan` tidak pernah mengirim email,
+   * jadi kiriman pipeline lama yang belum tercatat di sini tidak bisa terkirim dua kali.
+   */
+  private sendLateMaterials(): void {
+    if (hourInJakarta(this.k.kini()) >= JAM_BATAS_SUSULAN) return;
+    const hari = dateInJakarta(this.k.kini());
+    const sudah = loadSent(this.k.config.catatan);
+    for (const u of this.materials())
+      if (
+        u.kirim === hari &&
+        sudah.has(retryKey(u)) &&
+        !sudah.has(u.id) &&
+        this.written(u) &&
+        !this.antrean.pending("kirim", u.id)
+      )
+        this.enqueue("kirim", u, "siap");
+  }
+
+  /**
+   * VO dan final otomatis video Belajar (U08d D8). Hanya video materi yang belum terkirim dan
+   * dikirim dalam 21 hari; kanal tidak tersentuh. Kegagalan satu bagian hanya dicatat.
+   */
+  private async autoStudyVideos(): Promise<void> {
+    const { akar, catatan, antrean } = this.k.config;
+    const kini = this.k.kini();
+    const hari = dateInJakarta(kini);
+    const sudah = loadSent(catatan);
+    const video = listStudyVideos(akar).filter(
+      (v) =>
+        v.unit.kirim &&
+        v.unit.kirim >= hari &&
+        daysBetween(hari, v.unit.kirim) <= HARI_VO_OTOMATIS &&
+        !sudah.has(v.unit.id) &&
+        existsSync(path.join(akar, v.folder, "naskah.txt")),
+    );
+    if (video.length === 0) return;
+    const suara = readVoices(
+      this.k,
+      video.map((v) => v.nama),
+      "belajar",
+    );
+
+    const rencana = planAutoVoice(
+      video.map((v) => ({
+        kunci: v.kunci,
+        nama: v.nama,
+        unit: v.unit.id,
+        kirim: v.unit.kirim!,
+        suara: suara[v.nama] ?? {},
+      })),
+      {
+        sisa: JATAH.belajar - usedCredit(catatan, "belajar", kini),
+        autoCount: (u, sc) => autoRecordings(catatan, u, sc, kini),
+        failed: (kunci, sc, sidik) =>
+          existsSync(autoVoiceFailure(antrean, kunci, sc, sidik)),
+        pending: (kunci) => this.antrean.pending("vo", kunci),
+        maksPerScene: MAKS_OTOMATIS_SCENE,
+      },
+    );
+    for (const r of rencana.rekam)
+      this.antrean.add(
+        {
+          versi: 1,
+          jenis: "vo",
+          unit: r.kunci,
+          scene: r.scene,
+          otomatis: true,
+          waktu: kini.toISOString(),
+        },
+        "siap",
+      );
+    // Peringatan jatah sekali per naskah scene, bukan tiap 30 menit.
+    const baru = rencana.ditunda.filter((d) => {
+      const sidik = suara[d.nama]![d.scene]!.sidik;
+      const tanda = path.join(
+        antrean,
+        "vo-otomatis",
+        `${d.kunci}__${d.scene}__${sidik}.ditunda`,
+      );
+      if (existsSync(tanda)) return false;
+      mkdirSync(path.dirname(tanda), { recursive: true });
+      writeFileSync(tanda, `${kini.toISOString()}\n`);
+      return true;
+    });
+    if (baru.length > 0)
+      await this.k.kirim.text(
+        `⏸️ VO otomatis ditunda, jatah Belajar tidak cukup: ${baru.map((d) => `${d.nama} ${d.scene} (${d.karakter})`).join(", ")}. Terisi lagi tanggal 4.`,
+      );
+
+    await this.autoFinal(video, suara);
+  }
+
+  /**
+   * Antre final malam untuk video Belajar yang semua scene-nya bersuara dan beranimasi mode VO.
+   * Satu kali per isi folder video (hash tree git): perubahan apa pun memicu final baru, sedangkan
+   * kegagalan tidak diulang tiap malam. Jalan pertama hanya mencatat, supaya video yang sudah final
+   * tidak dirender ulang.
+   */
+  private async autoFinal(
+    video: Video[],
+    suara: Record<string, Record<string, SceneVoice>>,
+  ): Promise<void> {
+    const { akar, antrean } = this.k.config;
+    const folder = path.join(antrean, "final-otomatis");
+    const pertama = !existsSync(folder);
+    mkdirSync(folder, { recursive: true });
+    const dijadwalkan: string[] = [];
+    for (const v of video) {
+      if (
+        (["vo", "draf", "final"] as const).some((j) =>
+          this.antrean.pending(j, v.kunci),
+        )
+      )
+        continue;
+      const py = path.join(akar, v.folder, `${v.nama}.py`);
+      const cues = path.join(akar, v.folder, "cues.json");
+      if (!existsSync(py) || !existsSync(cues)) continue;
+      const kurang = scenesNeedingAnimation(
+        JSON.parse(readFileSync(cues, "utf8")) as Record<
+          string,
+          { kalimat?: unknown[] }
+        >,
+        readFileSync(py, "utf8"),
+      );
+      if (!readyForFinal(suara[v.nama] ?? {}, kurang)) continue;
+      const hash = this.k
+        .run("git", ["rev-parse", `HEAD:${v.folder}`], { cwd: akar })
+        .trim();
+      const tanda = path.join(folder, v.nama);
+      if (existsSync(tanda) && readFileSync(tanda, "utf8").trim() === hash)
+        continue;
+      writeFileSync(tanda, `${hash}\n`);
+      if (pertama) continue;
+      try {
+        runMedia(this.k, ["cek", "belajar", v.nama]);
+      } catch (e) {
+        if (!(e instanceof CommandError)) throw e;
+        await this.k.kirim.text(
+          `⚠️ Final otomatis ${v.nama} tidak dijadwalkan: cek timing belum lolos.\n${e.keluaran.slice(-800)}`,
+        );
+        continue;
+      }
+      this.antrean.add(
+        {
+          versi: 1,
+          jenis: "final",
+          unit: v.kunci,
+          otomatis: true,
+          waktu: this.k.kini().toISOString(),
+        },
+        "malam",
+      );
+      dijadwalkan.push(v.nama);
+    }
+    if (dijadwalkan.length > 0)
+      await this.k.kirim.text(
+        `🌙 Final otomatis malam ini (23.07): ${dijadwalkan.join(", ")}. Batalkan: 'mui batal <nama>'.`,
+      );
   }
 
   /**
@@ -208,7 +428,15 @@ export class Commands {
         this.k
           .run(
             "git",
-            ["diff", "--name-only", lama, kini, "--", "belajar/materi"],
+            [
+              "diff",
+              "--name-only",
+              lama,
+              kini,
+              "--",
+              "belajar/materi",
+              "belajar/video",
+            ],
             {
               cwd: akar,
             },
@@ -225,12 +453,25 @@ export class Commands {
           u.kirim! >= hari &&
           existsSync(path.join(akar, u.sumber, `${materialCode(u)}.tex`)),
       );
+      // Animasi video Belajar yang berubah: cek + klip draf otomatis (U08d D8).
+      const terkirim = loadSent(this.k.config.catatan);
+      const animasi = listStudyVideos(akar).filter(
+        (v) =>
+          berubah.has(v.folder) &&
+          v.unit.kirim &&
+          v.unit.kirim >= hari &&
+          !terkirim.has(v.unit.id) &&
+          existsSync(path.join(akar, v.folder, `${v.nama}.py`)),
+      );
       // Perpindahan atau penataan besar (mis. riwayat BMT masuk) bukan modul baru.
-      if (draf.length > MAKS_DRAF)
+      if (draf.length + animasi.length > MAKS_DRAF)
         void this.k.kirim.text(
-          `ℹ️ ${draf.length} modul berubah sekaligus; PDF draf tidak dikirim. Pakai 'mui pdf <id>' bila perlu.`,
+          `ℹ️ ${draf.length + animasi.length} modul/video berubah sekaligus; draf tidak dikirim. Pakai 'mui pdf <id>' atau 'mui draf <video>' bila perlu.`,
         );
-      else for (const u of draf) this.enqueue("pdf", u, "siap");
+      else {
+        for (const u of draf) this.enqueue("pdf", u, "siap");
+        for (const v of animasi) this.enqueue("draf", v, "siap");
+      }
     }
     writeFileSync(tanda, `${kini}\n`);
   }
@@ -478,10 +719,19 @@ export class Commands {
     }
   }
 
-  /** Tiap 30 menit: tarik repo, PDF draf, daftar kerja Claude, tanggapan, lalu sinkron catatan. */
+  /**
+   * Tiap 30 menit: tarik repo, PDF dan klip draf, modul terlambat, VO dan final otomatis Belajar,
+   * daftar kerja Claude, tanggapan, lalu sinkron catatan.
+   */
   async refresh(): Promise<void> {
     pullRepository(this.k);
     this.draftChangedMaterials();
+    this.sendLateMaterials();
+    try {
+      await this.autoStudyVideos();
+    } catch (e) {
+      console.error(`video Belajar otomatis: ${(e as Error).message}`);
+    }
     this.updateWorklist();
     try {
       await this.sendResponses();

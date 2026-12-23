@@ -2,14 +2,14 @@ import type { Unit } from "@lab/unit";
 import type { Card } from "./deck.js";
 import { texToHtml } from "./tex.js";
 
-interface ModuleExercise {
+export interface ModuleExercise {
   level: string;
   soal: string;
   jawaban: string;
 }
 
 /** Soal latihan modul menurut urutan, dipasangkan dengan jawabannya lewat label `soal:<n>`. */
-function readExercises(tex: string): ModuleExercise[] {
+export function readExercises(tex: string): ModuleExercise[] {
   const jawaban = new Map(
     [
       ...tex.matchAll(

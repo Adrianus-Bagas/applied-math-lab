@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Unit } from "@lab/unit";
 import nodemailer from "nodemailer";
 import type { Pdf } from "./pdf.js";
+import type { RetryItem } from "./retry.js";
 
 const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const BULAN = "Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split(" ");
@@ -51,7 +52,8 @@ export interface Mail {
   subjek: string;
   teks: string;
   html: string;
-  lampiran: { nama: string; berkas: string };
+  /** Email materi selalu berlampiran PDF; "Ulang soal" tanpa lampiran. */
+  lampiran?: { nama: string; berkas: string };
 }
 
 /**
@@ -133,6 +135,79 @@ Dikirim otomatis oleh pipeline bmt.</p></div>`;
   };
 }
 
+/** HTML soal (keluaran `texToHtml`) menjadi teks polos untuk bagian `text/plain`. */
+function htmlToText(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/g, "\n")
+    .replace(/<\/(p|li|div)>/g, "\n")
+    .replace(/<li>/g, "• ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * Email "Ulang soal" (U08d D7): modul hari ini belum ditulis, jadi yang dikirim adalah soal yang
+ * pernah dijawab `x`/`s`. Soal dulu, kunci di bagian bawah, supaya jawaban tidak terbaca lebih dulu.
+ * Rumus tetap notasi LaTeX, karena klien email tidak merender MathJax.
+ */
+export function composeRetryMail(
+  unit: Unit,
+  kode: string,
+  soal: readonly RetryItem[],
+  uji: boolean,
+): Mail {
+  const tanggal = longDate(unit.kirim!);
+  const pembuka = `Modul ${kode} (${unit.judul}) belum siap dan dikirim menyusul hari ini. Sambil menunggu, kerjakan ulang ${soal.length} soal yang pernah salah atau baru sebagian benar, tanpa melihat modul dan kunci (±${soal.length * 7} menit). Kunci ada di bagian bawah email.`;
+  const label = (s: RetryItem, i: number) =>
+    `${i + 1}. ${s.kode} Soal ${s.nomor} (${s.level}, dulu ${s.nilai === "x" ? "salah" : "sebagian"})`;
+  const penutup =
+    "Rumus ditulis dalam notasi LaTeX. Nilai ulang tidak perlu dikirim; bila sekarang benar, cukup lanjut ke modul.";
+
+  const teks = [
+    `Ulang soal — ${tanggal}`,
+    "",
+    pembuka,
+    "",
+    ...soal.flatMap((s, i) => [label(s, i), htmlToText(s.soal), ""]),
+    "— KUNCI —",
+    "",
+    ...soal.flatMap((s, i) => [label(s, i), htmlToText(s.jawaban), ""]),
+    penutup,
+    "— dikirim otomatis oleh pipeline bmt",
+  ];
+
+  const h = escapeHtml;
+  const blok = (isi: (s: RetryItem) => string) =>
+    soal
+      .map(
+        (s, i) =>
+          `<p style="margin:16px 0 4px"><b>${h(label(s, i))}</b></p><div>${isi(s)}</div>`,
+      )
+      .join("\n");
+  const html = `<div style="font-family:Georgia,serif;max-width:560px;line-height:1.5;color:#1f2937">
+<p style="font-size:12px;color:#6b7280;margin:0">${h(tanggal)} · Belajar Matematika Terapan</p>
+<h2 style="margin:4px 0 16px">Ulang soal</h2>
+<p>${h(pembuka)}</p>
+${blok((s) => s.soal)}
+<hr style="margin:32px 0;border:0;border-top:1px solid #e5e7eb">
+<p><b>Kunci</b></p>
+${blok((s) => s.jawaban)}
+<p style="font-size:12px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:8px">
+${h(penutup)}<br>Dikirim otomatis oleh pipeline bmt.</p></div>`;
+
+  return {
+    subjek: `${uji ? "[UJI] " : ""}[BMT] Ulang soal · ${kode} menyusul`,
+    teks: `${teks.join("\n")}\n`,
+    html: `${html}\n`,
+  };
+}
+
 /** Opsi nodemailer untuk satu email. */
 function mailOptions(m: Mail, dari: string, ke: string) {
   return {
@@ -141,13 +216,15 @@ function mailOptions(m: Mail, dari: string, ke: string) {
     subject: m.subjek,
     text: m.teks,
     html: m.html,
-    attachments: [
-      {
-        filename: m.lampiran.nama,
-        content: readFileSync(m.lampiran.berkas),
-        contentType: "application/pdf",
-      },
-    ],
+    attachments: m.lampiran
+      ? [
+          {
+            filename: m.lampiran.nama,
+            content: readFileSync(m.lampiran.berkas),
+            contentType: "application/pdf",
+          },
+        ]
+      : [],
   };
 }
 
