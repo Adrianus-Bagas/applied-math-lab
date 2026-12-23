@@ -17,6 +17,11 @@ const LABS = [
     title: "Simulator bunga",
     text: "Bandingkan bunga flat dan efektif, lalu cari bunga setaranya.",
   },
+  {
+    href: "/coba/dbd",
+    title: "Simulator DBD",
+    text: "Kapan wabah tumbuh atau padam, dan apa beda fogging dengan PSN?",
+  },
 ];
 
 const cardClass =
