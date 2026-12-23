@@ -1,7 +1,7 @@
 ---
 name: mui-otomasi
 description: WAJIB dimuat untuk setiap pesan yang diawali kata "mui" (mis. "mui status macet", "mui draf macet S3", "mui vo mg03_proyeksi S2", "mui pdf p2-m1", "mui nilai p1-m1 bbsxb-?", "mui lapor ..."). Menjalankan runner "Matematika untuk Indonesia" lewat otomasi/vps/mui.sh. Kata setelah perintah adalah NAMA EPISODE, NAMA VIDEO, KODE MATERI, atau ID UNIT (macet, cabai, mg03_proyeksi, P2-M1, p1-m1, ...), bukan kata biasa.
-version: 3.1.0
+version: 3.2.0
 requires_toolsets: [terminal]
 ---
 
@@ -32,6 +32,7 @@ Buang kata `mui` dari pesan, lalu teruskan sisanya. Setiap argumen diapit tanda 
 | "mui pdf P2-M1" (PDF draf materi)                    | `pdf 'P2-M1'`                       |
 | "mui ujiemail P2-M1" (email [UJI], tidak dicatat)    | `ujiemail 'P2-M1'`                  |
 | "mui kirim P2-M1" (email materi sekarang)            | `kirim 'P2-M1'`                     |
+| "mui ujiulang P2-M1" (email [UJI] "Ulang soal")      | `ujiulang 'P2-M1'`                  |
 
 ## Teks bebas: `lapor` dan `catatan`
 
