@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 22 Des 2026 (U25 selesai). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 23 Des 2026 (naskah U12 disetujui). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -57,7 +57,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U09  | Konsolidasi dokumen + satu Claude project                               | Diskusi 📱 → K | 14 Feb                      | Selesai  | `claude/U09-KONSOLIDASI.md`                                  | 20 Des: PROJECT_CONTEXT v2, CHANGELOG, PROGRESS di repo (lajur Konten), satu Claude project; bank ide Kanal dipindah ke project ini    |
 | U10  | Mini-lab ML.1 kalkulator siklus                                         | K              | 20 Feb                      | Selesai  | —                                                            | 19 Des: `/coba/siklus` (#57)                                                                                                           |
 | U11  | Kurikulum v3: jalur dari bank ide gabungan                              | Diskusi 📱     | 28 Feb                      | Belum    | `claude/BANK_IDE_V2.md`; KURIKULUM-V2 §2, §6; LAB-ADR-018 §3 | `claude/KURIKULUM-V3.md`: jalur Mg 13+, jalur optimasi, kolom Lab, 🧪                                                                  |
-| U12  | MuI T16 produksi #9 TKA (episode pertama di monorepo)                   | Produksi       | 24 Apr                      | Belum    | `claude/DRAF_I-20261209-5.md`                                | Episode final + paket unggah                                                                                                           |
+| U12  | MuI T16 produksi #9 TKA (episode pertama di monorepo)                   | Produksi       | 24 Apr                      | Berjalan | `claude/U12-NASKAH-TKA.md`                                   | 23 Des: naskah v1.0 disetujui (`kanal/episodes/tka/naskah.txt`); berikutnya unit, VO, animasi, paket unggah                            |
 | U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma          | Diskusi 📱     | 20 Mar                      | Selesai  | —                                                            | 21 Des: `claude/U20-SERIAL-LAB.md`; Lab = video pendamping ≤ 10 menit di hari yang sama, aktivasi diputuskan U16                       |
 | U22  | Lab #1: naskah pendamping A5 cicilan                                    | Diskusi 📱     | 20 Mar                      | Selesai  | —                                                            | 21 Des: `kanal/episodes/labcicilan/naskah.txt` (#73); unit, VO, dan render menunggu U16                                                |
 | U23  | Pengembangan Belajar, Kanal, Lab: serial Produk Matematika dan ide lain | Diskusi 📱     | 20 Mar                      | Berjalan | `claude/U23-PENGEMBANGAN.md`                                 | 22 Des: format Produk Matematika disetujui, musim pertama MealOps; aktivasi U16, roadmap U15                                           |
@@ -107,6 +107,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread | Catatan                                                                                                                                   |
 | ----------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 23 Des 2026 | U12    | Naskah #9 TKA v1.0 disetujui; cek penjelasan teknis TKA terbaru dan Kepmendikdasmen 56/2026 sebelum VO.                                   |
 | 22 Des 2026 | U25    | Selesai: cerita "Papan Tulis" disetujui; uji baca 5–8 orang diganti satu pembaca sebelum pilot, ditambah teks keterangan fiksi.           |
 | 22 Des 2026 | U24    | Selesai: serial "Coba, Salah, Ulang, Bisa" (K1–K11), 4 musim × 6 episode; lanjut U25 cerita tertulis episode 1, prioritas terakhir.       |
 | 22 Des 2026 | U24    | Thread baru: serial cerita bermusim, prioritas terakhir; wawancara katering (U23) dijadwalkan 2–4 Jan.                                    |
@@ -116,4 +117,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 21 Des 2026 | U21    | Selesai (#67, #68): 16 modul diaudit, contoh Mg 2 dan Mg 3 diganti, peran AI disebut, `noindex` dilepas; VO S1 direkam ulang di U18.      |
 | 21 Des 2026 | U21    | Thread baru: audit hak cipta modul Belajar, syarat melepas `noindex`; tenggat 11 Apr.                                                     |
 | 21 Des 2026 | U14    | Selesai (#62–#65): `packages/lesson`, `/belajar` 16 modul, halaman depan, terbit otomatis teruji; video P1–P3 tidak dibuat.               |
-| 20 Des 2026 | U09    | Selesai: PR A di-merge, project diganti nama + instruksi, IDE_BANK dan DRAF TKA pindah, bank ide Kamis 19.38 jalan dari project ini.      |
