@@ -11,7 +11,7 @@ import {
 import { fmt, pct, rp } from "../format";
 import { buttonClass, Field, Formula, inputClass, Section } from "../ui";
 import { inRange, LIMITS, NumberField, parseNumber, rpShort } from "./inputs";
-import LineChart from "./LineChart";
+import LineChart from "../LineChart";
 
 /** Satu tawaran yang diketik pengguna: jenis bunga dan bunga per bulan (teks persen). */
 interface Offer {

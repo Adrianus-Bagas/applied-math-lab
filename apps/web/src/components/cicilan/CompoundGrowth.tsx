@@ -12,7 +12,7 @@ import {
 import { fmt, rp } from "../format";
 import { Formula, Section } from "../ui";
 import { inRange, LIMITS, NumberField, parseNumber, rpShort } from "./inputs";
-import LineChart from "./LineChart";
+import LineChart from "../LineChart";
 
 /** Bagian (c): utang dengan bunga sederhana (garis) dan majemuk (eksponensial), plus aturan 72. */
 export default function CompoundGrowth() {
