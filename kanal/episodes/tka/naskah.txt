@@ -30,7 +30,7 @@ Sekarang kita buat tes kecil berisi enam soal. Ada soal mudah, sedang, dan sulit
 
 ## S5
 # Layar: garis kemampuan (… −1, 0, 1 …) di atas skala 200–500–800; hanya pasangan 0 → 500 yang diberi garis penghubung.
-# Layar: "rumus konversi tidak kami temukan dipublikasikan". Jangan menaruh skor Ani dan Budi di skala 200–800.
+# Layar: sumber "Pusat Asesmen Pendidikan" di garis 0 → 500. Jangan menaruh skor Ani dan Budi di skala 200–800.
 # Layar ("bukan rata-rata nasional"): rerata 2026 di sekitar garis 500 = Matematika 491,47; Bahasa Indonesia 500,28; Bahasa Inggris 547,71 (Pusmendik, 23 Des 2026).
 Tadi, perkiraan kemampuan Budi bernilai negatif. Itu bukan berarti kemampuannya kurang dari nol. Nol di sini hanya titik acuan, seperti nol derajat pada termometer. [+0.5] Tapi angka negatif di hasil tes mudah disalahpahami. Karena itu, hasilnya dipindahkan ke skala lain, dari dua ratus sampai delapan ratus. Menurut Pusat Asesmen Pendidikan, titik nol tadi diletakkan tepat di angka lima ratus. [+0.6] Jadi, skor enam ratus artinya perkiraan kemampuannya berada di atas titik acuan. Bukan enam puluh persen benar. [+0.5] Lima ratus juga bukan rata-rata nasional. Titik acuannya tetap, sedangkan rata-rata nasional bisa berubah setiap tahun, tergantung hasil para peserta. [+0.5] Dan dua ratus maupun delapan ratus hanyalah batas pelaporan, bukan batas kemampuan seseorang. [+1.0]
 
