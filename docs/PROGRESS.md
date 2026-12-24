@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 24 Des 2026 (U27 permainan Braess live). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 24 Des 2026 (U28 mini-lab cabai live). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -65,7 +65,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U25  | Cerita tertulis episode 1 "Papan Tulis"                                     | Diskusi 📱     | — (prioritas terakhir)          | Selesai  | —                                                            | 22 Des: `claude/U25-PAPAN-TULIS.md`; cerita ±900 kata disetujui, sebelum pilot satu orang membaca dan menceritakan ulang               |
 | U26  | Mini-lab DBD (pendamping A1)                                                | K              | 9 Jan (tidak wajib)             | Selesai  | —                                                            | 23 Des: `/coba/dbd` live (#81), 4 hitung tangan jadi tes                                                                               |
 | U27  | Permainan Matematika: paradoks Braess `/coba/braess` (pasangan #10, Lab #3) | Diskusi 📱 → K | 27 Mar (bahan U16, tidak wajib) | Selesai  | —                                                            | 24 Des: `/coba/braess` live (#86), 4 hitung tangan jadi tes; tautan dari Kanal setelah #10 atau keputusan U16                          |
-| U28  | Mini-lab cabai (pendamping A2)                                              | Diskusi 📱 → K | 13 Feb (tidak wajib)            | Belum    | `claude/U28-MINILAB-CABAI.md`                                | `/coba/cabai`: model cobweb                                                                                                            |
+| U28  | Mini-lab cabai (pendamping A2)                                              | Diskusi 📱 → K | 13 Feb (tidak wajib)            | Selesai  | —                                                            | 24 Des: `/coba/cabai` live (#89), 4 hitung tangan jadi tes; tautan masuk deskripsi A2 saat dijadwalkan di Studio                       |
 | U29  | Permainan Matematika: congklak melawan algoritma                            | Diskusi 📱 → K | — (setelah U16)                 | Belum    | `claude/U29-PERMAINAN-CONGKLAK.md`                           | Rancangan, lalu halaman permainan                                                                                                      |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
@@ -86,7 +86,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 8 Jan 2027 malam            | Email BMT pindah ke runner v3            | U08c §5; kiriman pertama P2-M1 11 Jan, cron lama cadangan sampai 14 Jan |
 | 9 Jan 2027 15.30            | Trailer + A1 tayang                      | ✅ Terjadwal di Studio                                                  |
 | 8 Feb 2027                  | Mg03-M1 dengan video `mg03_proyeksi`     | U18                                                                     |
-| 13 Feb 2027                 | A2 cabai tayang                          | Jadwalkan di Studio (berkas final siap)                                 |
+| 13 Feb 2027                 | A2 cabai tayang                          | Jadwalkan di Studio (final siap), tautan `/coba/cabai` di deskripsi     |
 | 21 Feb 2027                 | Tugas Minggu pertama menulis naskah Mg 6 | U08c dan U08d selesai                                                   |
 | 27 Feb, 13 Mar, 10 Apr 2027 | K6, A6, A5 tayang                        | Tautan mini-lab masuk deskripsi                                         |
 | 19 Apr 2027                 | Jalur pertama Kurikulum v3 mulai         | U11, U15                                                                |
@@ -97,8 +97,8 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
 - [ ] Setelah A1 tayang 9 Jan (Bagas 📱): tautan `/coba/dbd` masuk deskripsi A1
-- [ ] **Berikutnya: `Lanjut U28`** → mini-lab cabai sebelum 13 Feb: setujui rancangan, isi hitung tangan
-- [ ] **2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
+- [ ] Saat menjadwalkan A2 di Studio (Bagas 📱, paling lambat 6 Feb): tautan `/coba/cabai` masuk deskripsi
+- [ ] **Berikutnya, 2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
 - [ ] Setelah U16 (±27 Mar) menyetujui: unit, VO, dan animasi Lab #1 `labcicilan`, tayang 10 Apr 19.00
 - [ ] Mulai 9 Jan (Bagas 📱): `/belajar` boleh ditautkan dari Kanal
@@ -112,15 +112,15 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ## Log
 
-| Tanggal     | Thread  | Catatan                                                                                                                                   |
-| ----------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 24 Des 2026 | U27     | Selesai (#86): permainan Braess tiga babak live, hitung tangan Bagas cocok; format Permainan Matematika tetap diputuskan U16.             |
-| 23 Des 2026 | U27–U29 | Tiga thread baru: permainan Braess (didahulukan), mini-lab cabai, permainan congklak; format Permainan Matematika tetap diputuskan U16.   |
-| 23 Des 2026 | U26     | Selesai (#81): `/coba/dbd` live, cek halaman lolos dan angkanya cocok dengan rancangan; sisa tautan di deskripsi A1 setelah 9 Jan.        |
-| 23 Des 2026 | U26     | Thread baru dari U23: mini-lab DBD, model harian (bukan SEIR-SEI); PR draf #81, fixture menunggu hitung tangan Bagas.                     |
-| 23 Des 2026 | U08d    | PR 3 draf #79 (Ulang soal, modul terlambat, VO/draf/final otomatis Belajar), merge ≥ 14 Jan; tugas harian dibuat mati.                    |
-| 23 Des 2026 | U12     | Naskah #9 TKA v1.0 disetujui; cek penjelasan teknis TKA terbaru dan Kepmendikdasmen 56/2026 sebelum VO.                                   |
-| 22 Des 2026 | U25     | Selesai: cerita "Papan Tulis" disetujui; uji baca 5–8 orang diganti satu pembaca sebelum pilot, ditambah teks keterangan fiksi.           |
-| 22 Des 2026 | U24     | Selesai: serial "Coba, Salah, Ulang, Bisa" (K1–K11), 4 musim × 6 episode; lanjut U25 cerita tertulis episode 1, prioritas terakhir.       |
-| 22 Des 2026 | U24     | Thread baru: serial cerita bermusim, prioritas terakhir; wawancara katering (U23) dijadwalkan 2–4 Jan.                                    |
-| 22 Des 2026 | U23     | Thread baru: Produk Matematika disetujui (video publik sekaligus panduan Lab), musim pertama MealOps; ide lain dicatat, belum diputuskan. |
+| Tanggal     | Thread  | Catatan                                                                                                                                 |
+| ----------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 24 Des 2026 | U28     | Selesai (#89): `/coba/cabai` live, hitung tangan Bagas cocok; pita rusak hanya di satu HP, aman di HP dan browser lain.                 |
+| 24 Des 2026 | U27     | Selesai (#86): permainan Braess tiga babak live, hitung tangan Bagas cocok; format Permainan Matematika tetap diputuskan U16.           |
+| 23 Des 2026 | U27–U29 | Tiga thread baru: permainan Braess (didahulukan), mini-lab cabai, permainan congklak; format Permainan Matematika tetap diputuskan U16. |
+| 23 Des 2026 | U26     | Selesai (#81): `/coba/dbd` live, cek halaman lolos dan angkanya cocok dengan rancangan; sisa tautan di deskripsi A1 setelah 9 Jan.      |
+| 23 Des 2026 | U26     | Thread baru dari U23: mini-lab DBD, model harian (bukan SEIR-SEI); PR draf #81, fixture menunggu hitung tangan Bagas.                   |
+| 23 Des 2026 | U08d    | PR 3 draf #79 (Ulang soal, modul terlambat, VO/draf/final otomatis Belajar), merge ≥ 14 Jan; tugas harian dibuat mati.                  |
+| 23 Des 2026 | U12     | Naskah #9 TKA v1.0 disetujui; cek penjelasan teknis TKA terbaru dan Kepmendikdasmen 56/2026 sebelum VO.                                 |
+| 22 Des 2026 | U25     | Selesai: cerita "Papan Tulis" disetujui; uji baca 5–8 orang diganti satu pembaca sebelum pilot, ditambah teks keterangan fiksi.         |
+| 22 Des 2026 | U24     | Selesai: serial "Coba, Salah, Ulang, Bisa" (K1–K11), 4 musim × 6 episode; lanjut U25 cerita tertulis episode 1, prioritas terakhir.     |
+| 22 Des 2026 | U24     | Thread baru: serial cerita bermusim, prioritas terakhir; wawancara katering (U23) dijadwalkan 2–4 Jan.                                  |
