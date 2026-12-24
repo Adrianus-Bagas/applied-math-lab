@@ -114,6 +114,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread  | Catatan                                                                                                                                 |
 | ----------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 24 Des 2026 | U28     | PR #91: tulisan grafik di lima mini-lab terbaca di HP (terkecil 5,8 → 9,7 px); menunggu tinjauan Bagas.                                 |
 | 24 Des 2026 | U12     | Fakta naskah TKA dicek: v1.1 memakai 20 soal, menyebut SMA/SMK, dan nomor serial #5; unit `a9-tka` dibuat (id permanen).                |
 | 24 Des 2026 | U28     | Selesai (#89): `/coba/cabai` live, hitung tangan Bagas cocok; pita rusak hanya di satu HP, aman di HP dan browser lain.                 |
 | 24 Des 2026 | U27     | Selesai (#86): permainan Braess tiga babak live, hitung tangan Bagas cocok; format Permainan Matematika tetap diputuskan U16.           |
