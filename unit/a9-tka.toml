@@ -1,0 +1,21 @@
+id = "a9-tka"
+pilar = "kanal"
+bentuk = "episode"
+jenis = "penerapan"
+konteks = "indonesia"
+judul = "Kenapa jumlah benar sama, skor TKA bisa beda?"
+audiens = "A05"
+level = "L0"
+sumber = "kanal/episodes/tka"
+prasyarat = []
+terkait = []
+menggantikan = []
+status = "aktif"
+tayang = 2027-05-08
+posting = 2027-05-15
+tenggat = 2027-04-24
+catatan = "tanggal dikonfirmasi di U16; deskripsi menyebut SMA/SMK; unit Shorts menyusul setelah animasi"
+
+[[video]]
+id = "a9-tka-v1"
+nama = "tka"
