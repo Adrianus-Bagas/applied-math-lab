@@ -33,12 +33,37 @@ function closedFlows(rate: number, days: number): number[] {
   });
 }
 
-// Menunggu hitung tangan Bagas (claude/U27-PERMAINAN-BRAESS.md §4): T/50, 30 menit, 1.200 mobil.
+// Nilai harapan 🧪 berasal dari hitung tangan Bagas (claude/U27-PERMAINAN-BRAESS.md §4).
 describe("hitung tangan", () => {
-  it.todo("🧪 tanpa jalan pintas: mobil di tiap rute dan waktunya (Bagas)");
-  it.todo("🧪 semua lewat jalan pintas: waktunya (Bagas)");
-  it.todo("🧪 satu pengemudi pindah ke S–A–E: waktunya (Bagas)");
-  it.todo("🧪 jumlah mobil saat jalan pintas mulai merugikan (Bagas)");
+  /** Ruas padat T/50 menit, ruas tetap 30 menit. */
+  const network: BraessNetwork = { carsPerMinute: 50, fixedMinutes: 30 };
+
+  it("🧪 1.200 mobil tanpa jalan pintas: 600 per rute, 42 menit (Bagas)", () => {
+    expect(equilibriumFlow(network, 1200, false)).toEqual({
+      viaA: 600,
+      viaB: 600,
+      shortcut: 0,
+    });
+    expect(equilibriumTime(network, 1200, false)).toBeCloseTo(42, 12);
+  });
+
+  it("🧪 semua lewat jalan pintas: 24 + 24 = 48 menit (Bagas)", () => {
+    expect(equilibriumFlow(network, 1200, true).shortcut).toBe(1200);
+    expect(equilibriumTime(network, 1200, true)).toBeCloseTo(48, 12);
+  });
+
+  it("🧪 satu pengemudi pindah ke S–A–E: 54 menit, jadi tidak mau pindah (Bagas)", () => {
+    const times = routeTimes(network, { viaA: 1, viaB: 0, shortcut: 1199 });
+    expect(times.viaA).toBeCloseTo(54, 12);
+    expect(times.viaA).toBeGreaterThan(equilibriumTime(network, 1200, true));
+  });
+
+  it("🧪 jalan pintas merugikan bila T > 1.000 (Bagas)", () => {
+    expect(harmThreshold(network)).toBeCloseTo(1000, 9);
+    expect(shortcutEffect(network, 999)).toBe("helps");
+    expect(shortcutEffect(network, 1000)).toBe("same");
+    expect(shortcutEffect(network, 1001)).toBe("hurts");
+  });
 });
 
 describe("keseimbangan", () => {
