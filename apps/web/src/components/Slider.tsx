@@ -1,4 +1,4 @@
-import { Field } from "../ui";
+import { Field } from "./ui";
 
 /** Penggeser angka dengan label yang memuat nilainya. */
 export default function Slider({

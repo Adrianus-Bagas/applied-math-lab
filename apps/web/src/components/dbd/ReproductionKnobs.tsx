@@ -5,43 +5,13 @@ import {
 } from "@lab/matematika";
 
 import { fmt, pct } from "../format";
+import Slider from "../Slider";
+import ThresholdBar from "../ThresholdBar";
 import { buttonClass, Formula, Section } from "../ui";
 import { DRY, type Knobs, toParams, WET } from "./params";
-import Slider from "./Slider";
 
 /** Nilai R terbesar di garis ambang; di atasnya penanda berhenti di ujung kanan. */
 const R_MAX = 4;
-
-/** Garis bilangan R dengan ambang 1 dan penanda R saat ini. */
-function ThresholdBar({ r }: { r: number }) {
-  const at = `${(Math.min(r, R_MAX) / R_MAX) * 100}%`;
-  const threshold = `${100 / R_MAX}%`;
-  return (
-    <div
-      role="img"
-      aria-label={`R = ${fmt(r, 2)}, ambang wabah R = 1`}
-      className="flex flex-col gap-1"
-    >
-      <div className="relative h-4 overflow-hidden rounded-full bg-red-500/30">
-        <div
-          className="absolute inset-y-0 left-0 bg-sky-500/40"
-          style={{ width: threshold }}
-        />
-        <div
-          className="absolute inset-y-0 w-1.5 -translate-x-1/2 bg-foreground"
-          style={{ left: at }}
-        />
-      </div>
-      <div className="relative h-4 text-xs opacity-70">
-        <span className="absolute left-0">padam</span>
-        <span className="absolute -translate-x-1/2" style={{ left: threshold }}>
-          R = 1
-        </span>
-        <span className="absolute right-0">tumbuh</span>
-      </div>
-    </div>
-  );
-}
 
 /** Bagian (a): geser tiap faktor dan lihat R melewati ambang 1. */
 export default function ReproductionKnobs({
@@ -128,7 +98,14 @@ export default function ReproductionKnobs({
         />
       </div>
 
-      <ThresholdBar r={r} />
+      <ThresholdBar
+        value={r}
+        max={R_MAX}
+        threshold="R = 1"
+        below="padam"
+        above="tumbuh"
+        label={`R = ${fmt(r, 2)}, ambang wabah R = 1`}
+      />
 
       <div className="flex flex-col gap-1" aria-live="polite">
         <Formula>
