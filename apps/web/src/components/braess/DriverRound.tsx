@@ -75,7 +75,7 @@ export default function DriverRound() {
       {last && (
         <div className="flex flex-col gap-2" aria-live="polite">
           <Formula>
-            pagi ke-{mornings.length}: {ROUTE_LABEL[last.choice].toLowerCase()},{" "}
+            pagi ke-{mornings.length}: {ROUTE_LABEL[last.choice]},{" "}
             {fmt(last.minutes, 1)} menit
           </Formula>
           <ul className="text-sm">
