@@ -46,12 +46,70 @@ function growth(ratio: number, dampers: CobwebDampers): number {
   return swing(run.slice(-20)) / swing(run.slice(0, 20));
 }
 
-// Nilai harapan 🧪 menunggu hitung tangan Bagas (claude/U28-MINILAB-CABAI.md §4).
+// Nilai harapan 🧪 dari hitung tangan Bagas, 24 Des 2026 (claude/U28-MINILAB-CABAI.md §4).
 describe("hitung tangan", () => {
-  it.todo("🧪 soal 1: harga normal, harga saat hujan, dan persennya (Bagas)");
-  it.todo("🧪 soal 2: panen dan harga tiga musim berikutnya (Bagas)");
-  it.todo("🧪 soal 3: rumus harga musim ke-t dan nilai d di batas (Bagas)");
-  it.todo("🧪 soal 4: batas bawah harga dan dua kelompok bergiliran (Bagas)");
+  /** Pasar latihan: P = 140 − 2·Q dan Qₜ = 40 + 0,25·Pₜ₋₁. */
+  const practice: CobwebMarket = {
+    demandIntercept: 140,
+    demandSlope: 2,
+    baseSupply: 40,
+    supplyResponse: 0.25,
+  };
+  /** Petani lebih peka: Qₜ = 10 + Pₜ₋₁. */
+  const keen: CobwebMarket = { ...practice, baseSupply: 10, supplyResponse: 1 };
+  /** Hujan membuat panen 42 ton, 8 ton di bawah normal. */
+  const rain: CobwebSetup = { shortage: 8, seasons: 3, floorPrice: 10 };
+
+  /** Pasangan [panen, harga] tiap musim, dari musim 0. */
+  const table = (
+    market: CobwebMarket,
+    setup: CobwebSetup,
+    dampers?: CobwebDampers,
+  ) => simulateCobweb(market, setup, dampers).map((s) => [s.harvest, s.price]);
+
+  it("🧪 soal 1: normal 50 ton dan 40 ribu; panen −16%, harga +40%", () => {
+    expect(normalPoint(practice)).toEqual({ quantity: 50, price: 40 });
+    expect(normalPoint(keen)).toEqual({ quantity: 50, price: 40 });
+    expect(table(practice, rain)[0]).toEqual([42, 56]);
+    expect(demandElasticity(practice)).toBeCloseTo(0.16 / 0.4, 12);
+  });
+
+  it("🧪 soal 2: tiga musim berikutnya 54, 48, 51 ton", () => {
+    expect(table(practice, rain).slice(1)).toEqual([
+      [54, 32],
+      [48, 44],
+      [51, 38],
+    ]);
+  });
+
+  it("🧪 soal 3: Pₜ = 40 + 16·(−0,5)ᵗ, dan ayunan tetap bila d = 0,5", () => {
+    [16, -8, 4, -2].forEach((swing, t) =>
+      expect(priceAfter(practice, 56, t)).toBe(40 + swing),
+    );
+    const steady = marketThrough({ quantity: 50, price: 40 }, 2, 0.5);
+    expect(swingTrend(swingRatio(steady))).toBe("steady");
+    expect(prices(steady, undefined, rain)).toEqual([56, 24, 56, 24]);
+  });
+
+  it("🧪 soal 4a: harga hitungan 8 berhenti di 10, 1 ton tidak dipetik", () => {
+    expect(swingTrend(swingRatio(keen))).toBe("grows");
+    expect(simulateCobweb(keen, rain)[1]).toEqual({
+      harvest: 66,
+      dried: 0,
+      unpicked: 1,
+      price: 10,
+    });
+  });
+
+  it("🧪 soal 4b: dua kelompok bergiliran, musim 3 kembali ke musim 0", () => {
+    expect(table(keen, { ...rain, seasons: 4 }, { groups: 2 })).toEqual([
+      [42, 56],
+      [58, 24],
+      [50, 40],
+      [42, 56],
+      [58, 24],
+    ]);
+  });
 });
 
 describe("episode A2", () => {
@@ -222,6 +280,19 @@ describe("peredam", () => {
     expect([0.77, 1, 1.265, 2, 2.56].map(groupsNeeded)).toEqual([
       1, 2, 2, 3, 3,
     ]);
+  });
+
+  it("tepat di batas b·d = n, ayunan berulang tiap n + 1 musim", () => {
+    // Simpangan baru = −(jumlah n simpangan terakhir), jadi n + 1 simpangan berurutan berjumlah nol.
+    for (const n of [1, 2, 3, 4]) {
+      const run = prices(
+        marketThrough(NORMAL, n, 1),
+        { groups: n },
+        { shortage: 5, seasons: 30, floorPrice: 0 },
+      );
+      for (let t = n + 1; t < run.length; t++)
+        expect(run[t]).toBeCloseTo(run[t - n - 1]!, 9);
+    }
   });
 });
 
