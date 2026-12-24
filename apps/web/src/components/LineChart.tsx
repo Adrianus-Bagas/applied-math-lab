@@ -1,3 +1,5 @@
+import { Swatch } from "./ui";
+
 /** Satu deret grafik: titik (x, y), warna, dan label legenda. */
 export interface Series {
   label: string;
@@ -8,10 +10,17 @@ export interface Series {
   dots?: boolean;
 }
 
-/** Ukuran gambar dan tepi untuk sumbu. */
-const W = 600;
-const H = 300;
-const M = { left: 78, right: 16, top: 16, bottom: 40 };
+/** Ukuran gambar dan tepi untuk sumbu; yang ringkas membuat tulisannya terbaca di layar HP. */
+const REGULAR = {
+  W: 600,
+  H: 300,
+  M: { left: 78, right: 16, top: 16, bottom: 40 },
+};
+const COMPACT = {
+  W: 360,
+  H: 220,
+  M: { left: 44, right: 12, top: 12, bottom: 38 },
+};
 
 /** Lima nilai sumbu yang "bulat": kelipatan 1, 2, atau 5 × 10ᵏ dari 0 sampai ≥ max. */
 function niceTicks(max: number): number[] {
@@ -35,6 +44,8 @@ export default function LineChart({
   yFormat,
   label,
   guides = [],
+  yMax: yAtLeast = 0,
+  compact = false,
 }: {
   series: readonly Series[];
   xMax: number;
@@ -43,8 +54,14 @@ export default function LineChart({
   label: string;
   /** Garis bantu mendatar (mis. "2 × pinjaman"). */
   guides?: readonly { y: number; label: string }[];
+  /** Nilai yang harus muat di sumbu y, supaya sumbunya tetap saat data bertambah. */
+  yMax?: number;
+  /** Gambar ringkas dengan tulisan lebih besar, untuk label sumbu y yang pendek. */
+  compact?: boolean;
 }) {
+  const { W, H, M } = compact ? COMPACT : REGULAR;
   const yMaxData = Math.max(
+    yAtLeast,
     ...series.flatMap((s) => s.points.map((p) => p[1])),
     ...guides.map((g) => g.y),
   );
@@ -55,7 +72,9 @@ export default function LineChart({
   const Y = (y: number) => H - M.bottom - (y / yMax) * (H - M.top - M.bottom);
 
   return (
-    <figure className="flex flex-col gap-1">
+    <figure
+      className={`flex flex-col gap-1 ${compact ? "mx-auto w-full max-w-md" : ""}`}
+    >
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="w-full text-foreground"
@@ -128,10 +147,7 @@ export default function LineChart({
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs opacity-80">
         {series.map((s) => (
           <span key={s.label}>
-            <span
-              className="mr-1 inline-block h-0.5 w-4 align-middle"
-              style={{ background: s.color }}
-            />
+            <Swatch color={s.color} dashed={s.dashed} />
             {s.label}
           </span>
         ))}

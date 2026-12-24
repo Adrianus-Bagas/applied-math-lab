@@ -4,9 +4,9 @@ import { caseRounds, reproductionNumber, totalCases } from "@lab/matematika";
 
 import { fmt } from "../format";
 import LineChart from "../LineChart";
+import Slider from "../Slider";
 import { buttonClass, Formula, Section } from "../ui";
 import { type Knobs, toParams } from "./params";
-import Slider from "./Slider";
 
 /** Kasus awal, sama dengan episode A1. */
 const INITIAL = 100;

@@ -23,6 +23,11 @@ const LABS = [
     text: "Kapan wabah tumbuh atau padam, dan apa beda fogging dengan PSN?",
   },
   {
+    href: "/coba/cabai",
+    title: "Simulator harga cabai",
+    text: "Kenapa harga melonjak lalu anjlok, dan kapan ayunannya mereda?",
+  },
+  {
     href: "/coba/braess",
     title: "Permainan jalan pintas",
     text: "Bisakah jalan baru membuat semua orang lebih lama di jalan?",

@@ -48,6 +48,16 @@ export const inputClass =
 export const buttonClass =
   "rounded-md border border-foreground/30 px-3 py-1.5 text-sm hover:bg-foreground/10 disabled:opacity-40";
 
+/** Contoh garis di legenda grafik, putus-putus bila garisnya begitu. */
+export function Swatch({ color, dashed }: { color: string; dashed?: boolean }) {
+  return (
+    <span
+      className="mr-1 inline-block w-4 border-t-2 align-middle"
+      style={{ borderColor: color, borderStyle: dashed ? "dashed" : "solid" }}
+    />
+  );
+}
+
 /** Baris rumus kecil berhuruf monospasi. */
 export function Formula({ children }: { children: ReactNode }) {
   return (

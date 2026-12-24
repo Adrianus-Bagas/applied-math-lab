@@ -12,9 +12,9 @@ import {
 
 import { fmt, pct } from "../format";
 import LineChart from "../LineChart";
+import Slider from "../Slider";
 import { buttonClass, Formula, Section } from "../ui";
 import { type Knobs, toParams } from "./params";
-import Slider from "./Slider";
 
 const YEAR = 365;
 /** Kota khayalan: 100 ribu orang, 10 orang sakit, diikuti tiga tahun. */
