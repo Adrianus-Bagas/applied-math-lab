@@ -224,7 +224,6 @@ export default function Dampers({
             label="Harga cabai tiap musim untuk empat skenario"
             xMax={SEASONS}
             xLabel="musim setelah hujan"
-            compact
             yFormat={(y) => `${fmt(y)} rb`}
             series={results.map((r) => ({
               label: r.label,
