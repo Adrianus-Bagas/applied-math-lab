@@ -1,15 +1,17 @@
-# Naskah VO — Ada Matematikanya #9: Kenapa jumlah benar sama, skor TKA bisa beda?
+# Naskah VO — Ada Matematikanya #5: Kenapa jumlah benar sama, skor TKA bisa beda?
 # Teks = persis yang dikirim ke ElevenLabs. [+x] = jeda khusus setelah kalimat.
-# Status: v1.0, naskah disetujui Bagas 23 Des 2026 (U12) — angka dicek Python, sumber di claude/U12-NASKAH-TKA.md §3.
+# Status: v1.1, 24 Des 2026 (U12): S1 memakai 20 soal, S1 dan S3 menyebut SMA/SMK, nomor serial #5; v1.0 disetujui Bagas 23 Des 2026.
+# Angka dicek Python, sumber di claude/U12-NASKAH-TKA.md §3.
 # Semua soal, nama, dan parameter = ilustrasi (label layar). Skala 200–800 = TKA SMA/SMK 2026.
 # Jelaskan mekanisme saja: tidak menilai kebijakan, keadilan, atau mutu soal; tanpa trik skor.
 # "TKA", "IRT", "2PL", "PISA", "TIMSS" hanya di layar, tidak diucapkan.
-# Cek QA suara: "huruf S", "daya beda", "logistik", "psikometri".
+# Cek QA suara: "SMK", "huruf S", "daya beda", "logistik", "psikometri".
 # Tag: hanya [warmly] di kalimat penutup (standar VO).
 
 ## S1
-# Layar: dua lembar jawaban, 30 benar dan 30 benar, lalu dua skor yang berbeda. Label: ilustrasi.
-Bayangkan dua murid mengerjakan tes yang sama. Ani menjawab benar tiga puluh soal. Budi juga tiga puluh soal. [+0.4] Tapi skor mereka berbeda. [+0.6] Ini bisa terjadi di Tes Kemampuan Akademik. Dan ada satu hal lagi yang sering membingungkan. Di jenjang SMA, skornya memakai rentang dua ratus sampai delapan ratus. Kalau seseorang mendapat enam ratus, apakah artinya enam puluh persen jawabannya benar? [+0.5] Ternyata bukan. [+0.5] Lalu, dari mana angka itu datang? Dan kenapa jumlah benar yang sama bisa menghasilkan skor yang berbeda? [+0.6] Ternyata, ada matematikanya. [+1.0]
+# Layar: dua lembar jawaban, 20 dari 30 benar dan 20 dari 30 benar, lalu dua skor yang berbeda. Label: ilustrasi.
+# Mata uji TKA SMA/SMK 2026 paling banyak 30 soal, jadi "benar 30" berarti sempurna dan skornya pasti sama.
+Bayangkan dua murid mengerjakan tes yang sama. Ani menjawab benar dua puluh soal. Budi juga dua puluh soal. [+0.4] Tapi skor mereka berbeda. [+0.6] Ini bisa terjadi di Tes Kemampuan Akademik jenjang SMA dan SMK. Dan ada satu hal lagi yang sering membingungkan. Skornya memakai rentang dua ratus sampai delapan ratus. Kalau seseorang mendapat enam ratus, apakah artinya enam puluh persen jawabannya benar? [+0.5] Ternyata bukan. [+0.5] Lalu, dari mana angka itu datang? Dan kenapa jumlah benar yang sama bisa menghasilkan skor yang berbeda? [+0.6] Ternyata, ada matematikanya. [+1.0]
 
 ## S2
 # Layar: penggaris kemampuan mendatar; soal tajam dan soal tumpul memisahkan titik-titik murid.
@@ -18,7 +20,8 @@ Biasanya, kita menganggap soal sebagai tempat mengumpulkan poin. Benar satu, dap
 ## S3
 # Layar: kurva logistik; b menggeser, a mencuramkan. Tajam a = 2, tumpul a = 0,5.
 # Layar (rumus, tidak diucapkan): peluang benar = 1 / (1 + e^(−daya beda × (kemampuan − kesulitan)))
-Mari kita gambar. Sumbu mendatar adalah kemampuan, makin ke kanan makin tinggi. Sumbu tegak adalah peluang menjawab benar. [+0.4] Untuk satu soal, hubungannya berbentuk seperti huruf S. Di kiri, peluangnya mendekati nol. Di kanan, mendekati seratus persen. Di antaranya, peluangnya naik. [+0.5] Kurva ini punya dua ciri. [+0.3] Ciri pertama adalah letaknya. Cari titik saat peluangnya tepat lima puluh persen. Pada soal yang lebih sulit, titik itu bergeser ke kanan, karena butuh kemampuan lebih tinggi untuk mencapainya. Ini disebut tingkat kesulitan. [+0.5] Ciri kedua adalah kecuramannya. Ini disebut daya beda, dan inilah ukuran tajam atau tumpulnya soal. [+0.5] Kita pakai angka buatan. Ambil dua soal yang sama sulitnya. Daya beda soal tajam adalah dua, sedangkan soal tumpul setengah. [+0.4] Lalu bandingkan dua murid: satu berada satu langkah di bawah titik tengah, satu lagi satu langkah di atasnya. [+0.4] Pada soal tajam, peluang benar mereka dua belas persen dan delapan puluh delapan persen. Jauh sekali. [+0.4] Pada soal tumpul, tiga puluh delapan persen dan enam puluh dua persen. Hampir tidak terpisah. [+0.6] Jadi setiap soal cukup dijelaskan dengan dua angka, kesulitan dan daya beda. Karena itu, namanya model logistik dua parameter. Menurut Kementerian Pendidikan Dasar dan Menengah, model inilah yang dipakai untuk menghitung skor Tes Kemampuan Akademik. [+1.0]
+# Layar (kalimat terakhir): "Siaran pers Kemendikdasmen, 24 Okt 2026" dan "TKA SD/SMP 2026: nilai = persentase benar (Pusmendik, 26 Mei 2026)".
+Mari kita gambar. Sumbu mendatar adalah kemampuan, makin ke kanan makin tinggi. Sumbu tegak adalah peluang menjawab benar. [+0.4] Untuk satu soal, hubungannya berbentuk seperti huruf S. Di kiri, peluangnya mendekati nol. Di kanan, mendekati seratus persen. Di antaranya, peluangnya naik. [+0.5] Kurva ini punya dua ciri. [+0.3] Ciri pertama adalah letaknya. Cari titik saat peluangnya tepat lima puluh persen. Pada soal yang lebih sulit, titik itu bergeser ke kanan, karena butuh kemampuan lebih tinggi untuk mencapainya. Ini disebut tingkat kesulitan. [+0.5] Ciri kedua adalah kecuramannya. Ini disebut daya beda, dan inilah ukuran tajam atau tumpulnya soal. [+0.5] Kita pakai angka buatan. Ambil dua soal yang sama sulitnya. Daya beda soal tajam adalah dua, sedangkan soal tumpul setengah. [+0.4] Lalu bandingkan dua murid: satu berada satu langkah di bawah titik tengah, satu lagi satu langkah di atasnya. [+0.4] Pada soal tajam, peluang benar mereka dua belas persen dan delapan puluh delapan persen. Jauh sekali. [+0.4] Pada soal tumpul, tiga puluh delapan persen dan enam puluh dua persen. Hampir tidak terpisah. [+0.6] Jadi setiap soal cukup dijelaskan dengan dua angka, kesulitan dan daya beda. Karena itu, namanya model logistik dua parameter. Menurut Kementerian Pendidikan Dasar dan Menengah, model inilah yang dipakai untuk menghitung skor Tes Kemampuan Akademik jenjang SMA dan SMK. [+1.0]
 
 ## S4
 # Layar: 6 soal = 3 tingkat kesulitan (−1, 0, 1), masing-masing satu tajam (a = 2) dan satu tumpul (a = 0,5).
@@ -27,7 +30,8 @@ Sekarang kita buat tes kecil berisi enam soal. Ada soal mudah, sedang, dan sulit
 
 ## S5
 # Layar: garis kemampuan (… −1, 0, 1 …) di atas skala 200–500–800; hanya pasangan 0 → 500 yang diberi garis penghubung.
-# Layar: "rumus konversi tidak kami temukan dipublikasikan". Jangan menaruh skor Ani dan Budi di skala 200–800.
+# Layar: sumber "Pusat Asesmen Pendidikan" di garis 0 → 500. Jangan menaruh skor Ani dan Budi di skala 200–800.
+# Layar ("bukan rata-rata nasional"): rerata 2026 di sekitar garis 500 = Matematika 491,47; Bahasa Indonesia 500,28; Bahasa Inggris 547,71 (Pusmendik, 23 Des 2026).
 Tadi, perkiraan kemampuan Budi bernilai negatif. Itu bukan berarti kemampuannya kurang dari nol. Nol di sini hanya titik acuan, seperti nol derajat pada termometer. [+0.5] Tapi angka negatif di hasil tes mudah disalahpahami. Karena itu, hasilnya dipindahkan ke skala lain, dari dua ratus sampai delapan ratus. Menurut Pusat Asesmen Pendidikan, titik nol tadi diletakkan tepat di angka lima ratus. [+0.6] Jadi, skor enam ratus artinya perkiraan kemampuannya berada di atas titik acuan. Bukan enam puluh persen benar. [+0.5] Lima ratus juga bukan rata-rata nasional. Titik acuannya tetap, sedangkan rata-rata nasional bisa berubah setiap tahun, tergantung hasil para peserta. [+0.5] Dan dua ratus maupun delapan ratus hanyalah batas pelaporan, bukan batas kemampuan seseorang. [+1.0]
 
 ## S6
@@ -42,5 +46,5 @@ Jadi, skor seperti ini tidak menghitung berapa banyak jawaban yang benar, tapi m
 
 ## SHORTS (9:16 — dipotong dari VO episode, tidak direkam ulang)
 # S1 dari "Bayangkan dua murid ..." sampai "Ternyata bukan."
-# + layar penutup (teks, tanpa VO baru): "Lalu 600 itu artinya apa? → Video lengkap: Ada Matematikanya #9"
+# + layar penutup (teks, tanpa VO baru): "Lalu 600 itu artinya apa? → Video lengkap: Ada Matematikanya #5"
 # Diakhiri pertanyaan, bukan kesimpulan model.
