@@ -310,7 +310,6 @@ export default function PriceSwing({
         xMax={SEASONS}
         xLabel="musim setelah hujan"
         yMax={highest}
-        compact
         yFormat={(y) => `${fmt(y)} rb`}
         series={[
           {
@@ -319,16 +318,8 @@ export default function PriceSwing({
             dots: true,
             points: shown.map((s, t) => [t, s.price]),
           },
-          {
-            label: "harga normal",
-            color: COLOR.neutral,
-            dashed: true,
-            points: [
-              [0, NORMAL.price],
-              [SEASONS, NORMAL.price],
-            ],
-          },
         ]}
+        guides={[{ y: NORMAL.price, label: "harga normal" }]}
       />
 
       <p className="text-sm">

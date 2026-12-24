@@ -23,10 +23,10 @@ const STEPS = 300;
 /** 30 kepadatan 1/31 … 30/31, ditambah ujung 0 dan 1 (arus 0). */
 const DENSITIES = Array.from({ length: 30 }, (_, i) => (i + 1) / 31);
 
-/** Ukuran gambar SVG dan batas tepi untuk sumbu. */
-const W = 600;
-const H = 340;
-const M = { left: 52, right: 64, top: 36, bottom: 44 };
+/** Ukuran gambar SVG dan batas tepi untuk sumbu; lebar 360 supaya tulisannya terbaca di layar HP. */
+const W = 360;
+const H = 270;
+const M = { left: 34, right: 44, top: 38, bottom: 40 };
 const X = (rho: number) => M.left + rho * (W - M.left - M.right);
 const Y = (j: number) => H - M.bottom - j * (H - M.top - M.bottom);
 
@@ -100,7 +100,7 @@ export default function FundamentalDiagram({
     >
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full text-foreground"
+        className="mx-auto w-full max-w-md text-foreground"
         role="img"
         aria-label={`Diagram fundamental: arus puncak sekitar ${fmt(peak.flow, 2)} pada kepadatan ${fmt(peak.density, 2)}`}
       >
