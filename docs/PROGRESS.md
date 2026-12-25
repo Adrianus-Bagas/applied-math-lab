@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 24 Des 2026 (U28 mini-lab cabai live). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 25 Des 2026 (alarm hari libur PIHPS, PR #93). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -95,6 +95,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ## Langkah berikutnya
 
+- [ ] Bagas: tinjau dan merge PR #93 (`cek-lengkap` melompati hari libur); bila sebelum Sen 28 Des 18.00, alarm palsu hari itu ikut hilang
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
 - [ ] Setelah A1 tayang 9 Jan (Bagas 📱): tautan `/coba/dbd` masuk deskripsi A1
 - [ ] Saat menjadwalkan A2 di Studio (Bagas 📱, paling lambat 6 Feb): tautan `/coba/cabai` masuk deskripsi
@@ -107,13 +108,14 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 - [ ] **≥ 14 Jan, setelah penutup U08c (Bagas 💻):** tinjau dan merge PR 3 draf #79, lalu VPS 3 (`claude/U08d-TUGAS-CLAUDE.md` §6)
 - [ ] **Jum 8 Jan malam (Bagas 💻): `Lanjut U08c` → peralihan email**; penutup setelah P2-M2 terkirim 14 Jan
 - [ ] Mulai 4 Jan (Bagas): nilai belajar lewat `mui nilai <id> <kode>`; impor `p1-m1.txt` dari `dek-anki.zip` setelah mempelajari P1-M1
-- [ ] Lanjutan L1 (tidak mendesak): BPS + data.go.id bulanan, sumber gabah harian, riwayat TMA BPBD, penanda hari libur PIHPS sebelum Mg 13
+- [ ] Lanjutan L1 (tidak mendesak): BPS + data.go.id bulanan, sumber gabah harian, riwayat TMA BPBD, penanda hari libur PIHPS sebelum Mg 13 (usulan: `claude/L1-DESAIN.md` §7a)
 - [ ] U06: panen berjalan sendiri Sel/Jum 04.41 WIB (29 Des – 29 Jan); setelah 29 Jan buka `Lanjut U06`
 
 ## Log
 
 | Tanggal     | Thread  | Catatan                                                                                                                                 |
 | ----------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 25 Des 2026 | U03b    | Alert 24 Des palsu (cuti bersama Natal): `cek-lengkap` melompati hari libur (PR #93); isi PIHPS saat libur dicatat di L1-DESAIN.        |
 | 24 Des 2026 | U28     | Tulisan grafik di lima mini-lab terbaca di HP (#91, terkecil 5,8 → 9,7 px).                                                             |
 | 24 Des 2026 | U12     | Fakta naskah TKA dicek: v1.1 memakai 20 soal, menyebut SMA/SMK, dan nomor serial #5; unit `a9-tka` dibuat (id permanen).                |
 | 24 Des 2026 | U28     | Selesai (#89): `/coba/cabai` live, hitung tangan Bagas cocok; pita rusak hanya di satu HP, aman di HP dan browser lain.                 |
@@ -123,6 +125,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 23 Des 2026 | U26     | Thread baru dari U23: mini-lab DBD, model harian (bukan SEIR-SEI); PR draf #81, fixture menunggu hitung tangan Bagas.                   |
 | 23 Des 2026 | U08d    | PR 3 draf #79 (Ulang soal, modul terlambat, VO/draf/final otomatis Belajar), merge ≥ 14 Jan; tugas harian dibuat mati.                  |
 | 23 Des 2026 | U12     | Naskah #9 TKA v1.0 disetujui; cek penjelasan teknis TKA terbaru dan Kepmendikdasmen 56/2026 sebelum VO.                                 |
-| 22 Des 2026 | U25     | Selesai: cerita "Papan Tulis" disetujui; uji baca 5–8 orang diganti satu pembaca sebelum pilot, ditambah teks keterangan fiksi.         |
-| 22 Des 2026 | U24     | Selesai: serial "Coba, Salah, Ulang, Bisa" (K1–K11), 4 musim × 6 episode; lanjut U25 cerita tertulis episode 1, prioritas terakhir.     |
-| 22 Des 2026 | U24     | Thread baru: serial cerita bermusim, prioritas terakhir; wawancara katering (U23) dijadwalkan 2–4 Jan.                                  |
