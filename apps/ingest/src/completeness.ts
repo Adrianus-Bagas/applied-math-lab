@@ -16,7 +16,7 @@ import {
   sum,
 } from "drizzle-orm";
 import { WILAYAH_PIHPS } from "./sources/pihps.js";
-import { isWeekday, previousWeekday, toWibDate } from "./time.js";
+import { isWeekday, previousWorkday, toWibDate } from "./time.js";
 
 const JAM = 3_600_000;
 const BOLONG_MAKS = 3 * JAM;
@@ -41,9 +41,10 @@ export async function checkCompleteness(
   const hariIni = toWibDate(kini);
   const sejak = new Date(kini.getTime() - 24 * JAM);
 
-  // Yang dicek hari kerja SEBELUMNYA: data hari yang sama wajar belum lengkap sampai malam.
+  // Yang dicek hari kerja SEBELUMNYA: data hari yang sama wajar belum lengkap sampai malam. Hari
+  // libur dilompati: isinya hanya salinan harga hari kerja terakhir, atau kosong di sebagian kota.
   if (isWeekday(hariIni)) {
-    const tanggal = previousWeekday(hariIni);
+    const tanggal = previousWorkday(hariIni);
     const ada = await db
       .select({ wilayah: hargaHarian.wilayahKode })
       .from(hargaHarian)

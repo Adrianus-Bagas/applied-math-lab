@@ -16,7 +16,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import { Archive } from "../src/archive.js";
-import { longestGap } from "../src/completeness.js";
+import { checkCompleteness, longestGap } from "../src/completeness.js";
 import { SourceRejectedError } from "../src/http.js";
 import { type TaskEnvironment, Tasks } from "../src/tasks.js";
 
@@ -206,6 +206,38 @@ test("cek-lengkap: lengkap, lalu bolong, membeku, dan kosong", async () => {
   expect(galat).toContain("PIHPS 2026-12-16 kosong untuk wilayah");
   expect(galat).toContain("bolong 24.0 jam");
   expect(galat).toContain("membeku");
+});
+
+test("cek-lengkap melompati hari libur, hari kerja sebelumnya tetap diperiksa", async () => {
+  /** Masalah PIHPS saja; TMA tidak diisi di tes ini. */
+  const checkPihps = async () =>
+    (await checkCompleteness(db, kini)).filter((m) => m.startsWith("PIHPS"));
+
+  // Natal 2026: Rabu 23 Des terisi, Kamis–Jumat libur dan di sumbernya masih "-".
+  const holidayResponse = async () =>
+    encodeJson({
+      data: [
+        {
+          no: 1,
+          name: "Cabai Rawit Merah",
+          level: 2,
+          "23/12/2026": "50,000",
+          "24/12/2026": "-",
+          "25/12/2026": "-",
+        },
+      ],
+    });
+  kini = new Date("2026-12-25T08:30:00Z"); // Jumat 15.30 WIB
+  await createTasks({ fetchJson: holidayResponse }).fetchLatest("pihps");
+  for (const hari of ["2026-12-25", "2026-12-28"]) {
+    kini = new Date(`${hari}T11:00:00Z`); // 18.00 WIB
+    expect(await checkPihps()).toEqual([]);
+  }
+
+  await db.delete(hargaHarian);
+  expect(await checkPihps()).toEqual([
+    expect.stringContaining("PIHPS 2026-12-23 kosong untuk wilayah"),
+  ]);
 });
 
 test("ambil pihps bawaan mencakup 4 hari, jadi Senin menjangkau Jumat", async () => {
