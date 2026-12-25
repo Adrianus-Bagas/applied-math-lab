@@ -12,4 +12,6 @@ just build-web # situs statis di apps/web/out
 
 `/belajar` dan `/belajar/<id>` dibangun dari `unit/*.toml` dan `belajar/materi/` lewat `@lab/lesson` (U14); modul yang tidak bisa dikonversi menggagalkan build. Halamannya boleh diindeks mesin pencari sejak audit hak cipta (U21).
 
+`/lembar/weton` menyajikan lembar kegiatan (U23). PDF dan gambar pratinjaunya di `public/lembar/` dicetak dari kanvas di Claude, tidak dibangun saat CI; bila isinya berubah, ganti keduanya bersama-sama.
+
 `NEXT_PUBLIC_API_URL` mengganti alamat API saat build; bawaannya `localhost:8080` di dev dan domain `api.` di produksi.

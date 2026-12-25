@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import DateWeton from "@/src/components/siklus/DateWeton";
 import FindDates from "@/src/components/siklus/FindDates";
@@ -28,6 +29,13 @@ export default function CycleCalculatorPage() {
           roda gigi. Di halaman ini kamu bisa memutar rodanya sendiri: mencari
           weton sebuah tanggal, melihat kenapa weton berulang tiap 35 hari, dan
           menebak tanggal dari beberapa petunjuk siklus.
+        </p>
+        <p className="text-sm">
+          Mau mengerjakannya di kertas?{" "}
+          <Link href="/lembar/weton" className="underline underline-offset-2">
+            Unduh lembar kegiatan untuk kelas 5–8
+          </Link>
+          .
         </p>
       </header>
 
