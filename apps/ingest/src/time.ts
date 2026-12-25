@@ -1,3 +1,5 @@
+import { HARI_LIBUR } from "./holidays.js";
+
 // Semua tanggal di arsip dan sumber harga memakai WIB (UTC+7, tanpa daylight saving).
 const OFFSET_WIB_MS = 7 * 3_600_000;
 const HARI_MS = 86_400_000;
@@ -26,16 +28,16 @@ export function shiftDays(tanggal: string, n: number): string {
   return new Date(t).toISOString().slice(0, 10);
 }
 
-/** Senin sampai Jumat; libur nasional tidak dikenali. */
+/** Senin sampai Jumat, termasuk tanggal merah. */
 export function isWeekday(tanggal: string): boolean {
   const h = new Date(`${tanggal}T00:00:00Z`).getUTCDay();
   return h >= 1 && h <= 5;
 }
 
-/** Hari kerja terakhir sebelum `tanggal`. */
-export function previousWeekday(tanggal: string): string {
+/** Hari kerja terakhir sebelum `tanggal`; melompati akhir pekan, libur nasional, dan cuti bersama. */
+export function previousWorkday(tanggal: string): string {
   let t = shiftDays(tanggal, -1);
-  while (!isWeekday(t)) t = shiftDays(t, -1);
+  while (!isWeekday(t) || HARI_LIBUR.has(t)) t = shiftDays(t, -1);
   return t;
 }
 

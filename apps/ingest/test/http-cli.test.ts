@@ -2,10 +2,12 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { parseArguments, UsageError } from "../src/cli.js";
+import { HARI_LIBUR } from "../src/holidays.js";
 import { fetchJson, SourceRejectedError } from "../src/http.js";
 import {
+  isValidDate,
   isWeekday,
-  previousWeekday,
+  previousWorkday,
   shiftDays,
   splitByYear,
   toWibDate,
@@ -65,10 +67,18 @@ test("waktu", () => {
     true,
     false,
   ]);
-  expect(previousWeekday("2026-12-21")).toBe("2026-12-18");
+  expect(previousWorkday("2026-12-21")).toBe("2026-12-18");
+  expect(previousWorkday("2026-12-28")).toBe("2026-12-23"); // Natal
+  expect(previousWorkday("2027-03-16")).toBe("2027-03-05"); // Nyepi dan Idulfitri
   expect(splitByYear("2024-06-01", "2026-02-03")).toEqual([
     ["2024-06-01", "2024-12-31"],
     ["2025-01-01", "2025-12-31"],
     ["2026-01-01", "2026-02-03"],
   ]);
+});
+
+test("daftar libur: tanggal sah, Senin–Jumat, urut", () => {
+  const daftar = [...HARI_LIBUR];
+  expect(daftar.filter((t) => !isValidDate(t) || !isWeekday(t))).toEqual([]);
+  expect(daftar).toEqual(daftar.toSorted());
 });
