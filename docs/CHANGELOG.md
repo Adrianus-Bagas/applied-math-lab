@@ -12,10 +12,11 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 - Perapian: `docs/decisions/README.md` (tadinya salinan README MealOps) menjadi indeks ADR; `docs/generator.md` dipindah ke `docs/mathematics/mealops/`.
 - Satu Claude project ("Matematika untuk Indonesia"); project AML, BMT, dan MuI diarsipkan.
 
-## Thread terpadu U00 – U28 (14 – 24 Des 2026)
+## Thread terpadu U00 – U30 (14 – 26 Des 2026)
 
 | Tanggal | Thread | Ringkasan                                                                                                                                                                                  |
 | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 26 Des  | U30    | Arah jangka panjang masuk FOUNDATION v2.2 (#99); peta 11 masalah Indonesia dengan matriks pengaruh; simulator negara ditahan; uji batas belanja pegawai 30% dilanjutkan di U31.            |
 | 24 Des  | U28    | Mini-lab harga cabai `/coba/cabai` (#89): lonjakan b·s, jaring laba-laba dengan pengali −b·d, batas bawah ongkos petik, tiga peredam; bergiliran n kelompok mereda bila b·d < n.           |
 | 24 Des  | U27    | Permainan paradoks Braess `/coba/braess` (#86): jadi pengemudi, perencana kota, cari batas; pengemudi lain pindah 2% per menit selisih supaya arus setimbang.                              |
 | 23 Des  | U26    | Mini-lab DBD `/coba/dbd` (#81): R gaya Ross–Macdonald, putaran kasus, fogging vs PSN dengan simulasi harian; fogging menunda wabah, PSN menurunkan R.                                      |
