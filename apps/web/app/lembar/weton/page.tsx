@@ -20,9 +20,9 @@ export default function WetonWorksheetPage() {
           Kapan Sabtu&nbsp;Kliwon datang lagi?
         </h1>
         <p>
-          Satu lembar A4 untuk kelas 5–8, sekitar 20 menit. Anak mengisi tabel
-          dari dua roda kalender Jawa, lalu menemukan sisa pembagian, KPK, dan
-          FPB di dalamnya.
+          Satu lembar A4 untuk kelas 5–8, sekitar 20 menit. Anak menebak,
+          menghitung dengan tabel, mencoba roda lain, lalu menjelaskan
+          alasannya. Di dalamnya ada sisa pembagian, KPK, dan FPB.
         </p>
       </header>
 
@@ -32,7 +32,7 @@ export default function WetonWorksheetPage() {
           download="lembar-weton.pdf"
           className="rounded-lg bg-foreground px-4 py-3 text-center font-medium text-background hover:opacity-85"
         >
-          Unduh PDF (2 halaman, 130 KB)
+          Unduh PDF (2 halaman, 150 KB)
         </a>
         <p className="text-sm opacity-70">
           Kalau tombolnya tidak bereaksi, misalnya di dalam aplikasi Instagram,
@@ -61,9 +61,14 @@ export default function WetonWorksheetPage() {
             . Di sana kamu juga bisa mencari weton hari lahir.
           </li>
           <li>
-            Setelah mencobanya, ceritakan di kolom komentar Matematika untuk
-            Indonesia: di langkah mana ia berhenti? Cukup ceritanya, tanpa nama
-            atau foto anak.
+            Setelah mencobanya, tulis satu baris di kolom komentar Matematika
+            untuk Indonesia, tanpa nama atau foto anak. Contohnya:
+            <strong className="my-1 block font-semibold">
+              Kelas&nbsp;6&nbsp;· sebelum&nbsp;2, sesudah&nbsp;3&nbsp;·
+              “kalimat&nbsp;penjelasannya”
+            </strong>
+            Angka sebelum dan sesudah dilingkari anak di lembarnya. Kalau ia
+            berhenti di tengah, tulis langkahnya.
           </li>
         </ul>
       </section>
@@ -73,7 +78,7 @@ export default function WetonWorksheetPage() {
           src="/lembar/weton.png"
           width={1191}
           height={1685}
-          alt="Halaman depan lembar: dua roda gigi berisi hari dan pasaran, tabel 7 kali 5, dua baris kelipatan, dan tabel 4 kali 6 yang diisi anak."
+          alt="Halaman depan lembar: dua roda gigi berisi hari dan pasaran, pertanyaan sebelum dan sesudah, kotak tebakan, tabel 7 kali 5, dua baris kelipatan, tabel 4 kali 6, dan dua tempat menulis alasan."
           className="h-auto w-full rounded-xl border border-foreground/15"
         />
         <figcaption className="text-sm opacity-70">
