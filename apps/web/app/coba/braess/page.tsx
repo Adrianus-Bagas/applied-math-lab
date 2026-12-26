@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import DriverRound from "@/src/components/braess/DriverRound";
 import PlannerRound from "@/src/components/braess/PlannerRound";
@@ -16,7 +17,10 @@ export default function BraessPage() {
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-12 sm:px-6">
       <header className="flex flex-col gap-2">
         <p className="text-sm opacity-60">
-          Permainan · Matematika untuk Indonesia
+          <Link href="/coba" className="underline underline-offset-2">
+            Permainan
+          </Link>{" "}
+          · Matematika untuk Indonesia
         </p>
         <h1 className="text-3xl font-semibold tracking-tight">
           Permainan jalan pintas
