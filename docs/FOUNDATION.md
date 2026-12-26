@@ -1,6 +1,6 @@
-# FOUNDATION v2.1 — Matematika untuk Indonesia
+# FOUNDATION v2.2 — Matematika untuk Indonesia
 
-**Status:** Berlaku sejak 14 Des 2026 (U01); v2.1 (20 Des 2026, U09) memindahkan dokumen ini ke repo dan menyesuaikan prinsip Lab 6 dengan LAB-ADR-018. Dokumen ini menggantikan CHANNEL_FOUNDATION v1.0 §0.1–§0.5, PROJECT_CONTEXT v1 §1, dan KURIKULUM-V2 §1a. Bagian lain dokumen tersebut tetap berlaku (lihat §11).
+**Status:** Berlaku sejak 14 Des 2026 (U01); v2.1 (20 Des 2026, U09) memindahkan dokumen ini ke repo dan menyesuaikan prinsip Lab 6 dengan LAB-ADR-018; v2.2 (26 Des 2026, U30) menambahkan arah jangka panjang di §1. Dokumen ini menggantikan CHANNEL_FOUNDATION v1.0 §0.1–§0.5, PROJECT_CONTEXT v1 §1, dan KURIKULUM-V2 §1a. Bagian lain dokumen tersebut tetap berlaku (lihat §11).
 
 **Tagline:** Matematika Ada di Mana-Mana. · **Esensi:** Memahami · Menjelajahi · Menerapkan
 
@@ -11,6 +11,7 @@ Matematika untuk Indonesia adalah **karya pribadi Adrianus Bagas Tantyo Dananjay
 - **Suara:** README, portal, Lab, dan tulisan memakai orang pertama tunggal ("saya"). Narasi video tetap memakai narator kanal dan nada kanal. Teks publik kanal (About, deskripsi) baru diselaraskan setelah 9 Jan 2027.
 - **Peran AI terbuka:** Claude menulis kode, draf naskah, dan draf materi. Keputusan model, verifikasi, dan persetujuan akhir selalu dilakukan Bagas. Peran ini disebut terbuka di README dan portal.
 - **Karya pribadi, bukan lembaga:** tidak mewakili institusi atau pemerintah, dan tidak berpihak secara politik.
+- **Arah jangka panjang:** membuat warga bisa mencoba dan menguji keputusan publik dengan matematika, tanpa menyarankan kebijakan tertentu. Hasilnya berupa produk matematika yang bisa dicoba dan diperiksa siapa pun.
 
 ## 2. Tujuan
 
