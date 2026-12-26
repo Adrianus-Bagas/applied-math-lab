@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 26 Des 2026 (`/coba` live #97, thread baru U30). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 26 Des 2026 (U30 selesai, thread baru U31). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -34,7 +34,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | ID   | Thread                                                         | Mode          | Tenggat      | Status   | Baca                                           | Keluaran                                                                   |
 | ---- | -------------------------------------------------------------- | ------------- | ------------ | -------- | ---------------------------------------------- | -------------------------------------------------------------------------- |
 | U00  | MuI T18 lanjutan: jadwalkan trailer, A1, K1; `mui final cabai` | Tuntun        | 27 Des       | Selesai  | —                                              | 17 Des: Shorts A2 final; trailer, A1, K1 terjadwal di Studio               |
-| U01  | Foundation v2                                                  | Diskusi       | 20 Des       | Selesai  | —                                              | `docs/FOUNDATION.md` (v2.1 sejak U09)                                      |
+| U01  | Foundation v2                                                  | Diskusi       | 20 Des       | Selesai  | —                                              | `docs/FOUNDATION.md` (v2.2 sejak U30)                                      |
 | U02  | Arsitektur monorepo + skema unit                               | Diskusi → ADR | 22 Des       | Selesai  | —                                              | LAB-ADR-016                                                                |
 | U03a | L1 riset sumber + desain                                       | Diskusi 📱    | 20 Des       | Selesai  | —                                              | `claude/L1-DESAIN.md` rev. 2                                               |
 | U03b | L1 pemasangan                                                  | Tuntun + K 💻 | 27 Des       | Selesai  | —                                              | 17 Des: PIHPS + TMA di VPS, cadangan Drive, peringatan Telegram (#30, #31) |
@@ -67,7 +67,8 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U27  | Permainan Matematika: paradoks Braess `/coba/braess` (pasangan #10, Lab #3) | Diskusi 📱 → K | 27 Mar (bahan U16, tidak wajib) | Selesai  | —                                                            | 24 Des: `/coba/braess` live (#86), 4 hitung tangan jadi tes; tautan dari Kanal setelah #10 atau keputusan U16                             |
 | U28  | Mini-lab cabai (pendamping A2)                                              | Diskusi 📱 → K | 13 Feb (tidak wajib)            | Selesai  | —                                                            | 24 Des: `/coba/cabai` live (#89), 4 hitung tangan jadi tes; tautan masuk deskripsi A2 saat dijadwalkan di Studio                          |
 | U29  | Permainan Matematika: congklak melawan algoritma                            | Diskusi 📱 → K | — (setelah U16)                 | Belum    | `claude/U29-PERMAINAN-CONGKLAK.md`                           | Rancangan, lalu halaman permainan                                                                                                         |
-| U30  | Masa depan Indonesia, peran MuI, dan simulator negara                       | Diskusi 📱     | —                               | Belum    | `claude/U30-MASA-DEPAN-INDONESIA.md`                         | Arah jangka panjang; simulator dilanjutkan dengan lingkup kecil, disimpan, atau tidak                                                     |
+| U30  | Masa depan Indonesia, peran MuI, dan simulator negara                       | Diskusi 📱     | —                               | Selesai  | —                                                            | 26 Des: arah jangka panjang di FOUNDATION v2.2 (#99), peta masalah di `claude/U30-MASA-DEPAN-INDONESIA.md`; usul simulator ditahan        |
+| U31  | Mini-lab uji aturan belanja pegawai daerah maksimal 30%                     | Diskusi 📱 → K | — (setelah peralihan Januari)   | Belum    | `claude/U30-MASA-DEPAN-INDONESIA.md` §8                      | Rancangan "Berapa lama sampai 30%?", lalu halaman mini-lab                                                                                |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -117,6 +118,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread  | Catatan                                                                                                                                 |
 | ----------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 26 Des 2026 | U30     | Selesai: arah jangka panjang masuk FOUNDATION v2.2 (#99); usul simulator ditahan; thread baru U31 menguji batas belanja pegawai 30%.    |
 | 26 Des 2026 | U30     | Thread baru dari U23: diskusi masa depan Indonesia, peran MuI, dan gagasan simulator negara.                                            |
 | 26 Des 2026 | U23     | `/coba` dan halaman depan dua pintu live (#97); lembar weton draf #96 menunggu hitung tangan; teks dan gambar promosi 9 Jan siap.       |
 | 25 Des 2026 | U03b    | Alert 24 Des palsu (cuti bersama Natal): `cek-lengkap` melompati hari libur, live (#93); isi PIHPS saat libur dicatat di L1-DESAIN.     |
@@ -126,4 +128,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 24 Des 2026 | U27     | Selesai (#86): permainan Braess tiga babak live, hitung tangan Bagas cocok; format Permainan Matematika tetap diputuskan U16.           |
 | 23 Des 2026 | U27–U29 | Tiga thread baru: permainan Braess (didahulukan), mini-lab cabai, permainan congklak; format Permainan Matematika tetap diputuskan U16. |
 | 23 Des 2026 | U26     | Selesai (#81): `/coba/dbd` live, cek halaman lolos dan angkanya cocok dengan rancangan; sisa tautan di deskripsi A1 setelah 9 Jan.      |
-| 23 Des 2026 | U26     | Thread baru dari U23: mini-lab DBD, model harian (bukan SEIR-SEI); PR draf #81, fixture menunggu hitung tangan Bagas.                   |
