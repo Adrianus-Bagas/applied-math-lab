@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 26 Des 2026 (U30 selesai, thread baru U31). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 26 Des 2026 (thread baru U32, pola tetap Lembar Kegiatan). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -69,16 +69,17 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U29  | Permainan Matematika: congklak melawan algoritma                            | Diskusi 📱 → K | — (setelah U16)                 | Belum    | `claude/U29-PERMAINAN-CONGKLAK.md`                           | Rancangan, lalu halaman permainan                                                                                                         |
 | U30  | Masa depan Indonesia, peran MuI, dan simulator negara                       | Diskusi 📱     | —                               | Selesai  | —                                                            | 26 Des: arah jangka panjang di FOUNDATION v2.2 (#99), peta masalah di `claude/U30-MASA-DEPAN-INDONESIA.md`; usul simulator ditahan        |
 | U31  | Mini-lab uji aturan belanja pegawai daerah maksimal 30%                     | Diskusi 📱 → K | — (setelah peralihan Januari)   | Belum    | `claude/U30-MASA-DEPAN-INDONESIA.md` §8                      | Rancangan "Berapa lama sampai 30%?", lalu halaman mini-lab                                                                                |
+| U32  | Pola tetap Lembar Kegiatan: tebak, hitung, coba, jelaskan                   | Diskusi 📱 → K | 23 Jan                          | Berjalan | `claude/U32-POLA-LEMBAR.md`                                  | 26 Des: disetujui dan dipakai di lembar weton (draf #96); menunggu tinjauan, hitung tangan, dan uji ke anak oleh Bagas                    |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
-| ID  | Thread                                        | Mode           | Tenggat      | Status  | Baca                                                                                        | Keluaran                                                                             |
-| --- | --------------------------------------------- | -------------- | ------------ | ------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| U13 | Mini-lab ML.2 NaSch + ML.3 simulator bunga    | K              | 6 Mar; 3 Apr | Selesai | —                                                                                           | 20 Des: `/coba/macet`, `/coba/cicilan` (#58, #59)                                    |
-| U14 | Platform belajar MVP: halaman per unit        | K 💻           | 11 Apr       | Selesai | —                                                                                           | 21 Des: `/belajar`, 16 modul, terbit otomatis dari `konten/*` (#62–#65); ADR-016 §10 |
-| U15 | Roadmap Lab v2: MealOps ulang + jalur pertama | Diskusi 📱     | 11 Apr       | Belum   | KURIKULUM-V3; `docs/mathematics/mealops/`; LAB-ADR-018 §2, §5; `claude/U23-PENGEMBANGAN.md` | Roadmap Lab per unit dan 🧪; daftar thread Fase 3                                    |
-| U16 | MuI T9b review pilot                          | Diskusi 📱     | ±27 Mar      | Belum   | progress_mui (arsip) §Catatan T9b; `claude/U20-SERIAL-LAB.md`; `claude/U23-PENGEMBANGAN.md` | Serial baru, topik #9+, frekuensi                                                    |
-| U21 | Audit hak cipta modul Belajar                 | Diskusi 📱 → K | 11 Apr       | Selesai | —                                                                                           | 21 Des: `claude/U21-HAK-CIPTA.md`; dua contoh diganti, `noindex` dilepas (#67, #68)  |
+| ID  | Thread                                        | Mode           | Tenggat      | Status  | Baca                                                                                                                        | Keluaran                                                                             |
+| --- | --------------------------------------------- | -------------- | ------------ | ------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| U13 | Mini-lab ML.2 NaSch + ML.3 simulator bunga    | K              | 6 Mar; 3 Apr | Selesai | —                                                                                                                           | 20 Des: `/coba/macet`, `/coba/cicilan` (#58, #59)                                    |
+| U14 | Platform belajar MVP: halaman per unit        | K 💻           | 11 Apr       | Selesai | —                                                                                                                           | 21 Des: `/belajar`, 16 modul, terbit otomatis dari `konten/*` (#62–#65); ADR-016 §10 |
+| U15 | Roadmap Lab v2: MealOps ulang + jalur pertama | Diskusi 📱     | 11 Apr       | Belum   | KURIKULUM-V3; `docs/mathematics/mealops/`; LAB-ADR-018 §2, §5; `claude/U23-PENGEMBANGAN.md`                                 | Roadmap Lab per unit dan 🧪; daftar thread Fase 3                                    |
+| U16 | MuI T9b review pilot                          | Diskusi 📱     | ±27 Mar      | Belum   | progress_mui (arsip) §Catatan T9b; `claude/U20-SERIAL-LAB.md`; `claude/U23-PENGEMBANGAN.md`; `claude/U32-POLA-LEMBAR.md` §4 | Serial baru, topik #9+, frekuensi                                                    |
+| U21 | Audit hak cipta modul Belajar                 | Diskusi 📱 → K | 11 Apr       | Selesai | —                                                                                                                           | 21 Des: `claude/U21-HAK-CIPTA.md`; dua contoh diganti, `noindex` dilepas (#67, #68)  |
 
 ## Tenggat keras dan pembekuan
 
@@ -100,7 +101,8 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
 - [ ] Sebelum 9 Jan (Bagas 📱): tautan `/coba` di bio Instagram kanal, dua isian di `claude/U23-TEKS-PROMOSI.md`, dan cek fitur lanjutan YouTube (U23 §2b)
 - [ ] Setelah A1 tayang 9 Jan (Bagas 📱): tautan `/coba/dbd` masuk deskripsi A1
-- [ ] Sebelum 23 Jan (Bagas): hitung tangan kunci lembar weton, lalu merge #96 (U23 §2a)
+- [ ] Sebelum 23 Jan (Bagas): tinjau lembar weton, hitung tangan kuncinya, uji ke anak kelas 5–8 (kalau bisa tiga), lalu merge #96 (U32 §6)
+- [ ] 30 Jan (Bagas 📱): `Lanjut U32`, tempel laporan satu baris dari komentar lembar weton
 - [ ] Saat menjadwalkan A2 di Studio (Bagas 📱, paling lambat 6 Feb): tautan `/coba/cabai` masuk deskripsi
 - [ ] **Berikutnya, 2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
@@ -118,6 +120,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread  | Catatan                                                                                                                                 |
 | ----------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 26 Des 2026 | U32     | Thread baru: pola tetap Lembar Kegiatan disetujui; lembar weton, slide 7, dan #96 direvisi, angka dan kunci tetap; dibaca di U16.       |
 | 26 Des 2026 | U30     | Selesai: arah jangka panjang masuk FOUNDATION v2.2 (#99); usul simulator ditahan; thread baru U31 menguji batas belanja pegawai 30%.    |
 | 26 Des 2026 | U30     | Thread baru dari U23: diskusi masa depan Indonesia, peran MuI, dan gagasan simulator negara.                                            |
 | 26 Des 2026 | U23     | `/coba` dan halaman depan dua pintu live (#97); lembar weton draf #96 menunggu hitung tangan; teks dan gambar promosi 9 Jan siap.       |
@@ -127,4 +130,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 24 Des 2026 | U28     | Selesai (#89): `/coba/cabai` live, hitung tangan Bagas cocok; pita rusak hanya di satu HP, aman di HP dan browser lain.                 |
 | 24 Des 2026 | U27     | Selesai (#86): permainan Braess tiga babak live, hitung tangan Bagas cocok; format Permainan Matematika tetap diputuskan U16.           |
 | 23 Des 2026 | U27–U29 | Tiga thread baru: permainan Braess (didahulukan), mini-lab cabai, permainan congklak; format Permainan Matematika tetap diputuskan U16. |
-| 23 Des 2026 | U26     | Selesai (#81): `/coba/dbd` live, cek halaman lolos dan angkanya cocok dengan rancangan; sisa tautan di deskripsi A1 setelah 9 Jan.      |
