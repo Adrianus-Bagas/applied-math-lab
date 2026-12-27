@@ -1,0 +1,50 @@
+# Naskah VO — Laboratorium Matematika #1: Fogging, menghentikan atau menunda wabah DBD? (pendamping A1 DBD)
+# Teks = persis yang dikirim ke ElevenLabs ("R" ditulis "er"). [+x] = jeda khusus setelah kalimat.
+# Status: v0.1, DRAF menunggu tinjauan Bagas (U35). Pertanyaan penelitian dipilih Bagas 27 Des 2026.
+# Target: naskah disetujui 10 Jan 2027, tayang Minggu 7 Feb 2027 09.00. Unit kanal dibuat setelah naskah disetujui.
+# Semua angka = ilustrasi (label layar), dari packages/matematika/src/dengue.ts dengan nilai bawaan /coba/dbd bagian 3:
+# 100 ribu orang, 10 sakit di awal, R 2,40, tindakan mulai hari 60, fogging mematikan 80%, PSN mengurangi nyamuk baru 40%.
+# Hasil (tertular 1 th / 3 th · puncak): tanpa tindakan 83,3% / 85,6% · hari 276 | fogging 1x 76,2% / 85,6% · hari 317
+# | fogging 4x (hari 60, 67, 74, 81) 7,7% / 85,6% · hari 440 | PSN 40% 11,8% / 52,6% · hari 461.
+# Jangan sebut: soal refleksi A1 (R 2,4 dan nyamuk jadi setengah), nilai R selama PSN, dan jawaban tantangan S6.
+# Bukan anjuran menolak fogging; keputusan di lapangan milik petugas kesehatan (S5).
+# Daftar Pustaka: Esu E, Lenhart A, Smith L, Horstick O (2010), Trop Med Int Health 15(5):619-31, doi 10.1111/j.1365-3156.2010.02489.x.
+# Cek QA suara: "fogging", "er", "PSN", "DBD".
+# Alur penelitian (U20 D11): label tahap tampil di layar sepanjang scene, tidak diucapkan.
+# Tag: hanya [warmly] di kalimat penutup (standar VO).
+
+## S1 Tebakan
+# Label tahap: Rumusan masalah → Hipotesis (saat pilihan A/B/C muncul)
+# Layar: asap fogging di gang; lalu tiga kartu A/B/C. Angka 80% dan 40% ada di kartu.
+Ada warga yang kena demam berdarah. Beberapa hari kemudian, petugas datang membawa mesin asap. Nyamuk mati, dan warga merasa lega. [+0.5] Tapi apakah wabahnya benar-benar berhenti, atau hanya tertunda? [+0.7] Di Laboratorium Matematika, kita tidak langsung percaya. Kita coba. [+0.5] Ada tiga cara melawan nyamuk. A, fogging satu kali. B, fogging empat kali, sekali setiap minggu. C, pemberantasan sarang nyamuk, atau PSN, yang dijalankan terus-menerus. [+0.5] Setiap fogging membunuh delapan puluh persen nyamuk dewasa. PSN hanya mengurangi empat puluh persen nyamuk baru. [+0.5] Setelah tiga tahun, cara mana yang membuat paling sedikit orang tertular? Pilih satu, dan ingat pilihanmu. [+1.5]
+
+## S2 Kota percobaan
+# Label tahap: Metode (ubah satu hal, yang lain tetap)
+# Layar: kota 100.000 titik, 10 merah; R = 2,4; garis waktu 3 tahun dengan tanda "tindakan mulai: hari 60".
+# Lalu kurva "tanpa tindakan": puncak hari 276, 83,3% (1 th), 85,6% (3 th).
+Kita tidak mungkin mencoba wabah di kota sungguhan. Jadi kita buat kota khayalan di komputer. [+0.4] Penduduknya seratus ribu orang. Di hari pertama, sepuluh orang sakit. Musimnya musim hujan, dengan er dua koma empat, seperti di video utama. [+0.5] Setiap hari, komputer menghitung berapa nyamuk yang hidup, berapa yang membawa virus, dan berapa orang yang tertular. Begitu terus, selama tiga tahun. [+0.5] Pertama, kita biarkan saja, tanpa tindakan apa pun. Ini pembandingnya. [+0.8] Kasus memuncak sekitar bulan kesembilan. Setelah satu tahun, sekitar delapan puluh tiga persen penduduk pernah tertular. [+0.6] Sekarang kita ulangi dari awal, dengan kota yang sama. Yang berubah hanya tindakannya, dan semuanya dimulai pada hari enam puluh. [+1.0]
+
+## S3 Tiga percobaan
+# Label tahap: Hasil 1 → Hasil 2 → Hasil 3
+# Layar: tabel hasil terisi baris demi baris, kolom "1 tahun" dulu; kolom "3 tahun" tertutup sampai kalimat "Jangan berhenti dulu".
+# 1 th: 76,2% · 7,7% · 11,8%. 3 th: 85,6% · 85,6% · 52,6%. Puncak: hari 317 · 440 · 461.
+Percobaan pertama, fogging satu kali. [+0.8] Puncak wabahnya mundur sekitar enam minggu. Setelah satu tahun, tujuh puluh enam persen penduduk tertular. Lebih sedikit, tapi tidak banyak bedanya. [+0.6] Percobaan kedua, fogging empat kali, sekali setiap minggu. [+0.8] Hasilnya jauh berbeda. Setelah satu tahun, yang tertular hanya sekitar delapan persen. [+0.6] Percobaan ketiga, PSN terus-menerus. [+0.8] Setelah satu tahun, sekitar dua belas persen. [+0.6] Jadi, pemenangnya fogging empat kali? [+0.8] Jangan berhenti dulu. Pertanyaan kita tadi adalah tiga tahun, bukan satu tahun. Mari kita teruskan simulasinya. [+1.0] Fogging satu kali: hampir delapan puluh enam persen. Fogging empat kali: hampir delapan puluh enam persen juga. Sama dengan kota yang tidak melakukan apa-apa. [+0.8] Sedangkan PSN, sekitar lima puluh tiga persen. [+0.6] Juara di tahun pertama ternyata kalah setelah tiga tahun. Kalau tadi kamu memilih C, tebakanmu benar. [+0.5] Tapi kenapa bisa berbalik? [+1.0]
+
+## S4 Kenapa berbalik
+# Label tahap: Pembahasan
+# Layar: kurva jumlah nyamuk (% dari semula) sejak hari 60. Fogging 1x: 20% → 62% (7 hari) → 91% (21 hari); rumus 1 − 0,8 · 0,9ᵗ.
+# Fogging 4x: gigi gergaji, terendah 11,5% (hari 81), kembali 95% sekitar 4 minggu setelah fogging terakhir.
+# PSN: turun pelan menuju 60%. Lalu garis ambang R = 1 dan dua kurva kasus: puncak menular 3.869 (4x) vs 918 (PSN).
+Jawabannya ada di jumlah nyamuk. [+0.4] Tepat setelah fogging, nyamuk dewasa tinggal dua puluh persen. Tapi di simulasi ini, asap tidak mengenai jentik di dalam air. Jentik terus tumbuh, dan setiap hari nyamuk baru muncul. [+0.5] Seminggu kemudian, jumlahnya sudah kembali ke sekitar enam puluh persen. Setelah tiga minggu, lebih dari sembilan puluh persen. [+0.6] Polanya sederhana. Setiap hari, kekurangan nyamuknya menyusut sepuluh persen dari sisa kekurangan kemarin. Itulah barisan geometri, dengan rasio nol koma sembilan. [+0.7] Fogging empat kali menekan nyamuk lebih lama, karena asap berikutnya datang sebelum nyamuk pulih. Tapi sekitar empat minggu setelah fogging terakhir, jumlahnya hampir seperti semula. [+0.5] Kalau nyamuknya kembali, er juga kembali ke dua koma empat. Padahal hampir semua warga belum pernah tertular, jadi belum kebal. Wabah pun mulai lagi. [+0.8] PSN bekerja di tempat yang berbeda. Ia mengurangi nyamuk yang lahir. Turunnya pelan, tapi jumlah nyamuk tidak naik lagi selama PSN dijalankan. [+0.5] Er ikut turun, dan tetap rendah. Dengan pengurangan empat puluh persen, er memang masih di atas satu, jadi wabah tetap terjadi. Tapi puncaknya hanya sekitar seperempatnya. [+0.6] Fogging mengubah jumlah nyamuk hari ini. PSN mengubah berapa nyamuk yang lahir setiap hari. [+1.0]
+
+## S5 Batas model
+# Label tahap: Keterbatasan
+# Layar: label "ilustrasi"; daftar batas muncul satu per satu; kartu sumber Esu dkk. (2010).
+# Fogging 4x: orang menular di model turun sampai 0,09 (hari 91) dan di bawah 1 selama 83 hari; model tidak mengenal putus karena kebetulan.
+Sebelum menyimpulkan, kita lihat batas percobaan ini. [+0.4] Pertama, kota ini hujan terus selama tiga tahun. Di dunia nyata, musim berganti. Menunda wabah beberapa bulan bisa sangat berarti, kalau kemarau segera datang. [+0.6] Kedua, setelah empat kali fogging, jumlah orang yang menular di simulasi sempat turun di bawah satu. Tentu tidak ada setengah orang. Di dunia nyata, rantai setipis itu bisa putus karena kebetulan. Tapi selama er masih di atas satu, satu orang sakit dari kota lain bisa memulainya lagi. [+0.6] Ketiga, angka delapan puluh dan empat puluh persen hanyalah contoh. Kalau PSN hanya ramai di minggu pertama, hasilnya tidak akan sebagus ini. [+0.6] Bagaimana dengan penelitian sungguhan? Sebuah tinjauan tahun dua ribu sepuluh mengumpulkan lima belas penelitian lapangan. Kesimpulannya, belum ada bukti yang jelas bahwa penyemprotan saja sudah cukup. Para penulisnya menyarankan penyemprotan dipadukan dengan cara lain. [+0.6] Jadi, ini bukan alasan untuk menolak fogging. Kapan fogging diperlukan, ikuti petugas kesehatan. [+1.0]
+
+## S6 Coba sendiri
+# Label tahap: Kesimpulan → Coba sendiri
+# Layar: tautan /coba/dbd bagian 3, slider "Tindakan mulai hari ke-"; lalu tagline.
+# Jawaban tantangan (tidak diucapkan): PSN mulai hari 240 → 69,2% tertular dalam 3 tahun, naik dari 52,6% (hari 180: 56,8%).
+Jadi, fogging menghentikan atau menunda? [+0.5] Di percobaan kita, fogging menunda. Ia membeli waktu. Dan waktu itu berharga, kalau dipakai untuk membersihkan sarang nyamuk. [+0.6] Ada satu pelajaran lagi. Hasil percobaan bisa berbalik, tergantung berapa lama kita mengamatinya. [+0.6] Sekarang giliranmu. Tadi PSN dimulai pada hari enam puluh. Bagaimana kalau warga baru mulai pada hari dua ratus empat puluh? Setelah tiga tahun, berapa persen yang tertular? [+0.6] Buka simulatornya lewat tautan di deskripsi, geser hari mulainya, dan cari jawabannya. Tulis temuanmu di kolom komentar. [+0.8] [warmly] Ingat, matematika ada di mana-mana. [+1.5]
