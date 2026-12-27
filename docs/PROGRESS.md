@@ -69,7 +69,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U29  | Permainan Matematika: congklak melawan algoritma                            | Diskusi 📱 → K | — (setelah U16)                 | Belum    | `claude/U29-PERMAINAN-CONGKLAK.md`                           | Rancangan, lalu halaman permainan                                                                                                           |
 | U30  | Masa depan Indonesia, peran MuI, dan simulator negara                       | Diskusi 📱     | —                               | Selesai  | —                                                            | 26 Des: arah jangka panjang di FOUNDATION v2.2 (#99), peta masalah di `claude/U30-MASA-DEPAN-INDONESIA.md`; usul simulator ditahan          |
 | U31  | Mini-lab uji aturan belanja pegawai daerah maksimal 30%                     | Diskusi 📱 → K | — (setelah peralihan Januari)   | Belum    | `claude/U30-MASA-DEPAN-INDONESIA.md` §8                      | Rancangan "Berapa lama sampai 30%?", lalu halaman mini-lab                                                                                  |
-| U32  | Pola tetap Lembar Kegiatan: tebak, hitung, coba, jelaskan                   | Diskusi 📱 → K | 23 Jan                          | Berjalan | `claude/U32-POLA-LEMBAR.md`                                  | 27 Des: lembar weton live (#96), kunci cocok; menunggu uji ke anak sebelum 23 Jan dan laporan 30 Jan                                        |
+| U32  | Pola tetap Lembar Kegiatan: tebak, hitung, coba, jelaskan                   | Diskusi 📱 → K | 23 Jan                          | Berjalan | `claude/U32-POLA-LEMBAR.md`                                  | 27 Des: lembar weton live (#96), kunci cocok; dibagikan 23 Jan tanpa uji ke anak, laporan form dibaca 30 Jan                                |
 | U33  | Form laporan lembar kegiatan di portal, hasilnya ke Google Spreadsheet      | K 💻           | 23 Jan                          | Selesai  | `claude/U32-POLA-LEMBAR.md` §4                               | 27 Des: `/lembar/weton/lapor` live (#102, #96); form feedback konten menyusul setelah 23 Jan                                                |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
@@ -102,7 +102,6 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
 - [ ] Sebelum 9 Jan (Bagas 📱): tautan `/coba` di bio Instagram kanal, dua isian di `claude/U23-TEKS-PROMOSI.md`, dan cek fitur lanjutan YouTube (U23 §2b)
 - [ ] Setelah A1 tayang 9 Jan (Bagas 📱): tautan `/coba/dbd` masuk deskripsi A1
-- [ ] Sebelum 23 Jan (Bagas): uji lembar weton ke anak kelas 5–8, kalau bisa tiga (U32 §6)
 - [ ] 30 Jan (Bagas 📱): `Lanjut U32`, tempel isi spreadsheet laporan lembar weton
 - [ ] Saat menjadwalkan A2 di Studio (Bagas 📱, paling lambat 6 Feb): tautan `/coba/cabai` masuk deskripsi
 - [ ] **Berikutnya, 2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
