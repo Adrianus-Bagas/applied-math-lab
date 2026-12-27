@@ -19,6 +19,7 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 | 26 Des  | U30    | Arah jangka panjang masuk FOUNDATION v2.2 (#99); peta 11 masalah Indonesia dengan matriks pengaruh; simulator negara ditahan; uji batas belanja pegawai 30% dilanjutkan di U31.            |
 | 24 Des  | U28    | Mini-lab harga cabai `/coba/cabai` (#89): lonjakan b·s, jaring laba-laba dengan pengali −b·d, batas bawah ongkos petik, tiga peredam; bergiliran n kelompok mereda bila b·d < n.           |
 | 24 Des  | U27    | Permainan paradoks Braess `/coba/braess` (#86): jadi pengemudi, perencana kota, cari batas; pengemudi lain pindah 2% per menit selisih supaya arus setimbang.                              |
+| 23 Des  | U29    | Thread baru: permainan congklak melawan algoritma, dibuka bersama U27 (didahulukan) dan U28; format Permainan Matematika tetap diputuskan U16.                                             |
 | 23 Des  | U26    | Mini-lab DBD `/coba/dbd` (#81): R gaya Ross–Macdonald, putaran kasus, fogging vs PSN dengan simulasi harian; fogging menunda wabah, PSN menurunkan R.                                      |
 | 23 Des  | U08d   | PR 3 draf #79 (Ulang soal, modul terlambat, VO/draf/final otomatis Belajar), merge ≥ 14 Jan; tugas harian dibuat mati.                                                                     |
 | 23 Des  | U12    | Naskah #9 TKA v1.0 disetujui; cek penjelasan teknis TKA terbaru dan Kepmendikdasmen 56/2026 sebelum VO.                                                                                    |
