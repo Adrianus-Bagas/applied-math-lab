@@ -2,7 +2,9 @@
 // dikirim ke skrip apps-script/Code.gs, yang menulisnya sebagai satu baris di spreadsheet.
 
 /** Alamat skrip penerima. Bukan rahasia: terlihat di browser setiap pengunjung. Kosong = form ditutup. */
-export const REPORT_URL = process.env.NEXT_PUBLIC_REPORT_URL ?? "";
+export const REPORT_URL =
+  process.env.NEXT_PUBLIC_REPORT_URL ??
+  "https://script.google.com/macros/s/AKfycby1hul6L_rCn0gDHVFcbc9qtD39aNeQOZwXAmtsqtkqt6VPRaZQU-IK3OO7O-oQ-ICDUQ/exec";
 
 // Pilihan di form. Harus sama dengan Code.gs; apps-script/Code.test.ts menjaganya.
 export const WORKSHEETS = ["weton"] as const;
