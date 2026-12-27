@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 27 Des 2026 (U33 selesai, form laporan lembar kegiatan). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 27 Des 2026 (U34 selesai, jadwal konten Sabtu dan Minggu). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -58,8 +58,8 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U10  | Mini-lab ML.1 kalkulator siklus                                             | K              | 20 Feb                          | Selesai  | —                                                            | 19 Des: `/coba/siklus` (#57)                                                                                                                |
 | U11  | Kurikulum v3: jalur dari bank ide gabungan                                  | Diskusi 📱     | 28 Feb                          | Belum    | `claude/BANK_IDE_V2.md`; KURIKULUM-V2 §2, §6; LAB-ADR-018 §3 | `claude/KURIKULUM-V3.md`: jalur Mg 13+, jalur optimasi, kolom Lab, 🧪                                                                       |
 | U12  | MuI T16 produksi #9 TKA (episode pertama di monorepo)                       | Produksi       | 24 Apr                          | Berjalan | `claude/U12-NASKAH-TKA.md`                                   | 24 Des: fakta dicek, naskah v1.1, unit `a9-tka`; berikutnya VO (setelah kredit 4 Jan), animasi, paket unggah                                |
-| U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma              | Diskusi 📱     | 20 Mar                          | Selesai  | —                                                            | 21 Des: `claude/U20-SERIAL-LAB.md`; Lab = video pendamping ≤ 10 menit di hari yang sama, aktivasi diputuskan U16                            |
-| U22  | Lab #1: naskah pendamping A5 cicilan                                        | Diskusi 📱     | 20 Mar                          | Selesai  | —                                                            | 21 Des: `kanal/episodes/labcicilan/naskah.txt` (#73); unit, VO, dan render menunggu U16                                                     |
+| U20  | Serial baru Laboratorium Matematika + K2 Kilas Balik algoritma              | Diskusi 📱     | 20 Mar                          | Selesai  | —                                                            | 21 Des: `claude/U20-SERIAL-LAB.md`; Lab = video pendamping ≤ 10 menit; aktif sejak 27 Des (U34), tayang Minggu 09.00 mulai 7 Feb            |
+| U22  | Lab #1: naskah pendamping A5 cicilan                                        | Diskusi 📱     | 20 Mar                          | Selesai  | —                                                            | 21 Des: `kanal/episodes/labcicilan/naskah.txt` (#73); tayang 18 Apr (U34), unit, VO, dan render belum                                       |
 | U23  | Pengembangan Belajar, Kanal, Lab: serial Produk Matematika dan ide lain     | Diskusi 📱     | 20 Mar                          | Berjalan | `claude/U23-PENGEMBANGAN.md`                                 | 26 Des: `/coba` dan halaman depan dua pintu live (#97), lembar weton live (#96), promosi 9 Jan siap; Produk Matematika menunggu U16 dan U15 |
 | U24  | Serial cerita bermusim: konsep, tokoh, musim, uji coba                      | Diskusi 📱     | — (prioritas terakhir)          | Selesai  | —                                                            | 22 Des: `claude/U24-SERIAL-CERITA.md`; "Coba, Salah, Ulang, Bisa", 4 musim × 6 episode, komik bergerak dengan Remotion (bersyarat uji)      |
 | U25  | Cerita tertulis episode 1 "Papan Tulis"                                     | Diskusi 📱     | — (prioritas terakhir)          | Selesai  | —                                                            | 22 Des: `claude/U25-PAPAN-TULIS.md`; cerita ±900 kata disetujui, sebelum pilot satu orang membaca dan menceritakan ulang                    |
@@ -71,6 +71,8 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U31  | Mini-lab uji aturan belanja pegawai daerah maksimal 30%                     | Diskusi 📱 → K | — (setelah peralihan Januari)   | Belum    | `claude/U30-MASA-DEPAN-INDONESIA.md` §8                      | Rancangan "Berapa lama sampai 30%?", lalu halaman mini-lab                                                                                  |
 | U32  | Pola tetap Lembar Kegiatan: tebak, hitung, coba, jelaskan                   | Diskusi 📱 → K | 23 Jan                          | Berjalan | `claude/U32-POLA-LEMBAR.md`                                  | 27 Des: lembar weton live (#96), kunci cocok; dibagikan 23 Jan tanpa uji ke anak, laporan form dibaca 30 Jan                                |
 | U33  | Form laporan lembar kegiatan di portal, hasilnya ke Google Spreadsheet      | K 💻           | 23 Jan                          | Selesai  | `claude/U32-POLA-LEMBAR.md` §4                               | 27 Des: `/lembar/weton/lapor` live (#102, #96); form feedback konten menyusul setelah 23 Jan                                                |
+| U34  | Jadwal konten Sabtu dan Minggu, dengan episode mini-lab                     | Diskusi 📱     | 9 Jan                           | Selesai  | —                                                            | 27 Des: `claude/JADWAL-2027.md` §4; lima episode mini-lab 7 Feb – 18 Apr, story tidak dipakai                                               |
+| U35  | Produksi episode mini-lab: DBD, cabai, weton, macet, cicilan                | Produksi       | 31 Jan (DBD final)              | Belum    | `claude/U20-SERIAL-LAB.md`; `claude/JADWAL-2027.md` §4       | Naskah DBD disetujui 10 Jan, lalu VO, animasi, final                                                                                        |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -106,7 +108,8 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 - [ ] Saat menjadwalkan A2 di Studio (Bagas 📱, paling lambat 6 Feb): tautan `/coba/cabai` masuk deskripsi
 - [ ] **Berikutnya, 2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
-- [ ] Setelah U16 (±27 Mar) menyetujui: unit, VO, dan animasi Lab #1 `labcicilan`, tayang 10 Apr 19.00
+- [ ] **Paling lambat 10 Jan: `Lanjut U35`** → setujui naskah episode mini-lab DBD (tayang Min 7 Feb 09.00)
+- [ ] Produksi `labcicilan` (naskah selesai): final 11 Apr, tayang Min 18 Apr 09.00
 - [ ] Mulai 9 Jan (Bagas 📱): `/belajar` boleh ditautkan dari Kanal
 - [ ] Saat menjadwalkan K6, A6, A5 di Studio: tautan `/coba/siklus`, `/coba/macet`, `/coba/cicilan` masuk deskripsi
 - [ ] **8–10 Jan: `Lanjut U08d`** → gladi _Run now_ tugas harian (sudah dibuat, mati), nyalakan untuk Sen 11 Jan
@@ -120,6 +123,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread | Catatan                                                                                                                                                 |
 | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 27 Des 2026 | U34    | Konten terbit Sabtu dan Minggu; lima episode mini-lab mulai 7 Feb tanpa menunggu U16; story dihapus; U35 dibuka untuk produksinya.                      |
 | 27 Des 2026 | U33    | Selesai: form laporan lembar weton live (#102, #96), kunci lembar cocok dengan hitung tangan Bagas; laporan masuk ke satu Google Spreadsheet.           |
 | 27 Des 2026 | U33    | Thread baru: laporan lembar lewat form di portal ke Google Spreadsheet, menggantikan komentar (D4 U32 diubah); skrip terpasang, PR #102 menunggu merge. |
 | 26 Des 2026 | U32    | Thread baru: pola tetap Lembar Kegiatan disetujui; lembar weton, slide 7, dan #96 direvisi, angka dan kunci tetap; dibaca di U16.                       |
@@ -129,4 +133,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 25 Des 2026 | U03b   | Alert 24 Des palsu (cuti bersama Natal): `cek-lengkap` melompati hari libur, live (#93); isi PIHPS saat libur dicatat di L1-DESAIN.                     |
 | 24 Des 2026 | U28    | Tulisan grafik di lima mini-lab terbaca di HP (#91, terkecil 5,8 → 9,7 px).                                                                             |
 | 24 Des 2026 | U12    | Fakta naskah TKA dicek: v1.1 memakai 20 soal, menyebut SMA/SMK, dan nomor serial #5; unit `a9-tka` dibuat (id permanen).                                |
-| 24 Des 2026 | U28    | Selesai (#89): `/coba/cabai` live, hitung tangan Bagas cocok; pita rusak hanya di satu HP, aman di HP dan browser lain.                                 |
