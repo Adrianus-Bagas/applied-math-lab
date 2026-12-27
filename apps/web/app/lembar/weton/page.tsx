@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { REPORT_URL } from "@/src/lib/worksheet-report";
+
 export const metadata: Metadata = {
   title: "Lembar kegiatan: kapan Sabtu Kliwon datang lagi? · Applied Math Lab",
   description:
@@ -32,7 +34,7 @@ export default function WetonWorksheetPage() {
           download="lembar-weton.pdf"
           className="rounded-lg bg-foreground px-4 py-3 text-center font-medium text-background hover:opacity-85"
         >
-          Unduh PDF (2 halaman, 150 KB)
+          Unduh PDF (2 halaman, 160 KB)
         </a>
         <p className="text-sm opacity-70">
           Kalau tombolnya tidak bereaksi, misalnya di dalam aplikasi Instagram,
@@ -60,18 +62,27 @@ export default function WetonWorksheetPage() {
             </Link>
             . Di sana kamu juga bisa mencari weton hari lahir.
           </li>
-          <li>
-            Setelah mencobanya, tulis satu baris di kolom komentar Matematika
-            untuk Indonesia, tanpa nama atau foto anak. Contohnya:
-            <strong className="my-1 block font-semibold">
-              Kelas&nbsp;6&nbsp;· sebelum&nbsp;2, sesudah&nbsp;3&nbsp;·
-              “kalimat&nbsp;penjelasannya”
-            </strong>
-            Angka sebelum dan sesudah dilingkari anak di lembarnya. Kalau ia
-            berhenti di tengah, tulis langkahnya.
-          </li>
         </ul>
       </section>
+
+      {REPORT_URL && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-xl font-semibold tracking-tight">
+            Ceritakan hasilnya
+          </h2>
+          <p>
+            Sudah mencobanya bersama seorang anak? Isi laporan singkat, sekitar
+            satu menit, tanpa nama, sekolah, atau foto anak. Kalau ia berhenti
+            di tengah, tetap laporkan; itu sama bergunanya.
+          </p>
+          <Link
+            href="/lembar/weton/lapor"
+            className="mt-1 rounded-lg border border-foreground/30 px-4 py-3 text-center font-medium hover:bg-foreground/5"
+          >
+            Isi laporan
+          </Link>
+        </section>
+      )}
 
       <figure className="flex flex-col gap-2">
         <Image

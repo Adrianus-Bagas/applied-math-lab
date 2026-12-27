@@ -20,19 +20,20 @@ Matematika untuk Indonesia adalah karya pribadi Adrianus Bagas Tantyo Dananjaya 
 
 ### 2.1 Stack (LAB-ADR-018, sejak 15 Des 2026)
 
-| Bagian     | Teknologi                                                         | Catatan                                                                                                     |
-| ---------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Portal     | Next.js `output: "export"` di GitHub Pages                        | Halaman statis, `/belajar/<id>` dari modul, mini-lab di browser (ADR-016 §10, ADR-017 §3)                   |
-| API        | NestJS `apps/api` di `api.applied-math-lab.portfolio-bagas.tech`  | Auth, CRUD, enqueue job, SSE, AI gateway. CORS hanya untuk origin portal                                    |
-| Worker     | NestJS standalone `apps/worker`                                   | Konsumsi `lab_jobs`, concurrency 1. **Komputasi berat tidak pernah di proses API**                          |
-| Ingest     | NestJS standalone `apps/ingest`                                   | Container sekali jalan, dipicu timer systemd (L1)                                                           |
-| Matematika | `packages/matematika`                                             | TypeScript murni, tanpa I/O, deterministik (seed eksplisit), `Float64Array`; dipakai worker **dan** browser |
-| Antrean    | `packages/jobqueue`                                               | PostgreSQL `SKIP LOCKED` + `LISTEN/NOTIFY` (LAB-ADR-003, 010)                                               |
-| Database   | PostgreSQL 18 + Drizzle (`packages/db`)                           | Database Lab dan `lab_data` (L1)                                                                            |
-| Kontrak    | JSON Schema `contracts/` → tipe TS; OpenAPI dari dekorator NestJS |                                                                                                             |
-| Media      | `media/` (Python, uv)                                             | Manim + voice over ElevenLabs untuk Kanal dan Belajar; satu-satunya Python baru di repo                     |
-| Otomasi    | `otomasi/` (TypeScript)                                           | Runner VPS dan tugas terjadwal Claude (OTOMASI_V3)                                                          |
-| Lama       | `services/mealops/py`                                             | Paket Python MealOps, rujukan sampai port TypeScript (U15). Go, Rust, WASM hanya di tag `lab-v1`            |
+| Bagian     | Teknologi                                                         | Catatan                                                                                                            |
+| ---------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Portal     | Next.js `output: "export"` di GitHub Pages                        | Halaman statis, `/belajar/<id>` dari modul, mini-lab di browser (ADR-016 §10, ADR-017 §3)                          |
+| API        | NestJS `apps/api` di `api.applied-math-lab.portfolio-bagas.tech`  | Auth, CRUD, enqueue job, SSE, AI gateway. CORS hanya untuk origin portal                                           |
+| Laporan    | Google Apps Script `apps/web/apps-script` → Google Spreadsheet    | Laporan lembar kegiatan tanpa identitas, dikirim langsung dari browser; dipasang manual di akun Google Bagas (U33) |
+| Worker     | NestJS standalone `apps/worker`                                   | Konsumsi `lab_jobs`, concurrency 1. **Komputasi berat tidak pernah di proses API**                                 |
+| Ingest     | NestJS standalone `apps/ingest`                                   | Container sekali jalan, dipicu timer systemd (L1)                                                                  |
+| Matematika | `packages/matematika`                                             | TypeScript murni, tanpa I/O, deterministik (seed eksplisit), `Float64Array`; dipakai worker **dan** browser        |
+| Antrean    | `packages/jobqueue`                                               | PostgreSQL `SKIP LOCKED` + `LISTEN/NOTIFY` (LAB-ADR-003, 010)                                                      |
+| Database   | PostgreSQL 18 + Drizzle (`packages/db`)                           | Database Lab dan `lab_data` (L1)                                                                                   |
+| Kontrak    | JSON Schema `contracts/` → tipe TS; OpenAPI dari dekorator NestJS |                                                                                                                    |
+| Media      | `media/` (Python, uv)                                             | Manim + voice over ElevenLabs untuk Kanal dan Belajar; satu-satunya Python baru di repo                            |
+| Otomasi    | `otomasi/` (TypeScript)                                           | Runner VPS dan tugas terjadwal Claude (OTOMASI_V3)                                                                 |
+| Lama       | `services/mealops/py`                                             | Paket Python MealOps, rujukan sampai port TypeScript (U15). Go, Rust, WASM hanya di tag `lab-v1`                   |
 
 **Pustaka matematika:** yang menjadi materi kurikulum ditulis sendiri (ARIMA, Kalman/EKF/EnKF, RK4/RK45, GSTAR, GP, BO, MCMC, ALNS/GA/B&B, Wilcoxon, interval Wilson), termasuk **deep learning dari nol** di `packages/matematika/autodiff` mulai Mg 32 (±Agt 2027) sampai PINN di J2. Pustaka hanya untuk fondasi numerik dan pembanding: `@stdlib/*`, `ml-matrix`, HiGHS WebAssembly. Rincian: LAB-ADR-018 §2–§3.
 
