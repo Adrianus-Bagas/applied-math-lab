@@ -81,10 +81,13 @@ class Banner(Scene):
         # Isi di area aman
         judul = Text("Matematika untuk Indonesia", font_size=56, color=TXT, weight=BOLD)
         tagline = Text("Matematika ada di mana-mana.", font_size=40, color=KUNING)
-        jadwal = Text("Video baru setiap Sabtu · dua kali sebulan", font_size=28, color=MUTED)
-        teks = VGroup(judul, tagline, jadwal).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
+        # Tanpa jadwal: banner tidak perlu dirender ulang saat jadwal berubah (U36)
+        ajakan = Text("Tonton videonya, lalu coba sendiri simulatornya.", font_size=28, color=MUTED)
+        teks = VGroup(judul, tagline, ajakan).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         m = tanda(sumbu=False)
-        m.scale_to_fit_height(teks.height * 0.95)
+        skala = teks.height * 0.95 / m.height
+        m.scale(skala)
+        m[0].set_stroke(width=TEBAL * skala)  # scale() tidak mengubah tebal garis
         isi = VGroup(m, teks).arrange(RIGHT, buff=0.55)
         if isi.width > self.AMAN_W * 0.92:
             isi.scale_to_fit_width(self.AMAN_W * 0.92)
