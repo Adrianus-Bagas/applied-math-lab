@@ -73,6 +73,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U33  | Form laporan lembar kegiatan di portal, hasilnya ke Google Spreadsheet      | K 💻           | 23 Jan                          | Selesai  | `claude/U32-POLA-LEMBAR.md` §4                               | 27 Des: `/lembar/weton/lapor` live (#102, #96); form feedback konten menyusul setelah 23 Jan                                                |
 | U34  | Jadwal konten Sabtu dan Minggu, dengan episode mini-lab                     | Diskusi 📱     | 9 Jan                           | Selesai  | —                                                            | 27 Des: `claude/JADWAL-2027.md` §4; lima episode mini-lab 7 Feb – 18 Apr, story tidak dipakai                                               |
 | U35  | Produksi episode mini-lab: DBD, cabai, weton, macet, cicilan                | Produksi       | 31 Jan (DBD final)              | Belum    | `claude/U20-SERIAL-LAB.md`; `claude/JADWAL-2027.md` §4       | Naskah DBD disetujui 10 Jan, lalu VO, animasi, final                                                                                        |
+| U36  | Identitas publik v2: banner, deskripsi kanal, bio, template caption         | Diskusi 📱 → K | 9 Jan                           | Berjalan | `claude/T17-IDENTITAS-V2.md`                                 | 27 Des: teks disetujui, banner di-merge (#106); render VPS sebelum 9 Jan, dipasang 9 Jan pagi                                               |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -103,7 +104,10 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
 - [ ] Sebelum 9 Jan (Bagas 📱): tautan `/coba` di bio Instagram kanal, dua isian di `claude/U23-TEKS-PROMOSI.md`, dan cek fitur lanjutan YouTube (U23 §2b)
+- [ ] Sebelum 9 Jan (Bagas 💻): render banner di VPS, `tools/identitas.sh` (U36)
+- [ ] Sab 9 Jan pagi (Bagas 📱): pasang identitas di YouTube, Instagram, TikTok (`claude/T17-IDENTITAS-V2.md` §7)
 - [ ] Setelah A1 tayang 9 Jan (Bagas 📱): tautan `/coba/dbd` masuk deskripsi A1
+- [ ] Min 7 Feb (Bagas 📱): tambahkan Laboratorium Matematika ke deskripsi kanal (`claude/T17-IDENTITAS-V2.md` §6)
 - [ ] 30 Jan (Bagas 📱): `Lanjut U32`, tempel isi spreadsheet laporan lembar weton
 - [ ] Saat menjadwalkan A2 di Studio (Bagas 📱, paling lambat 6 Feb): tautan `/coba/cabai` masuk deskripsi
 - [ ] **Berikutnya, 2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
@@ -123,6 +127,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread | Catatan                                                                                                                                                 |
 | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 27 Des 2026 | U36    | Identitas publik v2 disetujui; banner tanpa jadwal di-merge (#106), dipasang 9 Jan pagi.                                                                |
 | 27 Des 2026 | U34    | Konten terbit Sabtu dan Minggu; lima episode mini-lab mulai 7 Feb tanpa menunggu U16; story dihapus; U35 dibuka untuk produksinya.                      |
 | 27 Des 2026 | U33    | Selesai: form laporan lembar weton live (#102, #96), kunci lembar cocok dengan hitung tangan Bagas; laporan masuk ke satu Google Spreadsheet.           |
 | 27 Des 2026 | U33    | Thread baru: laporan lembar lewat form di portal ke Google Spreadsheet, menggantikan komentar (D4 U32 diubah); skrip terpasang, PR #102 menunggu merge. |
@@ -132,4 +137,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 26 Des 2026 | U23    | `/coba` dan halaman depan dua pintu live (#97); lembar weton draf #96 menunggu hitung tangan; teks dan gambar promosi 9 Jan siap.                       |
 | 25 Des 2026 | U03b   | Alert 24 Des palsu (cuti bersama Natal): `cek-lengkap` melompati hari libur, live (#93); isi PIHPS saat libur dicatat di L1-DESAIN.                     |
 | 24 Des 2026 | U28    | Tulisan grafik di lima mini-lab terbaca di HP (#91, terkecil 5,8 → 9,7 px).                                                                             |
-| 24 Des 2026 | U12    | Fakta naskah TKA dicek: v1.1 memakai 20 soal, menyebut SMA/SMK, dan nomor serial #5; unit `a9-tka` dibuat (id permanen).                                |
