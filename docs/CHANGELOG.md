@@ -17,6 +17,7 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 | Tanggal | Thread | Ringkasan                                                                                                                                                                                  |
 | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 26 Des  | U30    | Arah jangka panjang masuk FOUNDATION v2.2 (#99); peta 11 masalah Indonesia dengan matriks pengaruh; simulator negara ditahan; uji batas belanja pegawai 30% dilanjutkan di U31.            |
+| 24 Des  | U28    | Tulisan grafik di lima mini-lab terbaca di HP (#91, terkecil 5,8 → 9,7 px).                                                                                                                |
 | 24 Des  | U12    | Fakta naskah TKA dicek: v1.1 memakai 20 soal, menyebut SMA/SMK, dan nomor serial #5; unit `a9-tka` dibuat (id permanen).                                                                   |
 | 24 Des  | U28    | Mini-lab harga cabai `/coba/cabai` (#89): lonjakan b·s, jaring laba-laba dengan pengali −b·d, batas bawah ongkos petik, tiga peredam; bergiliran n kelompok mereda bila b·d < n.           |
 | 24 Des  | U27    | Permainan paradoks Braess `/coba/braess` (#86): jadi pengemudi, perencana kota, cari batas; pengemudi lain pindah 2% per menit selisih supaya arus setimbang.                              |

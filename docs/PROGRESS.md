@@ -72,7 +72,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U32  | Pola tetap Lembar Kegiatan: tebak, hitung, coba, jelaskan                   | Diskusi 📱 → K | 23 Jan                          | Berjalan | `claude/U32-POLA-LEMBAR.md`                                  | 27 Des: lembar weton live (#96), kunci cocok; dibagikan 23 Jan tanpa uji ke anak, laporan form dibaca 30 Jan                                |
 | U33  | Form laporan lembar kegiatan di portal, hasilnya ke Google Spreadsheet      | K 💻           | 23 Jan                          | Selesai  | `claude/U32-POLA-LEMBAR.md` §4                               | 27 Des: `/lembar/weton/lapor` live (#102, #96); form feedback konten menyusul setelah 23 Jan                                                |
 | U34  | Jadwal konten Sabtu dan Minggu, dengan episode mini-lab                     | Diskusi 📱     | 9 Jan                           | Selesai  | —                                                            | 27 Des: `claude/JADWAL-2027.md` §4; lima episode mini-lab 7 Feb – 18 Apr, story tidak dipakai                                               |
-| U35  | Produksi episode mini-lab: DBD, cabai, weton, macet, cicilan                | Produksi       | 31 Jan (DBD final)              | Belum    | `claude/U20-SERIAL-LAB.md`; `claude/JADWAL-2027.md` §4       | Naskah DBD disetujui 10 Jan, lalu VO, animasi, final                                                                                        |
+| U35  | Produksi episode mini-lab: DBD, cabai, weton, macet, cicilan                | Produksi       | 31 Jan (DBD final)              | Berjalan | `claude/U20-SERIAL-LAB.md`; `claude/JADWAL-2027.md` §4       | 27 Des: naskah DBD selesai (#107); berikutnya unit, VO, animasi                                                                             |
 | U36  | Identitas publik v2: banner, deskripsi kanal, bio, template caption         | Diskusi 📱 → K | 9 Jan                           | Berjalan | `claude/T17-IDENTITAS-V2.md`                                 | 27 Des: teks disetujui, banner di-merge (#106); render VPS sebelum 9 Jan, dipasang 9 Jan pagi                                               |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
@@ -112,7 +112,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 - [ ] Saat menjadwalkan A2 di Studio (Bagas 📱, paling lambat 6 Feb): tautan `/coba/cabai` masuk deskripsi
 - [ ] **Berikutnya, 2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
-- [ ] **Paling lambat 10 Jan: `Lanjut U35`** → setujui naskah episode mini-lab DBD (tayang Min 7 Feb 09.00)
+- [x] **Paling lambat 10 Jan: `Lanjut U35`** → setujui naskah episode mini-lab DBD (tayang Min 7 Feb 09.00) ✅ 27 Des (#107)
 - [ ] Produksi `labcicilan` (naskah selesai): final 11 Apr, tayang Min 18 Apr 09.00
 - [ ] Mulai 9 Jan (Bagas 📱): `/belajar` boleh ditautkan dari Kanal
 - [ ] Saat menjadwalkan K6, A6, A5 di Studio: tautan `/coba/siklus`, `/coba/macet`, `/coba/cicilan` masuk deskripsi
@@ -127,6 +127,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 | Tanggal     | Thread | Catatan                                                                                                                                                 |
 | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 27 Des 2026 | U35    | Naskah `labdbd` selesai (#107): fogging menghentikan atau menunda wabah; VO menunggu kredit 4 Jan.                                                      |
 | 27 Des 2026 | U36    | Identitas publik v2 disetujui; banner tanpa jadwal di-merge (#106), dipasang 9 Jan pagi.                                                                |
 | 27 Des 2026 | U34    | Konten terbit Sabtu dan Minggu; lima episode mini-lab mulai 7 Feb tanpa menunggu U16; story dihapus; U35 dibuka untuk produksinya.                      |
 | 27 Des 2026 | U33    | Selesai: form laporan lembar weton live (#102, #96), kunci lembar cocok dengan hitung tangan Bagas; laporan masuk ke satu Google Spreadsheet.           |
@@ -136,4 +137,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 26 Des 2026 | U30    | Thread baru dari U23: diskusi masa depan Indonesia, peran MuI, dan gagasan simulator negara.                                                            |
 | 26 Des 2026 | U23    | `/coba` dan halaman depan dua pintu live (#97); lembar weton draf #96 menunggu hitung tangan; teks dan gambar promosi 9 Jan siap.                       |
 | 25 Des 2026 | U03b   | Alert 24 Des palsu (cuti bersama Natal): `cek-lengkap` melompati hari libur, live (#93); isi PIHPS saat libur dicatat di L1-DESAIN.                     |
-| 24 Des 2026 | U28    | Tulisan grafik di lima mini-lab terbaca di HP (#91, terkecil 5,8 → 9,7 px).                                                                             |
