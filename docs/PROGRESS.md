@@ -70,7 +70,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U30  | Masa depan Indonesia, peran MuI, dan simulator negara                       | Diskusi 📱     | —                               | Selesai  | —                                                            | 26 Des: arah jangka panjang di FOUNDATION v2.2 (#99), peta masalah di `claude/U30-MASA-DEPAN-INDONESIA.md`; usul simulator ditahan        |
 | U31  | Mini-lab uji aturan belanja pegawai daerah maksimal 30%                     | Diskusi 📱 → K | — (setelah peralihan Januari)   | Belum    | `claude/U30-MASA-DEPAN-INDONESIA.md` §8                      | Rancangan "Berapa lama sampai 30%?", lalu halaman mini-lab                                                                                |
 | U32  | Pola tetap Lembar Kegiatan: tebak, hitung, coba, jelaskan                   | Diskusi 📱 → K | 23 Jan                          | Berjalan | `claude/U32-POLA-LEMBAR.md`                                  | 26 Des: disetujui dan dipakai di lembar weton (draf #96); menunggu tinjauan, hitung tangan, dan uji ke anak oleh Bagas                    |
-| U33  | Form laporan lembar kegiatan di portal, hasilnya ke Google Spreadsheet      | K 💻           | 23 Jan                          | Berjalan | `claude/U32-POLA-LEMBAR.md` §4                               | 27 Des: PR #102 (di atas #96), form tertutup sampai Bagas memasang skrip Google (±10 menit); form feedback konten menyusul setelah 23 Jan |
+| U33  | Form laporan lembar kegiatan di portal, hasilnya ke Google Spreadsheet      | K 💻           | 23 Jan                          | Berjalan | `claude/U32-POLA-LEMBAR.md` §4                               | 27 Des: PR #102 (di atas #96), skrip Google terpasang dan lolos uji, menunggu merge; form feedback konten menyusul setelah 23 Jan         |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -103,7 +103,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 - [ ] Sebelum 9 Jan (Bagas 📱): tautan `/coba` di bio Instagram kanal, dua isian di `claude/U23-TEKS-PROMOSI.md`, dan cek fitur lanjutan YouTube (U23 §2b)
 - [ ] Setelah A1 tayang 9 Jan (Bagas 📱): tautan `/coba/dbd` masuk deskripsi A1
 - [ ] Sebelum 23 Jan (Bagas): tinjau lembar weton, hitung tangan kuncinya, uji ke anak kelas 5–8 (kalau bisa tiga), lalu merge #96 (U32 §6)
-- [ ] Sebelum 23 Jan (Bagas 💻): pasang skrip laporan di akun Google (`apps/web/apps-script/README.md`), kirim alamatnya di `Lanjut U33`, lalu merge #102 sebelum #96
+- [ ] Sebelum 23 Jan (Bagas 💻): merge #102 (form laporan) sebelum #96
 - [ ] 30 Jan (Bagas 📱): `Lanjut U32`, tempel isi spreadsheet laporan lembar weton
 - [ ] Saat menjadwalkan A2 di Studio (Bagas 📱, paling lambat 6 Feb): tautan `/coba/cabai` masuk deskripsi
 - [ ] **Berikutnya, 2–4 Jan (Bagas): wawancara usaha katering** (U23 §3), lalu `Lanjut U23` untuk mencatat hasilnya sebagai bahan U15
@@ -120,15 +120,15 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ## Log
 
-| Tanggal     | Thread | Catatan                                                                                                                                           |
-| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 27 Des 2026 | U33    | Thread baru: laporan lembar lewat form di portal ke Google Spreadsheet, menggantikan komentar (D4 U32 diubah); PR #102 menunggu pemasangan skrip. |
-| 26 Des 2026 | U32    | Thread baru: pola tetap Lembar Kegiatan disetujui; lembar weton, slide 7, dan #96 direvisi, angka dan kunci tetap; dibaca di U16.                 |
-| 26 Des 2026 | U30    | Selesai: arah jangka panjang masuk FOUNDATION v2.2 (#99); usul simulator ditahan; thread baru U31 menguji batas belanja pegawai 30%.              |
-| 26 Des 2026 | U30    | Thread baru dari U23: diskusi masa depan Indonesia, peran MuI, dan gagasan simulator negara.                                                      |
-| 26 Des 2026 | U23    | `/coba` dan halaman depan dua pintu live (#97); lembar weton draf #96 menunggu hitung tangan; teks dan gambar promosi 9 Jan siap.                 |
-| 25 Des 2026 | U03b   | Alert 24 Des palsu (cuti bersama Natal): `cek-lengkap` melompati hari libur, live (#93); isi PIHPS saat libur dicatat di L1-DESAIN.               |
-| 24 Des 2026 | U28    | Tulisan grafik di lima mini-lab terbaca di HP (#91, terkecil 5,8 → 9,7 px).                                                                       |
-| 24 Des 2026 | U12    | Fakta naskah TKA dicek: v1.1 memakai 20 soal, menyebut SMA/SMK, dan nomor serial #5; unit `a9-tka` dibuat (id permanen).                          |
-| 24 Des 2026 | U28    | Selesai (#89): `/coba/cabai` live, hitung tangan Bagas cocok; pita rusak hanya di satu HP, aman di HP dan browser lain.                           |
-| 24 Des 2026 | U27    | Selesai (#86): permainan Braess tiga babak live, hitung tangan Bagas cocok; format Permainan Matematika tetap diputuskan U16.                     |
+| Tanggal     | Thread | Catatan                                                                                                                                                 |
+| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 27 Des 2026 | U33    | Thread baru: laporan lembar lewat form di portal ke Google Spreadsheet, menggantikan komentar (D4 U32 diubah); skrip terpasang, PR #102 menunggu merge. |
+| 26 Des 2026 | U32    | Thread baru: pola tetap Lembar Kegiatan disetujui; lembar weton, slide 7, dan #96 direvisi, angka dan kunci tetap; dibaca di U16.                       |
+| 26 Des 2026 | U30    | Selesai: arah jangka panjang masuk FOUNDATION v2.2 (#99); usul simulator ditahan; thread baru U31 menguji batas belanja pegawai 30%.                    |
+| 26 Des 2026 | U30    | Thread baru dari U23: diskusi masa depan Indonesia, peran MuI, dan gagasan simulator negara.                                                            |
+| 26 Des 2026 | U23    | `/coba` dan halaman depan dua pintu live (#97); lembar weton draf #96 menunggu hitung tangan; teks dan gambar promosi 9 Jan siap.                       |
+| 25 Des 2026 | U03b   | Alert 24 Des palsu (cuti bersama Natal): `cek-lengkap` melompati hari libur, live (#93); isi PIHPS saat libur dicatat di L1-DESAIN.                     |
+| 24 Des 2026 | U28    | Tulisan grafik di lima mini-lab terbaca di HP (#91, terkecil 5,8 → 9,7 px).                                                                             |
+| 24 Des 2026 | U12    | Fakta naskah TKA dicek: v1.1 memakai 20 soal, menyebut SMA/SMK, dan nomor serial #5; unit `a9-tka` dibuat (id permanen).                                |
+| 24 Des 2026 | U28    | Selesai (#89): `/coba/cabai` live, hitung tangan Bagas cocok; pita rusak hanya di satu HP, aman di HP dan browser lain.                                 |
+| 24 Des 2026 | U27    | Selesai (#86): permainan Braess tiga babak live, hitung tangan Bagas cocok; format Permainan Matematika tetap diputuskan U16.                           |
