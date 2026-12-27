@@ -14,4 +14,6 @@ just build-web # situs statis di apps/web/out
 
 `/lembar/weton` menyajikan lembar kegiatan (U23). PDF dan gambar pratinjaunya di `public/lembar/` dicetak dari kanvas di Claude, tidak dibangun saat CI; bila isinya berubah, ganti keduanya bersama-sama.
 
-`NEXT_PUBLIC_API_URL` mengganti alamat API saat build; bawaannya `localhost:8080` di dev dan domain `api.` di produksi.
+Form laporannya di `/lembar/weton/lapor` (U33) mengirim ke Google Apps Script, bukan ke `apps/api`. Alamat skripnya adalah `REPORT_URL` di `src/lib/worksheet-report.ts`; kalau kosong, form tertutup. Cara memasang skrip dan arti kolomnya: [`apps-script/README.md`](apps-script/README.md).
+
+`NEXT_PUBLIC_API_URL` mengganti alamat API saat build; bawaannya `localhost:8080` di dev dan domain `api.` di produksi. `NEXT_PUBLIC_REPORT_URL` mengganti alamat skrip laporan saat build, untuk mencoba form tanpa mengisi spreadsheet yang asli.
