@@ -20,6 +20,11 @@ const Pos = z.object({
   STATUS_SIAGA: z.string().nullish(),
 });
 
+// DateTime.MinValue milik .NET: cara sumber menulis "pos belum punya bacaan" (pos 178, 28 Des 2026).
+const TANPA_BACAAN = "0001-01-01T00:00:00";
+// Tanggal yang lebih tua dari ini pasti rusak, dan tahun 0 menggagalkan seluruh transaksi Postgres.
+const WAKTU_MIN = Date.parse("2000-01-01T00:00:00+07:00");
+
 /** Milimeter → sentimeter, satu angka desimal. */
 const cm = (mm: number) => (mm / 10).toFixed(1);
 
@@ -30,7 +35,10 @@ export const dsda: Source = {
   /** Satu permintaan: endpoint ini selalu memuat semua pos. */
   buildRequests: () => [{ kunci: "tma", url: URL_TMA, param: {} }],
 
-  /** Bacaan terakhir → keterangan pos dan TMA; pos yang rusak ditolak satu per satu. */
+  /**
+   * Bacaan terakhir → keterangan pos dan TMA. Pos yang rusak ditolak satu per satu; pos yang belum
+   * punya bacaan hanya disimpan keterangannya.
+   */
   parse(mentah, meta) {
     const hasil: Required<Omit<ParseResult, "harga">> = {
       pos: [],
@@ -39,10 +47,13 @@ export const dsda: Source = {
     };
     for (const isi of z.array(z.unknown()).parse(parseJson(mentah))) {
       const p = Pos.safeParse(isi);
+      const tanpaBacaan = p.success && p.data.TANGGAL.startsWith(TANPA_BACAAN);
       const waktu = p.success ? new Date(`${p.data.TANGGAL}+07:00`) : null;
       // Jam pos yang melenceng ke masa depan akan merusak urutan deret.
       const batas = Date.parse(meta.diambilPada) + 3_600_000;
-      if (!p.success || !waktu || !(waktu.getTime() <= batas)) {
+      const ms = waktu?.getTime() ?? NaN;
+      const waktuSah = tanpaBacaan || (ms >= WAKTU_MIN && ms <= batas);
+      if (!p.success || !waktu || !waktuSah) {
         const id = (isi as { ID_PINTU_AIR?: unknown } | null)?.ID_PINTU_AIR;
         const sebab = p.success
           ? `waktu ${p.data.TANGGAL}`
@@ -62,6 +73,7 @@ export const dsda: Source = {
         siaga2Cm: cm(d.SIAGA2),
         siaga3Cm: cm(d.SIAGA3),
       });
+      if (tanpaBacaan) continue;
       hasil.tma.push({
         posId,
         waktu,

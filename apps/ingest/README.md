@@ -12,6 +12,8 @@ PIHPS sore hari belum lengkap: sebagian kota melapor belakangan. Karena itu peng
 
 Pada tanggal merah dan cuti bersama, PIHPS berisi salinan harga hari kerja terakhir atau tetap kosong, tergantung kotanya. Angkanya bukan pengamatan baru, jadi `cek-lengkap` melompati tanggal di `src/holidays.ts`. Tambahkan satu tahun penuh ke daftar itu setiap SKB libur baru terbit (sekitar September).
 
+Pos DSDA yang belum punya bacaan dikirim sumber dengan tanggal `0001-01-01`. Keterangan posnya tetap disimpan, tetapi tidak ada baris TMA dan tidak dihitung sebagai ditolak.
+
 Urutan setiap tugas: ambil → **arsip mentah** (`/srv/lab-data/raw`) → parser → tabel. Arsip adalah sumber kebenaran; tabel selalu bisa dibangun ulang dengan `olah-ulang`. Arsip tidak boleh masuk git atau dibagikan (PIHPS dan DSDA tanpa lisensi). Bila sumber menjawab 401/403 atau halaman HTML, tugas berhenti dan tidak mencoba mengakalinya.
 
 ## Di laptop
