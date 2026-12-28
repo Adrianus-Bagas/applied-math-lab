@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 27 Des 2026 (U34 selesai, jadwal konten Sabtu dan Minggu). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 28 Des 2026 (U03b, alert TMA dan PIHPS). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -125,15 +125,15 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ## Log
 
-| Tanggal     | Thread | Catatan                                                                                                                                                 |
-| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 27 Des 2026 | U35    | Naskah `labdbd` selesai (#107): fogging menghentikan atau menunda wabah; VO menunggu kredit 4 Jan.                                                      |
-| 27 Des 2026 | U36    | Identitas publik v2 disetujui; banner tanpa jadwal di-merge (#106), dipasang 9 Jan pagi.                                                                |
-| 27 Des 2026 | U34    | Konten terbit Sabtu dan Minggu; lima episode mini-lab mulai 7 Feb tanpa menunggu U16; story dihapus; U35 dibuka untuk produksinya.                      |
-| 27 Des 2026 | U33    | Selesai: form laporan lembar weton live (#102, #96), kunci lembar cocok dengan hitung tangan Bagas; laporan masuk ke satu Google Spreadsheet.           |
-| 27 Des 2026 | U33    | Thread baru: laporan lembar lewat form di portal ke Google Spreadsheet, menggantikan komentar (D4 U32 diubah); skrip terpasang, PR #102 menunggu merge. |
-| 26 Des 2026 | U32    | Thread baru: pola tetap Lembar Kegiatan disetujui; lembar weton, slide 7, dan #96 direvisi, angka dan kunci tetap; dibaca di U16.                       |
-| 26 Des 2026 | U30    | Selesai: arah jangka panjang masuk FOUNDATION v2.2 (#99); usul simulator ditahan; thread baru U31 menguji batas belanja pegawai 30%.                    |
-| 26 Des 2026 | U30    | Thread baru dari U23: diskusi masa depan Indonesia, peran MuI, dan gagasan simulator negara.                                                            |
-| 26 Des 2026 | U23    | `/coba` dan halaman depan dua pintu live (#97); lembar weton draf #96 menunggu hitung tangan; teks dan gambar promosi 9 Jan siap.                       |
-| 25 Des 2026 | U03b   | Alert 24 Des palsu (cuti bersama Natal): `cek-lengkap` melompati hari libur, live (#93); isi PIHPS saat libur dicatat di L1-DESAIN.                     |
+| Tanggal     | Thread | Catatan                                                                                                                                                      |
+| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 28 Des 2026 | U03b   | Alert TMA: pos bertanggal kosong membatalkan satu berkas; diperbaiki dan arsip diolah ulang (#108). PIHPS Surabaya dan nasional menunggu pengambilan 29 Des. |
+| 27 Des 2026 | U35    | Naskah `labdbd` selesai (#107): fogging menghentikan atau menunda wabah; VO menunggu kredit 4 Jan.                                                           |
+| 27 Des 2026 | U36    | Identitas publik v2 disetujui; banner tanpa jadwal di-merge (#106), dipasang 9 Jan pagi.                                                                     |
+| 27 Des 2026 | U34    | Konten terbit Sabtu dan Minggu; lima episode mini-lab mulai 7 Feb tanpa menunggu U16; story dihapus; U35 dibuka untuk produksinya.                           |
+| 27 Des 2026 | U33    | Selesai: form laporan lembar weton live (#102, #96), kunci lembar cocok dengan hitung tangan Bagas; laporan masuk ke satu Google Spreadsheet.                |
+| 27 Des 2026 | U33    | Thread baru: laporan lembar lewat form di portal ke Google Spreadsheet, menggantikan komentar (D4 U32 diubah); skrip terpasang, PR #102 menunggu merge.      |
+| 26 Des 2026 | U32    | Thread baru: pola tetap Lembar Kegiatan disetujui; lembar weton, slide 7, dan #96 direvisi, angka dan kunci tetap; dibaca di U16.                            |
+| 26 Des 2026 | U30    | Selesai: arah jangka panjang masuk FOUNDATION v2.2 (#99); usul simulator ditahan; thread baru U31 menguji batas belanja pegawai 30%.                         |
+| 26 Des 2026 | U30    | Thread baru dari U23: diskusi masa depan Indonesia, peran MuI, dan gagasan simulator negara.                                                                 |
+| 26 Des 2026 | U23    | `/coba` dan halaman depan dua pintu live (#97); lembar weton draf #96 menunggu hitung tangan; teks dan gambar promosi 9 Jan siap.                            |
