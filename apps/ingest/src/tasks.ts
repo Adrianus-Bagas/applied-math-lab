@@ -46,6 +46,10 @@ export interface TaskEnvironment {
 /** Pesan galat berikut penyebabnya (drizzle dan fetch menyimpan sebab asli di `cause`). */
 export function errorMessage(g: unknown): string {
   if (!(g instanceof Error)) return String(g);
+  // Galat query drizzle memuat semua parameter (ratusan nilai); penyebabnya ada di `cause`.
+  if ("query" in g && g.cause) {
+    return `query gagal (${String(g.query).slice(0, 40)}…): ${errorMessage(g.cause)}`;
+  }
   const kode = (g as NodeJS.ErrnoException).code;
   const pesan = g.message || kode || g.name;
   return g.cause ? `${pesan}: ${errorMessage(g.cause)}` : pesan;

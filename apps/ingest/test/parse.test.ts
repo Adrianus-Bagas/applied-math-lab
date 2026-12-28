@@ -85,6 +85,19 @@ test("dsda: mm → cm, WIB → UTC, pos rusak ditolak tanpa menggagalkan yang la
   ]);
 });
 
+test("dsda: tanggal nol = pos tanpa bacaan, tanggal purba ditolak", () => {
+  const isi = JSON.parse(readFixture("dsda").toString()).slice(0, 3);
+  isi[1].TANGGAL = "0001-01-01T00:00:00";
+  isi[2].TANGGAL = "1970-01-01T00:00:00";
+  const h = dsda.parse(
+    new TextEncoder().encode(JSON.stringify(isi)),
+    buildMeta(),
+  );
+  expect(h.tma!.map((x) => x.posId)).toEqual(["1"]);
+  expect(h.pos!.map((x) => x.posId)).toEqual(["1", "2"]);
+  expect(h.ditolak).toEqual(["pos 3: waktu 1970-01-01T00:00:00"]);
+});
+
 test("petabencana: kosong diam saja, berisi memicu peringatan", () => {
   /** Respons PetaBencana tiruan berisi fitur `f`. */
   const encodeFeatures = (f: unknown[]) =>

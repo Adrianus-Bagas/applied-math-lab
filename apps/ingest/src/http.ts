@@ -12,6 +12,18 @@ export interface FetchOptions {
   batasWaktuMs?: number;
 }
 
+/** Isi halaman HTML yang terbaca (judul lalu teks), supaya alert memuat alasan penolakan. */
+export function summarizeHtml(html: string, maks = 300): string {
+  const teks = html
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  // Halaman yang isinya hanya skrip tidak punya teks: tampilkan awalnya apa adanya.
+  return (teks || html.trim()).slice(0, maks);
+}
+
 /** GET yang hanya menerima JSON; galat sementara dicoba ulang dengan backoff 2^k. */
 export async function fetchJson(
   url: string,
@@ -38,7 +50,7 @@ export async function fetchJson(
       } catch {
         // 200 berisi HTML biasanya halaman CAPTCHA atau pemeliharaan.
         throw new SourceRejectedError(
-          `respons bukan JSON dari ${url}: ${teks.slice(0, 120)}`,
+          `respons bukan JSON dari ${url}: ${summarizeHtml(teks)}`,
         );
       }
       return isi;

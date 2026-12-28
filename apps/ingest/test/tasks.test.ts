@@ -18,7 +18,7 @@ import { beforeAll, beforeEach, expect, test } from "vitest";
 import { Archive } from "../src/archive.js";
 import { checkCompleteness, longestGap } from "../src/completeness.js";
 import { SourceRejectedError } from "../src/http.js";
-import { type TaskEnvironment, Tasks } from "../src/tasks.js";
+import { errorMessage, type TaskEnvironment, Tasks } from "../src/tasks.js";
 
 /** Respons contoh dari folder fixtures/. */
 const readFixture = (n: string) =>
@@ -97,6 +97,35 @@ test("database mati: data tetap terarsip dan bisa diolah ulang", async () => {
     sampai: "2026-12-16",
   });
   expect(await db.$count(tma)).toBe(2);
+});
+
+test("pos bertanggal nol tidak menggagalkan pos lain (28 Des 2026)", async () => {
+  const isi = JSON.parse(readFixture("dsda").toString()).slice(0, 2);
+  isi[1].TANGGAL = "0001-01-01T00:00:00";
+  await createTasks({ fetchJson: async () => encodeJson(isi) }).fetchLatest(
+    "dsda",
+  );
+  expect(await db.$count(tma)).toBe(1);
+  expect(await db.$count(posTma)).toBe(2);
+});
+
+test("galat query: penyebabnya tampil, parameternya tidak", async () => {
+  const galat = await db
+    .insert(tma)
+    .values({
+      sumber: "dsda",
+      posId: "pos-rahasia",
+      waktu: new Date("0000-12-31T17:00:00Z"),
+      diambilPada: kini,
+      arsip: "x",
+    })
+    .then(
+      () => "",
+      (g: unknown) => errorMessage(g),
+    );
+  expect(galat).toMatch(/^query gagal \(insert into "tma"/);
+  expect(galat).toContain("out of range");
+  expect(galat).not.toContain("pos-rahasia");
 });
 
 test("revisi menimpa, mengolah ulang arsip lama tidak memundurkan", async () => {

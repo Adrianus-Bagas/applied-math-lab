@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { parseArguments, UsageError } from "../src/cli.js";
 import { HARI_LIBUR } from "../src/holidays.js";
-import { fetchJson, SourceRejectedError } from "../src/http.js";
+import { fetchJson, SourceRejectedError, summarizeHtml } from "../src/http.js";
 import {
   isValidDate,
   isWeekday,
@@ -46,6 +46,16 @@ test.each(["blokir", "captcha"])(
     expect(hitung).toBe(1);
   },
 );
+
+test("summarizeHtml: judul dan teks tanpa komentar, skrip, dan tag", () => {
+  const html = `<!-- saved from url=(0014)about:internet -->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head><title>Ditolak</title><script>var a = "<b>";</script></head>
+<body><p>ID   kejadian: 123</p></body></html>`;
+  expect(summarizeHtml(html)).toBe("Ditolak ID kejadian: 123");
+  expect(summarizeHtml("<script>x()</script>")).toBe("<script>x()</script>");
+  expect(summarizeHtml("a".repeat(500))).toHaveLength(300);
+});
 
 test.each([
   "",
