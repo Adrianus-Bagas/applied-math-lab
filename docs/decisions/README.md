@@ -20,6 +20,6 @@ ADR-001 sampai 007 tidak punya berkas sendiri; isinya ada di arsip `PROJECT_CONT
 | [LAB-ADR-016](LAB-ADR-016-monorepo-dan-unit.md)        | Monorepo terpadu, lajur push, skema unit                            | Berlaku (penyesuaian U05, U07–U08a, U09)                  |
 | [LAB-ADR-017](LAB-ADR-017-stack-dua-bahasa.md)         | Stack dua bahasa                                                    | Digantikan LAB-ADR-018 kecuali §3                         |
 | [LAB-ADR-018](LAB-ADR-018-typescript-penuh.md)         | Lab TypeScript penuh; Python hanya untuk media                      | Berlaku                                                   |
-| [MO-ADR-009](MO-ADR-009-kontrak-instans.md)            | Kontrak instans MealOps                                             | Berlaku; port TypeScript di U15                           |
+| [MO-ADR-009](MO-ADR-009-kontrak-instans.md)            | Kontrak instans MealOps                                             | Berlaku; port TypeScript di tahap 3                       |
 
 Kode yang dihapus oleh ADR yang digantikan tetap bisa dilihat di tag `lab-v1`.

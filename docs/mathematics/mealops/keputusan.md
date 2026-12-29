@@ -1,6 +1,6 @@
 # Keputusan MealOps MO-1.1 – MO-3.1
 
-Dipindah utuh dari `PROJECT_CONTEXT` v1 §5.1 di U09 (20 Des 2026). **Matematikanya tetap berlaku.** Catatan implementasi (paket Python `mealops`, core Rust, Go API, "pembagian lapisan" di akhir) berlaku sampai port ke TypeScript di U15 (LAB-ADR-018 §5); Go dan Rust sudah dihapus dari repo (tag `lab-v1`).
+Dipindah utuh dari `PROJECT_CONTEXT` v1 §5.1 di U09 (20 Des 2026). **Matematikanya tetap berlaku.** Catatan implementasi (paket Python `mealops`, core Rust, Go API, "pembagian lapisan" di akhir) berlaku sampai port ke TypeScript di MealOps tahap 3 (LAB-ADR-018 §5); Go dan Rust sudah dihapus dari repo (tag `lab-v1`).
 
 Rujukan model: `PROJECT_CONTEXT` MealOps v3.1 (dulu _MBG v3.1_), disimpan di [`v3.1.md`](v3.1.md). Spesifikasi yang dipakai kode: [`model.md`](model.md), [`notasi.md`](notasi.md), [`generator.md`](generator.md), fixture di [`README.md`](README.md).
 
