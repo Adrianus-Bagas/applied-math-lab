@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 29 Des 2026 (U37, rancangan mini-lab sensor banjir). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 29 Des 2026 (U06, bank ide tuntas). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -31,16 +31,16 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 
 ### Fase 0 — Fondasi terpadu (14–31 Des 2026)
 
-| ID   | Thread                                                         | Mode          | Tenggat      | Status   | Baca                                           | Keluaran                                                                   |
-| ---- | -------------------------------------------------------------- | ------------- | ------------ | -------- | ---------------------------------------------- | -------------------------------------------------------------------------- |
-| U00  | MuI T18 lanjutan: jadwalkan trailer, A1, K1; `mui final cabai` | Tuntun        | 27 Des       | Selesai  | —                                              | 17 Des: Shorts A2 final; trailer, A1, K1 terjadwal di Studio               |
-| U01  | Foundation v2                                                  | Diskusi       | 20 Des       | Selesai  | —                                              | `docs/FOUNDATION.md` (v2.2 sejak U30)                                      |
-| U02  | Arsitektur monorepo + skema unit                               | Diskusi → ADR | 22 Des       | Selesai  | —                                              | LAB-ADR-016                                                                |
-| U03a | L1 riset sumber + desain                                       | Diskusi 📱    | 20 Des       | Selesai  | —                                              | `claude/L1-DESAIN.md` rev. 2                                               |
-| U03b | L1 pemasangan                                                  | Tuntun + K 💻 | 27 Des       | Selesai  | —                                              | 17 Des: PIHPS + TMA di VPS, cadangan Drive, peringatan Telegram (#30, #31) |
-| U04  | Toolkit `media/`                                               | K 💻          | 31 Des       | Selesai  | —                                              | 16 Des: `media/README.md`                                                  |
-| U05  | Migrasi mui-anim ke monorepo                                   | Tuntun 💻     | 3 Jan        | Selesai  | —                                              | 17 Des: `kanal/`, auto-merge `konten/*` (#32–#37)                          |
-| U06  | Bank ide ITB, UI, UGM, IPB, TU Delft                           | Tuntun        | panen 31 Jan | Berjalan | `claude/U06-PANEN.md`; `claude/BANK_IDE_V2.md` | Panen terjadwal 29 Des – 29 Jan, lalu tinjau gabungan + .xlsx              |
+| ID   | Thread                                                         | Mode          | Tenggat | Status  | Baca | Keluaran                                                                                                  |
+| ---- | -------------------------------------------------------------- | ------------- | ------- | ------- | ---- | --------------------------------------------------------------------------------------------------------- |
+| U00  | MuI T18 lanjutan: jadwalkan trailer, A1, K1; `mui final cabai` | Tuntun        | 27 Des  | Selesai | —    | 17 Des: Shorts A2 final; trailer, A1, K1 terjadwal di Studio                                              |
+| U01  | Foundation v2                                                  | Diskusi       | 20 Des  | Selesai | —    | `docs/FOUNDATION.md` (v2.2 sejak U30)                                                                     |
+| U02  | Arsitektur monorepo + skema unit                               | Diskusi → ADR | 22 Des  | Selesai | —    | LAB-ADR-016                                                                                               |
+| U03a | L1 riset sumber + desain                                       | Diskusi 📱    | 20 Des  | Selesai | —    | `claude/L1-DESAIN.md` rev. 2                                                                              |
+| U03b | L1 pemasangan                                                  | Tuntun + K 💻 | 27 Des  | Selesai | —    | 17 Des: PIHPS + TMA di VPS, cadangan Drive, peringatan Telegram (#30, #31)                                |
+| U04  | Toolkit `media/`                                               | K 💻          | 31 Des  | Selesai | —    | 16 Des: `media/README.md`                                                                                 |
+| U05  | Migrasi mui-anim ke monorepo                                   | Tuntun 💻     | 3 Jan   | Selesai | —    | 17 Des: `kanal/`, auto-merge `konten/*` (#32–#37)                                                         |
+| U06  | Bank ide ITB, UI, UGM, IPB, TU Delft + Teknik Elektro          | Tuntun        | 29 Des  | Selesai | —    | `claude/BANK_IDE_V2.md` + `bank-ide/bank-ide-gabungan.xlsx`: 153 ide berskor, lima usulan jalur untuk U11 |
 
 ### Fase 1 — Otomasi dan kurikulum (4 Jan – 28 Feb 2027)
 
@@ -122,13 +122,13 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 - [ ] **Jum 8 Jan malam (Bagas 💻): `Lanjut U08c` → peralihan email**; penutup setelah P2-M2 terkirim 14 Jan
 - [ ] Mulai 4 Jan (Bagas): nilai belajar lewat `mui nilai <id> <kode>`; impor `p1-m1.txt` dari `dek-anki.zip` setelah mempelajari P1-M1
 - [ ] Lanjutan L1 (tidak mendesak): BPS + data.go.id bulanan, sumber gabah harian, riwayat TMA BPBD, penanda hari libur PIHPS sebelum Mg 13 (usulan: `claude/L1-DESAIN.md` §7a)
-- [ ] U06: panen berjalan sendiri Sel/Jum 04.41 WIB (29 Des – 29 Jan); setelah 29 Jan buka `Lanjut U06`
 - [ ] 5–11 Jul (Bagas 📱): `Lanjut U37` → hitung tangan mini-lab sensor banjir; tinjau dan merge 17–18 Jul
 
 ## Log
 
 | Tanggal     | Thread | Catatan                                                                                                                                                      |
 | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 29 Des 2026 | U06    | Selesai: bank ide tuntas sehari, ditambah riset sensor Teknik Elektro; tugas panen terjadwal dimatikan; jalur dipilih di U11.                                |
 | 29 Des 2026 | U37    | Thread baru: rancangan mini-lab sensor banjir ditulis; Linux di browser (v86) sudah dicoba, pengerjaan Juli 2027.                                            |
 | 28 Des 2026 | U03b   | Alert TMA: pos bertanggal kosong membatalkan satu berkas; diperbaiki dan arsip diolah ulang (#108). PIHPS Surabaya dan nasional menunggu pengambilan 29 Des. |
 | 27 Des 2026 | U35    | Naskah `labdbd` selesai (#107): fogging menghentikan atau menunda wabah; VO menunggu kredit 4 Jan.                                                           |
@@ -138,4 +138,3 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | 27 Des 2026 | U33    | Thread baru: laporan lembar lewat form di portal ke Google Spreadsheet, menggantikan komentar (D4 U32 diubah); skrip terpasang, PR #102 menunggu merge.      |
 | 26 Des 2026 | U32    | Thread baru: pola tetap Lembar Kegiatan disetujui; lembar weton, slide 7, dan #96 direvisi, angka dan kunci tetap; dibaca di U16.                            |
 | 26 Des 2026 | U30    | Selesai: arah jangka panjang masuk FOUNDATION v2.2 (#99); usul simulator ditahan; thread baru U31 menguji batas belanja pegawai 30%.                         |
-| 26 Des 2026 | U30    | Thread baru dari U23: diskusi masa depan Indonesia, peran MuI, dan gagasan simulator negara.                                                                 |
