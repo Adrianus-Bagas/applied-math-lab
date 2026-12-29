@@ -1,6 +1,6 @@
 # belajar
 
-Materi program belajar mandiri matematika terapan (Kurikulum v2): modul PDF LaTeX dan video Manim. Isi repo `belajar-matematika-terapan` dipindah ke sini apa adanya beserta riwayatnya pada U08c (18 Des 2026), tanpa `umpan/`. Satuan terkecilnya adalah unit `unit/<id>.toml` (LAB-ADR-016 §5): tanggal kirim, latihan, video, dan Rujukan ada di sana, bukan di folder ini.
+Materi program belajar mandiri matematika terapan (Kurikulum v3): modul PDF LaTeX dan video Manim. Isi repo `belajar-matematika-terapan` dipindah ke sini apa adanya beserta riwayatnya pada U08c (18 Des 2026), tanpa `umpan/`. Satuan terkecilnya adalah unit `unit/<id>.toml` (LAB-ADR-016 §5): tanggal kirim, latihan, video, dan Rujukan ada di sana, bukan di folder ini.
 
 ## Struktur
 

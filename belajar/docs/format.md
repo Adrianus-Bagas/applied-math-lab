@@ -1,6 +1,6 @@
 # Format materi (T04, disetujui 12 Des 2026)
 
-Sumber keputusan: dokumen Project `claude/PROGRESS.md` (T00–T04) dan `claude/KURIKULUM-V2.md`. File ini menyalin aturan teknis untuk menulis materi.
+Sumber keputusan: dokumen Project `claude/PROGRESS.md` (T00–T04) dan `claude/KURIKULUM-V3.md`. File ini menyalin aturan teknis untuk menulis materi.
 
 ## Modul PDF (satu PDF per materi)
 
@@ -53,7 +53,7 @@ Sumber keputusan: dokumen Project `claude/PROGRESS.md` (T00–T04) dan `claude/K
 
 ## Video Manim
 
-- Hanya materi bertanda 🎬 di KURIKULUM-V2. Satu konsep per video, 3–5 menit, 16:9 1080p60.
+- Hanya materi bertanda 🎬 di KURIKULUM-V3. Satu konsep per video, 3–5 menit, 16:9 1080p60.
 - Pustaka `bmt_anim` (shim di `media/src/bmt_anim` → `media.animasi.belajar`; palet sama dengan PDF versi gelap). Sejak T05b semua video **ber-VO** (suara ElevenLabs sama dengan kanal MUI); keterangan bawah (`self.ket`) hanya kata kunci. Mode lama tanpa VO masih jalan untuk scene yang tidak memanggil `self.mulai()`.
 - Berkas `video/<vid>/<vid>.py`; nama scene berprefiks `S<n>` (urutan gabung). Satu data dipakai di semua scene.
 - **Tata letak (tidak ada elemen saling menimpa):**
