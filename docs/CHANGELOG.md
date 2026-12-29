@@ -17,6 +17,7 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 | Tanggal | Thread | Ringkasan                                                                                                                                                                                  |
 | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 26 Des  | U30    | Arah jangka panjang masuk FOUNDATION v2.2 (#99); peta 11 masalah Indonesia dengan matriks pengaruh; simulator negara ditahan; uji batas belanja pegawai 30% dilanjutkan di U31.            |
+| 26 Des  | U23    | `/coba` dan halaman depan dua pintu live (#97); lembar weton draf #96 menunggu hitung tangan; teks dan gambar promosi 9 Jan siap.                                                          |
 | 25 Des  | U03b   | Alert 24 Des palsu (cuti bersama Natal): `cek-lengkap` melompati hari libur, live (#93); isi PIHPS saat libur dicatat di L1-DESAIN.                                                        |
 | 24 Des  | U28    | Tulisan grafik di lima mini-lab terbaca di HP (#91, terkecil 5,8 → 9,7 px).                                                                                                                |
 | 24 Des  | U12    | Fakta naskah TKA dicek: v1.1 memakai 20 soal, menyebut SMA/SMK, dan nomor serial #5; unit `a9-tka` dibuat (id permanen).                                                                   |
