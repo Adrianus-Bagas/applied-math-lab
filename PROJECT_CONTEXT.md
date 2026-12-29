@@ -120,17 +120,16 @@ Hostinger Ubuntu 24.04, 2 vCPU, 8 GB RAM (+ swap 2 GB), 100 GB NVMe. Domain `app
 
 **Jadwal mesin:**
 
-| Kapan (WIB)                       | Apa                                                       |
-| --------------------------------- | --------------------------------------------------------- |
-| Tiap jam menit 17                 | TMA DSDA (L1)                                             |
-| Sen–Jum 15.30, Min 10.00 (revisi) | PIHPS harian (L1)                                         |
-| 07.40 · 18.00 · 23.30             | PetaBencana · cek kelengkapan L1 · salin arsip ke Drive   |
-| 23.07                             | Antrean render final `mui final`                          |
-| Sen & Kam 05.30                   | Email materi Belajar                                      |
-| Min 17.09                         | Tugas Claude **produksi** Belajar (aktif 21 Feb 2027)     |
-| Sen/Rab/Jum 05.23                 | Tugas Claude **harian** (aktif 11 Jan 2027)               |
-| Kam 19.38                         | Tugas Claude **bank ide** Kanal                           |
-| Sel & Jum 04.41                   | Panen bank ide kurikulum (29 Des 2026 – 29 Jan 2027, U06) |
+| Kapan (WIB)                       | Apa                                                     |
+| --------------------------------- | ------------------------------------------------------- |
+| Tiap jam menit 17                 | TMA DSDA (L1)                                           |
+| Sen–Jum 15.30, Min 10.00 (revisi) | PIHPS harian (L1)                                       |
+| 07.40 · 18.00 · 23.30             | PetaBencana · cek kelengkapan L1 · salin arsip ke Drive |
+| 23.07                             | Antrean render final `mui final`                        |
+| Sen & Kam 05.30                   | Email materi Belajar                                    |
+| Min 17.09                         | Tugas Claude **produksi** Belajar (aktif 21 Feb 2027)   |
+| Sen/Rab/Jum 05.23                 | Tugas Claude **harian** (aktif 11 Jan 2027)             |
+| Kam 19.38                         | Tugas Claude **bank ide** Kanal                         |
 
 **Antarmuka:** Telegram dengan awalan `mui` (alias `bmt` untuk perintah Belajar): `status`, `jadwal`, `vo`, `draf`, `final`, `tandai`, `nilai`, `lapor`, `catatan`, `pdf`, `kirim`. Daftar lengkap: `otomasi/README.md`. Kredit ElevenLabs dibagi Kanal ±60 rb / Belajar ±60 rb per periode (mulai tanggal 4), dijaga batas tiap API key.
 
