@@ -42,11 +42,11 @@ Dibangun bertahap di `packages/matematika/autodiff`, mengikuti minggu kurikulum:
 | Mg 32 (±Agt 2027) | Tensor di atas `Float64Array`, graf komputasi, backward mode balik, MLP                                                                                            |
 | Mg 33             | SGD, momentum, Adam, L-BFGS                                                                                                                                        |
 | Mg 34             | Sel RNN/LSTM + BPTT (LSTM pembanding PanganWatch)                                                                                                                  |
-| Mg 35             | Attention, positional encoding, Transformer kecil (Transformer pembanding)                                                                                         |
+| ~~Mg 35~~         | Dibatalkan 29 Des 2026 (U11, Kurikulum v3 D3): Transformer keluar dari kurikulum; LSTM menjadi satu-satunya pembanding deep learning                               |
 | J2.C (±Feb 2028)  | Turunan terhadap input untuk PINN: backward yang membangun graf (turunan tingkat dua) **atau** bilangan dual untuk input + mode balik untuk bobot; dipilih saat J2 |
 
-- **Verifikasi:** gradient check beda hingga di setiap operasi; hitungan tangan M2 BMT sebagai fixture (Mg 32 jaringan 2 neuron, Mg 34 satu langkah LSTM, Mg 35 attention 3 token).
-- **Batas yang diterima:** tanpa GPU dan BLAS; model kecil (LSTM 16–64 unit, Transformer 1–2 lapis d=16–32, PINN 3–5 lapis × 20–50 neuron). Waktu latih ditetapkan dengan benchmark di Mg 32; job berbatas waktu.
+- **Verifikasi:** gradient check beda hingga di setiap operasi; hitungan tangan M2 BMT sebagai fixture (Mg 32 jaringan 2 neuron, Mg 34 satu langkah LSTM).
+- **Batas yang diterima:** tanpa GPU dan BLAS; model kecil (LSTM 16–64 unit, PINN 3–5 lapis × 20–50 neuron). Waktu latih ditetapkan dengan benchmark di Mg 32; job berbatas waktu.
 - CNN, RL, LLM tetap di luar kurikulum.
 
 ## 4. Infrastruktur dan memori VPS (8 GB, 2 vCPU)

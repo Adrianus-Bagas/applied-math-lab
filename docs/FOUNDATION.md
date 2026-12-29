@@ -119,4 +119,4 @@ Level ditentukan oleh prasyarat dan kedalaman, bukan usia atau topik. Usia bukan
 | CHANNEL_FOUNDATION v1.0 | §0.5 positioning dan UVP, §0.6 filosofi pendidikan, keberlanjutan finansial, scorecard, North Star, roadmap kanal | Arsip privat (artifact Docs); aturan produksi: `kanal/docs/aturan.md` |
 | CURRICULUM_ARCHITECTURE | Seluruhnya (CD01–CD10, hierarki prioritas, serial)                                                                | Arsip privat (artifact Docs)                                          |
 | PROJECT_CONTEXT         | v2 seluruhnya                                                                                                     | [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md)                         |
-| KURIKULUM-V2            | Seluruhnya kecuali §1a, sampai digantikan Kurikulum v3 (U11)                                                      | Claude project                                                        |
+| KURIKULUM-V3            | Seluruhnya; menggantikan KURIKULUM-V2 sejak 29 Des 2026 (U11)                                                     | Claude project                                                        |

@@ -16,13 +16,13 @@ Jalan pertama 21 Feb 2027 (Mg 5 sudah ada: daftarkan unit Mg 6 dan tulis naskah 
 2. Minggu depan = Mg N dengan Mg 1 = Senin 25 Jan 2027 (Senin besok = 25 Jan + 7(N−1) hari). Cari unit `f1-mgNN-m1`/`m2` (atau prefiks jalur yang berlaku, lihat §1) di `unit/`.
    - Kedua unit ada, `.tex`-nya ada, cek mesin lolos → modul tidak perlu ditulis; lanjut ke §5 (naskah dan pendaftaran unit Mg N+1) saja.
    - Unit sudah terdaftar tanpa `.tex` (didaftarkan Minggu lalu) → tulis modulnya, tambahkan `[[latihan]]`, hapus `.gitkeep`.
-   - Minggu cadangan (Mg 7, dan yang ditetapkan kurikulum): satu set checkpoint, dikirim Senin saja (§4).
+   - Minggu cadangan (baris **C** di KURIKULUM-V3): satu set checkpoint, dikirim Senin saja (§4).
 3. Bila tidak ada modul dan tidak ada naskah yang perlu ditulis → selesai tanpa commit. Hasil: satu baris.
 
 ## 1. Bahan (baca seperlunya)
 
-- **Kurikulum** lewat Projects tool: `claude/KURIKULUM-V3.md` bila ada, selain itu `KURIKULUM-V2 (export).md`. Cukup baris minggu yang ditulis, aturan umum (§1), libur (§2), video (§5–6, §9), referensi (§10), checkpoint (§11). Pakai `project_search` untuk mencari bagiannya; jangan membaca dokumen lain.
-- **Pertukaran libur (KURIKULUM-V2 §2):** Mg 6 berisi baris "Mg 7" tabel F1 (OPT, GD, Newton, kestabilan iterasi; 🎬 lintasan GD); Mg 7 = cadangan. Rujukan di modul memakai "Mg 6" untuk materi OPT.
+- **Kurikulum** lewat Projects tool: `claude/KURIKULUM-V3.md` (berlaku sejak 29 Des 2026, U11). Cukup baris minggu yang ditulis, aturan umum (§1), libur (§2), video (§5–6, §9), referensi (§10), checkpoint (§11). Pakai `project_search` untuk mencari bagiannya; jangan membaca dokumen lain.
+- **Pertukaran libur sudah diterapkan di tabel KURIKULUM-V3:** Mg 6 = OPT, Mg 7 = cadangan; Mg 17 = cadangan. Baca nomor minggunya apa adanya, jangan ditukar lagi.
 - **Repo:** `belajar/docs/format.md`, `belajar/templat/materi.tex`, `belajar/latex/bmt.cls`, dua modul terakhir sebagai contoh gaya dan benang merah kasus (cabai/beras untuk F1), dan unit-unitnya (`unit/f1-mg05-m*.toml`) sebagai contoh bentuk.
 - **mui-catatan:**
   - `nilai/` minggu ini: skor tiap unit (bobot L1–L4 = 1–4; b = 1, s = ½, x = 0; `-` dan `?` tidak dihitung). **< 70%** → modul baru diberi kotak "Ingat dulu" + 1–2 soal remedial untuk topik soal `x`/`s`. Bobot `-` > ⅓ → data belum cukup: tanpa remedial.
@@ -34,7 +34,7 @@ Jalan pertama 21 Feb 2027 (Mg 5 sudah ada: daftarkan unit Mg 6 dan tulis naskah 
 Satu `unit/<id>.toml` per modul, mengikuti contoh Mg 5:
 
 - `id`, `pilar = "belajar"`, `bentuk` (`m1`/`m2`), `jenis` (M1 `teori`, M2 `penerapan`), `konteks` (M1 `campuran`, M2 `indonesia`), `judul`, `audiens = "A04"`, `level = "L4"`, `sumber = "belajar/materi/<KODE>"`, `prasyarat` dari kotak Cek Prasyarat, `status = "aktif"`, `kirim` (Senin M1, Kamis M2).
-- `[[latihan]]` satu per soal: id `<unit>-l<level>-<nn>` dengan nn = **nomor soal di modul**; `review = true` untuk L1–L2 yang datanya lengkap di soal (kartu Anki), selain itu `false`; `fixture = false` (🧪 ditetapkan Kurikulum v3).
+- `[[latihan]]` satu per soal: id `<unit>-l<level>-<nn>` dengan nn = **nomor soal di modul**; `review = true` untuk L1–L2 yang datanya lengkap di soal (kartu Anki), selain itu `false`; `fixture = true` hanya untuk soal M2 yang memuat hitungan bertanda 🧪 di KURIKULUM-V3 §6, selain itu `false`.
 - `[[video]]` untuk materi 🎬: `id = "<unit>-v1"`, `nama = "mgNN_<konsep>"`.
 - `[[rujukan]]` minimal satu **buku** yang membahas materi yang sama (bacaan pendamping, bukan sumber kutipan), dengan bab yang tepat. Utamakan buku yang sudah dipakai (Strang, VMLS, Stewart dkk., Blitzstein–Hwang, Boyd–Vandenberghe, Hastie dkk., Tsay, Hamilton); buku baru hanya bila tidak ada yang cocok, dan sebut di hasil akhir supaya Bagas mengecek edisinya. Data nyata (PIHPS, BPS) → `jenis = "data"`, dan modul memberi label "angka ilustrasi" bila angkanya bukan data asli.
 
@@ -47,7 +47,7 @@ Ikuti `format.md` persis. Cara kerja wajib (pelajaran T06–T07):
 3. **`kunci.ts` wajib.** Setiap angka hasil hitungan di KERJAKAN dan kunci ditulis `\kunci{nama}{tampil}` dan dihitung eksak di `belajar/materi/<KODE>/kunci.ts` (hanya impor `@lab/matematika/pecahan`). Data soal, nomor, dan tahun tidak perlu `\kunci`.
 4. Cek mesin: `just cek-modul <KODE>` → unit lolos, kunci `OK`, `media tex` `OK` (kompilasi, overfull ≥ 1 pt, rujukan, nomor teorema = nomor CATAT, struktur), konversi HTML `OK`. Perintah ini juga membuat `gambar-<n>.svg` dari TikZ; ikutkan di commit. Maksimal **2 putaran perbaikan**; masih gagal → jangan sertakan modul itu, tulis di hasil akhir (pra-cek 19.00 memperingatkan Bagas, dan tugas harian Senin 05.23 mencobanya lagi sebagai `TERLAMBAT`).
 5. Pratinjau halaman bergambar atau TikZ: `pdftoppm -r 50 -png <pdf> /tmp/<KODE>` lalu lihat gambarnya.
-6. Sambungan: rujukan ke minggu lain memakai nomor Mg yang benar (ingat pertukaran Mg 6/7).
+6. Sambungan: rujukan ke minggu lain memakai nomor Mg yang benar (tabel KURIKULUM-V3 sudah memuat pertukaran libur).
 
 ## 4. Minggu cadangan
 
@@ -58,7 +58,7 @@ Satu modul `MgNN-C`, kirim Senin saja. Skema unit hanya menerima id berakhiran `
 Untuk setiap materi 🎬 Mg N+1 (KURIKULUM §5–6): tulis **naskah saja** di `belajar/video/<nama>/naskah.txt` menurut `format.md` § Voice over: blok `## S<n>`, rumus dieja, angka dengan huruf, ±3.500 karakter, data sama dengan modulnya. Jangan menulis animasi: VPS merekam VO, lalu tugas harian menulis animasinya (`ANIMASI`).
 
 - Hitung karakter: `uv run -q --locked --project media media naskah belajar <nama>`.
-- Jatah VO Belajar 60.000 karakter/bulan (periode mulai tanggal 4), dibagi dengan rekaman ulang. Bila naskah batch ini membuat rekaman bulan ini > 15.000 karakter, tulis naskah hanya untuk video prioritas (Mg 3, 9, 23, 32, lalu KURIKULUM §9) dan sebut sisanya di hasil akhir.
+- Jatah VO Belajar 60.000 karakter/bulan (periode mulai tanggal 4), dibagi dengan rekaman ulang. Bila naskah batch ini membuat rekaman bulan ini > 15.000 karakter, tulis naskah hanya untuk video prioritas (Mg 3, 9, 13, 23, 32, lalu KURIKULUM §9) dan sebut sisanya di hasil akhir.
 - **Selalu daftarkan unit Mg N+1 sekarang** (M1 dan M2, atau satu unit untuk minggu cadangan): field §2 lengkap dengan `kirim`, `[[rujukan]]` buku, dan `[[video]]` bila 🎬, tetapi **tanpa `[[latihan]]`** (ditambahkan bersama modulnya minggu depan, karena id latihan permanen), plus folder `belajar/materi/<KODE>/.gitkeep` (validasi unit mewajibkan folder `sumber`). Tanpa unit ini, pra-cek 10 hari dan baris `TERLAMBAT` tidak tahu ada modul yang ditunggu, sehingga kegagalan tugas Minggu berikutnya tidak terlihat.
 
 ## 6. PR
