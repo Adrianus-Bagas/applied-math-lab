@@ -48,6 +48,13 @@ export const inputClass =
 export const buttonClass =
   "rounded-md border border-foreground/30 px-3 py-1.5 text-sm hover:bg-foreground/10 disabled:opacity-40";
 
+/**
+ * Kelas bersama untuk radio. Digambar sendiri karena radio bawaan browser yang
+ * dinonaktifkan nyaris tidak menampilkan pilihannya di mode gelap.
+ */
+export const radioClass =
+  "size-4 shrink-0 appearance-none rounded-full border border-foreground/50 checked:border-[5px] checked:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2";
+
 /** Contoh garis di legenda grafik, putus-putus bila garisnya begitu. */
 export function Swatch({ color, dashed }: { color: string; dashed?: boolean }) {
   return (
