@@ -72,6 +72,18 @@ Modul Belajar juga masuk ke `main` tanpa ditinjau, jadi LaTeX dijalankan `mui-re
 
 Kerja berat (LaTeX, email) selalu lewat antrean, karena folder kerja dipakai bersama render. Email terjadwal mendahului job lain. Isi email sama dengan `tools/kirim.py` lama (uji banding U08c: 16 dari 16 identik). SMTP dibaca dari `SMTP_USER`, `SMTP_PASS`, `EMAIL_KE`, `SMTP_HOST`, `SMTP_PORT`. Semua rahasia Belajar (SMTP, `ELEVENLABS_API_KEY_BELAJAR`) ditulis di `.env` yang sama dengan kanal (`kanal/.env` milik `mui`).
 
+## Belajar otomatis (U08d)
+
+**Modul belum ditulis pada hari kirim.** Pukul 05.30 runner mengirim email **"Ulang soal"**: paling banyak 6 soal L1–L3 yang nilai terakhirnya `x`/`s`, dari materi yang dikirim 21 hari terakhir, dengan kunci di bagian bawah, tanpa lampiran. `terkirim.tsv` mendapat penanda `<id>#ulang`, dan penanda itu juga dicatat bila tidak ada soal untuk diulang. Selama penanda itu ada, `segarkan` mengirim modulnya begitu masuk `main`, sampai 21.00; sesudahnya `mui kirim <id>`. Tanpa penanda, `segarkan` tidak pernah mengirim email. Uji: `mui ujiulang <id>` (tidak dicatat).
+
+**Video Belajar** (materi belum terkirim, dikirim ≤ 21 hari lagi; kanal tidak tersentuh):
+
+| Pemicu                                                                                      | Yang terjadi                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Naskah scene berubah atau baru                                                              | Job `vo … (otomatis)` per scene, kirim terdekat dulu. Maksimal 15 ribu karakter per jalan dan sisa jatah Belajar; sisanya ditunda (satu peringatan per naskah). Satu scene maksimal 2 rekaman otomatis per periode (kolom `cara` di `kredit.tsv`). Gagal → penanda di `<antrean>/vo-otomatis/`, tidak diulang sampai naskahnya berubah. |
+| `.py` berubah di `main`                                                                     | Cek timing + tata letak dan klip draf ke Telegram (sama dengan `mui draf`).                                                                                                                                                                                                                                                             |
+| Semua scene `cocok`, semua kelas memakai `self.ke` sebanyak kalimat cues, `media cek` lolos | Final antre malam (23.07), sekali per isi folder video (hash tree git, `<antrean>/final-otomatis/`). Jalan pertama hanya mencatat. `mui batal <nama>` membatalkan.                                                                                                                                                                      |
+
 ## VPS
 
 | Berkas di `vps/`                                         | Guna                                                                                               |

@@ -281,6 +281,25 @@ describe("PDF draf dari modul yang berubah", () => {
     ).toBe("b2\n");
   });
 
+  it("animasi video Belajar yang berubah mendapat cek + klip draf (U08d D8)", async () => {
+    const akar = createStudyRepository();
+    write(
+      path.join(akar, "belajar/video/mg03_proyeksi/mg03_proyeksi.py"),
+      "class S1Masalah(SceneBMT):\n",
+    );
+    await new Commands(gitContext(akar, "a1", [])).refresh();
+    const k = gitContext(akar, "b2", [
+      "belajar/video/mg03_proyeksi/mg03_proyeksi.py",
+      "belajar/video/lain/lain.py",
+    ]);
+    await new Commands(k).refresh();
+    expect(
+      new JobQueue(k.config.antrean)
+        .list("siap")
+        .map((j) => `${j.jenis} ${j.unit}`),
+    ).toEqual(["draf f1-mg03-m1-v1"]);
+  });
+
   it("perubahan besar tidak membanjiri Telegram dengan PDF", () => {
     const akar = createStudyRepository();
     for (const n of ["P1-M2", "P2-M1", "P2-M2", "P3-M1"]) {
@@ -299,6 +318,6 @@ describe("PDF draf dari modul yang berubah", () => {
     );
     new Commands(k).refresh();
     expect(new JobQueue(k.config.antrean).list("siap")).toEqual([]);
-    expect(k.pesan[0]).toContain("5 modul berubah sekaligus");
+    expect(k.pesan[0]).toContain("5 modul/video berubah sekaligus");
   });
 });

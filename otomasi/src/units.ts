@@ -127,9 +127,16 @@ export function episodeVideo(unit: Unit): Video {
   };
 }
 
-/** Semua video Belajar yang terdaftar di unit materi aktif. */
+/** Semua video Belajar yang terdaftar di unit materi aktif, termasuk unit yang belum punya latihan. */
 export function listStudyVideos(akar: string): Video[] {
-  return listStudyUnits(akar).flatMap((unit) =>
+  // Unit minggu depan didaftarkan tugas produksi tanpa latihan, tetapi naskah videonya sudah ada.
+  const unit = new Map(
+    [...listStudyUnits(akar), ...listDatedMaterials(akar)].map((u) => [
+      u.id,
+      u,
+    ]),
+  );
+  return [...unit.values()].flatMap((unit) =>
     (unit.video ?? [])
       .filter((v) => /^[a-z0-9_]{2,40}$/.test(v.nama))
       .map((v) => ({

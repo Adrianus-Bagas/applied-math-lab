@@ -1,4 +1,9 @@
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { dateInJakarta } from "./dates.js";
 
@@ -9,7 +14,25 @@ export const MAKS_JALAN = 15_000;
 /** Kredit ElevenLabs terisi ulang tiap tanggal 4. */
 const HARI_ISI = 4;
 
+/** Rekaman otomatis Belajar per scene per periode (OTOMASI_V3 §7, U08d D8). */
+export const MAKS_OTOMATIS_SCENE = 2;
+const KEPALA = "waktu\tpilar\tunit\tscene\tkarakter\tcara";
+
 type Pillar = keyof typeof JATAH;
+/** `perintah` = `mui vo` dari Telegram; `otomatis` = rekaman otomatis Belajar. */
+export type RecordingMode = "perintah" | "otomatis";
+
+/** Baris buku kredit periode ini: `[waktu, pilar, unit, scene, karakter, cara?]`. */
+function periodRows(catatan: string, kini: Date): string[][] {
+  const berkas = path.join(catatan, "kredit.tsv");
+  if (!existsSync(berkas)) return [];
+  const awal = creditPeriodStart(kini);
+  return readFileSync(berkas, "utf8")
+    .split("\n")
+    .slice(1)
+    .map((b) => b.split("\t"))
+    .filter(([waktu]) => waktu && dateInJakarta(new Date(waktu)) >= awal);
+}
 
 /** Tanggal ISO awal periode kredit yang sedang berjalan. */
 export function creditPeriodStart(kini: Date): string {
@@ -22,18 +45,22 @@ export function creditPeriodStart(kini: Date): string {
 
 /** Jumlah karakter yang sudah dipakai satu pilar pada periode ini. */
 export function usedCredit(catatan: string, pilar: Pillar, kini: Date): number {
-  const berkas = path.join(catatan, "kredit.tsv");
-  if (!existsSync(berkas)) return 0;
-  const awal = creditPeriodStart(kini);
-  return readFileSync(berkas, "utf8")
-    .split("\n")
-    .slice(1)
-    .map((b) => b.split("\t"))
-    .filter(
-      ([waktu, p]) =>
-        waktu && p === pilar && dateInJakarta(new Date(waktu)) >= awal,
-    )
+  return periodRows(catatan, kini)
+    .filter(([, p]) => p === pilar)
     .reduce((n, b) => n + Number(b[4]), 0);
+}
+
+/** Berapa kali satu scene Belajar direkam otomatis pada periode ini (termasuk yang gagal). */
+export function autoRecordings(
+  catatan: string,
+  unit: string,
+  scene: string,
+  kini: Date,
+): number {
+  return periodRows(catatan, kini).filter(
+    ([, p, u, s, , cara]) =>
+      p === "belajar" && u === unit && s === scene && cara === "otomatis",
+  ).length;
 }
 
 /**
@@ -47,13 +74,19 @@ export function recordUsage(
   scene: string,
   karakter: number,
   kini: Date,
+  cara: RecordingMode = "perintah",
 ): void {
   const berkas = path.join(catatan, "kredit.tsv");
-  if (!existsSync(berkas))
-    appendFileSync(berkas, "waktu\tpilar\tunit\tscene\tkarakter\n");
+  if (!existsSync(berkas)) appendFileSync(berkas, `${KEPALA}\n`);
+  else {
+    // Buku lama (U08b) belum punya kolom `cara`; baris lamanya dianggap `perintah`.
+    const isi = readFileSync(berkas, "utf8");
+    const [kepala, ...sisa] = isi.split("\n");
+    if (kepala !== KEPALA) writeFileSync(berkas, [KEPALA, ...sisa].join("\n"));
+  }
   appendFileSync(
     berkas,
-    `${[kini.toISOString(), pilar, unit, scene, karakter].join("\t")}\n`,
+    `${[kini.toISOString(), pilar, unit, scene, karakter, cara].join("\t")}\n`,
   );
 }
 

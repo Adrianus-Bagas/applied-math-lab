@@ -4,21 +4,33 @@ import { findAnyUnit, findVideo } from "../units.js";
 import { pullRepository } from "./common.js";
 import { renderDraft } from "./draft.js";
 import { renderFinal } from "./final.js";
-import { precheckMaterial, sendDraftPdf, sendMaterial } from "./study.js";
+import {
+  precheckMaterial,
+  sendDraftPdf,
+  sendMaterial,
+  sendRetrySheet,
+} from "./study.js";
 import { recordVoiceover } from "./voiceover.js";
 
 /** Kerjakan satu job dengan repo terbaru. */
 async function runJob(k: Context, job: Job): Promise<void> {
   pullRepository(k);
-  if (["pdf", "kirim", "ujiemail", "precek"].includes(job.jenis)) {
+  if (
+    ["pdf", "kirim", "ujiemail", "precek", "ulang", "ujiulang"].includes(
+      job.jenis,
+    )
+  ) {
     const materi = findAnyUnit(k.config.akar, job.unit);
     if (job.jenis === "pdf") await sendDraftPdf(k, materi);
     else if (job.jenis === "precek") await precheckMaterial(k, materi);
+    else if (job.jenis === "ulang" || job.jenis === "ujiulang")
+      await sendRetrySheet(k, materi, job.jenis === "ujiulang");
     else await sendMaterial(k, materi, job.jenis === "ujiemail");
     return;
   }
   const video = findVideo(k.config.akar, job.unit);
-  if (job.jenis === "vo") await recordVoiceover(k, video, job.scene);
+  if (job.jenis === "vo")
+    await recordVoiceover(k, video, job.scene, job.otomatis === true);
   else if (job.jenis === "draf") await renderDraft(k, video, job.scene);
   else await renderFinal(k, video);
 }

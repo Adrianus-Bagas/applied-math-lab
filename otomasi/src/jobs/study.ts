@@ -1,12 +1,21 @@
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { Unit } from "@lab/unit";
 import type { Context } from "../context.js";
-import { shortDate } from "../dates.js";
+import { dateInJakarta, shortDate } from "../dates.js";
 import { archiveStudyPdf, studyVideoLinks } from "../drive.js";
-import { composeMail, sendMail } from "../mail.js";
+import { composeMail, composeRetryMail, sendMail } from "../mail.js";
 import { syncNotes } from "../notes.js";
 import { buildPdf, materialCode } from "../pdf.js";
+import { pickRetryItems } from "../retry.js";
 import { loadSent, recordSent } from "../sent-log.js";
+import { listDatedMaterials } from "../units.js";
+import { loadGradeHistory } from "../worklist.js";
+
+/** Penanda di `terkirim.tsv` bahwa pagi ini modul belum ada dan "Ulang soal" sudah diputuskan. */
+export function retryKey(unit: Unit): string {
+  return `${unit.id}#ulang`;
+}
 
 /** Arsip ke Drive hanya pelengkap: gagal dilaporkan, pekerjaan utama tetap dianggap berhasil. */
 async function tryArchive(
@@ -91,5 +100,59 @@ export async function precheckMaterial(k: Context, unit: Unit): Promise<void> {
           ]
         : []),
     ].join("\n"),
+  );
+}
+
+/**
+ * Email "Ulang soal" (U08d D7), dikirim 05.30 bila modul hari ini belum ditulis. Penandanya tetap
+ * dicatat walau tidak ada soal yang bisa diulang, karena penanda itu juga izin bagi `segarkan`
+ * untuk mengirim modulnya begitu masuk `main` (sampai 21.00).
+ */
+export async function sendRetrySheet(
+  k: Context,
+  unit: Unit,
+  uji: boolean,
+): Promise<void> {
+  const { akar, catatan } = k.config;
+  const sudah = loadSent(catatan);
+  if (!uji && (sudah.has(retryKey(unit)) || sudah.has(unit.id))) {
+    console.log(
+      `${unit.id}: ulang soal atau modulnya sudah terkirim; dilewati`,
+    );
+    return;
+  }
+  if (!k.smtp) throw new Error("SMTP_USER/SMTP_PASS belum ada di .env");
+  if (!unit.kirim) throw new Error(`${unit.id} tidak punya tanggal kirim`);
+  const kode = materialCode(unit);
+  const sumber = listDatedMaterials(akar).map((u) => {
+    const tex = path.join(akar, u.sumber ?? "", `${materialCode(u)}.tex`);
+    return {
+      unit: u,
+      kode: materialCode(u),
+      ...(existsSync(tex) ? { tex: readFileSync(tex, "utf8") } : {}),
+    };
+  });
+  const soal = pickRetryItems(
+    sumber,
+    loadGradeHistory(catatan),
+    dateInJakarta(k.kini()),
+  );
+  const susulan = `modul dikirim begitu masuk main (sampai 21.00); setelah itu 'mui kirim ${unit.id}'`;
+  if (soal.length > 0)
+    await sendMail(composeRetryMail(unit, kode, soal, uji), k.smtp);
+  if (uji) {
+    await k.kirim.text(
+      soal.length > 0
+        ? `🧪 Email uji Ulang soal (${soal.length} soal) terkirim; tidak dicatat`
+        : "🧪 Tidak ada soal x/s L1–L3 dalam 21 hari terakhir; email uji tidak dikirim",
+    );
+    return;
+  }
+  recordSent(catatan, retryKey(unit), k.kini());
+  syncNotes(k.run, catatan, `ulang ${unit.id}`);
+  await k.kirim.text(
+    soal.length > 0
+      ? `⚠️ ${kode} belum ditulis. 📧 Ulang soal terkirim (${soal.length} soal); ${susulan}.`
+      : `⚠️ ${kode} belum ditulis dan tidak ada soal x/s untuk diulang; email tidak dikirim. Bila tugas Claude menulisnya, ${susulan}.`,
   );
 }

@@ -26,6 +26,7 @@ const PAKAI = `pakai:
   tandai <id> naskah|qa|unggah
   nilai <id> <kode> | lapor | catatan <id>     (teks lapor dan catatan lewat stdin)
   pdf <id> | kirim <id> | ujiemail <id>        (materi Belajar)
+  ujiulang <id>                                (email uji "Ulang soal", tidak dicatat)
 alat:
   impor-terkirim <terkirim.tsv lama> [--catatan <folder>]
   surel <id> --simpan <folder>                 (PDF + .eml tanpa mengirim)
@@ -164,6 +165,8 @@ function runPublic(c: Commands, posisi: string[]): string | undefined {
       return c.send(a!);
     case "ujiemail/1":
       return c.testMail(a!);
+    case "ujiulang/1":
+      return c.testRetry(a!);
     default:
       return undefined;
   }
