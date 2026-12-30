@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 30 Des 2026 (U36 selesai, identitas publik v2 terpasang). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 30 Des 2026 (episode A2 terjadwal di Studio). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -67,7 +67,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U25  | Cerita tertulis episode 1 "Papan Tulis"                                              | Diskusi 📱     | — (prioritas terakhir)          | Selesai  | —                                                      | 22 Des: `claude/U25-PAPAN-TULIS.md`; cerita ±900 kata disetujui, sebelum pilot satu orang membaca dan menceritakan ulang                             |
 | U26  | Mini-lab DBD (pendamping A1)                                                         | K              | 9 Jan (tidak wajib)             | Selesai  | —                                                      | 23 Des: `/coba/dbd` live (#81), 4 hitung tangan jadi tes                                                                                             |
 | U27  | Permainan Matematika: paradoks Braess `/coba/braess` (pasangan #10, Lab #3)          | Diskusi 📱 → K | 27 Mar (bahan U16, tidak wajib) | Selesai  | —                                                      | 24 Des: `/coba/braess` live (#86), 4 hitung tangan jadi tes; tautan dari Kanal setelah #10 atau keputusan U16                                        |
-| U28  | Mini-lab cabai (pendamping A2)                                                       | Diskusi 📱 → K | 13 Feb (tidak wajib)            | Selesai  | —                                                      | 24 Des: `/coba/cabai` live (#89), 4 hitung tangan jadi tes; tautan masuk deskripsi A2 saat dijadwalkan di Studio                                     |
+| U28  | Mini-lab cabai (pendamping A2)                                                       | Diskusi 📱 → K | 13 Feb (tidak wajib)            | Selesai  | —                                                      | 24 Des: `/coba/cabai` live (#89), 4 hitung tangan jadi tes; A2 dijadwalkan Bagas di Studio 30 Des                                                    |
 | U29  | Permainan Matematika: congklak melawan algoritma                                     | Diskusi 📱 → K | — (setelah U16)                 | Belum    | `claude/U29-PERMAINAN-CONGKLAK.md`                     | Rancangan, lalu halaman permainan                                                                                                                    |
 | U30  | Masa depan Indonesia, peran MuI, dan simulator negara                                | Diskusi 📱     | —                               | Selesai  | —                                                      | 26 Des: arah jangka panjang di FOUNDATION v2.2 (#99), peta masalah di `claude/U30-MASA-DEPAN-INDONESIA.md`; usul simulator ditahan                   |
 | U31  | Mini-lab uji aturan belanja pegawai daerah maksimal 30%                              | Diskusi 📱 → K | 7 Feb                           | Belum    | `claude/U30-MASA-DEPAN-INDONESIA.md` §8                | Rancangan dan hitung tangan 30–31 Jan, tayang 6–7 Feb                                                                                                |
@@ -127,7 +127,7 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 | 8 Jan 2027 malam            | Email BMT pindah ke runner v3            | U08c §5; kiriman pertama P2-M1 11 Jan, cron lama cadangan sampai 14 Jan |
 | 9 Jan 2027 15.30            | Trailer + A1 tayang                      | ✅ Terjadwal di Studio                                                  |
 | 8 Feb 2027                  | Mg03-M1 dengan video `mg03_proyeksi`     | U18                                                                     |
-| 13 Feb 2027                 | A2 cabai tayang                          | Jadwalkan di Studio (final siap), tautan `/coba/cabai` di deskripsi     |
+| 13 Feb 2027                 | A2 cabai tayang                          | Terjadwal di Studio 30 Des; cek tautan `/coba/cabai` di deskripsi       |
 | 21 Feb 2027                 | Tugas Minggu pertama menulis naskah Mg 6 | U08c dan U08d selesai                                                   |
 | 27 Feb, 13 Mar, 10 Apr 2027 | K6, A6, A5 tayang                        | Tautan mini-lab masuk deskripsi                                         |
 | 19 Apr 2027                 | Jalur pertama Kurikulum v3 mulai         | U41 (API harga) dan hasil wawancara katering                            |
@@ -141,7 +141,6 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 - [ ] Setelah A1 tayang 9 Jan (Bagas 📱): tautan `/coba/dbd` masuk deskripsi A1
 - [ ] Min 7 Feb (Bagas 📱): tambahkan Laboratorium Matematika ke deskripsi kanal (`claude/T17-IDENTITAS-V2.md` §6)
 - [ ] 30 Jan (Bagas 📱): `Lanjut U32`, tempel isi spreadsheet laporan lembar weton
-- [ ] Saat menjadwalkan A2 di Studio (Bagas 📱, paling lambat 6 Feb): tautan `/coba/cabai` masuk deskripsi
 - [ ] **Berikutnya, 2–4 Jan (Bagas): wawancara usaha katering** (U23 §3, termasuk tiga pertanyaan soal menu dan harga dari U38 §8), lalu `Lanjut U23` untuk mencatat hasilnya; syarat mulai MealOps 24 Apr (U15 §3)
 - [ ] Prasyarat U18 dan U08c (Bagas): dua key ElevenLabs setelah kredit terisi 4 Jan
 - [x] **Paling lambat 10 Jan: `Lanjut U35`** → setujui naskah episode mini-lab DBD (tayang Min 7 Feb 09.00) ✅ 27 Des (#107)
@@ -161,6 +160,7 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 
 | Tanggal     | Thread | Catatan                                                                                                                                                         |
 | ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30 Des 2026 | U28    | Episode A2 cabai dijadwalkan Bagas di YouTube Studio, tayang Sab 13 Feb 16.00.                                                                                  |
 | 30 Des 2026 | U36    | Selesai: identitas publik v2 terpasang di YouTube, Instagram, dan TikTok; Laboratorium Matematika ditambahkan ke deskripsi 7 Feb.                               |
 | 29 Des 2026 | U15    | Selesai: roadmap Lab 2027; MealOps, PanganWatch, Banjir, lalu DengueSim; ARIMA masuk, rekomendasi kebijakan keluar; izin data diurus Januari.                   |
 | 29 Des 2026 | U11    | Selesai: Kurikulum v3 berlaku (D1–D6); program linear di Mg 13, rantai Markov, input-output, dan TBC masuk, Transformer keluar; berikutnya U15.                 |
@@ -170,4 +170,3 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 | 29 Des 2026 | U37    | Thread baru: rancangan mini-lab sensor banjir ditulis; Linux di browser (v86) sudah dicoba, pengerjaan Juli 2027.                                               |
 | 28 Des 2026 | U03b   | Alert TMA: pos bertanggal kosong membatalkan satu berkas; diperbaiki dan arsip diolah ulang (#108). PIHPS Surabaya dan nasional menunggu pengambilan 29 Des.    |
 | 27 Des 2026 | U35    | Naskah `labdbd` selesai (#107): fogging menghentikan atau menunda wabah; VO menunggu kredit 4 Jan.                                                              |
-| 27 Des 2026 | U36    | Identitas publik v2 disetujui; banner tanpa jadwal di-merge (#106), dipasang 9 Jan pagi.                                                                        |
