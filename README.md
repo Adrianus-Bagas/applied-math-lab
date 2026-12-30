@@ -29,22 +29,22 @@ Lab ditulis penuh dengan TypeScript (LAB-ADR-018): portal Next.js statis → API
 
 ## Struktur
 
-| Direktori             | Isi                                                  |
-| --------------------- | ---------------------------------------------------- |
-| `apps/web`            | Portal statis di GitHub Pages                        |
-| `apps/api`            | API, satu modul per proyek                           |
-| `apps/worker`         | Komputasi job                                        |
-| `apps/ingest`         | Pengambil data harga pangan dan tinggi muka air      |
-| `packages/matematika` | Matematika murni, dipakai worker dan browser         |
-| `packages/jobqueue`   | Antrean job di PostgreSQL                            |
-| `packages/db`         | Skema dan migrasi Drizzle                            |
-| `packages/unit`       | Pemeriksa `unit/*.toml`                              |
-| `packages/lesson`     | Modul LaTeX Belajar → HTML untuk portal              |
-| `services/mealops/py` | MealOps Python, rujukan sampai port TypeScript (U15) |
-| `media/`              | Toolkit animasi dan VO (Python)                      |
-| `kanal/`, `unit/`     | Episode kanal dan registri unit                      |
-| `belajar/`            | Modul dan video Belajar                              |
-| `otomasi/`            | Runner VPS dan tugas terjadwal Claude                |
-| `docs/decisions/`     | Architecture Decision Records                        |
+| Direktori             | Isi                                                              |
+| --------------------- | ---------------------------------------------------------------- |
+| `apps/web`            | Portal statis di GitHub Pages                                    |
+| `apps/api`            | API, satu modul per proyek                                       |
+| `apps/worker`         | Komputasi job                                                    |
+| `apps/ingest`         | Pengambil data harga pangan dan tinggi muka air                  |
+| `packages/matematika` | Matematika murni, dipakai worker dan browser                     |
+| `packages/jobqueue`   | Antrean job di PostgreSQL                                        |
+| `packages/db`         | Skema dan migrasi Drizzle                                        |
+| `packages/unit`       | Pemeriksa `unit/*.toml`                                          |
+| `packages/lesson`     | Modul LaTeX Belajar → HTML untuk portal                          |
+| `services/mealops/py` | MealOps Python, rujukan sampai port TypeScript (MealOps tahap 3) |
+| `media/`              | Toolkit animasi dan VO (Python)                                  |
+| `kanal/`, `unit/`     | Episode kanal dan registri unit                                  |
+| `belajar/`            | Modul dan video Belajar                                          |
+| `otomasi/`            | Runner VPS dan tugas terjadwal Claude                            |
+| `docs/decisions/`     | Architecture Decision Records                                    |
 
 Kode Go, Rust, dan Python Lab sebelum Desember 2026 tersimpan di tag `lab-v1`. Konteks proyek: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) · identitas: [docs/FOUNDATION.md](docs/FOUNDATION.md) · kemajuan: [docs/PROGRESS.md](docs/PROGRESS.md) · riwayat: [docs/CHANGELOG.md](docs/CHANGELOG.md) · keputusan: [docs/decisions/](docs/decisions/README.md).

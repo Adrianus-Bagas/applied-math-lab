@@ -16,6 +16,7 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 
 | Tanggal | Thread | Ringkasan                                                                                                                                                                                  |
 | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 27 Des  | U33    | Selesai: form laporan lembar weton live (#102, #96), kunci lembar cocok dengan hitung tangan Bagas; laporan masuk ke satu Google Spreadsheet.                                              |
 | 27 Des  | U33    | Thread baru: laporan lembar lewat form di portal ke Google Spreadsheet, menggantikan komentar (D4 U32 diubah); skrip terpasang, PR #102 menunggu merge.                                    |
 | 26 Des  | U32    | Pola tetap Lembar Kegiatan disetujui (tebak, hitung, coba, jelaskan); lembar weton, slide 7, dan #96 direvisi, angka dan kunci tetap; dibaca di U16.                                       |
 | 26 Des  | U30    | Arah jangka panjang masuk FOUNDATION v2.2 (#99); peta 11 masalah Indonesia dengan matriks pengaruh; simulator negara ditahan; uji batas belanja pegawai 30% dilanjutkan di U31.            |

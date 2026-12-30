@@ -33,7 +33,7 @@ Matematika untuk Indonesia adalah karya pribadi Adrianus Bagas Tantyo Dananjaya 
 | Kontrak    | JSON Schema `contracts/` → tipe TS; OpenAPI dari dekorator NestJS |                                                                                                                    |
 | Media      | `media/` (Python, uv)                                             | Manim + voice over ElevenLabs untuk Kanal dan Belajar; satu-satunya Python baru di repo                            |
 | Otomasi    | `otomasi/` (TypeScript)                                           | Runner VPS dan tugas terjadwal Claude (OTOMASI_V3)                                                                 |
-| Lama       | `services/mealops/py`                                             | Paket Python MealOps, rujukan sampai port TypeScript (U15). Go, Rust, WASM hanya di tag `lab-v1`                   |
+| Lama       | `services/mealops/py`                                             | Paket Python MealOps, rujukan sampai port TypeScript (tahap 3). Go, Rust, WASM hanya di tag `lab-v1`               |
 
 **Pustaka matematika:** yang menjadi materi kurikulum ditulis sendiri (ARIMA, Kalman/EKF/EnKF, RK4/RK45, GSTAR, GP, BO, MCMC, ALNS/GA/B&B, Wilcoxon, interval Wilson), termasuk **deep learning dari nol** di `packages/matematika/autodiff` mulai Mg 32 (±Agt 2027) sampai PINN di J2. Pustaka hanya untuk fondasi numerik dan pembanding: `@stdlib/*`, `ml-matrix`, HiGHS WebAssembly. Rincian: LAB-ADR-018 §2–§3.
 
@@ -69,7 +69,7 @@ Rincian setiap ADR di [`docs/decisions/`](docs/decisions/README.md).
 | LAB-ADR-016                                         | Monorepo terpadu, lajur push, skema unit                         | Berlaku                                              |
 | LAB-ADR-017                                         | Stack dua bahasa                                                 | Digantikan LAB-ADR-018 kecuali §3 (frontend statis)  |
 | LAB-ADR-018                                         | Lab TypeScript penuh, Python hanya untuk media                   | Berlaku                                              |
-| MO-ADR-009                                          | Kontrak instans `mealops.instance.v1`                            | Berlaku (port di U15)                                |
+| MO-ADR-009                                          | Kontrak instans `mealops.instance.v1`                            | Berlaku (port di tahap 3)                            |
 
 ## 3. Repo dan alur perubahan
 
@@ -84,7 +84,7 @@ Rincian setiap ADR di [`docs/decisions/`](docs/decisions/README.md).
 | `otomasi/`                | Runner VPS (`vps/`), skill Hermes (`hermes/`), instruksi tugas terjadwal Claude (`tugas/`)                          |
 | `apps/`                   | `web`, `api`, `worker`, `ingest`                                                                                    |
 | `packages/`               | `matematika`, `jobqueue`, `db`, `unit` (pemeriksa `unit/*.toml`), `lesson` (modul LaTeX → HTML)                     |
-| `services/mealops/py`     | MealOps Python (sampai U15)                                                                                         |
+| `services/mealops/py`     | MealOps Python (sampai tahap 3)                                                                                     |
 | `contracts/`, `datasets/` | Kontrak JSON Schema; fixture (di-commit) dan data sintetis (tidak)                                                  |
 | `infrastructure/`         | Compose dev/lokal/VPS, Caddyfile, `vps/` (lab-deploy, slice, timer L1)                                              |
 | `docs/`                   | `PROGRESS.md`, `CHANGELOG.md`, `FOUNDATION.md`, `decisions/`, `mathematics/<proyek>/`, `arsip/`                     |
@@ -152,13 +152,13 @@ Hostinger Ubuntu 24.04, 2 vCPU, 8 GB RAM (+ swap 2 GB), 100 GB NVMe. Domain `app
 
 Prinsip: pendukung keputusan, bukan sistem resmi; spesifikasi di `docs/mathematics/<proyek>/` adalah sumber; nilai harapan tes hanya dari hitung tangan; data ilustrasi diberi label.
 
-| Proyek                         | Masalah                                                                                                                         | Matematika inti                                                                             | Status                                                                                                                                                          |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **MealOps**                    | Menu dapur massal yang memenuhi gizi dengan anggaran tetap saat harga berubah, lalu produksi dan distribusinya (arah baru, U38) | Program linear, pemrograman stokastik; tahap akhir CVRPTW, multi-trip, batch produksi, ALNS | Model MO-1 selesai dan menjadi tahap akhir; Python sampai MO-3.1; berhenti sampai roadmap TypeScript di U15. Keputusan: `docs/mathematics/mealops/keputusan.md` |
-| **PanganWatch** (Harga Pangan) | Gejolak harga cabai, beras, gabah, telur di Jawa Timur                                                                          | ARIMA, GSTAR, state-space + Kalman, deteksi anomali, GP + BO, LSTM pembanding               | Data L1 berjalan sejak 17 Des 2026; fitur mengikuti J1 (19 Apr – 10 Okt 2027), satu fitur per akhir pekan sesudah minggu BMT-nya                                |
-| **DengueSim**                  | Wabah DBD musiman dan intervensi                                                                                                | SEIR–SEI, R₀, EKF/EnKF, PINN, kontrol optimal                                               | Mengikuti J2 (22 Nov 2027 – 7 Mei 2028); produk = simulator skenario, TBC menyusul setelah DBD (U38)                                                            |
-| **Banjir**                     | Kapan alarm harus berbunyi dari data TMA                                                                                        | Kalman, peluang; lalu Saint-Venant 1D, EnKF, PINN PDP                                       | Lab resmi sejak 29 Des 2026 (U38); arsip TMA berjalan; tahap awal diusulkan 11 Okt – 21 Nov 2027, dirinci di U15                                                |
-| **Mini-lab**                   | "Coba sendiri" untuk episode Kanal                                                                                              | Siklus FPB/KPK + weton, Nagel–Schreckenberg, anuitas + bagi dua/Newton                      | Live: `/coba/siklus`, `/coba/macet`, `/coba/cicilan`                                                                                                            |
+| Proyek                         | Masalah                                                                                                                         | Matematika inti                                                                             | Status                                                                                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **MealOps**                    | Menu dapur massal yang memenuhi gizi dengan anggaran tetap saat harga berubah, lalu produksi dan distribusinya (arah baru, U38) | Program linear, pemrograman stokastik; tahap akhir CVRPTW, multi-trip, batch produksi, ALNS | Model MO-1 selesai dan menjadi tahap akhir; Python sampai MO-3.1; port menunggu tahap 3. Tahap 1 (menu, harga hari ini) 24 Apr – 30 Mei 2027 (U15). Keputusan: `docs/mathematics/mealops/keputusan.md` |
+| **PanganWatch** (Harga Pangan) | Gejolak harga cabai, beras, gabah, telur di Jawa Timur                                                                          | ARIMA, GSTAR, state-space + Kalman, deteksi anomali, LSTM pembanding                        | Data L1 berjalan sejak 17 Des 2026; fitur 5 Jun – 10 Okt 2027, satu per akhir pekan sesudah minggu Belajar-nya (U15)                                                                                   |
+| **DengueSim**                  | Wabah DBD musiman dan intervensi                                                                                                | SEIR–SEI, R₀, EKF/EnKF, PINN, kontrol optimal                                               | Mengikuti J2 (22 Nov 2027 – 7 Mei 2028); produk = simulator skenario, TBC menyusul setelah DBD (U38)                                                                                                   |
+| **Banjir**                     | Kapan alarm harus berbunyi dari data TMA                                                                                        | Kalman, peluang; lalu Saint-Venant 1D, EnKF, PINN PDP                                       | Lab resmi sejak 29 Des 2026 (U38); arsip TMA berjalan; tahap 1: 16 Okt – 21 Nov 2027 (U15)                                                                                                             |
+| **Mini-lab**                   | "Coba sendiri" untuk episode Kanal                                                                                              | Siklus FPB/KPK + weton, Nagel–Schreckenberg, anuitas + bagi dua/Newton                      | Live: `/coba/siklus`, `/coba/macet`, `/coba/cicilan`                                                                                                                                                   |
 
 **Data L1** (rancangan L1-DESAIN rev. 2): PIHPS harian (riwayat 2017–2026) dan TMA Posko Banjir DSDA tiap jam ke `lab_data`; arsip mentah adalah sumber kebenaran, tabel bisa dibangun ulang. Panel Harga dan BPBD tidak terjangkau dari VPS; BPS dan data.go.id bulanan menyusul.
 
@@ -184,36 +184,39 @@ Prinsip: pendukung keputusan, bukan sistem resmi; spesifikasi di `docs/mathemati
 - Satu thread = satu keluaran, dibuka dengan `Lanjut <ID>` di Claude project **Matematika untuk Indonesia**. Claude membaca `docs/PROGRESS.md` (salinannya di project) lalu hanya dokumen di kolom "Baca".
 - Diskusi dulu, eksekusi setelah disetujui. Keputusan rinci masuk dokumen keluaran thread (`claude/<NAMA>.md` di project, atau berkas repo).
 - Menutup thread: ubah Status + Catatan (≤ 1 kalimat) dan tambah satu baris Log di `docs/PROGRESS.md` lewat PR `konten/progress-<tanggal>`, lalu salin ke project. Log menyimpan 10 baris; yang lebih tua masuk `docs/CHANGELOG.md`.
-- ID thread: `U<nn>` untuk pekerjaan lintas pilar sampai 18 Apr 2027; setelah itu satu thread per fitur Lab mengikuti Kurikulum v3 (ditetapkan U15). Thread yang melebar dipecah a/b.
+- ID thread: `U<nn>` untuk pekerjaan lintas pilar sampai 18 Apr 2027; setelah itu satu thread per fitur Lab dengan nomor U yang berlanjut (U39–U61, U15). Thread yang melebar dipecah a/b.
 
 ## 8. Roadmap ringkas
 
-| Kapan                    | Tonggak                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| 4 Jan 2027               | P1-M1 terkirim; nilai lewat `mui nilai`                                            |
-| 8 Jan                    | Email Belajar pindah ke runner v3 (U08c)                                           |
-| 9 Jan                    | Trailer + A1 tayang                                                                |
-| 11 Jan · 21 Feb          | Tugas Claude harian aktif · tugas produksi Belajar pertama (U08d)                  |
-| 14 Feb                   | U09 tenggat; U08d selesai                                                          |
-| 29 Des 2026              | Kurikulum v3 berlaku (U11, selesai)                                                |
-| ±27 Mar                  | Review pilot Kanal (U16)                                                           |
-| 11 Apr                   | Platform belajar MVP (U14, selesai Des 2026); roadmap Lab v2 + MealOps ulang (U15) |
-| 19 Apr                   | J1 dan fitur PanganWatch pertama                                                   |
-| 10 Okt 2027              | PanganWatch v1 (capstone J1)                                                       |
-| 22 Nov 2027 – 7 Mei 2028 | DengueSim (J2)                                                                     |
+| Kapan                    | Tonggak                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| 4 Jan 2027               | P1-M1 terkirim; nilai lewat `mui nilai`                                                |
+| 8 Jan                    | Email Belajar pindah ke runner v3 (U08c)                                               |
+| 9 Jan                    | Trailer + A1 tayang                                                                    |
+| 11 Jan · 21 Feb          | Tugas Claude harian aktif · tugas produksi Belajar pertama (U08d)                      |
+| 14 Feb                   | U09 tenggat; U08d selesai                                                              |
+| 29 Des 2026              | Kurikulum v3 berlaku (U11, selesai)                                                    |
+| ±27 Mar                  | Review pilot Kanal (U16)                                                               |
+| 11 Apr                   | Platform belajar MVP (U14, selesai Des 2026); roadmap Lab 2027 (U15, selesai Des 2026) |
+| 19 Apr                   | Jalur J1 Kurikulum v3 mulai                                                            |
+| 24 Apr – 30 Mei          | MealOps tahap 1                                                                        |
+| 5 Jun                    | Fitur PanganWatch pertama                                                              |
+| 10 Okt 2027              | PanganWatch v1 (capstone J1)                                                           |
+| 16 Okt – 21 Nov 2027     | Banjir tahap 1                                                                         |
+| 22 Nov 2027 – 7 Mei 2028 | DengueSim (J2)                                                                         |
 
-Roadmap rinci sub-milestone Lab (MO, P, D) menunggu U15; versi lama ada di arsip v1.25 §7–§8.
+Rincian Lab per akhir pekan: `claude/U15-ROADMAP-LAB.md` dan tabel Fase 3 di `docs/PROGRESS.md`; versi lama ada di arsip v1.25 §7–§8.
 
 ## 9. Keputusan terbuka
 
 1. Penyedia LLM dan batas biaya bulanan untuk AI gateway.
 2. Nama final PanganWatch.
 3. Wilayah studi DengueSim dan nasib MCMC (D4) — saat revisi roadmap J2 (±Nov 2027).
-4. Fisika aliran (Saint-Venant) di lab Banjir — ±awal 2028; tahap awalnya dirinci di U15.
-5. Sisa kapasitas akhir pekan selama J1 dan jeda J1–J2 (MealOps-2, mini-lab tambahan, platform belajar) — di U15.
+4. Fisika aliran (Saint-Venant) di lab Banjir — ±awal 2028; tahap 1 sudah dijadwalkan (U15).
+5. Bentuk tampilan harga PIHPS dan TMA bila izin tidak didapat — U39, paling lambat U47 (peta harga).
 6. Lanjutan L1: BPS + data.go.id bulanan (kunci API BPS), sumber gabah harian, riwayat TMA lewat permohonan data BPBD, penanda hari libur PIHPS sebelum Mg 14.
 7. Lisensi repo publik (kode dan materi); sekarang belum ada berkas LICENSE — belum dijadwalkan (U21 K5).
 
 ## 10. Konteks singkat
 
-> Matematika untuk Indonesia: karya pribadi Bagas dengan tiga pilar di satu monorepo publik `Adrianus-Bagas/applied-math-lab`. **Belajar** (Kurikulum v3, 10 jam/minggu, modul M1/M2 dikirim email, produksi oleh tugas terjadwal Claude) memasok hitungan tangan M2 sebagai fixture **Lab** (TypeScript penuh: portal Next.js statis di GitHub Pages, NestJS api + worker + ingest, antrean PostgreSQL, `packages/matematika` dipakai worker dan browser; deep learning ditulis dari nol). **Kanal** YouTube (tayang Sabtu 16.00, pilot 9 Jan – 24 Apr 2027) menautkan mini-lab "Coba sendiri". Proyek Lab: MealOps (VRP + produksi, port TypeScript di U15), PanganWatch (data L1 sejak Des 2026, fitur mengikuti J1 mulai 19 Apr 2027), DengueSim (J2), calon banjir. Otomasi: Telegram awalan `mui` → Hermes → runner `otomasi/` di VPS; render Manim terkunci `flock`. Lajur push: Kode lewat PR yang ditinjau Bagas, Konten (`unit/`, `belajar/`, `kanal/`, PROGRESS, CHANGELOG) lewat `konten/*` merge otomatis, VPS hanya ke `vps/hasil`. Data pribadi di `mui-catatan` (privat). Kode: nama Inggris, komentar Indonesia; nilai harapan hanya dari hitung tangan. Kendali kerja: `docs/PROGRESS.md`.
+> Matematika untuk Indonesia: karya pribadi Bagas dengan tiga pilar di satu monorepo publik `Adrianus-Bagas/applied-math-lab`. **Belajar** (Kurikulum v3, 10 jam/minggu, modul M1/M2 dikirim email, produksi oleh tugas terjadwal Claude) memasok hitungan tangan M2 sebagai fixture **Lab** (TypeScript penuh: portal Next.js statis di GitHub Pages, NestJS api + worker + ingest, antrean PostgreSQL, `packages/matematika` dipakai worker dan browser; deep learning ditulis dari nol). **Kanal** YouTube (tayang Sabtu 16.00, pilot 9 Jan – 24 Apr 2027) menautkan mini-lab "Coba sendiri". Proyek Lab: MealOps (VRP + produksi, menu bergizi mulai 24 Apr 2027; rute di tahap 3), PanganWatch (data L1 sejak Des 2026, fitur mulai 5 Jun 2027), DengueSim (J2), calon banjir. Otomasi: Telegram awalan `mui` → Hermes → runner `otomasi/` di VPS; render Manim terkunci `flock`. Lajur push: Kode lewat PR yang ditinjau Bagas, Konten (`unit/`, `belajar/`, `kanal/`, PROGRESS, CHANGELOG) lewat `konten/*` merge otomatis, VPS hanya ke `vps/hasil`. Data pribadi di `mui-catatan` (privat). Kode: nama Inggris, komentar Indonesia; nilai harapan hanya dari hitung tangan. Kendali kerja: `docs/PROGRESS.md`.

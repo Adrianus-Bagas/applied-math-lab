@@ -73,7 +73,7 @@ Frontend di GitHub Pages; API di `api.applied-math-lab.portfolio-bagas.tech` (Ca
 
 - **U17:** walking skeleton v2; Go, Rust, WASM, `services/hello/worker`, dan uv workspace Lab dihapus setelah produksi beralih.
 - **U10, U13:** mini-lab di `packages/matematika`, dipakai langsung oleh portal.
-- **U15:** paket Python `services/mealops/py` di-port ke TypeScript; versi Python disimpan sebagai rujukan sampai port lolos tes yang sama, lalu dihapus.
+- **U15:** paket Python `services/mealops/py` di-port ke TypeScript; versi Python disimpan sebagai rujukan sampai port lolos tes yang sama, lalu dihapus. **Ditunda 29 Des 2026 (U15 D4):** model rute menjadi MealOps tahap 3 (U38), jadi port dilakukan saat tahap itu dimulai. Tahap 1 ditulis langsung di TypeScript.
 - **U11/U15:** kolom Lab Kurikulum v3 memakai §3 untuk lapis AI.
 - **U09:** `PROJECT_CONTEXT` §2–§3, §2.5 ditulis ulang mengikuti ADR ini. ✅ `PROJECT_CONTEXT` v2.0 (20 Des 2026).
 
@@ -82,8 +82,8 @@ Frontend di GitHub Pages; API di `api.applied-math-lab.portfolio-bagas.tech` (Ca
 1. **Job dihitung di `worker_threads`, satu thread per job.** Di Python, heartbeat berjalan di thread lain. Di Node, loop sinkron memblokir event loop: heartbeat berhenti, reaper mengira worker mati, dan job dijalankan dua kali. Thread terpisah menjaga lease, dan `terminate()` bisa menghentikan loop yang melewati `timeout_s`, jadi proses tidak perlu dimatikan seperti `os._exit` di LAB-ADR-010 §3.
 2. **Batas heap thread datang dari `--max-old-space-size` proses**, yang mengalahkan opsi `resourceLimits` (terukur di Node 26.15). Thread yang kehabisan heap dicatat `ERR_WORKER_OUT_OF_MEMORY` tanpa retry; worker tetap hidup.
 3. **Baseline Drizzle idempoten** (`IF NOT EXISTS`, `OR REPLACE`): satu migrasi untuk database kosong dan database produksi. Tes membandingkan katalog Postgres hasil baseline dengan hasil migrasi goose lama.
-4. **PRNG:** MT19937 dengan kunci `[32 bit bawah, 21 bit atas]` dari seed, normal lewat ziggurat. Angkanya berbeda dari PCG64 NumPy untuk seed yang sama; golden hash generator MealOps harus ditetapkan ulang di U15.
+4. **PRNG:** MT19937 dengan kunci `[32 bit bawah, 21 bit atas]` dari seed, normal lewat ziggurat. Angkanya berbeda dari PCG64 NumPy untuk seed yang sama; golden hash generator MealOps harus ditetapkan ulang saat port (tahap 3).
 5. **`packages/jobqueue`** dipakai api dan worker: kontrak payload (Ajv, draft 2020-12), operasi antrean, jeda retry.
 6. **Peralihan produksi bertahap.** Stack baru berjalan di samping yang lama dan memakai tabel `lab_jobs` yang sama. Portal lama di VPS sudah memanggil `api.`, sehingga jalur baru terbukti di produksi sebelum DNS portal pindah ke GitHub Pages. Stack lama dihapus sesudahnya.
 7. **Kode matematika yang sama di server dan browser.** Halaman `/hello` menghitung ulang hasil job di browser dan membandingkannya sampai bit terakhir. Keduanya V8 saat diuji; mesin JavaScript lain boleh berbeda pada `Math.exp`/`Math.log`, yang tidak dijamin presisinya oleh ECMAScript.
-8. **Stack lama dihapus (U17c).** Go, Rust, WASM, `lab_worker`, `lab-stats`, dan image `web` tersimpan di tag `lab-v1`. `services/mealops/py` menjadi proyek uv sendiri dengan lockfile sendiri, sama seperti `media/`, sampai port di U15.
+8. **Stack lama dihapus (U17c).** Go, Rust, WASM, `lab_worker`, `lab-stats`, dan image `web` tersimpan di tag `lab-v1`. `services/mealops/py` menjadi proyek uv sendiri dengan lockfile sendiri, sama seperti `media/`, sampai port di MealOps tahap 3.
