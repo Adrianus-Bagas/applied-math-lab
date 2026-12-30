@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 29 Des 2026 (U15, roadmap Lab 2027). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 30 Des 2026 (U36 selesai, identitas publik v2 terpasang). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -16,7 +16,7 @@ Terakhir diperbarui: 29 Des 2026 (U15, roadmap Lab 2027). Dokumen kendali tungga
 
 Rinciannya di `PROJECT_CONTEXT.md`; daftar ini hanya pengingat.
 
-- **Payung** Matematika untuk Indonesia, karya pribadi, tiga pilar Belajar · Kanal · Lab (`FOUNDATION.md`). Aset publik kanal tidak diubah sebelum 9 Jan 2027.
+- **Payung** Matematika untuk Indonesia, karya pribadi, tiga pilar Belajar · Kanal · Lab (`FOUNDATION.md`). Identitas publik v2 terpasang sejak 30 Des 2026 (U36, `claude/T17-IDENTITAS-V2.md`).
 - **Repo** monorepo publik; lajur Kode (PR ditinjau Bagas), Konten (`unit/`, `belajar/`, `kanal/`, PROGRESS, CHANGELOG lewat `konten/*`), Hasil VPS (`vps/hasil`) — LAB-ADR-016.
 - **Lab TypeScript penuh** (LAB-ADR-018): portal statis di Pages, NestJS api/worker/ingest, `packages/matematika`, deep learning dari nol. Python hanya di `media/` dan `services/mealops/py` (rujukan sampai MealOps tahap 3).
 - **Penamaan kode:** fungsi dan berkas berbahasa Inggris, komentar bahasa Indonesia per fungsi.
@@ -75,7 +75,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U33  | Form laporan lembar kegiatan di portal, hasilnya ke Google Spreadsheet               | K 💻           | 23 Jan                          | Selesai  | `claude/U32-POLA-LEMBAR.md` §4                         | 27 Des: `/lembar/weton/lapor` live (#102, #96); form feedback konten menyusul setelah 23 Jan                                                         |
 | U34  | Jadwal konten Sabtu dan Minggu, dengan episode mini-lab                              | Diskusi 📱     | 9 Jan                           | Selesai  | —                                                      | 27 Des: `claude/JADWAL-2027.md` §4; lima episode mini-lab 7 Feb – 18 Apr, story tidak dipakai                                                        |
 | U35  | Produksi episode mini-lab: DBD, cabai, weton, macet, cicilan                         | Produksi       | 31 Jan (DBD final)              | Berjalan | `claude/U20-SERIAL-LAB.md`; `claude/JADWAL-2027.md` §4 | 27 Des: naskah DBD selesai (#107); berikutnya unit, VO, animasi                                                                                      |
-| U36  | Identitas publik v2: banner, deskripsi kanal, bio, template caption                  | Diskusi 📱 → K | 9 Jan                           | Berjalan | `claude/T17-IDENTITAS-V2.md`                           | 27 Des: teks disetujui, banner di-merge (#106); render VPS sebelum 9 Jan, dipasang 9 Jan pagi                                                        |
+| U36  | Identitas publik v2: banner, deskripsi kanal, bio, template caption                  | Diskusi 📱 → K | 9 Jan                           | Selesai  | —                                                      | 30 Des: `claude/T17-IDENTITAS-V2.md`; terpasang di YouTube, Instagram, dan TikTok, banner tanpa jadwal (#106)                                        |
 | U37  | Mini-lab sensor banjir: kapan alarm harus berbunyi, dengan Linux di emulator browser | Diskusi 📱 → K | 18 Jul                          | Belum    | `claude/U37-MINILAB-SENSOR-BANJIR.md`                  | 29 Des: rancangan ditulis, D1–D9 disetujui (sensor: Go); pengerjaan 5–18 Jul 2027                                                                    |
 | U38  | Rancangan ulang lab besar dan lab kecil dari masalah Indonesia dan bank ide          | Diskusi 📱     | —                               | Selesai  | —                                                      | 29 Des: `claude/U38-PETA-LAB.md`, D1–D4 disetujui: empat lab besar, sepuluh lab kecil; masukan U11, U15, U16                                         |
 
@@ -137,9 +137,7 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 ## Langkah berikutnya
 
 - [ ] Bagas 📱: arsipkan Claude project AML, BMT, MuI setelah 9 Jan (sisa U09)
-- [ ] Sebelum 9 Jan (Bagas 📱): tautan `/coba` di bio Instagram kanal, dua isian di `claude/U23-TEKS-PROMOSI.md`, dan cek fitur lanjutan YouTube (U23 §2b)
-- [ ] Sebelum 9 Jan (Bagas 💻): render banner di VPS, `tools/identitas.sh` (U36)
-- [ ] Sab 9 Jan pagi (Bagas 📱): pasang identitas di YouTube, Instagram, TikTok (`claude/T17-IDENTITAS-V2.md` §7)
+- [ ] Sebelum 9 Jan (Bagas 📱): dua isian di `claude/U23-TEKS-PROMOSI.md`, dan cek fitur lanjutan YouTube (U23 §2b)
 - [ ] Setelah A1 tayang 9 Jan (Bagas 📱): tautan `/coba/dbd` masuk deskripsi A1
 - [ ] Min 7 Feb (Bagas 📱): tambahkan Laboratorium Matematika ke deskripsi kanal (`claude/T17-IDENTITAS-V2.md` §6)
 - [ ] 30 Jan (Bagas 📱): `Lanjut U32`, tempel isi spreadsheet laporan lembar weton
@@ -163,6 +161,7 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 
 | Tanggal     | Thread | Catatan                                                                                                                                                         |
 | ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30 Des 2026 | U36    | Selesai: identitas publik v2 terpasang di YouTube, Instagram, dan TikTok; Laboratorium Matematika ditambahkan ke deskripsi 7 Feb.                               |
 | 29 Des 2026 | U15    | Selesai: roadmap Lab 2027; MealOps, PanganWatch, Banjir, lalu DengueSim; ARIMA masuk, rekomendasi kebijakan keluar; izin data diurus Januari.                   |
 | 29 Des 2026 | U11    | Selesai: Kurikulum v3 berlaku (D1–D6); program linear di Mg 13, rantai Markov, input-output, dan TBC masuk, Transformer keluar; berikutnya U15.                 |
 | 29 Des 2026 | U38    | Selesai: Lab dirancang ulang dari masalah Indonesia; MealOps diarahkan ke menu bergizi, Banjir menjadi lab resmi; jadwal dan kurikulum menyusul di U11 dan U15. |
@@ -172,4 +171,3 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 | 28 Des 2026 | U03b   | Alert TMA: pos bertanggal kosong membatalkan satu berkas; diperbaiki dan arsip diolah ulang (#108). PIHPS Surabaya dan nasional menunggu pengambilan 29 Des.    |
 | 27 Des 2026 | U35    | Naskah `labdbd` selesai (#107): fogging menghentikan atau menunda wabah; VO menunggu kredit 4 Jan.                                                              |
 | 27 Des 2026 | U36    | Identitas publik v2 disetujui; banner tanpa jadwal di-merge (#106), dipasang 9 Jan pagi.                                                                        |
-| 27 Des 2026 | U34    | Konten terbit Sabtu dan Minggu; lima episode mini-lab mulai 7 Feb tanpa menunggu U16; story dihapus; U35 dibuka untuk produksinya.                              |
