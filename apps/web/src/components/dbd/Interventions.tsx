@@ -13,7 +13,7 @@ import {
 import { fmt, pct } from "../format";
 import LineChart from "../LineChart";
 import Slider from "../Slider";
-import { buttonClass, Formula, Section } from "../ui";
+import { buttonClass, Formula, radioClass, Section } from "../ui";
 import { type Knobs, toParams } from "./params";
 
 const YEAR = 365;
@@ -145,6 +145,7 @@ export default function Interventions({
           <label key={g.id} className="flex items-center gap-2 py-1">
             <input
               type="radio"
+              className={radioClass}
               name="tebakan"
               checked={guess === g.id}
               disabled={revealed}

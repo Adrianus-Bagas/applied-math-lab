@@ -15,7 +15,7 @@ import {
 import { fmt, pct } from "../format";
 import LineChart from "../LineChart";
 import Slider from "../Slider";
-import { buttonClass, Formula, Section } from "../ui";
+import { buttonClass, Formula, radioClass, Section } from "../ui";
 import {
   COLOR,
   type Knobs,
@@ -172,6 +172,7 @@ export default function Dampers({
             <label key={r.id} className="flex items-center gap-2 py-1">
               <input
                 type="radio"
+                className={radioClass}
                 name="tebakan-peredam"
                 checked={guess === r.id}
                 disabled={revealed}
