@@ -16,6 +16,7 @@ Riwayat perubahan dokumen induk dan keputusan besar Matematika untuk Indonesia, 
 
 | Tanggal | Thread | Ringkasan                                                                                                                                                                                  |
 | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 27 Des  | U35    | Naskah `labdbd` selesai (#107): fogging menghentikan atau menunda wabah; VO menunggu kredit 4 Jan.                                                                                         |
 | 27 Des  | U36    | Identitas publik v2 disetujui; banner tanpa jadwal di-merge (#106), dipasang 9 Jan pagi.                                                                                                   |
 | 27 Des  | U34    | Konten terbit Sabtu dan Minggu; lima episode mini-lab mulai 7 Feb tanpa menunggu U16; story dihapus; U35 dibuka untuk produksinya.                                                         |
 | 27 Des  | U33    | Selesai: form laporan lembar weton live (#102, #96), kunci lembar cocok dengan hitung tangan Bagas; laporan masuk ke satu Google Spreadsheet.                                              |
