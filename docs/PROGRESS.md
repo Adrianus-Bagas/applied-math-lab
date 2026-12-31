@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 30 Des 2026 (pengambilan PIHPS dijeda, izin ke BI terkirim). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 1 Jan 2027 (workbook Berpikir Matematis siap diuji, U62). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -78,6 +78,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U36  | Identitas publik v2: banner, deskripsi kanal, bio, template caption                  | Diskusi 📱 → K | 9 Jan                           | Selesai  | —                                                      | 30 Des: `claude/T17-IDENTITAS-V2.md`; terpasang di YouTube, Instagram, dan TikTok, banner tanpa jadwal (#106)                                        |
 | U37  | Mini-lab sensor banjir: kapan alarm harus berbunyi, dengan Linux di emulator browser | Diskusi 📱 → K | 18 Jul                          | Belum    | `claude/U37-MINILAB-SENSOR-BANJIR.md`                  | 29 Des: rancangan ditulis, D1–D9 disetujui (sensor: Go); pengerjaan 5–18 Jul 2027                                                                    |
 | U38  | Rancangan ulang lab besar dan lab kecil dari masalah Indonesia dan bank ide          | Diskusi 📱     | —                               | Selesai  | —                                                      | 29 Des: `claude/U38-PETA-LAB.md`, D1–D4 disetujui: empat lab besar, sepuluh lab kecil; masukan U11, U15, U16                                         |
+| U62  | Workbook Berpikir Matematis: spesifikasi dan lima tantangan gratis                   | Diskusi 📱     | 31 Jan                          | Berjalan | `claude/U62-WORKBOOK.md`                               | 1 Jan: lima tantangan dan spesifikasi disetujui, kunci cocok; uji ke 5–8 orang mulai 16 Jan                                                          |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -147,6 +148,7 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 - [ ] Produksi `labcicilan` (naskah selesai): final 11 Apr, tayang Min 18 Apr 09.00
 - [ ] Mulai 9 Jan (Bagas 📱): `/belajar` boleh ditautkan dari Kanal
 - [ ] Saat menjadwalkan K6, A6, A5 di Studio: tautan `/coba/siklus`, `/coba/macet`, `/coba/cicilan` masuk deskripsi
+- [ ] 16 Jan (Bagas 📱): kirim PDF workbook ke 5–8 penguji; 30–31 Jan `Lanjut U62`, tempel jawabannya
 - [ ] 16–17 Jan (Bagas 📱): `Lanjut U39` → baca dan kirim surat izin DSDA dan komposisi pangan (BI sudah 30 Des)
 - [ ] 30–31 Jan (Bagas 📱): `Lanjut U31` → rancangan dan hitung tangan
 - [ ] **8–10 Jan: `Lanjut U08d`** → gladi _Run now_ tugas harian (sudah dibuat, mati), nyalakan untuk Sen 11 Jan
@@ -160,6 +162,7 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 
 | Tanggal     | Thread | Catatan                                                                                                                                                         |
 | ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 31 Des 2026 | U62    | Thread baru: spesifikasi workbook dan lima tantangan gratis disetujui Bagas (1 Jan), kunci cocok; berikutnya uji ke 5–8 orang.                                  |
 | 30 Des 2026 | U03b   | BI menolak pengambilan PIHPS sejak 28 Des: jadwalnya dijeda, email izin akses dan tampilan terkirim.                                                            |
 | 30 Des 2026 | U28    | Episode A2 cabai dijadwalkan Bagas di YouTube Studio, tayang Sab 13 Feb 16.00.                                                                                  |
 | 30 Des 2026 | U36    | Selesai: identitas publik v2 terpasang di YouTube, Instagram, dan TikTok; Laboratorium Matematika ditambahkan ke deskripsi 7 Feb.                               |
@@ -169,4 +172,3 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 | 29 Des 2026 | U06    | Tambahan: 60 ide dari peta masalah U30 (anggaran, tata kelola, pendidikan, kemiskinan, energi); bahan rancang ulang Lab.                                        |
 | 29 Des 2026 | U06    | Selesai: bank ide tuntas sehari, ditambah riset sensor Teknik Elektro; tugas panen terjadwal dimatikan; jalur dipilih di U11.                                   |
 | 29 Des 2026 | U37    | Thread baru: rancangan mini-lab sensor banjir ditulis; Linux di browser (v86) sudah dicoba, pengerjaan Juli 2027.                                               |
-| 28 Des 2026 | U03b   | Alert TMA: pos bertanggal kosong membatalkan satu berkas; diperbaiki dan arsip diolah ulang (#108). PIHPS Surabaya dan nasional menunggu pengambilan 29 Des.    |
