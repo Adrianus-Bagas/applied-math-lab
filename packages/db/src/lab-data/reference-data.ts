@@ -16,7 +16,7 @@ export const WILAYAH: (typeof wilayah.$inferInsert)[] = [
   { kode: "3578", nama: "Kota Surabaya", lintang: -7.257, bujur: 112.752 },
 ];
 
-/** Satuan menurut FAQ PIHPS: semua per kg, kecuali minyak goreng per liter. */
+/** Satuan 21 komoditas pertama menurut FAQ PIHPS: semua per kg, kecuali minyak goreng per liter. */
 export const KOMODITAS: (typeof komoditas.$inferInsert)[] = [
   { kode: "beras-bawah-1", nama: "Beras Kualitas Bawah I", satuan: "kg" },
   { kode: "beras-bawah-2", nama: "Beras Kualitas Bawah II", satuan: "kg" },
@@ -47,4 +47,31 @@ export const KOMODITAS: (typeof komoditas.$inferInsert)[] = [
   },
   { kode: "gula-premium", nama: "Gula Pasir Kualitas Premium", satuan: "kg" },
   { kode: "gula-lokal", nama: "Gula Pasir Lokal", satuan: "kg" },
+
+  // SISKAPERBAPO: barang yang mutu atau satuannya berbeda dari PIHPS, jadi kodenya sendiri.
+  { kode: "beras-premium", nama: "Beras Premium", satuan: "kg" },
+  { kode: "beras-medium", nama: "Beras Medium", satuan: "kg" },
+  { kode: "gula-kristal-putih", nama: "Gula Kristal Putih", satuan: "kg" },
+  {
+    kode: "minyak-goreng-curah-kg",
+    nama: "Minyak Goreng Curah (per kg)",
+    satuan: "kg",
+  },
+  {
+    kode: "minyak-goreng-premium",
+    nama: "Minyak Goreng Kemasan Premium",
+    satuan: "liter",
+  },
+  {
+    kode: "minyak-goreng-sederhana",
+    nama: "Minyak Goreng Kemasan Sederhana",
+    satuan: "liter",
+  },
+  { kode: "minyakita", nama: "Minyak Goreng MINYAKITA", satuan: "liter" },
+  {
+    kode: "daging-sapi-paha-belakang",
+    nama: "Daging Sapi Paha Belakang",
+    satuan: "kg",
+  },
+  { kode: "telur-ayam-kampung", nama: "Telur Ayam Kampung", satuan: "kg" },
 ];

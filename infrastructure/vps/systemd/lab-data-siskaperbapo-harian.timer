@@ -1,0 +1,10 @@
+[Unit]
+Description=Jadwal lab-data siskaperbapo-harian
+
+[Timer]
+OnCalendar=Mon..Sat 16:30 Asia/Jakarta
+Persistent=true
+Unit=lab-data@siskaperbapo-harian.service
+
+[Install]
+WantedBy=timers.target

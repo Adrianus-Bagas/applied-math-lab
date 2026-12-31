@@ -6,6 +6,15 @@ export interface SourceRequest {
   url: string;
   /** Konteks yang tidak ada di respons tetapi dibutuhkan parser. */
   param: Record<string, string>;
+  /** Isian formulir (tanpa token), hanya untuk sumber ber-`formulir`. */
+  isian?: Record<string, string>;
+}
+
+/** Halaman formulir yang harus dibuka lebih dulu untuk mendapat cookie dan token. */
+export interface FormPage {
+  url: string;
+  /** Teks yang selalu ada di respons yang benar; tanpanya respons dianggap penolakan. */
+  penanda: string;
 }
 
 export interface Meta extends SourceRequest {
@@ -36,6 +45,8 @@ export interface Source {
   berentang: boolean;
   /** Jumlah hari (termasuk hari ini) yang diambil bila tidak disebut. */
   hariBawaan: number;
+  /** Diisi bila sumber menjawab HTML lewat formulir; tanpa ini sumber dibaca sebagai GET JSON. */
+  formulir?: FormPage;
   /** Permintaan HTTP yang dibutuhkan untuk satu rentang tanggal. */
   buildRequests(r: DateRange): SourceRequest[];
   /** Murni: tanpa jaringan, jam, atau database. */

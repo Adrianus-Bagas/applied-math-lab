@@ -12,6 +12,8 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import type { Meta, SourceRequest } from "./sources/types.js";
 import { shiftDays, toWibIso } from "./time.js";
 
+const AKHIRAN = /\.(json|html)\.gz$/;
+
 /** Sidik SHA-256 dalam heksadesimal. */
 const sha256 = (isi: Uint8Array) =>
   createHash("sha256").update(isi).digest("hex");
@@ -24,7 +26,7 @@ async function writeAtomic(jalur: string, isi: Uint8Array | string) {
 
 /**
  * Arsip mentah = sumber kebenaran (L1-DESAIN §3):
- * <akar>/<sumber>/<YYYY>/<MM>/<DD>/<YYYYMMDDTHHMMSS>-<kunci>.json.gz  (waktu WIB)
+ * <akar>/<sumber>/<YYYY>/<MM>/<DD>/<YYYYMMDDTHHMMSS>-<kunci>.<json|html>.gz  (waktu WIB)
  * ditemani <...>.meta.json (URL dan parameter, yang tidak ada di respons) dan SHA256SUMS per hari.
  */
 export class Archive {
@@ -36,11 +38,12 @@ export class Archive {
     p: SourceRequest,
     mentah: Uint8Array,
     waktu: Date,
+    format: "json" | "html" = "json",
   ): Promise<{ arsip: string; meta: Meta }> {
     const iso = toWibIso(waktu);
     const nama = `${iso.replaceAll(/[-:]/g, "")}-${p.kunci}`;
     const folder = join(sumber, ...iso.slice(0, 10).split("-"));
-    const arsip = join(folder, `${nama}.json.gz`);
+    const arsip = join(folder, `${nama}.${format}.gz`);
     const meta: Meta = {
       sumber,
       ...p,
@@ -54,7 +57,7 @@ export class Archive {
     await writeAtomic(join(this.akar, arsip), gz);
     await appendFile(
       join(this.akar, folder, "SHA256SUMS"),
-      `${sha256(gz)}  ${nama}.json.gz\n`,
+      `${sha256(gz)}  ${nama}.${format}.gz\n`,
     );
     return { arsip, meta };
   }
@@ -81,7 +84,7 @@ export class Archive {
           throw g;
         },
       );
-      for (const n of isi.filter((n) => n.endsWith(".json.gz")).sort()) {
+      for (const n of isi.filter((n) => AKHIRAN.test(n)).sort()) {
         yield join(folder, n);
       }
     }
@@ -89,6 +92,6 @@ export class Archive {
 
   /** Jalur berkas meta pendamping satu arsip. */
   private metaPath(arsip: string): string {
-    return join(this.akar, arsip.replace(/\.json\.gz$/, ".meta.json"));
+    return join(this.akar, arsip.replace(AKHIRAN, ".meta.json"));
   }
 }

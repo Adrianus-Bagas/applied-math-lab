@@ -2,11 +2,11 @@ import type { Tasks } from "./tasks.js";
 import { isValidDate } from "./time.js";
 
 export const BANTUAN = `pemakaian: lab-data <perintah>
-  ambil <sumber> [hari]                 ambil data terbaru (bawaan: pihps 4 hari, lainnya 1)
+  ambil <sumber> [hari]                 ambil data terbaru (bawaan: pihps 4 hari, siskaperbapo 2, lainnya 1)
   isi-mundur <sumber> <dari> <sampai>   isi riwayat; aman diulang bila terputus
   olah-ulang <sumber> <dari> <sampai>   arsip → tabel tanpa jaringan (rentang = tanggal ambil)
   cek-lengkap                           gagal (kode 1) bila ada data yang bolong
-sumber: pihps | dsda | petabencana; tanggal: YYYY-MM-DD (WIB)`;
+sumber: pihps | siskaperbapo | dsda | petabencana; tanggal: YYYY-MM-DD (WIB)`;
 
 /** Argumen CLI salah; proses keluar dengan kode 2. */
 export class UsageError extends Error {}

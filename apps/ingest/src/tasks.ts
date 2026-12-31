@@ -3,13 +3,15 @@ import { type LabDataDb, pengambilan } from "@lab/db/lab-data";
 import { eq } from "drizzle-orm";
 import type { Archive } from "./archive.js";
 import { checkCompleteness } from "./completeness.js";
-import { fetchJson, SourceRejectedError } from "./http.js";
+import { fetchJson, FormSession, SourceRejectedError } from "./http.js";
 import { storeResult } from "./store.js";
 import { dsda } from "./sources/dsda.js";
 import { petabencana } from "./sources/petabencana.js";
 import { pihps } from "./sources/pihps.js";
+import { siskaperbapo } from "./sources/siskaperbapo.js";
 import type {
   DateRange,
+  FormPage,
   Meta,
   Source,
   SourceRequest,
@@ -17,7 +19,7 @@ import type {
 import { shiftDays, splitByYear, toWibDate } from "./time.js";
 
 const SUMBER = new Map<string, Source>(
-  [pihps, dsda, petabencana].map((s) => [s.nama, s]),
+  [pihps, siskaperbapo, dsda, petabencana].map((s) => [s.nama, s]),
 );
 
 /** Sumber menurut namanya di CLI; melempar bila tidak dikenal. */
@@ -38,6 +40,8 @@ export interface TaskEnvironment {
   /** Catat satu baris ke log. */
   log: (pesan: string) => void;
   fetchJson?: typeof fetchJson;
+  /** Pembuka sesi formulir; diganti di tes. */
+  openForm?: (halaman: FormPage) => Pick<FormSession, "submit">;
   /** Jam; diganti di tes. */
   now?: () => Date;
   jedaMs?: number;
@@ -128,16 +132,23 @@ export class Tasks {
 
   // Satu permintaan gagal tidak menghentikan yang lain, kecuali sumber menolak kita.
   private async run(s: Source, daftar: SourceRequest[]): Promise<void> {
+    const sesi =
+      s.formulir &&
+      (this.l.openForm?.(s.formulir) ??
+        new FormSession(s.formulir, { jedaMs: this.l.jedaMs }));
     const galat: string[] = [];
     for (const [i, p] of daftar.entries()) {
       if (i > 0) await sleep(this.l.jedaMs ?? 5_000);
       try {
-        const mentah = await this.fetchJson(p.url);
+        const mentah = sesi
+          ? await sesi.submit(p.url, p.isian ?? {})
+          : await this.fetchJson(p.url);
         const { arsip, meta } = await this.l.arsip.save(
           s.nama,
           p,
           mentah,
           this.now(),
+          sesi ? "html" : "json",
         );
         await this.processFile(s, arsip, mentah, meta);
       } catch (g) {

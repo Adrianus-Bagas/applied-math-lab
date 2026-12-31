@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { dsda } from "../src/sources/dsda.js";
 import { petabencana } from "../src/sources/petabencana.js";
 import { pihps, WILAYAH_PIHPS } from "../src/sources/pihps.js";
+import { siskaperbapo } from "../src/sources/siskaperbapo.js";
 import type { Meta } from "../src/sources/types.js";
 
 /** Respons contoh dari folder fixtures/. */
@@ -60,6 +61,36 @@ test("pihps: satu permintaan per wilayah, kunci unik dan aman untuk nama berkas"
   expect(p).toHaveLength(11);
   expect(new Set(p.map((x) => x.kunci)).size).toBe(WILAYAH_PIHPS.length);
   expect(p.every((x) => /^[a-z0-9-]+$/.test(x.kunci))).toBe(true);
+});
+
+test("siskaperbapo: 0 menjadi NULL, satuan berubah dan nama hilang ditolak", () => {
+  const p = siskaperbapo.buildRequests({
+    dari: "2026-12-30",
+    sampai: "2026-12-31",
+  });
+  expect(p).toHaveLength(20);
+  expect(new Set(p.map((x) => x.kunci)).size).toBe(20);
+  const satu = p.find((x) => x.kunci === "konsumen-3578-2026-12-30")!;
+  expect(satu.isian).toEqual({
+    tanggal: "2026-12-30",
+    kabkota: "surabayakota",
+    pasar: "",
+  });
+  const h = siskaperbapo.parse(
+    readFileSync(new URL("fixtures/siskaperbapo.html", import.meta.url)),
+    buildMeta(satu.param),
+  );
+  expect(h.harga!.map((x) => [x.komoditas, x.harga, x.satuan])).toEqual([
+    ["beras-premium", "15000", "kg"],
+    ["minyak-goreng-sederhana", null, "liter"],
+    ["minyakita", "16250", "liter"],
+  ]);
+  expect(h.harga![0]).toMatchObject({
+    tanggal: "2026-12-30",
+    wilayahKode: "3578",
+  });
+  expect(h.ditolak).toContain('Telur Ayam Ras: "27.000" per "butir"');
+  expect(h.ditolak).toContain("tidak ada di tabel: Beras Medium");
 });
 
 test("dsda: mm → cm, WIB → UTC, pos rusak ditolak tanpa menggagalkan yang lain", () => {
