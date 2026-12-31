@@ -19,6 +19,6 @@ test("migrasi dan rujukan idempoten", async () => {
     await seedReferenceData(db as unknown as LabDataDb);
   }
   expect(await db.$count(wilayah)).toBe(WILAYAH.length);
-  expect(await db.$count(komoditas)).toBe(21);
-  expect(new Set(KOMODITAS.map((k) => k.nama)).size).toBe(21);
+  expect(await db.$count(komoditas)).toBe(KOMODITAS.length);
+  expect(new Set(KOMODITAS.map((k) => k.nama)).size).toBe(KOMODITAS.length);
 });

@@ -14,6 +14,7 @@ lab_data() {
 case "${1:-}" in
 pihps-harian) lab_data ambil pihps ;;
 pihps-revisi) lab_data ambil pihps 7 ;;
+siskaperbapo-harian) lab_data ambil siskaperbapo ;;
 tma-jam) lab_data ambil dsda ;;
 petabencana) lab_data ambil petabencana ;;
 cek-lengkap) lab_data cek-lengkap ;;

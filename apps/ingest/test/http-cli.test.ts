@@ -3,7 +3,12 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { parseArguments, UsageError } from "../src/cli.js";
 import { HARI_LIBUR } from "../src/holidays.js";
-import { fetchJson, SourceRejectedError, summarizeHtml } from "../src/http.js";
+import {
+  fetchJson,
+  FormSession,
+  SourceRejectedError,
+  summarizeHtml,
+} from "../src/http.js";
 import {
   isValidDate,
   isWeekday,
@@ -23,12 +28,39 @@ const server = createServer((req, res) => {
   else if (req.url === "/pulih" && hitung < 3) res.writeHead(503).end();
   else res.end('{"ok":true}');
 });
+
+// Situs formulir tiruan: token berlaku `umur` kali kirim, lalu 403 sampai halaman dibuka lagi.
+let umur = 0;
+let sisa = 0;
+let buka = 0;
+let isian = new URLSearchParams();
+const situs = createServer(async (req, res) => {
+  if (req.method === "GET") {
+    buka++;
+    sisa = umur;
+    res.setHeader("Set-Cookie", `sesi=s${buka}; path=/; HttpOnly`);
+    res.end(`<input type="hidden" name="csrf_token" value="t${buka}">`);
+    return;
+  }
+  let isi = "";
+  for await (const c of req) isi += String(c);
+  isian = new URLSearchParams(isi);
+  const sah =
+    req.headers.cookie === `sesi=s${buka}` &&
+    isian.get("csrf_token") === `t${buka}` &&
+    sisa-- > 0;
+  if (sah) res.end(req.url === "/aneh" ? "<p>captcha</p>" : "<b>TABEL</b>");
+  else res.writeHead(403).end();
+});
 let dasar = "";
+let formulir = "";
 beforeAll(async () => {
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   dasar = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await new Promise<void>((r) => situs.listen(0, "127.0.0.1", r));
+  formulir = `http://127.0.0.1:${(situs.address() as AddressInfo).port}`;
 });
-afterAll(() => void server.close());
+afterAll(() => void (server.close(), situs.close()));
 beforeEach(() => void (hitung = 0));
 
 test("galat sementara dicoba ulang, User-Agent jujur", async () => {
@@ -46,6 +78,33 @@ test.each(["blokir", "captcha"])(
     expect(hitung).toBe(1);
   },
 );
+
+/** Sesi ke situs tiruan tanpa jeda. */
+const openSession = () =>
+  new FormSession(
+    { url: formulir, penanda: "TABEL" },
+    { jedaMs: 0, backoffMs: 1 },
+  );
+
+test("formulir: cookie dan token dikirim, token kedaluwarsa diperbarui", async () => {
+  [umur, buka] = [2, 0];
+  const s = openSession();
+  for (let i = 0; i < 5; i++) await s.submit(formulir, { tanggal: `${i}` });
+  expect(buka).toBe(3);
+  expect(isian.get("tanggal")).toBe("4");
+});
+
+test("formulir: 403 pada token baru atau isi asing = ditolak", async () => {
+  [umur, buka] = [0, 0];
+  await expect(openSession().submit(formulir, {})).rejects.toThrow(
+    SourceRejectedError,
+  );
+  expect(buka).toBe(1);
+  umur = 1;
+  await expect(openSession().submit(`${formulir}/aneh`, {})).rejects.toThrow(
+    "captcha",
+  );
+});
 
 test("summarizeHtml: judul dan teks tanpa komentar, skrip, dan tag", () => {
   const html = `<!-- saved from url=(0014)about:internet -->

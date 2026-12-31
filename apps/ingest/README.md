@@ -2,19 +2,22 @@
 
 Container sekali jalan yang mengarsipkan data harga pangan dan tinggi muka air (TMA), lalu menurunkannya ke database `lab_data`. Rancangan: L1-DESAIN.
 
-| Sumber        | Isi                                                        | Jadwal (WIB)                                |
-| ------------- | ---------------------------------------------------------- | ------------------------------------------- |
-| `pihps`       | Harga konsumen 21 varian: 9 kota Jatim, provinsi, nasional | Sen–Jum 15.30; ulang 7 hari tiap Ming 10.00 |
-| `dsda`        | TMA pos pantau DKI Jakarta dan hulunya                     | Tiap jam, menit 17                          |
-| `petabencana` | Hanya memantau kapan API-nya berisi lagi                   | 07.40                                       |
+| Sumber         | Isi                                                                 | Jadwal (WIB)                                |
+| -------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| `pihps`        | Harga konsumen 21 varian: 9 kota Jatim, provinsi, nasional          | Sen–Jum 15.30; ulang 7 hari tiap Ming 10.00 |
+| `siskaperbapo` | Harga konsumen Jatim: 9 kota/kabupaten dan provinsi; cadangan PIHPS | Sen–Sab 16.30                               |
+| `dsda`         | TMA pos pantau DKI Jakarta dan hulunya                              | Tiap jam, menit 17                          |
+| `petabencana`  | Hanya memantau kapan API-nya berisi lagi                            | 07.40                                       |
 
 PIHPS sore hari belum lengkap: sebagian kota melapor belakangan. Karena itu pengambilan harian selalu mencakup 4 hari terakhir, dan `cek-lengkap` memeriksa hari kerja sebelumnya. Angka hari ini bersifat sementara.
 
 Pada tanggal merah dan cuti bersama, PIHPS berisi salinan harga hari kerja terakhir atau tetap kosong, tergantung kotanya. Angkanya bukan pengamatan baru, jadi `cek-lengkap` melompati tanggal di `src/holidays.ts`. Tambahkan satu tahun penuh ke daftar itu setiap SKB libur baru terbit (sekitar September).
 
+`siskaperbapo` menjawab satu wilayah dan satu tanggal per permintaan, lewat formulir yang memakai cookie dan `csrf_token`. Token yang kedaluwarsa dijawab 403; sesi dibuka ulang satu kali, dan 403 berikutnya dianggap penolakan. Mutu barang dan sebagian satuannya berbeda dari PIHPS, jadi kedua deret tidak boleh disambung sebelum lulus uji banding (SISKAPERBAPO-DESAIN §6). Harga 0 di situs berarti tidak dilaporkan dan disimpan sebagai NULL. Datanya untuk pemakaian internal sampai izin dari Disperindag Jatim ada.
+
 Pos DSDA yang belum punya bacaan dikirim sumber dengan tanggal `0001-01-01`. Keterangan posnya tetap disimpan, tetapi tidak ada baris TMA dan tidak dihitung sebagai ditolak.
 
-Urutan setiap tugas: ambil → **arsip mentah** (`/srv/lab-data/raw`) → parser → tabel. Arsip adalah sumber kebenaran; tabel selalu bisa dibangun ulang dengan `olah-ulang`. Arsip tidak boleh masuk git atau dibagikan (PIHPS dan DSDA tanpa lisensi). Bila sumber menjawab 401/403 atau halaman HTML, tugas berhenti dan tidak mencoba mengakalinya.
+Urutan setiap tugas: ambil → **arsip mentah** (`/srv/lab-data/raw`) → parser → tabel. Arsip adalah sumber kebenaran; tabel selalu bisa dibangun ulang dengan `olah-ulang`. Arsip tidak boleh masuk git atau dibagikan (PIHPS, SISKAPERBAPO, dan DSDA tanpa lisensi). Bila sumber menolak (401/403, CAPTCHA, atau isi yang tidak dikenali), tugas berhenti dan tidak mencoba mengakalinya.
 
 ## Di laptop
 
