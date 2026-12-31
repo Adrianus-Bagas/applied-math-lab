@@ -159,11 +159,11 @@ test("siskaperbapo: HTML terarsip sebagai .html.gz dan bisa diolah ulang", async
     "20261216T153000-konsumen-3578-2026-12-15.html.gz",
   );
   execFileSync("sha256sum", ["-c", "SHA256SUMS"], { cwd: folder });
-  expect(await db.$count(hargaHarian)).toBe(60); // 10 wilayah × 2 hari × 3 barang
+  expect(await db.$count(hargaHarian)).toBe(80); // 10 wilayah × 2 hari × 4 barang
   await db.delete(hargaHarian);
   const hari = { dari: "2026-12-16", sampai: "2026-12-16" };
   await createTasks({}).reprocess("siskaperbapo", hari);
-  expect(await db.$count(hargaHarian)).toBe(60);
+  expect(await db.$count(hargaHarian)).toBe(80);
 });
 
 test("arsip yang berubah isinya ditolak", async () => {

@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
+import { KOMODITAS } from "@lab/db/lab-data";
 import { expect, test } from "vitest";
 import { dsda } from "../src/sources/dsda.js";
 import { petabencana } from "../src/sources/petabencana.js";
 import { pihps, WILAYAH_PIHPS } from "../src/sources/pihps.js";
-import { siskaperbapo } from "../src/sources/siskaperbapo.js";
+import { BARANG, siskaperbapo } from "../src/sources/siskaperbapo.js";
 import type { Meta } from "../src/sources/types.js";
 
 /** Respons contoh dari folder fixtures/. */
@@ -84,6 +85,7 @@ test("siskaperbapo: 0 menjadi NULL, satuan berubah dan nama hilang ditolak", () 
     ["beras-premium", "15000", "kg"],
     ["minyak-goreng-sederhana", null, "liter"],
     ["minyakita", "16250", "liter"],
+    ["jagung-pipilan", "10750", "kg"],
   ]);
   expect(h.harga![0]).toMatchObject({
     tanggal: "2026-12-30",
@@ -91,6 +93,15 @@ test("siskaperbapo: 0 menjadi NULL, satuan berubah dan nama hilang ditolak", () 
   });
   expect(h.ditolak).toContain('Telur Ayam Ras: "27.000" per "butir"');
   expect(h.ditolak).toContain("tidak ada di tabel: Beras Medium");
+});
+
+test("siskaperbapo: setiap barang punya kode dan satuan yang cocok", () => {
+  const satuan = new Map(KOMODITAS.map((k) => [k.kode, k.satuan]));
+  const kode = Object.values(BARANG).map(([, k]) => k);
+  expect(new Set(kode).size).toBe(kode.length);
+  for (const [s, k] of Object.values(BARANG)) {
+    expect(s).toBe(satuan.get(k) === "liter" ? "1 liter" : satuan.get(k));
+  }
 });
 
 test("dsda: mm → cm, WIB → UTC, pos rusak ditolak tanpa menggagalkan yang lain", () => {

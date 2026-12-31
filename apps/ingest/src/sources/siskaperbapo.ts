@@ -25,7 +25,7 @@ const DAERAH: Record<string, string> = {
  * Nama di situs → satuan di situs dan kode komoditas. Kode PIHPS dipakai ulang hanya bila barang
  * dan satuannya sama. Baris yang tidak ada di sini (susu, barang per ekor, …) tetap di arsip.
  */
-const BARANG: Record<string, [satuan: string, kode: string]> = {
+export const BARANG: Record<string, [satuan: string, kode: string]> = {
   "Beras Premium": ["kg", "beras-premium"],
   "Beras Medium": ["kg", "beras-medium"],
   "Gula Kristal Putih": ["kg", "gula-kristal-putih"],
@@ -37,6 +37,30 @@ const BARANG: Record<string, [satuan: string, kode: string]> = {
   "Daging Ayam Ras": ["kg", "daging-ayam-ras"],
   "Telur Ayam Ras": ["kg", "telur-ayam-ras"],
   "Telur Ayam Kampung": ["kg", "telur-ayam-kampung"],
+  "Cabe Merah Keriting": ["kg", "cabai-merah-keriting"],
+  "Cabe Merah Besar": ["kg", "cabai-merah-besar"],
+  "Cabe Rawit Merah": ["kg", "cabai-rawit-merah"],
+  "Bawang Merah": ["kg", "bawang-merah"],
+  "Jagung Pipilan Kering": ["kg", "jagung-pipilan"],
+  Halus: ["kg", "garam-halus"],
+  "Terigu Protein Sedang (Kemasan)": ["kg", "terigu-protein-sedang"],
+  "Kedelai Impor": ["kg", "kedelai-impor"],
+  "Kedelai Lokal": ["kg", "kedelai-lokal"],
+  "Bawang Putih Sinco/Honan": ["kg", "bawang-putih-honan"],
+  "Ikan Asin Teri": ["kg", "ikan-asin-teri"],
+  "KACANG HIJAU": ["kg", "kacang-hijau"],
+  "KACANG TANAH": ["kg", "kacang-tanah"],
+  "KETELA POHON": ["kg", "ketela-pohon"],
+  "KOL/KUBIS": ["kg", "kol"],
+  KENTANG: ["kg", "kentang"],
+  "Tomat Merah": ["kg", "tomat-merah"],
+  WORTEL: ["kg", "wortel"],
+  BUNCIS: ["kg", "buncis"],
+  "Ikan Bandeng": ["kg", "ikan-bandeng"],
+  "Ikan Kembung": ["kg", "ikan-kembung"],
+  "Ikan Tuna": ["kg", "ikan-tuna"],
+  "Ikan Tongkol": ["kg", "ikan-tongkol"],
+  "Ikan Cakalang": ["kg", "ikan-cakalang"],
 };
 
 const satuanKode = new Map(KOMODITAS.map((k) => [k.kode, k.satuan]));
@@ -96,6 +120,8 @@ export const siskaperbapo: Source = {
     const belum = new Set(Object.keys(BARANG));
     for (const sel of readRows(new TextDecoder().decode(mentah))) {
       // Baris barang: "- Nama", satuan, harga kemarin, harga sekarang, perubahan. Lainnya judul.
+      // Barang tanpa kelompok (jagung, kacang, …) diawali nomor urutnya.
+      if (/^\d+$/.test(sel[0] ?? "")) sel.shift();
       const nama = /^-\s*(\S.*)$/.exec(sel[0] ?? "")?.[1];
       const barang = nama !== undefined ? BARANG[nama] : undefined;
       if (nama === undefined || !barang) continue;
