@@ -12,7 +12,8 @@ export interface Lesson {
   estimateHtml: string;
   usedInHtml: string;
   bodyHtml: string;
-  exercisesHtml: string;
+  /** Bagian latihan per blok; `id` hanya ada pada soal (= id permanen latihannya). */
+  exercises: { id?: string; html: string }[];
   /** Daftar isi: hanya `\section`. */
   sections: { id: string; number: string; titleHtml: string }[];
 }
@@ -122,7 +123,10 @@ export function buildLesson(source: LessonSource): Lesson {
     estimateHtml: renderInline(tree.estimate, ctx),
     usedInHtml: renderInline(tree.usedIn, ctx),
     bodyHtml: renderBlocks(tree.body, ctx),
-    exercisesHtml: renderBlocks(tree.exercises, ctx),
+    exercises: tree.exercises.map((b) => ({
+      ...(b.type === "exercise" ? { id: ctx.exerciseId(b.number) } : {}),
+      html: renderBlocks([b], ctx),
+    })),
     sections: tree.body
       .filter((b) => b.type === "heading" && b.level === 2)
       .map((b) => {

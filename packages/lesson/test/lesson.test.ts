@@ -129,7 +129,9 @@ it("daftar isi memuat rumus di judul bagian", () => {
 
 describe("kunci", () => {
   it("memasang jawaban tertutup di bawah soal dengan id latihan", () => {
-    const { exercisesHtml } = build();
+    const { exercises } = build();
+    expect(exercises.flatMap((x) => x.id ?? [])).toContain("p1-m1-l2-01");
+    const exercisesHtml = exercises.map((x) => x.html).join("\n");
     expect(exercisesHtml).toContain('id="p1-m1-l2-01"');
     expect(exercisesHtml).toMatch(/<details [^>]*>[\s\S]*<p>Dua\.<\/p>/);
     expect(exercisesHtml).not.toContain("<details open");

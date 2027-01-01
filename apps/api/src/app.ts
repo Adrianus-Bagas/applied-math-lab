@@ -3,6 +3,7 @@ import { type DynamicModule, type LogLevel, Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { ErrorFilter } from "./error-filter.js";
+import { StudyController } from "./study/study.controller.js";
 import { HelloController } from "./hello/hello.controller.js";
 import { JobqueueModule } from "./jobqueue/jobqueue.module.js";
 import { HealthController } from "./health.controller.js";
@@ -13,6 +14,9 @@ import { KONFIGURASI } from "./token.js";
 @Module({ controllers: [HelloController] })
 class HelloModule {}
 
+@Module({ controllers: [StudyController] })
+class StudyModule {}
+
 /** Modul akar; dibuat dinamis supaya konfigurasi bisa disuntikkan dari luar (tes, produksi). */
 @Module({})
 class AppModule {
@@ -20,9 +24,11 @@ class AppModule {
   static forRoot(konf: Config): DynamicModule {
     return {
       module: AppModule,
-      imports: [JobqueueModule.forRoot(konf), HelloModule],
+      imports: [JobqueueModule.forRoot(konf), HelloModule, StudyModule],
       controllers: [HealthController],
       providers: [{ provide: KONFIGURASI, useValue: konf }],
+      exports: [KONFIGURASI],
+      global: true,
     };
   }
 }

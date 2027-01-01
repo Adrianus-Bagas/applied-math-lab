@@ -101,7 +101,7 @@ Rincian setiap ADR di [`docs/decisions/`](docs/decisions/README.md).
 
 ### 3.3 Data pribadi
 
-Umpan, laporan dan nilai belajar, status episode, dan isi `.env` tidak pernah masuk repo publik. Tempatnya: repo privat `mui-catatan`, state VPS, dan Drive. Arsip mentah PIHPS/DSDA tidak masuk git (tanpa lisensi).
+Umpan, laporan dan nilai belajar, status episode, dan isi `.env` tidak pernah masuk repo publik. Tempatnya: repo privat `mui-catatan`, state VPS (termasuk tabel `study_entries` milik API), dan Drive. Arsip mentah PIHPS/DSDA tidak masuk git (tanpa lisensi).
 
 ## 4. VPS dan operasi
 
@@ -138,7 +138,7 @@ Hostinger Ubuntu 24.04, 2 vCPU, 8 GB RAM (+ swap 2 GB), 100 GB NVMe. Domain `app
 ### 5.1 Belajar
 
 - **Kurikulum v3** (berlaku 29 Des 2026, U11; `claude/KURIKULUM-V3.md`): 10 jam/minggu, M1 dikirim Senin dan M2 Kamis; P1–P3 mulai 4 Jan 2027, F1 25 Jan, J1 harga pangan dan keputusan 19 Apr – 10 Okt 2027 (dibuka program linear), F2, J2 DBD lalu TBC 22 Nov 2027 – 7 Mei 2028, F3, J3 banjir Jun–Sep 2028. Jalur optimasi menyusup di Mg 6, 13, 29, 35, 62–64. Minggu cadangan tiap ±6 minggu (Mg 7 dan Mg 17 mengikuti libur).
-- Produksi otomatis: tugas Minggu menulis M1 + M2 minggu depan dan naskah video dua minggu ke depan; cek mesin (`kunci.ts`, kompilasi, nomor teorema) menggantikan review manusia; errata lewat nilai `?`. Evaluasi: `mui nilai <id> <kode>` (skor berbobot L1–L4, remedial < 70%), dek Anki dari soal L1–L2.
+- Produksi otomatis: tugas Minggu menulis M1 + M2 minggu depan dan naskah video dua minggu ke depan; cek mesin (`kunci.ts`, kompilasi, nomor teorema) menggantikan review manusia; errata lewat nilai `?`. Evaluasi: tombol nilai di `/belajar/<id>` (ADR-016 §11), cadangannya `mui nilai <id> <kode>` (skor berbobot L1–L4, remedial < 70%), dek Anki dari soal L1–L2.
 - **Halaman web:** `/belajar/<id>` memuat isi modul penuh dengan jawaban tertutup, dan terbit otomatis saat modul masuk `main` (LAB-ADR-016 §10). Boleh diindeks sejak audit hak cipta U21; contoh terkenal tidak dipakai tanpa menyebut sumber.
 - M2 bertanda 🧪 menjadi fixture tes Lab setelah dicocokkan dengan kunci (LAB-ADR-016 §5.4).
 
@@ -190,7 +190,7 @@ Prinsip: pendukung keputusan, bukan sistem resmi; spesifikasi di `docs/mathemati
 
 | Kapan                    | Tonggak                                                                                |
 | ------------------------ | -------------------------------------------------------------------------------------- |
-| 4 Jan 2027               | P1-M1 terkirim; nilai lewat `mui nilai`                                                |
+| 4 Jan 2027               | P1-M1 terkirim; nilai lewat `/belajar`                                                 |
 | 8 Jan                    | Email Belajar pindah ke runner v3 (U08c)                                               |
 | 9 Jan                    | Trailer + A1 tayang                                                                    |
 | 11 Jan · 21 Feb          | Tugas Claude harian aktif · tugas produksi Belajar pertama (U08d)                      |

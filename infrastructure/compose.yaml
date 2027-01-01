@@ -53,6 +53,7 @@ services:
     environment:
       DATABASE_URL: *db-url
       LAB_WEB_ORIGINS: http://localhost:3000
+      LAB_BELAJAR_KODE: ${LAB_BELAJAR_KODE:-}
     ports:
       - "127.0.0.1:8080:8080" # hanya loopback
     depends_on:

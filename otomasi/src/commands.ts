@@ -28,6 +28,7 @@ import { listScenes } from "./render.js";
 import { formatReminder, formatSchedule } from "./schedule.js";
 import { loadSent } from "./sent-log.js";
 import { readStages } from "./stage.js";
+import { CodeRejectedError, pullStudyEntries } from "./study-entries.js";
 import {
   animationNeeds,
   buildWorklist,
@@ -478,9 +479,20 @@ export class Commands {
     }
   }
 
-  /** Tiap 30 menit: tarik repo, PDF draf, daftar kerja Claude, tanggapan, lalu sinkron catatan. */
+  /**
+   * Tiap 30 menit: tarik repo, nilai dari portal, PDF draf, daftar kerja Claude, tanggapan, lalu
+   * sinkron catatan. API yang sedang mati cukup dicatat, karena nilainya diambil pada jalan berikut;
+   * kode yang salah dilaporkan sebagai kegagalan di akhir, karena tidak akan pulih sendiri.
+   */
   async refresh(): Promise<void> {
     pullRepository(this.k);
+    let kodeSalah: Error | undefined;
+    try {
+      await pullStudyEntries(this.k);
+    } catch (e) {
+      console.error(`nilai dari portal: ${(e as Error).message}`);
+      if (e instanceof CodeRejectedError) kodeSalah = e;
+    }
     this.draftChangedMaterials();
     this.updateWorklist();
     try {
@@ -490,5 +502,6 @@ export class Commands {
     }
     if (!syncNotes(this.k.run, this.k.config.catatan, "sinkron"))
       throw new Error("catatan belum terkirim ke GitHub");
+    if (kodeSalah) throw kodeSalah;
   }
 }

@@ -5,6 +5,8 @@ import { REFERENCE_NOTE, type Rujukan, type Unit } from "@lab/unit";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { GradeButtons } from "@/src/components/belajar/GradeButtons";
+import { StudyPanel } from "@/src/components/belajar/StudyPanel";
 import {
   hasLesson,
   loadLesson,
@@ -211,7 +213,24 @@ export default async function LessonPage({
           Kerjakan tadi benar. Buka jawaban setelah selesai, atau bila macet
           lebih dari dua kali estimasi waktunya.
         </p>
-        <Html html={lesson.exercisesHtml} className="lesson" />
+        {lesson.exercises.map(({ id: exercise, html }, i) =>
+          exercise ? (
+            <div key={exercise} className="lesson-exercise-item">
+              <Html html={html} className="lesson" />
+              <GradeButtons unit={id} exercise={exercise} />
+            </div>
+          ) : (
+            <Html key={i} html={html} className="lesson" />
+          ),
+        )}
+        <StudyPanel
+          unit={id}
+          exercises={(unit.latihan ?? []).map(({ id, level, review }) => ({
+            id,
+            level,
+            review,
+          }))}
+        />
       </section>
 
       <section

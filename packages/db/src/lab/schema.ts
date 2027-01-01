@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   check,
   index,
   integer,
@@ -74,3 +75,19 @@ export const labJobs = pgTable(
       .where(sql`status = 'running'`),
   ],
 );
+
+/**
+ * Nilai dan catatan belajar dari portal. Hanya ditambah, tidak pernah diubah: nilai terakhir
+ * diperoleh dengan melipat kejadian menurut waktunya, sama seperti di mui-catatan.
+ */
+export const studyEntries = pgTable("study_entries", {
+  /** Dibuat perangkat, supaya kiriman ulang tidak tercatat dua kali. */
+  id: uuid("id").primaryKey(),
+  /** Urutan penerimaan; penanda posisi bagi pembaca. */
+  seq: bigint("seq", { mode: "number" })
+    .generatedAlwaysAsIdentity()
+    .notNull()
+    .unique(),
+  entry: jsonb("entry").notNull(),
+  receivedAt: timestamptz("received_at").notNull().defaultNow(),
+});

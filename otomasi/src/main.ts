@@ -113,6 +113,16 @@ function createCommands(akar: string): Commands {
       ? { kunciVoBelajar: env.ELEVENLABS_API_KEY_BELAJAR }
       : {}),
     ...(readSmtp(env) ? { smtp: readSmtp(env)! } : {}),
+    ...(env.LAB_BELAJAR_KODE
+      ? {
+          apiBelajar: {
+            url:
+              env.LAB_BELAJAR_API ||
+              "https://api.applied-math-lab.portfolio-bagas.tech",
+            kode: env.LAB_BELAJAR_KODE,
+          },
+        }
+      : {}),
   });
 }
 

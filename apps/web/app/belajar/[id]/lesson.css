@@ -225,6 +225,9 @@
 
 .lesson-exercise {
   padding: 0.25rem 0 1rem;
+}
+/* Garis di bawah tombol nilai, supaya tombolnya terbaca milik soal di atasnya. */
+.lesson-exercise-item {
   border-bottom: 1px solid var(--lesson-line);
 }
 .lesson-exercise h3 a {

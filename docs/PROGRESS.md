@@ -1,6 +1,6 @@
 # PROGRESS — Matematika untuk Indonesia
 
-Terakhir diperbarui: 1 Jan 2027 (workbook Berpikir Matematis siap diuji, U62). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
+Terakhir diperbarui: 1 Jan 2027 (nilai belajar lewat `/belajar`, U63). Dokumen kendali tunggal untuk Belajar, Kanal, dan Lab. **Sumber kebenaran: berkas ini di repo** (lajur Konten); salinannya di Claude project "Matematika untuk Indonesia" (`claude/PROGRESS.md`). Konteks tetap: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Riwayat: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Aturan hemat token
 
@@ -79,6 +79,7 @@ Status: Belum · Berjalan · Selesai · Tertunda. Semua thread dibuka di Claude 
 | U37  | Mini-lab sensor banjir: kapan alarm harus berbunyi, dengan Linux di emulator browser | Diskusi 📱 → K | 18 Jul                          | Belum    | `claude/U37-MINILAB-SENSOR-BANJIR.md`                  | 29 Des: rancangan ditulis, D1–D9 disetujui (sensor: Go); pengerjaan 5–18 Jul 2027                                                                    |
 | U38  | Rancangan ulang lab besar dan lab kecil dari masalah Indonesia dan bank ide          | Diskusi 📱     | —                               | Selesai  | —                                                      | 29 Des: `claude/U38-PETA-LAB.md`, D1–D4 disetujui: empat lab besar, sepuluh lab kecil; masukan U11, U15, U16                                         |
 | U62  | Workbook Berpikir Matematis: spesifikasi dan lima tantangan gratis                   | Diskusi 📱     | 31 Jan                          | Berjalan | `claude/U62-WORKBOOK.md`                               | 1 Jan: lima tantangan dan spesifikasi disetujui, kunci cocok; uji ke 5–8 orang mulai 16 Jan                                                          |
+| U63  | Belajar sepenuhnya di app: nilai, catatan, email tanpa PDF                           | K 💻           | 24 Jan                          | Berjalan | LAB-ADR-016 §11; `claude/U08c-PINDAH-BMT.md` §5        | Bagian app siap ditinjau; PDF dan perintah Belajar di Telegram dimatikan setelah peralihan 8 Jan                                                     |
 
 ### Fase 2 — Produk pertama (1 Mar – 18 Apr 2027)
 
@@ -154,7 +155,8 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 - [ ] **8–10 Jan: `Lanjut U08d`** → gladi _Run now_ tugas harian (sudah dibuat, mati), nyalakan untuk Sen 11 Jan
 - [ ] **≥ 14 Jan, setelah penutup U08c (Bagas 💻):** tinjau dan merge PR 3 draf #79, lalu VPS 3 (`claude/U08d-TUGAS-CLAUDE.md` §6)
 - [ ] **Jum 8 Jan malam (Bagas 💻): `Lanjut U08c` → peralihan email**; penutup setelah P2-M2 terkirim 14 Jan
-- [ ] Mulai 4 Jan (Bagas): nilai belajar lewat `mui nilai <id> <kode>`; impor `p1-m1.txt` dari `dek-anki.zip` setelah mempelajari P1-M1
+- [ ] Mulai 4 Jan (Bagas): nilai dan catatan lewat `/belajar/<id>` (cadangan: `mui nilai <id> <kode>`); impor `p1-m1.txt` dari `dek-anki.zip` setelah mempelajari P1-M1
+- [ ] ≥ 14 Jan: `Lanjut U63` → email berisi tautan modul tanpa PDF, tanggapan lewat email, perintah Belajar di Telegram dimatikan
 - [ ] Lanjutan L1 (tidak mendesak): BPS + data.go.id bulanan, sumber gabah harian, riwayat TMA BPBD, penanda hari libur PIHPS sebelum Mg 14 (usulan: `claude/L1-DESAIN.md` §7a)
 - [ ] 5–11 Jul (Bagas 📱): `Lanjut U37` → hitung tangan mini-lab sensor banjir; tinjau dan merge 17–18 Jul
 
@@ -162,6 +164,7 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 
 | Tanggal     | Thread | Catatan                                                                                                                                                         |
 | ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Jan 2027  | U63    | Thread baru: tombol nilai dan catatan di `/belajar` selesai dibuat; PDF dan Telegram Belajar menyusul setelah peralihan email.                                  |
 | 31 Des 2026 | U62    | Thread baru: spesifikasi workbook dan lima tantangan gratis disetujui Bagas (1 Jan), kunci cocok; berikutnya uji ke 5–8 orang.                                  |
 | 30 Des 2026 | U03b   | BI menolak pengambilan PIHPS sejak 28 Des: jadwalnya dijeda, email izin akses dan tampilan terkirim.                                                            |
 | 30 Des 2026 | U28    | Episode A2 cabai dijadwalkan Bagas di YouTube Studio, tayang Sab 13 Feb 16.00.                                                                                  |
@@ -171,4 +174,3 @@ Semua berstatus Belum. Rincian per akhir pekan dan urutan potong bila terlambat:
 | 29 Des 2026 | U38    | Selesai: Lab dirancang ulang dari masalah Indonesia; MealOps diarahkan ke menu bergizi, Banjir menjadi lab resmi; jadwal dan kurikulum menyusul di U11 dan U15. |
 | 29 Des 2026 | U06    | Tambahan: 60 ide dari peta masalah U30 (anggaran, tata kelola, pendidikan, kemiskinan, energi); bahan rancang ulang Lab.                                        |
 | 29 Des 2026 | U06    | Selesai: bank ide tuntas sehari, ditambah riset sensor Teknik Elektro; tugas panen terjadwal dimatikan; jalur dipilih di U11.                                   |
-| 29 Des 2026 | U37    | Thread baru: rancangan mini-lab sensor banjir ditulis; Linux di browser (v86) sudah dicoba, pengerjaan Juli 2027.                                               |
