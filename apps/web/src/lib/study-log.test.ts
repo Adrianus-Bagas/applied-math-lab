@@ -124,6 +124,21 @@ it("nilai terakhir ditentukan waktu pengisian, bukan urutan tiba", () => {
   expect(latestGrades(entries, "p1-m1").get("p1-m1-l1-01")).toBe("b");
 });
 
+it("nilai yang dibatalkan hilang, lalu bisa diisi lagi", () => {
+  /** Nilai terakhir soal 1 setelah satu isian baru. */
+  const after = (nilai: "b" | "") => {
+    vi.setSystemTime(Date.now() + 1000);
+    record({ unit: "p1-m1", jenis: "nilai", latihan: "p1-m1-l1-01", nilai });
+    return latestGrades(local().entries, "p1-m1").get("p1-m1-l1-01");
+  };
+  vi.useFakeTimers();
+  try {
+    expect([after("b"), after(""), after("b")]).toEqual(["b", undefined, "b"]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("penyimpanan rusak dibaca sebagai kosong", () => {
   expect(parseLog("{rusak")).toEqual(parseLog(null));
 });

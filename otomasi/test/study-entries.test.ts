@@ -50,6 +50,7 @@ describe("nilai dari portal", () => {
       grade(1, "p1-m1-l1-01", "x"),
       grade(2, "p1-m1-l1-02", "?"),
       grade(3, "p1-m1-l1-01", "b"),
+      grade(5, "p1-m1-l1-02", ""),
       {
         id: "4",
         unit: "p1-m1",
@@ -58,10 +59,10 @@ describe("nilai dari portal", () => {
         teks: "Soal 2 aneh",
       },
     ]);
-    expect(await pullStudyEntries(k)).toBe(4);
+    expect(await pullStudyEntries(k)).toBe(5);
     expect(Object.fromEntries(loadGrades(catatan, "p1-m1"))).toEqual({
       "p1-m1-l1-01": "b",
-      "p1-m1-l1-02": "?",
+      "p1-m1-l1-02": "-",
     });
     expect(loadFeedback(catatan)).toMatchObject([
       { jenis: "catatan", unit: "p1-m1" },
@@ -69,7 +70,7 @@ describe("nilai dari portal", () => {
 
     // Jalan berikutnya mulai dari posisi terakhir.
     expect(await pullStudyEntries(k)).toBe(0);
-    expect(ambil.mock.lastCall![0]).toContain("after=4");
+    expect(ambil.mock.lastCall![0]).toContain("after=5");
   });
 
   it("aman diulang bila proses mati sebelum posisi dicatat", async () => {

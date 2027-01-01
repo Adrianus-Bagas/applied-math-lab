@@ -151,9 +151,9 @@ describe("isi kiriman", () => {
     expect(semua.more).toBe(false);
     expect((await read(semua.next)).entries).toEqual([]);
 
-    await post([grade(4, { asing: 1 })]);
+    await post([grade(4, { asing: 1, nilai: "" })]);
     const baru = await read(semua.next);
-    expect(baru.entries).toEqual([grade(4)]); // field asing dibuang
+    expect(baru.entries).toEqual([grade(4, { nilai: "" })]); // field asing dibuang
   });
 
   it.each(["-1", "abc", "1.5"])("menolak after=%s", async (after) => {
