@@ -4,10 +4,16 @@ export type StudyEntry = {
   unit: string;
   /** ISO 8601 UTC menurut jam perangkat. */
   waktu: string;
-} & (
-  | { jenis: "nilai"; latihan: string; nilai: "b" | "s" | "x" | "-" | "?" }
-  | { jenis: "catatan"; teks: string }
-);
+} &
+  /** `nilai` kosong = nilai sebelumnya dibatalkan. */
+  (
+    | {
+        jenis: "nilai";
+        latihan: string;
+        nilai: "b" | "s" | "x" | "-" | "?" | "";
+      }
+    | { jenis: "catatan"; teks: string }
+  );
 
 /** Kiriman terbanyak dalam satu permintaan. */
 export const MAX_ENTRIES = 50;
@@ -45,12 +51,13 @@ export function parseEntry(x: unknown): StudyEntry | undefined {
     if (typeof latihan !== "string" || !latihan.startsWith(`${unit}-`))
       return undefined;
     if (!/^-l[1-4]-\d{2}$/.test(latihan.slice(unit.length))) return undefined;
-    if (typeof nilai !== "string" || !/^[bsx?-]$/.test(nilai)) return undefined;
+    if (typeof nilai !== "string" || !/^[bsx?-]?$/.test(nilai))
+      return undefined;
     return {
       ...dasar,
       jenis,
       latihan,
-      nilai: nilai as "b" | "s" | "x" | "-" | "?",
+      nilai: nilai as "b" | "s" | "x" | "-" | "?" | "",
     };
   }
   if (jenis === "catatan") {

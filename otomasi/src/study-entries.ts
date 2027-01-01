@@ -13,7 +13,8 @@ interface StudyEntry {
   waktu: string;
   jenis: "nilai" | "catatan";
   latihan?: string;
-  nilai?: Grade;
+  /** Kosong = nilai sebelumnya dibatalkan. */
+  nilai?: Grade | "";
   teks?: string;
 }
 
@@ -53,13 +54,14 @@ function saveEntry(akar: string, catatan: string, e: StudyEntry): void {
   const { unit, latihan } = findUnit(akar, e.latihan ?? e.unit);
   try {
     if (e.jenis === "nilai") {
-      if (latihan.length !== 1 || !/^[bsx?-]$/.test(e.nilai ?? ""))
+      if (latihan.length !== 1 || !/^[bsx?-]?$/.test(e.nilai ?? "!"))
         throw new Error("nilai tidak sah");
       saveGrades(catatan, {
         versi: 1,
         unit: unit.id,
         waktu,
-        hasil: { [latihan[0]!.id]: e.nilai! },
+        // Dibatalkan = belum dikerjakan, supaya format mui-catatan tidak bertambah.
+        hasil: { [latihan[0]!.id]: e.nilai || "-" },
       });
     } else if (e.jenis === "catatan" && e.teks?.trim()) {
       saveEvent(catatan, "umpan", unit.id, {

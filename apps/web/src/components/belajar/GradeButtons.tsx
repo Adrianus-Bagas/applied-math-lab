@@ -26,11 +26,10 @@ export function GradeButtons({
   if (!code) return null;
   const current = latestGrades(entries, unit).get(exercise);
 
-  /** Simpan nilai; menekan nilai yang sama tidak mencatat apa pun. */
+  /** Simpan nilai; menekan nilai yang sedang terpilih membatalkannya. */
   const choose = (nilai: Grade) => {
-    if (nilai === current) return;
     try {
-      record({ unit, jenis: "nilai", latihan: exercise, nilai });
+      record({ unit, jenis: "nilai", latihan: exercise, nilai: nilai === current ? "" : nilai });
       setIsFailed(false);
     } catch {
       setIsFailed(true);

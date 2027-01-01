@@ -10,14 +10,16 @@ export type StudyEntry = {
   unit: string;
   /** ISO 8601 UTC menurut jam perangkat. */
   waktu: string;
-} & (
-  | { jenis: "nilai"; latihan: string; nilai: Grade }
-  | { jenis: "catatan"; teks: string }
-);
+} &
+  /** `nilai` kosong = nilai sebelumnya dibatalkan. */
+  (
+    | { jenis: "nilai"; latihan: string; nilai: Grade | "" }
+    | { jenis: "catatan"; teks: string }
+  );
 
 /** Isi entri tanpa id dan waktu, yang diberikan saat disimpan. */
 export type NewEntry =
-  | { unit: string; jenis: "nilai"; latihan: string; nilai: Grade }
+  | { unit: string; jenis: "nilai"; latihan: string; nilai: Grade | "" }
   | { unit: string; jenis: "catatan"; teks: string };
 
 export interface StudyLog {
@@ -64,17 +66,18 @@ export function mergeEntries(
   };
 }
 
-/** Nilai terakhir tiap latihan satu unit, menurut waktu pengisiannya. */
+/** Nilai terakhir tiap latihan satu unit, menurut waktu pengisiannya; yang dibatalkan tidak ikut. */
 export function latestGrades(
   entries: StudyEntry[],
   unit: string,
 ): Map<string, Grade> {
-  return new Map(
+  const latest = new Map(
     entries
       .flatMap((e) => (e.jenis === "nilai" && e.unit === unit ? [e] : []))
       .sort((a, b) => Date.parse(a.waktu) - Date.parse(b.waktu))
       .map((e) => [e.latihan, e.nilai]),
   );
+  return new Map([...latest].flatMap(([id, g]) => (g ? [[id, g]] : [])));
 }
 
 /** Catatan satu unit, yang terbaru lebih dulu. */
