@@ -145,3 +145,10 @@ Latihan `fixture = true` → berkas di `datasets/<proyek>/fixtures/` (pola MealO
 6. **Boleh diindeks dan ditautkan dari Kanal** sejak audit hak cipta (§4) selesai di U21 (2026-12-21). Sebelumnya semua halaman Belajar `noindex`. Kalimat Rujukan yang menyebut peran AI sama di PDF dan halaman web (`REFERENCE_NOTE`).
 7. **Prasyarat** tidak boleh melingkar (`packages/unit`). Halaman menampilkan prasyarat langsung saja (reduksi transitif); data di unit tidak diubah.
 8. **Video prasyarat P1–P3 tidak dibuat.** Baru jadi setelah materinya selesai dipelajari; dibuka lagi per topik bila nilainya lemah. `[[video]]` punya field opsional `tautan` untuk pemutar di halaman.
+
+## 11. Nilai dan catatan lewat portal (U63, 2027-01-01)
+
+1. **Nilai diisi di `/belajar/<id>`**, bukan lagi lewat Telegram. Alurnya: perangkat → `apps/api` (`study_entries`) → `otomasi` → `mui-catatan`. Sumber kebenarannya tetap `mui-catatan` (§4); tabel API adalah tempat singgah yang juga mengisi perangkat lain.
+2. **Perangkat menyimpan dulu, baru mengirim.** Setiap isian membawa UUID buatan perangkat, sehingga kiriman ulang aman. Nilai terakhir ditentukan waktu pengisian, bukan waktu tiba.
+3. **Satu kode pribadi, tanpa akun.** Hanya ada satu pemakai. Kode dikirim sebagai `Authorization: Bearer` dan disimpan di `localStorage` perangkatnya. Portal tidak memuat skrip pihak ketiga, dan modul tidak bisa memuat HTML mentah (§10 no. 5).
+4. **API tidak memegang token GitHub.** VPS yang mengambil dari API, jadi proses yang terbuka ke internet tidak bisa menulis ke repo.

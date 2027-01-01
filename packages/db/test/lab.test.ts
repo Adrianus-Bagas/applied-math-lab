@@ -86,5 +86,5 @@ test("migrasi aman dijalankan bersamaan", async () => {
   const n = await withClient(url, (k) =>
     k.query(`select count(*)::int n from drizzle.__drizzle_migrations`),
   );
-  expect(n.rows).toEqual([{ n: 1 }]);
+  expect(n.rows).toEqual([{ n: 2 }]);
 });

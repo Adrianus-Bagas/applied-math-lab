@@ -53,6 +53,8 @@ services:
     environment:
       DATABASE_URL: *db-url
       LAB_WEB_ORIGINS: https://${LAB_DOMAIN:?LAB_DOMAIN wajib diisi di .env}
+      # Pembuka /belajar/entries; kosong = rute itu membalas 503, sisanya tetap jalan.
+      LAB_BELAJAR_KODE: ${LAB_BELAJAR_KODE:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

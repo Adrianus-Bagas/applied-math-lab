@@ -94,12 +94,13 @@ function readSvg(folder: string, index: number): string | undefined {
 
 /** Konversi penuh satu modul; hasilnya dibuang, yang penting tidak ada galat. */
 function check(unit: Unit, folder: string, tex: string): string {
-  const { bodyHtml, exercisesHtml } = buildLesson({
+  const { bodyHtml, exercises } = buildLesson({
     unit,
     tex,
     readSvg: (n) => readSvg(folder, n),
   });
-  const kb = Math.round((bodyHtml.length + exercisesHtml.length) / 1024);
+  const panjang = exercises.reduce((n, x) => n + x.html.length, 0);
+  const kb = Math.round((bodyHtml.length + panjang) / 1024);
   return `${unit.latihan?.length ?? 0} soal, ${kb} KB HTML`;
 }
 

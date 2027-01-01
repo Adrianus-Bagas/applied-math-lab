@@ -9,6 +9,10 @@ Satu aplikasi NestJS untuk seluruh Lab, satu modul per proyek (LAB-ADR-018). Tid
 | `POST /hello/jobs`           | Ajukan `lab.stats.summary`; 202 + `Location`, 422 bila ditolak |
 | `GET /hello/jobs/:id`        | Keadaan terkini satu job                                       |
 | `GET /hello/jobs/:id/events` | SSE: snapshot lengkap setiap perubahan, ditutup saat terminal  |
+| `POST /belajar/entries`      | Simpan nilai dan catatan belajar; id yang sama dilewati        |
+| `GET /belajar/entries`       | Kiriman setelah `?after=<posisi>`, 500 per halaman             |
+
+Dua rute `/belajar` hanya untuk pemilik situs: wajib `Authorization: Bearer <LAB_BELAJAR_KODE>`. Tanpa variabel itu keduanya membalas 503 dan rute lain tetap jalan.
 
 Galat selalu berbentuk `{"error": "..."}`.
 
@@ -18,6 +22,7 @@ Galat selalu berbentuk `{"error": "..."}`.
 | `LAB_WEB_ORIGINS`   | Origin portal untuk CORS, dipisah koma; bawaan `localhost:3000` |
 | `PORT`              | Bawaan 8080                                                     |
 | `LAB_CONTRACTS_DIR` | Folder skema payload; bawaan dicari ke atas dari cwd            |
+| `LAB_BELAJAR_KODE`  | Kode pribadi pembuka `/belajar/entries`, minimal 20 karakter    |
 
 ```bash
 just db-up && just migrasi

@@ -15,4 +15,6 @@ export interface Context {
   kunciVoBelajar?: string;
   /** SMTP untuk email Belajar; tanpa ini email ditolak. */
   smtp?: Smtp;
+  /** Nilai dan catatan dari portal; tanpa ini pengambilan dilewati. */
+  apiBelajar?: { url: string; kode: string };
 }

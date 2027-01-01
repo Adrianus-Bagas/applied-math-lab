@@ -265,14 +265,14 @@ describe("PDF draf dari modul yang berubah", () => {
     return k;
   };
 
-  it("tarikan pertama hanya mencatat; berikutnya mengantre modul yang berubah", () => {
+  it("tarikan pertama hanya mencatat; berikutnya mengantre modul yang berubah", async () => {
     const akar = createStudyRepository();
-    new Commands(gitContext(akar, "a1", [])).refresh();
+    await new Commands(gitContext(akar, "a1", [])).refresh();
     const k = gitContext(akar, "b2", [
       "belajar/materi/Mg03-M1/Mg03-M1.tex",
       "belajar/materi/Mg03-M1/gambar.tikz",
     ]);
-    new Commands(k).refresh();
+    await new Commands(k).refresh();
     expect(
       new JobQueue(k.config.antrean).list("siap").map((j) => j.unit),
     ).toEqual(["f1-mg03-m1"]);
@@ -281,7 +281,7 @@ describe("PDF draf dari modul yang berubah", () => {
     ).toBe("b2\n");
   });
 
-  it("perubahan besar tidak membanjiri Telegram dengan PDF", () => {
+  it("perubahan besar tidak membanjiri Telegram dengan PDF", async () => {
     const akar = createStudyRepository();
     for (const n of ["P1-M2", "P2-M1", "P2-M2", "P3-M1"]) {
       const id = n.toLowerCase();
@@ -290,14 +290,14 @@ describe("PDF draf dari modul yang berubah", () => {
       write(path.join(akar, `unit/${id}.toml`), isi);
       write(path.join(akar, `belajar/materi/${n}/${n}.tex`), "x");
     }
-    new Commands(gitContext(akar, "a1", [])).refresh();
+    await new Commands(gitContext(akar, "a1", [])).refresh();
     const semua = ["P1-M1", "P1-M2", "P2-M1", "P2-M2", "P3-M1"];
     const k = gitContext(
       akar,
       "b2",
       semua.map((n) => `belajar/materi/${n}/${n}.tex`),
     );
-    new Commands(k).refresh();
+    await new Commands(k).refresh();
     expect(new JobQueue(k.config.antrean).list("siap")).toEqual([]);
     expect(k.pesan[0]).toContain("5 modul berubah sekaligus");
   });

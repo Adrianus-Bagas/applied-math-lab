@@ -108,6 +108,17 @@ Satu huruf per soal, menurut urutan `[[latihan]]` di `unit/<id>.toml`: `b` benar
 | skor < 70%                 | `remedial`    |
 | selain itu                 | `lanjut`      |
 
+### Nilai dari portal (U63)
+
+Tombol nilai dan kotak catatan di `/belajar/<id>` menulis ke `apps/api`. `segarkan` mengambil yang baru dari `GET /belajar/entries`, mencocokkan unit dan latihannya dengan `unit/`, lalu menulisnya ke `mui-catatan` dalam bentuk yang sama dengan `mui nilai` dan `mui catatan`. Skor, `ERRATA`, `REMEDIAL`, dan tugas Claude tidak membedakan asalnya. Rumus skor ada di `packages/unit/src/score.ts` dan dipakai bersama portal.
+
+Posisi terakhir disimpan di `<antrean>/belajar-entri` setelah berkasnya ditulis, jadi jalan yang terputus mengulang, bukan melewatkan. API yang mati hanya dicatat di log; kode yang salah membuat unit systemd gagal dan dilaporkan.
+
+| Variabel di `kanal/.env` | Arti                                                       |
+| ------------------------ | ---------------------------------------------------------- |
+| `LAB_BELAJAR_KODE`       | sama dengan di `.env` API; kosong = pengambilan dilewati   |
+| `LAB_BELAJAR_API`        | bawaan `https://api.applied-math-lab.portfolio-bagas.tech` |
+
 ## Kunci jawaban (cek mesin, U08d)
 
 Mulai materi yang dikirim 1 Mar 2027, angka di KERJAKAN dan kunci ditulis `\kunci{nama}{tampil}`, dan folder modul punya `kunci.ts` yang menghitungnya secara eksak (aturan menulis: `belajar/docs/format.md` § Kunci).

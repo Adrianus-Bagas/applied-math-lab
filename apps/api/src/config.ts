@@ -4,6 +4,8 @@ export interface Config {
   /** Origin portal yang boleh memanggil API dari browser (CORS). */
   asalWeb: string[];
   versi: string;
+  /** Kode pribadi pembuka /belajar/entries; kosong = rute itu mati. */
+  kodeBelajar?: string;
 }
 
 /** Baca dan periksa variabel lingkungan; yang tidak sah melempar galat sebelum aplikasi menyala. */
@@ -24,5 +26,15 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
       throw new Error(`LAB_WEB_ORIGINS berisi origin tidak sah: ${asal}`);
     }
   }
-  return { databaseUrl, port, asalWeb, versi: env.LAB_VERSION ?? "dev" };
+  const kodeBelajar = env.LAB_BELAJAR_KODE?.trim();
+  if (kodeBelajar && kodeBelajar.length < 20) {
+    throw new Error("LAB_BELAJAR_KODE minimal 20 karakter");
+  }
+  return {
+    databaseUrl,
+    port,
+    asalWeb,
+    versi: env.LAB_VERSION ?? "dev",
+    ...(kodeBelajar ? { kodeBelajar } : {}),
+  };
 }
